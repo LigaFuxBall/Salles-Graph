@@ -155,6 +155,7 @@ input[data-cb]{padding-right:36px;background-image:url("data:image/svg+xml,%3Csv
 #cbm button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:9px 12px;cursor:pointer}
 #cbm button:hover,#cbm button.on{background:var(--hov)}
 @keyframes cbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.vb{display:inline-flex;vertical-align:-3px;margin-left:4px}.vb svg{width:1.05em;height:1.05em}
 button.hd{color:#ef4444;border-color:#ef444466}button.hd:hover{color:#ef4444}
 html{color-scheme:dark}html.light{color-scheme:light}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d4d4d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
@@ -249,7 +250,7 @@ function drawMenu() {
   $("menu").innerHTML = `<button class="me" data-m="profile"><img class="av" src="${esc(u.photo)}"><span><b>${esc(u.name || me.displayName)}</b><br><span class="mut">Ver perfil</span></span></button>
     ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}<hr>
     ${b("notif",icon(I.bell),"Notificaciones")}${b("settings",icon(I.set),"Editar perfil")}${b("blocked",icon(I.lock),"Usuarios bloqueados")}
-    <div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
+    ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
   $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid }); });
@@ -259,8 +260,11 @@ $("ov").onclick = e => { if (e.target.id === "ov") closeSheet(); };
 document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { S.q = ""; go(b.dataset.v); });
 
 const followersOf = () => me ? S.users.filter(u => (u.following || []).includes(me.uid) && !mine("blocked").includes(u.uid)) : [];
-function notifList() { const seen = mine("notifSeen"), f = followersOf(), un = f.filter(u => !seen.includes(u.uid));
-  return { un, all: [...un, ...f.filter(u => seen.includes(u.uid)).sort((a, b) => seen.indexOf(b.uid) - seen.indexOf(a.uid))] }; }
+function notifList() { const seen = mine("notifSeen"), items = [];
+  followersOf().forEach(u => items.push({ id: u.uid, kind: "follow", u, to: u.uid }));
+  if (me) S.users.filter(isAdminU).forEach(a => { const t = +(a.chads?.[me.uid]) || 0; if (t) items.push({ id: `chad:${a.uid}:${t}`, kind: "chad", u: a, to: me.uid, t }); });
+  const un = items.filter(n => !seen.includes(n.id)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  return { un, all: [...un, ...items.filter(n => seen.includes(n.id)).sort((a, b) => seen.indexOf(b.id) - seen.indexOf(a.id))] }; }
 const badgeTxt = () => { const n = notifList().un.length; return n > 9 ? "9+" : String(n); };
 function updateBadge() { const b = $("bBadge"); if (!b) return; const n = notifList().un.length; b.textContent = badgeTxt(); b.classList.toggle("hide", !n); }
 function markSeen(ids) { if (!me || !ids.length) return; saveMe({ notifSeen: arrayUnion(...ids) }, true); }
@@ -268,9 +272,9 @@ const closeNMenu = () => $("nmenu").classList.add("hide");
 function toggleNMenu() {
   const m = $("nmenu"); if (!m.classList.contains("hide")) return closeNMenu();
   closeMenu(); const { un, all } = notifList(), show = all.slice(0, 4);
-  m.innerHTML = `<div style="padding:10px 12px;font-weight:700">Notificaciones</div>${show.map(u => `<button data-nprof="${u.uid}"><img class="av" src="${esc(u.photo)}" alt="" style="width:36px;height:36px;flex:none"><span style="flex:1;min-width:0"><b>${esc(u.name)}</b> <span class="mut">empezó a seguirte</span></span>${un.includes(u) ? `<i style="width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none"></i>` : ""}</button>`).join("") || `<p class="mut" style="padding:8px 14px;margin:0">No hay novedades.</p>`}${all.length > 4 ? `<hr><button data-nmore style="justify-content:center;font-weight:600">Ver más</button>` : ""}`;
+  m.innerHTML = `<div style="padding:10px 12px;font-weight:700">Notificaciones</div>${show.map(n => `<button data-nprof="${n.to}"><img class="av" src="${esc(n.u.photo)}" alt="" style="width:36px;height:36px;flex:none"><span style="flex:1;min-width:0"><b>${esc(n.u.name)}</b>${n.kind === "chad" ? `<span class="vb">${VER}</span> <span class="mut">te dio un</span> <b style="color:#f43f5e">CHAD</b><span class="vb">${VERC}</span>` : ` <span class="mut">empezó a seguirte</span>`}</span>${un.includes(n) ? `<i style="width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none"></i>` : ""}</button>`).join("") || `<p class="mut" style="padding:8px 14px;margin:0">No hay novedades.</p>`}${all.length > 4 ? `<hr><button data-nmore style="justify-content:center;font-weight:600">Ver más</button>` : ""}`;
   m.classList.remove("hide");
-  markSeen(show.filter(u => un.includes(u)).map(u => u.uid));
+  markSeen(show.filter(n => un.includes(n)).map(n => n.id));
 }
 $("nmenu").onclick = e => { const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.nprof) { closeNMenu(); go("profile", { who: b.dataset.nprof }); } else if (b.dataset.nmore != null) { closeNMenu(); go("notif"); } };
@@ -287,7 +291,7 @@ onAuthStateChanged(auth, async u => { try {
   bootMsg("Cargando datos…");
   me = u; navRight(); closeMenu(); if (!u && S.view !== "item" && S.view !== "list") S.view = "home";
   const pre = {}; ["items", "ratings", "comments", ...(isAdmin() ? ["suggestions"] : [])].forEach(c => pre[c] = fetchCol(c));
-  if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "" }, { merge: true }).catch(() => {});
+  if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {});
   await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } S.anim = true; render();
   } finally { await hideBoot(); }
 });
@@ -310,6 +314,15 @@ function go(v, extra) { S.view = v; if (v === "profile") S.tab = "profile"; S.an
 const user = uid => uIdx.get(uid) || {};
 const following = () => me ? (user(me.uid).following || []) : [];
 const mine = f => me ? (user(me.uid)[f] || []) : [];
+// ---------- insignias: tilde de verificado (admin) y CHAD ----------
+// Opcional: poné acá tu UID (se ve en tu menú) para que nadie pueda hacerse pasar por admin.
+const ADMIN_UIDS = [];
+const isAdminU = u => !!u && (ADMIN_UIDS.length ? ADMIN_UIDS.includes(u.uid) : u.admin === true);
+const chadTs = uid => Math.max(0, ...S.users.filter(isAdminU).map(a => +(a.chads?.[uid]) || 0));
+const verIcon = c => { let d = ""; for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2, r = 10 + 1.4 * Math.cos(8 * t); d += (i ? "L" : "M") + (12 + r * Math.cos(t)).toFixed(2) + " " + (12 + r * Math.sin(t)).toFixed(2); }
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}Z" fill="${c}"/><path d="M7.4 12.4l3.1 3.1 6.1-6.6" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+const VER = verIcon("#1d9bf0"), VERC = verIcon("#f43f5e");
+const badges = u => !u ? "" : `${isAdminU(u) ? `<span class="vb" title="Admin verificado">${VER}</span>` : ""}${u.uid && chadTs(u.uid) ? `<span class="vb" title="CHAD">${VERC}</span>` : ""}`;
 const allUids = () => S.ratings.map(r => r.uid).filter(id => !mine("blocked").includes(id));
 const group = () => me ? [me.uid, ...following().filter(id => !mine("blocked").includes(id))] : allUids();
 const uidsFor = () => S.mode === "user" && S.viewUid ? [S.viewUid] : S.mode === "me" && me ? [me.uid] : S.mode === "all" ? allUids() : group();
@@ -335,7 +348,7 @@ function render() {
   el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : menuHTML());
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); S.anim = false;
-  if (S.view === "notif" && me) markSeen(notifList().un.map(u => u.uid));
+  if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
 }
 const sqs = it => it.shape === "square" ? ' style="aspect-ratio:1/1"' : "", sqw = it => it.shape === "square" ? ' style="width:86px"' : "";
 const posterCard = (it, v) => `<div class="it" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}">` : ""}</div>
@@ -382,7 +395,7 @@ function homeHTML() {
     return notas ? { u, notas, obras } : null; }).filter(Boolean).sort((a, b) => b.notas - a.notas || b.obras - a.obras).slice(0, 10);
   const medal = ["🥇", "🥈", "🥉"];
   const topUsersSec = topUsers.length ? `<section class="sec"><div class="sh"><div><h2>Top usuarios</h2><div class="mut" style="font-size:.85em">Quienes más puntuaron en toda la página.</div></div></div>${topUsers.map((x, n) =>
-    `<div class="pr row"><b style="width:30px;text-align:center;flex:none">${medal[n] || n + 1}</b><img class="av" src="${esc(x.u.photo || "")}" alt=""><span style="min-width:0"><a href="#" data-prof="${x.u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(x.u.name)}</a>${x.u.handle ? ` <span class="mut">@${esc(x.u.handle)}</span>` : ""}<div class="mut" style="font-size:.8em">${x.notas} ${x.notas === 1 ? "nota" : "notas"} · ${x.obras} ${x.obras === 1 ? "obra" : "obras"}</div></span></div>`).join("")}</section>` : "";
+    `<div class="pr row"><b style="width:30px;text-align:center;flex:none">${medal[n] || n + 1}</b><img class="av" src="${esc(x.u.photo || "")}" alt=""><span style="min-width:0"><a href="#" data-prof="${x.u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(x.u.name)}</a>${badges(x.u)}${x.u.handle ? ` <span class="mut">@${esc(x.u.handle)}</span>` : ""}<div class="mut" style="font-size:.8em">${x.notas} ${x.notas === 1 ? "nota" : "notas"} · ${x.obras} ${x.obras === 1 ? "obra" : "obras"}</div></span></div>`).join("")}</section>` : "";
   const tryIt = S.items.slice(0, 3).map(i => `<a data-item="${i.id}">${esc(i.title)}</a>`).join(",");
   return `<div class="hero"><h1>Explorá episodios con gráficos de notas</h1>
     <p>Mirá los altos y bajos, descubrí joyitas ocultas y armá tus propios gráficos con tus amigos, todo de un vistazo.</p>
@@ -435,11 +448,11 @@ function itemHTML() {
   const rkeys = [...ks, ...(serie ? [gk] : [])];
   const raters = S.ratings.filter(r => r.uid !== me?.uid && !(vw && r.uid === S.viewUid) && !mine("blocked").includes(r.uid) && rkeys.some(k => r.scores?.[k] != null));
   const rcard = r => { const v = itemAvg(it, [r.uid]), nn = ks.filter(k => r.scores?.[k] != null).length;
-    return `<div class="rc"><div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(user(r.uid).photo || "")}" alt=""><span style="min-width:0"><b data-prof="${r.uid}" style="cursor:pointer">${esc(user(r.uid).name || r.name)}</b>${serie ? `<div class="mut" style="font-size:.8em">${nn}/${ks.length} puntuados${r.scores?.[gk] != null ? ` · general ${one(r.scores[gk])}` : ""}</div>` : ""}</span><span class="evn" style="margin-left:auto;background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:32px;font-size:.95em">${v == null ? "–" : one(v)}</span></div>
+    return `<div class="rc"><div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(user(r.uid).photo || "")}" alt=""><span style="min-width:0"><b data-prof="${r.uid}" style="cursor:pointer">${esc(user(r.uid).name || r.name)}</b>${badges(user(r.uid))}${serie ? `<div class="mut" style="font-size:.8em">${nn}/${ks.length} puntuados${r.scores?.[gk] != null ? ` · general ${one(r.scores[gk])}` : ""}</div>` : ""}</span><span class="evn" style="margin-left:auto;background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:32px;font-size:.95em">${v == null ? "–" : one(v)}</span></div>
       ${serie && nn ? `${mini(it, [r.uid])}<div class="row" style="margin-top:10px;gap:8px"><button class="g" data-rpv="${r.uid}">Ver su gráfico</button>${heartBtn(r.uid, it.id)}</div>` : ""}</div>`; };
   const reviewsBlock = `${raters.length ? `<h2 style="margin-top:34px">Notas y gráficos de la gente</h2><div class="rgrid">${raters.map(rcard).join("")}</div>` : ""}<h2 style="margin-top:34px">Comentarios</h2>${threadHTML(it, serie ? gk : it.id)}`;
   const vwU = vw ? user(S.viewUid) : null;
-  const vwHead = vw ? `<div class="row" style="gap:8px;margin:12px 0 2px;flex-wrap:nowrap"><span style="font-size:1.1em">Notas de</span><img class="av" style="width:30px;height:30px;flex:none" src="${esc(vwU.photo || "")}" alt=""><b data-prof="${S.viewUid}" style="font-size:1.1em;cursor:pointer">${esc(vwU.name || "esta persona")}</b>${serie ? `<span style="margin-left:auto;padding-left:8px">${heartBtn(S.viewUid, it.id)}</span>` : ""}</div>` : "";
+  const vwHead = vw ? `<div class="row" style="gap:8px;margin:12px 0 2px;flex-wrap:nowrap"><span style="font-size:1.1em">Notas de</span><img class="av" style="width:30px;height:30px;flex:none" src="${esc(vwU.photo || "")}" alt=""><b data-prof="${S.viewUid}" style="font-size:1.1em;cursor:pointer">${esc(vwU.name || "esta persona")}</b>${badges(vwU)}${serie ? `<span style="margin-left:auto;padding-left:8px">${heartBtn(S.viewUid, it.id)}</span>` : ""}</div>` : "";
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
   return `${it.bg || it.img ? `<div class="back" style="background-image:url('${it.bg || it.img}')"></div>` : ""}
   <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt=""${sqs(it)}>` : `<div class="po"${sqs(it)}></div>`}
@@ -493,7 +506,7 @@ function cHTML(c, all, depth) {
   const u = user(c.uid), sc = score(c.uid, c.k), ms = cMs(c), kids = all.filter(x => x.parent === c.id).sort((a, b) => cMs(a) - cMs(b));
   const canDel = !c.legacy && !!me && ((c.uid === me.uid && ms && Date.now() - ms < DEL_MS) || isAdmin());
   return `<div class="cm"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><img class="av" style="width:32px;height:32px;flex:none" src="${esc(u.photo || "")}" alt="">
-    <div style="min-width:0;flex:1"><div><b data-prof="${c.uid}" style="cursor:pointer">${esc(u.name || c.name || "Anónimo")}</b>${sc != null ? ` <span class="evn" style="background:${col(sc)[0]};color:${col(sc)[1]};min-width:32px;height:20px;font-size:.75em;border-radius:6px;vertical-align:middle">${one(sc)}</span>` : ""}${ms ? ` <span class="mut" style="font-size:.8em">· ${ago(ms)}</span>` : ""}</div>
+    <div style="min-width:0;flex:1"><div><b data-prof="${c.uid}" style="cursor:pointer">${esc(u.name || c.name || "Anónimo")}</b>${badges(u)}${sc != null ? ` <span class="evn" style="background:${col(sc)[0]};color:${col(sc)[1]};min-width:32px;height:20px;font-size:.75em;border-radius:6px;vertical-align:middle">${one(sc)}</span>` : ""}${ms ? ` <span class="mut" style="font-size:.8em">· ${ago(ms)}</span>` : ""}</div>
       <div class="ctext">${esc(c.text)}</div>
       <div class="row" style="gap:14px">${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : ""}</div>
       <div class="rpl"></div>${kids.length ? `<div class="kids">${kids.map(x => cHTML(x, all, depth + 1)).join("")}</div>` : ""}</div></div></div>`;
@@ -541,14 +554,14 @@ function requestsHTML() {
       <span style="display:grid;gap:6px"><button data-sgo="${g.id}">Revisar y publicar</button><button class="g" data-sgx="${g.id}">Rechazar</button></span></div>`; }).join("");
   return `<div style="padding-top:30px"><h1>Solicitudes</h1><p class="mut">Obras que recomendó la gente. Revisalas, arreglá lo que haga falta y publicalas.</p></div>${rows || `<p class="mut">No hay solicitudes pendientes.</p>`}`;
 }
-const person = (u, extra) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><b data-prof="${u.uid}">${esc(u.name)}</b><span style="margin-left:auto">${extra}</span></div>`;
+const person = (u, extra) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><b data-prof="${u.uid}">${esc(u.name)}</b>${badges(u)}<span style="margin-left:auto">${extra}</span></div>`;
 function menuHTML() {
   if (!me) return "";
   const v = S.view, head = t => `<h1 style="padding-top:30px">${t}</h1>`;
   const grid = (l, empty) => `<div class="grid">${l.map(i => posterCard(i, itemAvg(i, [me.uid]))).join("") || `<p class="mut">${empty}</p>`}</div>`;
   if (v === "watch") return head("Mi lista para ver") + grid(S.items.filter(i => mine("watch").includes(i.id)), "Sumá algo desde su página con “Agregar a mi lista”.");
   if (v === "charts") return head("Mis gráficos") + grid(S.items.filter(i => itemAvg(i, [me.uid]) != null), "Puntuá algo para ver tu gráfico.");
-  if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(u => person(u, nl.un.includes(u) ? `<span style="color:#ef4444">● nuevo</span> · te sigue` : "te sigue")).join("") || `<p class="mut">No hay novedades.</p>`); }
+  if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "chad" ? `te dio un <b style="color:#f43f5e">CHAD</b><span class="vb">${VERC}</span>` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
   if (v === "blocked") return head("Usuarios bloqueados") + `<p class="mut">Sus notas no cuentan en tus promedios.</p>` + S.users.filter(u => u.uid !== me.uid).map(u => person(u, `<button class="g" data-block="${u.uid}">${mine("blocked").includes(u.uid) ? "Desbloquear" : "Bloquear"}</button>`)).join("");
   const u = user(me.uid);
   return head("Editar perfil") + `<div style="display:grid;gap:12px;max-width:420px">
@@ -565,7 +578,7 @@ function menuHTML() {
     <button class="g" id="bDelProfile" style="color:#f87171;border-color:#f87171">Borrar mi perfil</button></div>`;
 }
 
-const pRow = (u, sub) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><span><a href="#" data-prof="${u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(u.name)}</a>${u.handle ? ` <span class="mut">@${esc(u.handle)}</span>` : ""}${sub ? `<div class="mut" style="font-size:.8em">${sub}</div>` : ""}</span>
+const pRow = (u, sub) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><span><a href="#" data-prof="${u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(u.name)}</a>${badges(u)}${u.handle ? ` <span class="mut">@${esc(u.handle)}</span>` : ""}${sub ? `<div class="mut" style="font-size:.8em">${sub}</div>` : ""}</span>
   <button class="${following().includes(u.uid) ? "g" : ""}" data-follow="${u.uid}" style="margin-left:auto">${following().includes(u.uid) ? "Siguiendo" : "Seguir"}</button></div>`;
 const myKeys = () => me ? S.items.flatMap(keys).filter(k => score(me.uid, k) != null) : [];
 function suggestions() {
@@ -613,8 +626,8 @@ function profileHTML() {
         <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
-      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}<button class="g" id="bShare">Compartir</button></div></div>
-    <div class="pf"><h1>${esc(u.name)}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}<p>${esc(u.bio)}</p>
+      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}${isAdmin() && !own ? `<button class="g" data-chad="${id}">${chadTs(id) ? "Quitar CHAD" : "Dar CHAD"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
+    <div class="pf"><h1>${esc(u.name)}${badges(u)}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}<p>${esc(u.bio)}</p>
       <p><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span> &nbsp; <b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></p>
       <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Para ver"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
 }
@@ -1234,6 +1247,9 @@ function bind(el) {
   on("#bStars", "onclick", () => { S.stars = !S.stars; render(); });
   on("#bEdit", "onclick", () => me ? go("rate", { sel: S.sel }) : login());
   el.querySelectorAll("[data-rback]").forEach(a => a.onclick = e => { e.preventDefault(); go("item", { sel: S.sel }); });
+  el.querySelectorAll("[data-chad]").forEach(b => b.onclick = async () => { if (!isAdmin()) return; const id = b.dataset.chad, has = chadTs(id);
+    if (has && !confirm("¿Quitarle el CHAD a esta persona?")) return; b.disabled = true;
+    const ok = await saveMe({ chads: { [id]: has ? deleteField() : Date.now() } }); if (!ok) b.disabled = false; });
   el.querySelectorAll("[data-heart]").forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.heart; b.disabled = true;
     saveMe({ hearts: mine("hearts").includes(k) ? arrayRemove(k) : arrayUnion(k) }).then(ok => { if (!ok) b.disabled = false; }); });
   el.querySelectorAll("[data-rpv]").forEach(b => b.onclick = () => { S.viewUid = b.dataset.rpv; S.mode = "user"; S.anim = true; render(); scrollTo({ top: 0, behavior: "smooth" }); });
