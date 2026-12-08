@@ -355,13 +355,14 @@ function badgesHTML() {
   const has = b => !mu ? false : b.id === "admin" ? isAdminU(mu) : !!bTs(b, mu.uid);
   const cnt = b => b.id === "admin" ? S.users.filter(isAdminU).length : S.users.filter(x => x.uid && bTs(b, x.uid)).length;
   const got = all.filter(has).length, main = mu ? mainBadge(mu) : null;
-  return `<div style="padding-top:30px"><h1>Insignias</h1><p class="mut">Todas las insignias que existen y cómo se consiguen.${me ? ` Tenés <b>${got}</b> de ${all.length}.` : " Iniciá sesión para ver cuáles tenés."}</p></div>
-    <div style="display:grid;gap:10px;margin-top:18px;max-width:640px">${all.map(b => { const h = has(b);
-      return `<div class="pr row" style="margin:0;flex-wrap:nowrap;align-items:flex-start;gap:14px">
-        <span style="display:inline-flex;width:46px;height:46px;flex:none;${me && !h ? "filter:grayscale(1);opacity:.45" : ""}">${b.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
-        <span style="min-width:0;flex:1"><div class="row" style="gap:8px"><b style="font-size:1.05em;color:${b.color}">${b.name}</b>${me ? (h ? `<span style="color:#4ade80;font-size:.8em;font-weight:600">✓ La tenés${main && main.id === b.id && got > 1 ? " · principal" : ""}</span>` : `<span class="mut" style="font-size:.8em">🔒 Todavía no la tenés</span>`) : ""}</div>
-          <div style="margin-top:4px;line-height:1.45;font-size:.92em">${b.how}</div>
-          <div class="mut" style="font-size:.78em;margin-top:6px">${cnt(b)} ${cnt(b) === 1 ? "persona la tiene" : "personas la tienen"}</div></span></div>`; }).join("")}</div>`;
+  return `<div style="padding-top:30px;text-align:center"><h1>Insignias</h1><p class="mut">Todas las insignias que existen y cómo se consiguen.${me ? ` Tenés <b>${got}</b> de ${all.length}.` : " Iniciá sesión para ver cuáles tenés."}</p></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;max-width:960px;margin:22px auto 0">${all.map(b => { const h = has(b);
+      return `<div class="pr" style="margin:0;padding:26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px">
+        <span style="display:inline-flex;width:104px;height:104px;${me && !h ? "filter:grayscale(1);opacity:.4" : ""}">${b.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
+        <b style="font-size:1.25em;color:${b.color}">${b.name}</b>
+        ${me && h ? `<span style="color:#4ade80;font-size:.85em;font-weight:600">✓ La tenés${main && main.id === b.id && got > 1 ? " · principal" : ""}</span>` : ""}
+        <div style="line-height:1.5;font-size:.92em">${b.how}</div>
+        <div class="mut" style="font-size:.78em">${cnt(b)} ${cnt(b) === 1 ? "persona la tiene" : "personas la tienen"}</div></div>`; }).join("")}</div>`;
 }
 function openBadges(uid) {
   const u = user(uid);
