@@ -367,14 +367,23 @@ function homeHTML() {
   const catSecs = [...byCat.values()].sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label))
     .map(x => section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, av(i))).join(""))).join("");
   const cont = me ? series.filter(it => { const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; }) : [];
-  const top = S.items.filter(i => av(i) != null).sort((a, b) => av(b) - av(a)).slice(0, 12);
+  const everyone = allUids(), _ga = new Map(), gav = i => { if (!_ga.has(i)) _ga.set(i, itemAvg(i, everyone)); return _ga.get(i); };
+  const top = S.items.filter(i => gav(i) != null).sort((a, b) => gav(b) - gav(a)).slice(0, 12);
+  // top de usuarios que más puntuaron (notas totales y obras distintas)
+  const topUsers = everyone.map(uid => { const u = uIdx.get(uid); if (!u || !u.name) return null; let notas = 0, obras = 0;
+    S.items.forEach(it => { const n = keys(it).filter(k => score(uid, k) != null).length; if (n) { notas += n; obras++; } });
+    return notas ? { u, notas, obras } : null; }).filter(Boolean).sort((a, b) => b.notas - a.notas || b.obras - a.obras).slice(0, 10);
+  const medal = ["🥇", "🥈", "🥉"];
+  const topUsersSec = topUsers.length ? `<section class="sec"><div class="sh"><div><h2>Top usuarios</h2><div class="mut" style="font-size:.85em">Quienes más puntuaron en toda la página.</div></div></div>${topUsers.map((x, n) =>
+    `<div class="pr row"><b style="width:30px;text-align:center;flex:none">${medal[n] || n + 1}</b><img class="av" src="${esc(x.u.photo || "")}" alt=""><span style="min-width:0"><a href="#" data-prof="${x.u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(x.u.name)}</a>${x.u.handle ? ` <span class="mut">@${esc(x.u.handle)}</span>` : ""}<div class="mut" style="font-size:.8em">${x.notas} ${x.notas === 1 ? "nota" : "notas"} · ${x.obras} ${x.obras === 1 ? "obra" : "obras"}</div></span></div>`).join("")}</section>` : "";
   const tryIt = S.items.slice(0, 3).map(i => `<a data-item="${i.id}">${esc(i.title)}</a>`).join(",");
   return `<div class="hero"><h1>Explorá episodios con gráficos de notas</h1>
     <p>Mirá los altos y bajos, descubrí joyitas ocultas y armá tus propios gráficos con tus amigos, todo de un vistazo.</p>
     ${search}${tryIt ? `<div class="try">Probá con: ${tryIt}</div>` : ""}</div>
     ${cont.length ? section("Continuar puntuando", "Lo que te falta terminar de puntuar.", cont.map(contCard).join("")) : ""}
-    ${top.length ? section("Mejor puntuadas", `Promedio ${label}.`, top.map(i => posterCard(i, av(i))).join("")) : ""}
+    ${top.length ? section("Mejor puntuadas", "Promedio de todos los usuarios de la página.", top.map(i => posterCard(i, gav(i))).join("")) : ""}
     ${catSecs}
+    ${topUsersSec}
     ${S.items.length ? "" : `<p class="mut" style="text-align:center">Todavía no hay nada cargado. Iniciá sesión con la cuenta admin y tocá “+ Crear”.</p>`}`;
 }
 
@@ -962,6 +971,15 @@ function openRecommend() {
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === b.dataset.dx); if (i >= 0) arr.splice(i, 1); }, true);
     if (ok) openRecommend(); else b.disabled = false; });
 }
+// categorías ya usadas en la página + las de siempre, sin repetir (ignora tildes y mayúsculas)
+function catOpts() {
+  const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), seen = new Map();
+  const add = c => { c = (c || "").trim(); if (c && !seen.has(nz(c))) seen.set(nz(c), c); };
+  const cnt = new Map(); S.items.forEach(i => { const c = (i.cat || (i.type === "serie" ? "Serie" : "")).trim(); if (c) cnt.set(nz(c), (cnt.get(nz(c)) || 0) + 1); });
+  S.items.map(i => (i.cat || (i.type === "serie" ? "Serie" : ""))).sort((a, b) => (cnt.get(nz(b)) || 0) - (cnt.get(nz(a)) || 0)).forEach(add);
+  ["Serie","Anime","Película","Documental","Juego","Libro","Manga","Álbum","Podcast"].forEach(add);
+  return [...seen.values()].map(esc);
+}
 function openCreate(old, opts = {}) {
   const pre = old || opts.pre || null, asSug = !isAdmin(), sid = opts.sid || null, epsOn = asSug || !!opts.sid;
   const op = l => l.map(x => `<option>${x}</option>`).join("");
@@ -969,7 +987,7 @@ function openCreate(old, opts = {}) {
   openSheet(`<b style="font-size:1.1em">${asSug ? "Recomendar una obra" : sid ? `Revisar recomendación de ${esc(pre?.name || "alguien")}` : old ? "Editar graph (solo admin)" : "Agregar para puntuar (solo admin)"}</b>${asSug ? `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.). El admin la revisa, la arregla si hace falta y la publica. Si no la terminás, guardala como borrador y seguila después.</p>` : ""}
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       ${field("Nombre", `<input id="nTitle">`)}
-      ${field("Categoría (escribí lo que quieras)", `<input id="nCat" list="catList" maxlength="30" value="Serie" placeholder="Serie, película, anime, videojuego...">`)}<datalist id="catList">${op(["Serie","Anime","Película","Documental","Juego","Libro","Manga","Álbum","Podcast"])}</datalist>
+      ${field("Categoría (escribí lo que quieras)", `<input id="nCat" list="catList" maxlength="30" value="Serie" placeholder="Serie, película, anime, videojuego...">`)}<datalist id="catList">${op(catOpts())}</datalist>
       ${field("Cómo se puntúa", `<select id="nType"><option value="serie">Por partes</option><option value="otro">Una sola nota</option></select>`)}
       <div id="nParts" style="display:grid;gap:12px">
         ${field("Cada parte es un (en singular)", `<input id="nUnit" list="unitList" maxlength="20" value="Episodio" placeholder="Episodio, capítulo, misión...">`)}<datalist id="unitList">${op(["Episodio","Capítulo","Nivel","Canción","Partido"])}</datalist>
