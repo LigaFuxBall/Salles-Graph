@@ -262,7 +262,7 @@ document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { S.q =
 const followersOf = () => me ? S.users.filter(u => (u.following || []).includes(me.uid) && !mine("blocked").includes(u.uid)) : [];
 function notifList() { const seen = mine("notifSeen"), items = [];
   followersOf().forEach(u => items.push({ id: u.uid, kind: "follow", u, to: u.uid }));
-  if (me) S.users.filter(isAdminU).forEach(a => { const t = +(a.chads?.[me.uid]) || 0; if (t) items.push({ id: `chad:${a.uid}:${t}`, kind: "chad", u: a, to: me.uid, t }); });
+  if (me) S.users.filter(isAdminU).forEach(a => BADGES.forEach(b => { const t = +(a[b.f]?.[me.uid]) || 0; if (t) items.push({ id: `${b.id}:${a.uid}:${t}`, kind: "badge", b, u: a, to: me.uid, t }); }));
   const un = items.filter(n => !seen.includes(n.id)).sort((a, b) => (b.t || 0) - (a.t || 0));
   return { un, all: [...un, ...items.filter(n => seen.includes(n.id)).sort((a, b) => seen.indexOf(b.id) - seen.indexOf(a.id))] }; }
 const badgeTxt = () => { const n = notifList().un.length; return n > 9 ? "9+" : String(n); };
@@ -272,7 +272,7 @@ const closeNMenu = () => $("nmenu").classList.add("hide");
 function toggleNMenu() {
   const m = $("nmenu"); if (!m.classList.contains("hide")) return closeNMenu();
   closeMenu(); const { un, all } = notifList(), show = all.slice(0, 4);
-  m.innerHTML = `<div style="padding:10px 12px;font-weight:700">Notificaciones</div>${show.map(n => `<button data-nprof="${n.to}"><img class="av" src="${esc(n.u.photo)}" alt="" style="width:36px;height:36px;flex:none"><span style="flex:1;min-width:0"><b>${esc(n.u.name)}</b>${n.kind === "chad" ? `<span class="vb" data-bdg="admin" data-buid="${n.u.uid}" title="Admin">${VER}</span> <span class="mut">te dio un</span> <b style="color:#f43f5e">CHAD</b><span class="vb" data-bdg="chad" data-buid="${me.uid}" title="CHAD">${VERC}</span>` : ` <span class="mut">empezó a seguirte</span>`}</span>${un.includes(n) ? `<i style="width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none"></i>` : ""}</button>`).join("") || `<p class="mut" style="padding:8px 14px;margin:0">No hay novedades.</p>`}${all.length > 4 ? `<hr><button data-nmore style="justify-content:center;font-weight:600">Ver más</button>` : ""}`;
+  m.innerHTML = `<div style="padding:10px 12px;font-weight:700">Notificaciones</div>${show.map(n => `<button data-nprof="${n.to}"><img class="av" src="${esc(n.u.photo)}" alt="" style="width:36px;height:36px;flex:none"><span style="flex:1;min-width:0"><b>${esc(n.u.name)}</b>${n.kind === "badge" ? `<span class="vb" data-bdg="admin" data-buid="${n.u.uid}" title="Admin">${VER}</span> <span class="mut">te dio la insignia</span> <b style="color:${n.b.color}">${n.b.name}</b>${badgeSpan(n.b, me.uid)}` : ` <span class="mut">empezó a seguirte</span>`}</span>${un.includes(n) ? `<i style="width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none"></i>` : ""}</button>`).join("") || `<p class="mut" style="padding:8px 14px;margin:0">No hay novedades.</p>`}${all.length > 4 ? `<hr><button data-nmore style="justify-content:center;font-weight:600">Ver más</button>` : ""}`;
   m.classList.remove("hide");
   markSeen(show.filter(n => un.includes(n)).map(n => n.id));
 }
@@ -318,17 +318,41 @@ const mine = f => me ? (user(me.uid)[f] || []) : [];
 // Opcional: poné acá tu UID (se ve en tu menú) para que nadie pueda hacerse pasar por admin.
 const ADMIN_UIDS = ["xRR8pyEw1kYm2jVVJDNoySit4f42"];
 const isAdminU = u => !!u && (ADMIN_UIDS.length ? ADMIN_UIDS.includes(u.uid) : u.admin === true);
-const chadTs = uid => Math.max(0, ...S.users.filter(isAdminU).map(a => +(a.chads?.[uid]) || 0));
+// Insignias que da el admin. "f" es el campo del perfil del admin donde se guardan (uid → fecha). Para sumar otra, agregala acá.
+const BADGES = [
+  { id: "chad", f: "chads", name: "CHAD", color: "#f43f5e", short: "Buen usuario de la comunidad",
+    desc: who => `${who} tiene el CHAD. Es una insignia que entrega el admin a los usuarios que se la merecen por ser buenos usuarios de la comunidad: aportan, puntúan con onda y hacen que la página sea mejor para todos.` },
+  { id: "musico", f: "b_musico", name: "MÚSICO", color: "#2fb89f", short: "Ganó un Bondiolas Award a mejor álbum o canción",
+    desc: who => `${who} es MÚSICO. Es una insignia que entrega el admin a quienes ganaron un Bondiolas Award al mejor álbum o a la mejor canción.` }];
+const bTs = (b, uid) => Math.max(0, ...S.users.filter(isAdminU).map(a => +(a[b.f]?.[uid]) || 0));
+const bOf = id => BADGES.find(b => b.id === id);
 const verIcon = (c, k = "#fff") => { let d = ""; for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2, r = 10 + 1.4 * Math.cos(8 * t); d += (i ? "L" : "M") + (12 + r * Math.cos(t)).toFixed(2) + " " + (12 + r * Math.sin(t)).toFixed(2); }
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}Z" fill="${c}"/><path d="M7.4 12.4l3.1 3.1 6.1-6.6" fill="none" stroke="${k}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
-const VER = verIcon("#c9ced6", "#26262b"), VERC = verIcon("#f43f5e");
-const badges = u => !u ? "" : `${isAdminU(u) ? `<span class="vb" data-bdg="admin" data-buid="${esc(u.uid)}" title="Admin">${VER}</span>` : ""}${u.uid && chadTs(u.uid) ? `<span class="vb" data-bdg="chad" data-buid="${esc(u.uid)}" title="CHAD">${VERC}</span>` : ""}`;
+const VER = verIcon("#c9ced6", "#26262b");
+BADGES.forEach(b => b.icon = verIcon(b.color));
+const badgeSpan = (b, uid) => `<span class="vb" data-bdg="${b.id}" data-buid="${esc(uid)}" title="${b.name}">${b.icon}</span>`;
+const badges = u => !u ? "" : `${isAdminU(u) ? `<span class="vb" data-bdg="admin" data-buid="${esc(u.uid)}" title="Admin">${VER}</span>` : ""}${u.uid ? BADGES.filter(b => bTs(b, u.uid)).map(b => badgeSpan(b, u.uid)).join("") : ""}`;
+function openBadges(uid) {
+  const u = user(uid);
+  openSheet(`<div class="row" style="gap:10px;flex-wrap:nowrap"><img class="av" src="${esc(u.photo || "")}" alt="" style="width:40px;height:40px;flex:none"><b style="font-size:1.1em;flex:1;min-width:0">Insignias de ${esc(u.name || "esta persona")}</b></div>
+    <p class="mut" style="font-size:.85em;margin:8px 0 0">Al dar una, a la persona le llega una notificación.</p>
+    <div style="margin:14px 0;display:grid;gap:8px">${BADGES.map(b => { const has = bTs(b, uid);
+      return `<div class="pr row" style="margin:0;flex-wrap:nowrap;gap:12px"><span style="display:inline-flex;width:30px;height:30px;flex:none">${b.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
+        <span style="min-width:0;flex:1"><b>${b.name}</b><div class="mut" style="font-size:.8em">${b.short}</div></span>
+        <button class="${has ? "g" : ""}" data-bg="${b.id}" style="flex:none;padding:7px 14px">${has ? "Quitar" : "Dar"}</button></div>`; }).join("")}</div>
+    <div class="row"><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  $("cx").onclick = closeSheet;
+  $("sheet").querySelectorAll("[data-bg]").forEach(btn => btn.onclick = async () => { const b = bOf(btn.dataset.bg), has = bTs(b, uid);
+    if (has && !confirm(`¿Quitarle la insignia ${b.name} a esta persona?`)) return; btn.disabled = true;
+    const ok = await saveMe({ [b.f]: { [uid]: has ? deleteField() : Date.now() } }, true);
+    if (ok) { openBadges(uid); render(); } else btn.disabled = false; });
+}
 // al tocar una insignia se explica qué significa
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-bdg]"); if (!b) return; e.preventDefault(); e.stopPropagation();
-  const chad = b.dataset.bdg === "chad", nm = user(b.dataset.buid).name, who = nm ? `<b>${esc(nm)}</b>` : "Esta persona";
+  const bd = bOf(b.dataset.bdg), nm = user(b.dataset.buid).name, who = nm ? `<b>${esc(nm)}</b>` : "Esta persona";
   closeNMenu();
-  openSheet(`<div class="row" style="gap:12px;flex-wrap:nowrap"><span style="display:inline-flex;width:44px;height:44px;flex:none">${(chad ? VERC : VER).replace("<svg ", `<svg style="width:100%;height:100%" `)}</span><b style="font-size:1.15em">${chad ? "CHAD" : "Admin verificado"}</b></div>
-    <p style="margin:14px 0 0;line-height:1.5">${chad ? `${who} tiene el CHAD. Es una insignia que entrega el admin a los usuarios que se la merecen por ser buenos usuarios de la comunidad: aportan, puntúan con onda y hacen que la página sea mejor para todos.` : `${who} es el admin de la página. El tilde gris indica que la cuenta es la oficial.`}</p>
+  openSheet(`<div class="row" style="gap:12px;flex-wrap:nowrap"><span style="display:inline-flex;width:44px;height:44px;flex:none">${(bd ? bd.icon : VER).replace("<svg ", `<svg style="width:100%;height:100%" `)}</span><b style="font-size:1.15em">${bd ? bd.name : "Admin verificado"}</b></div>
+    <p style="margin:14px 0 0;line-height:1.5">${bd ? bd.desc(who) : `${who} es el admin de la página. El tilde gris indica que la cuenta es la oficial.`}</p>
     <div class="row" style="margin-top:18px"><button id="cx">Entendido</button></div>`);
   $("cx").onclick = closeSheet; }, true);
 const allUids = () => S.ratings.map(r => r.uid).filter(id => !mine("blocked").includes(id));
@@ -569,7 +593,7 @@ function menuHTML() {
   const grid = (l, empty) => `<div class="grid">${l.map(i => posterCard(i, itemAvg(i, [me.uid]))).join("") || `<p class="mut">${empty}</p>`}</div>`;
   if (v === "watch") return head("Mi lista para ver") + grid(S.items.filter(i => mine("watch").includes(i.id)), "Sumá algo desde su página con “Agregar a mi lista”.");
   if (v === "charts") return head("Mis gráficos") + grid(S.items.filter(i => itemAvg(i, [me.uid]) != null), "Puntuá algo para ver tu gráfico.");
-  if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "chad" ? `te dio un <b style="color:#f43f5e">CHAD</b><span class="vb" data-bdg="chad" data-buid="${me.uid}" title="CHAD">${VERC}</span>` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
+  if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "badge" ? `te dio la insignia <b style="color:${n.b.color}">${n.b.name}</b>${badgeSpan(n.b, me.uid)}` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
   if (v === "blocked") return head("Usuarios bloqueados") + `<p class="mut">Sus notas no cuentan en tus promedios.</p>` + S.users.filter(u => u.uid !== me.uid).map(u => person(u, `<button class="g" data-block="${u.uid}">${mine("blocked").includes(u.uid) ? "Desbloquear" : "Bloquear"}</button>`)).join("");
   const u = user(me.uid);
   return head("Editar perfil") + `<div style="display:grid;gap:12px;max-width:420px">
@@ -634,7 +658,7 @@ function profileHTML() {
         <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
-      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}${isAdmin() && !own ? `<button class="g" data-chad="${id}">${chadTs(id) ? "Quitar CHAD" : "Dar CHAD"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
+      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}${isAdmin() && !own ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1>${esc(u.name)}${badges(u)}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}<p>${esc(u.bio)}</p>
       <p><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span> &nbsp; <b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></p>
       <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Para ver"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
@@ -1255,9 +1279,7 @@ function bind(el) {
   on("#bStars", "onclick", () => { S.stars = !S.stars; render(); });
   on("#bEdit", "onclick", () => me ? go("rate", { sel: S.sel }) : login());
   el.querySelectorAll("[data-rback]").forEach(a => a.onclick = e => { e.preventDefault(); go("item", { sel: S.sel }); });
-  el.querySelectorAll("[data-chad]").forEach(b => b.onclick = async () => { if (!isAdmin()) return; const id = b.dataset.chad, has = chadTs(id);
-    if (has && !confirm("¿Quitarle el CHAD a esta persona?")) return; b.disabled = true;
-    const ok = await saveMe({ chads: { [id]: has ? deleteField() : Date.now() } }); if (!ok) b.disabled = false; });
+  el.querySelectorAll("[data-bdgs]").forEach(b => b.onclick = () => { if (isAdmin()) openBadges(b.dataset.bdgs); });
   el.querySelectorAll("[data-heart]").forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.heart; b.disabled = true;
     saveMe({ hearts: mine("hearts").includes(k) ? arrayRemove(k) : arrayUnion(k) }).then(ok => { if (!ok) b.disabled = false; }); });
   el.querySelectorAll("[data-rpv]").forEach(b => b.onclick = () => { S.viewUid = b.dataset.rpv; S.mode = "user"; S.anim = true; render(); scrollTo({ top: 0, behavior: "smooth" }); });
