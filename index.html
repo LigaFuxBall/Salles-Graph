@@ -164,6 +164,10 @@ select option{background:var(--card);color:var(--txt)}
 #bootHint.show{opacity:1}
 @keyframes bspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#boot .bs{animation-duration:2.2s}}
+#busy{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:.85em;font-weight:600;box-shadow:0 8px 24px #0005;opacity:0;transform:translateY(8px);visibility:hidden;pointer-events:none;transition:opacity .25s,transform .25s,visibility .25s}
+#busy.on{opacity:1;transform:none;visibility:visible}
+#busy i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--acc);animation:bspin .8s linear infinite}
+@media(prefers-reduced-motion:reduce){#busy i{animation-duration:2.2s}}
 </style>
 </head>
 <body>
@@ -173,6 +177,7 @@ select option{background:var(--card);color:var(--txt)}
   <div class="bm" id="bootMsg">Cargando…</div>
   <div id="bootHint">Está tardando más de lo normal. Revisá tu conexión, ya casi.</div>
 </div>
+<div id="busy" role="status" aria-live="polite"><i></i><span>Procesando…</span></div>
 <script>window.__bootT=setTimeout(function(){var e=document.getElementById("bootHint");if(e)e.classList.add("show")},12000)</script>
 <nav><div class="ni">
   <span class="logo" data-v="home">SALLES GRAPH</span>
@@ -190,7 +195,7 @@ select option{background:var(--card);color:var(--txt)}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove }
+import { getFirestore, collection, getDocs as _getDocs, addDoc as _addDoc, deleteDoc as _deleteDoc, doc, setDoc as _setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
@@ -204,6 +209,11 @@ const app = initializeApp({
 });
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
+// indicador "procesando" abajo a la derecha: se prende mientras haya operaciones con Firebase en curso
+let busyN = 0, busyT = 0;
+const track = p => { busyN++; if (busyN === 1) busyT = setTimeout(() => $("busy")?.classList.add("on"), 200);
+  return p.finally(() => { if (--busyN <= 0) { busyN = 0; clearTimeout(busyT); $("busy")?.classList.remove("on"); } }); };
+const getDocs = (...a) => track(_getDocs(...a)), addDoc = (...a) => track(_addDoc(...a)), deleteDoc = (...a) => track(_deleteDoc(...a)), setDoc = (...a) => track(_setDoc(...a));
 const bootMsg = t => { const e = $("bootMsg"); if (e) e.textContent = t; };
 async function hideBoot() {
   const b = $("boot"); if (!b || b.dataset.done) return; b.dataset.done = "1"; clearTimeout(window.__bootT);
