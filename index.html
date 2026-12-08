@@ -5,35 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Salles Graph</title>
 <style>
-:root{--bg:#09090b;--card:#141418;--line:#23232b;--txt:#f4f4f6;--mut:#8a8a96;--acc:#6366f1}
+:root{--bg:#0a0a0a;--card:#161616;--line:#242424;--txt:#f5f5f5;--mut:#8c8c8c;--acc:#6d5efc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
 button,input,select{font:inherit;color:var(--txt)}
 button{cursor:pointer;border:0;border-radius:999px;padding:9px 16px;background:var(--acc);transition:transform .15s,opacity .15s,background .2s}
 button:hover{opacity:.9}button:active{transform:scale(.96)}
 button.g{background:transparent;border:1px solid var(--line);color:var(--mut)}
-button.g:hover,button.on{color:var(--txt);border-color:#44444f;background:#1b1b22}
-input,select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:0;transition:border .2s}
+button.g:hover,button.on{color:var(--txt);border-color:#444;background:#1c1c1c}
+button.n{border:0;color:#cfcfcf;padding:8px 10px}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:0}
 input:focus{border-color:var(--acc)}
-.mut{color:var(--mut)}
-.hide{display:none!important}
-nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:12px 18px;background:rgba(9,9,11,.8);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav b{font-size:1.1em;margin-right:12px;letter-spacing:-.02em}
-nav .sp{flex:1}
-nav button.g{border:0}
-main{max-width:1040px;margin:auto;padding:22px 18px 80px}
-#view.fade{animation:fade .4s ease both}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.mut{color:var(--mut)}.hide{display:none!important}
+nav{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.ni{max-width:1140px;margin:auto;display:flex;align-items:center;gap:6px;padding:10px 20px;height:54px}
+.logo{font-weight:800;letter-spacing:.14em;font-size:1.05em;margin-right:18px;cursor:pointer}
+.sp{flex:1}
+.nav-av{width:32px;height:32px;border-radius:50%;object-fit:cover;cursor:pointer;background:var(--card)}
+main{max-width:1140px;margin:auto;padding:0 20px 80px}
+#view.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
 @keyframes pop{from{opacity:0;transform:scale(.55)}}
 h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:18px}
-.it{position:relative;cursor:pointer;transition:transform .25s}
+.hero{text-align:center;padding:90px 0 60px}
+.hero h1{font-size:2.5em;letter-spacing:-.035em}
+.hero p{max-width:640px;margin:16px auto 28px;font-size:1.1em;line-height:1.45;font-weight:500}
+.sb{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:0 20px;max-width:400px;margin:auto}
+.sb input{border:0;background:transparent;flex:1;padding:14px 0;font-size:1em}
+.try{font-size:.8em;margin-top:10px}.try a{color:#9d8cff;margin:0 3px;cursor:pointer}
+.sec{margin:34px 0}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.sh h2{margin:0;font-size:1.3em;letter-spacing:-.02em}
+.ar{display:flex;gap:6px}.ar button{width:30px;height:30px;padding:0;border-radius:50%}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:6px}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{scroll-snap-align:start;flex:none}
+.cc{width:244px;cursor:pointer;transition:transform .25s}
+.cc:hover{transform:translateY(-4px)}
+.cc .in{display:flex;background:var(--card);border-radius:10px;overflow:hidden;height:86px;position:relative}
+.cc .in img,.cc .in .po{width:60px;height:86px;object-fit:cover;flex:none;background:#222}
+.mini{padding:5px;display:flex;flex-direction:column;gap:2px;overflow:hidden;flex:1}
+.mr{display:flex;flex-wrap:wrap;gap:2px}
+.mr i{width:9px;height:9px;border-radius:2px;display:block}
+.pb{position:absolute;left:0;bottom:0;height:3px;background:#e5e5e5}
+.cc .m{display:flex;justify-content:space-between;margin-top:8px;font-weight:600;font-size:.9em}
+.cc .m span{color:var(--mut);font-weight:400;font-size:.9em}
+.cc .nx{color:var(--mut);font-size:.8em;margin-top:2px}
+.it{position:relative;cursor:pointer;transition:transform .25s;width:150px}
 .it:hover{transform:translateY(-6px)}
-.it .po{aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.it .po{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .it img{width:100%;height:100%;object-fit:cover;display:block}
-.it .t{margin:8px 2px 0;font-weight:600;font-size:.95em;line-height:1.2}
-.badge{position:absolute;top:8px;right:8px;min-width:38px;text-align:center;padding:4px 8px;border-radius:9px;font-weight:700;font-size:.85em;box-shadow:0 2px 8px #0008}
-.top{display:flex;gap:28px;flex-wrap:wrap}
+.it .t{margin:8px 2px 0;font-weight:600;font-size:.9em;line-height:1.2}
+.badge{position:absolute;top:8px;right:8px;min-width:36px;text-align:center;padding:3px 8px;border-radius:8px;font-weight:700;font-size:.82em;box-shadow:0 2px 8px #0009}
+.grid{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px}
+.top{display:flex;gap:28px;flex-wrap:wrap;padding-top:20px}
 .side{width:210px;flex:none}
 .side img,.side .po{width:100%;border-radius:16px;aspect-ratio:2/3;object-fit:cover;background:var(--card);display:block}
 .big{display:inline-block;margin:12px 0 4px;font-size:2.4em;font-weight:800;padding:2px 16px;border-radius:14px}
@@ -46,7 +71,7 @@ h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
 .c.noanim{animation:none}
 .h{width:42px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.75em;color:var(--mut)}
 .h.l{justify-content:flex-end;padding-right:6px;width:36px}
-.avg{border:2px solid #0000;opacity:.95}
+.avg{cursor:default}.avg:hover{transform:none;filter:none}
 .wr{margin:10px 0}.wr .c{display:inline-flex;margin:2px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75em;color:var(--mut);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
@@ -60,27 +85,18 @@ h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
 .chips .c{width:44px;height:44px;font-size:1em;animation:none}
 @media(min-width:600px){#ov{align-items:center}#sheet{border-radius:22px}}
+@media(max-width:600px){.hero{padding:50px 0 30px}.hero h1{font-size:1.8em}}
 </style>
 </head>
 <body>
-<div id="login" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
-  <h1 style="font-size:2.6em">Salles Graph</h1>
-  <p class="mut" style="margin:0">Puntuá series y pelis con tus amigos</p>
-  <button id="btnLogin" style="padding:12px 26px">Entrar con Google</button>
-</div>
-
-<div id="app" class="hide">
-  <nav>
-    <b>Salles Graph</b>
-    <button class="g" data-v="home">Explorar</button>
-    <button class="g" data-v="people">Amigos</button>
-    <button class="g" data-v="me">Mi perfil</button>
-    <span class="sp"></span>
-    <button id="btnNew" class="g">+ Crear</button>
-    <button id="btnLogout" class="g">Salir</button>
-  </nav>
-  <main><div id="view"></div></main>
-</div>
+<nav><div class="ni">
+  <span class="logo" data-v="home">SALLES GRAPH</span>
+  <button class="n" data-v="home">Explorar</button>
+  <button class="n" data-v="people">Amigos</button>
+  <span class="sp"></span>
+  <span id="navR"></span>
+</div></nav>
+<main><div id="view"></div></main>
 <div id="ov"><div id="sheet"></div></div>
 
 <script type="module">
@@ -103,55 +119,52 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let me = null;
-const S = { items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", invert: false, q: "", anim: true };
+const S = { items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "group", layout: "grid", invert: false, q: "", anim: true };
 
-$("btnLogin").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
-$("btnLogout").onclick = () => signOut(auth);
-$("btnNew").onclick = openCreate;
+const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 $("ov").onclick = e => { if (e.target.id === "ov") closeSheet(); };
-document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
+document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { S.q = ""; go(b.dataset.v); });
+
+function navRight() {
+  $("navR").innerHTML = me
+    ? `<span class="row" style="gap:8px"><button class="g" id="bNew">+ Crear</button><button class="g" id="bOut">Salir</button>
+       <img class="nav-av" id="bMe" src="${esc(me.photoURL || "")}" title="Mi perfil"></span>`
+    : `<button id="bIn">Iniciar sesión</button>`;
+  if (me) { $("bNew").onclick = openCreate; $("bOut").onclick = () => signOut(auth); $("bMe").onclick = () => go("profile", { who: me.uid }); }
+  else $("bIn").onclick = login;
+}
 
 onAuthStateChanged(auth, async u => {
-  me = u;
-  $("login").classList.toggle("hide", !!u);
-  $("app").classList.toggle("hide", !u);
-  if (!u) return;
-  await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "" }, { merge: true });
-  await load(); go("home");
+  me = u; navRight();
+  if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "" }, { merge: true }).catch(() => {});
+  await load(); S.anim = true; render();
 });
 
 async function load() {
-  const [i, r, u] = await Promise.all(["items", "ratings", "users"].map(c => getDocs(collection(db, c))));
+  const [i, r, u] = await Promise.all(["items", "ratings", "users"].map(c => getDocs(collection(db, c)).catch(() => ({ docs: [] }))));
   S.items = i.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.title || "").localeCompare(b.title || ""));
   S.ratings = r.docs.map(d => ({ uid: d.id, ...d.data() }));
   S.users = u.docs.map(d => ({ uid: d.id, ...d.data() }));
 }
-function go(v, extra) {
-  S.view = v; S.anim = true;
-  if (v === "me") { S.view = "profile"; S.who = me.uid; }
-  if (extra) Object.assign(S, extra);
-  render(); scrollTo(0, 0);
-}
+function go(v, extra) { S.view = v; S.anim = true; if (extra) Object.assign(S, extra); render(); scrollTo(0, 0); }
 
 // ---------- datos ----------
 const user = uid => S.users.find(u => u.uid === uid) || {};
-const following = () => user(me.uid).following || [];
-const group = () => [me.uid, ...following()];
-const keys = it => it.type === "serie"
-  ? (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => `${it.id}_${s + 1}x${e + 1}`)) : [it.id];
+const following = () => me ? (user(me.uid).following || []) : [];
+const allUids = () => S.ratings.map(r => r.uid);
+const group = () => me ? [me.uid, ...following()] : allUids();
+const uidsFor = () => S.mode === "me" && me ? [me.uid] : S.mode === "all" ? allUids() : group();
 const ek = (it, s, e) => `${it.id}_${s + 1}x${e + 1}`;
+const keys = it => it.type === "serie" ? (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => ek(it, s, e))) : [it.id];
 const score = (uid, k) => S.ratings.find(r => r.uid === uid)?.scores?.[k];
 const avg = vals => { vals = vals.filter(v => v != null); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; };
 const cellAvg = (k, uids) => avg(uids.map(u => score(u, k)));
 const itemAvg = (it, uids) => avg(keys(it).flatMap(k => uids.map(u => score(u, k))));
 const fmt = v => v == null ? "-" : (Math.round(v * 10) / 10).toString();
-
-const SCALE = [
-  [9, "#4f8cff", "#fff", "Absolute Cinema"], [8, "#15803d", "#fff", "Awesome"], [7, "#4ade80", "#052e16", "Great"],
-  [6, "#facc15", "#422006", "Good"], [5, "#fb923c", "#431407", "Average"], [4, "#ef4444", "#fff", "Bad"], [0, "#a855f7", "#fff", "Garbage"]
-];
-const col = v => { if (v == null) return ["#1b1b22", "#555"]; const s = SCALE.find(x => v >= x[0]); return [s[1], s[2]]; };
-const cell = (v, extra = "", txt) => { const [b, f] = col(v); return `style="background:${b};color:${f}" ${extra}`; };
+const SCALE = [[9, "#4f8cff", "#fff", "Absolute Cinema"], [8, "#15803d", "#fff", "Awesome"], [7, "#4ade80", "#052e16", "Great"],
+  [6, "#facc15", "#422006", "Good"], [5, "#fb923c", "#431407", "Average"], [4, "#ef4444", "#fff", "Bad"], [0, "#a855f7", "#fff", "Garbage"]];
+const col = v => { if (v == null) return ["#262626", "#666"]; const s = SCALE.find(x => v >= x[0]); return [s[1], s[2]]; };
+const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 
 // ---------- vistas ----------
 function render() {
@@ -160,14 +173,42 @@ function render() {
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); S.anim = false;
 }
-const card = (it, v) => `<div class="it" data-item="${it.id}"><div class="po">${it.img ? `<img src="${it.img}">` : ""}</div>
-  ${v == null ? "" : `<div class="badge" ${cell(v)}>${fmt(v)}</div>`}<div class="t">${esc(it.title)}</div></div>`;
+const posterCard = (it, v) => `<div class="it" data-item="${it.id}"><div class="po">${it.img ? `<img src="${it.img}">` : ""}</div>
+  ${v == null ? "" : `<div class="badge" ${sty(v)}>${fmt(v)}</div>`}<div class="t">${esc(it.title)}</div></div>`;
+
+function mini(it, uids) {
+  if (it.type !== "serie") return `<div class="mini"><div class="mr"><i style="background:${col(cellAvg(it.id, uids))[0]};width:18px;height:18px"></i></div></div>`;
+  return `<div class="mini">${(it.seasons || []).map((n, s) => `<div class="mr">${Array.from({ length: n }, (_, e) =>
+    `<i style="background:${col(cellAvg(ek(it, s, e), uids))[0]}"></i>`).join("")}</div>`).join("")}</div>`;
+}
+function contCard(it) {
+  const ks = keys(it), done = ks.filter(k => score(me.uid, k) != null).length, next = ks.find(k => score(me.uid, k) == null);
+  const m = next && next.match(/_(\d+)x(\d+)$/);
+  return `<div class="cc" data-item="${it.id}"><div class="in">${it.img ? `<img src="${it.img}">` : `<div class="po"></div>`}${mini(it, [me.uid])}
+    <div class="pb" style="width:${done / ks.length * 100}%"></div></div>
+    <div class="m"><b>${esc(it.title)}</b><span>${done}/${ks.length}</span></div>
+    <div class="nx">Siguiente: ${m ? `T${m[1]} E${m[2]}` : "-"}</div></div>`;
+}
+const section = (t, sub, inner) => `<section class="sec"><div class="sh"><div><h2>${t} ›</h2><div class="mut" style="font-size:.85em">${sub}</div></div>
+  <div class="ar"><button class="g" data-sc="-1">‹</button><button class="g" data-sc="1">›</button></div></div><div class="rail">${inner}</div></section>`;
 
 function homeHTML() {
-  const q = S.q.toLowerCase(), list = S.items.filter(i => i.title.toLowerCase().includes(q));
-  return `<h1>Explorar</h1><p class="mut" style="margin:0 0 14px">Nota promedio de vos y la gente que seguís</p>
-    <input id="q" placeholder="Buscar..." value="${esc(S.q)}" style="width:100%;max-width:360px">
-    <div class="grid">${list.map(it => card(it, itemAvg(it, group()))).join("") || "<p class='mut'>No hay nada todavía. Tocá “+ Crear”.</p>"}</div>`;
+  const q = S.q.trim().toLowerCase(), g = group(), label = me ? "de vos y la gente que seguís" : "de todos";
+  const search = `<div class="sb"><span class="mut">⌕</span><input id="q" placeholder="Buscar..." value="${esc(S.q)}"></div>`;
+  if (q) return `<div class="hero" style="padding:40px 0 10px">${search}</div><div class="grid">${
+    S.items.filter(i => i.title.toLowerCase().includes(q)).map(i => posterCard(i, itemAvg(i, g))).join("") || "<p class='mut'>No encontré nada.</p>"}</div>`;
+  const series = S.items.filter(i => i.type === "serie"), otros = S.items.filter(i => i.type !== "serie");
+  const cont = me ? series.filter(it => { const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; }) : [];
+  const top = S.items.filter(i => itemAvg(i, g) != null).sort((a, b) => itemAvg(b, g) - itemAvg(a, g)).slice(0, 12);
+  const tryIt = S.items.slice(0, 3).map(i => `<a data-item="${i.id}">${esc(i.title)}</a>`).join(",");
+  return `<div class="hero"><h1>Explorá episodios con gráficos de notas</h1>
+    <p>Mirá los altos y bajos, descubrí joyitas ocultas y armá tus propios gráficos con tus amigos, todo de un vistazo.</p>
+    ${search}${tryIt ? `<div class="try">Probá con: ${tryIt}</div>` : ""}</div>
+    ${cont.length ? section("Continuar puntuando", "Tus series con episodios sin puntuar.", cont.map(contCard).join("")) : ""}
+    ${top.length ? section("Mejor puntuadas", `Promedio ${label}.`, top.map(i => posterCard(i, itemAvg(i, g))).join("")) : ""}
+    ${series.length ? section("Series", "Todas las series cargadas.", series.map(i => posterCard(i, itemAvg(i, g))).join("")) : ""}
+    ${otros.length ? section("Películas y otros", "Una sola nota por cada uno.", otros.map(i => posterCard(i, itemAvg(i, g))).join("")) : ""}
+    ${S.items.length ? "" : `<p class="mut" style="text-align:center">Todavía no hay nada cargado. Iniciá sesión con la cuenta admin y tocá “+ Crear”.</p>`}`;
 }
 
 function chartHTML(it, uids) {
@@ -176,16 +217,16 @@ function chartHTML(it, uids) {
   const sAvg = s => avg(Array.from({ length: se[s] }, (_, e) => v(s, e)));
   const mk = (s, e, i) => { const x = v(s, e); if (x === undefined) return `<div></div>`;
     return `<div class="c ${anim ? "" : "noanim"}" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" style="background:${col(x)[0]};color:${col(x)[1]};--d:${i * 14}ms">${x == null ? "" : fmt(x)}</div>`; };
-  const av = (x, i) => `<div class="c avg ${anim ? "" : "noanim"}" style="background:${col(x)[0]};color:${col(x)[1]};--d:${i * 14}ms;cursor:default">${fmt(x)}</div>`;
+  const av = (x, i) => `<div class="c avg ${anim ? "" : "noanim"}" style="background:${col(x)[0]};color:${col(x)[1]};--d:${i * 14}ms">${fmt(x)}</div>`;
   if (S.layout === "wrapped")
     return se.map((n, s) => `<div class="wr"><div class="mut" style="font-size:.8em;margin-bottom:4px">Temporada ${s + 1} · prom. ${fmt(sAvg(s))}</div>` +
       Array.from({ length: n }, (_, e) => mk(s, e, e)).join("") + `</div>`).join("");
-  let h = "";
-  if (!S.invert) { // temporadas en columnas, episodios en filas
+  let h;
+  if (!S.invert) {
     h = `<div class="cg" style="grid-template-columns:36px repeat(${se.length},42px)"><div></div>` + se.map((_, s) => `<div class="h">T${s + 1}</div>`).join("");
     for (let e = 0; e < maxE; e++) h += `<div class="h l">${e + 1}</div>` + se.map((_, s) => mk(s, e, s * 3 + e)).join("");
     h += `<div class="h l">AVG</div>` + se.map((_, s) => av(sAvg(s), s)).join("") + `</div>`;
-  } else { // temporadas en filas
+  } else {
     h = `<div class="cg" style="grid-template-columns:36px repeat(${maxE},42px) 42px"><div></div>` + Array.from({ length: maxE }, (_, e) => `<div class="h">${e + 1}</div>`).join("") + `<div class="h">AVG</div>`;
     se.forEach((_, s) => { h += `<div class="h l">T${s + 1}</div>` + Array.from({ length: maxE }, (_, e) => mk(s, e, s * 3 + e)).join("") + av(sAvg(s), s); });
     h += `</div>`;
@@ -195,53 +236,53 @@ function chartHTML(it, uids) {
 
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
-  const uids = S.mode === "me" ? [me.uid] : group(), a = itemAvg(it, uids);
+  const uids = uidsFor(), a = itemAvg(it, uids);
+  const raters = S.ratings.filter(r => uids.includes(r.uid) && r.scores?.[it.id] != null);
   const body = it.type === "serie" ? chartHTML(it, uids) :
-    `<div class="c ${S.anim ? "" : "noanim"}" data-rate="${it.id}" data-lab="${esc(it.title)}" style="width:80px;height:80px;font-size:1.6em;background:${col(cellAvg(it.id, uids))[0]};color:${col(cellAvg(it.id, uids))[1]}">${fmt(cellAvg(it.id, uids))}</div>
-     <div style="margin-top:14px">${group().map(u => `<div class="pr row"><img class="av" src="${esc(user(u).photo)}"><b>${esc(user(u).name)}</b><span class="mut" style="margin-left:auto">${score(u, it.id) ?? "-"}</span></div>`).join("")}</div>`;
-  return `<button class="g" data-v="home">← Volver</button>
-  <div class="top" style="margin-top:16px">
+    `<div class="c ${S.anim ? "" : "noanim"}" data-rate="${it.id}" data-lab="${esc(it.title)}" style="width:80px;height:80px;font-size:1.6em;background:${col(a)[0]};color:${col(a)[1]}">${fmt(a)}</div>
+     <div style="margin-top:14px">${raters.map(r => `<div class="pr row"><img class="av" src="${esc(user(r.uid).photo)}"><b>${esc(r.name)}</b><span class="mut" style="margin-left:auto">${r.scores[it.id]}</span></div>`).join("")}</div>`;
+  const mb = (m, t) => `<button class="${S.mode === m ? "on" : "g"}" data-mode="${m}">${t}</button>`;
+  return `<div style="padding-top:20px"><button class="g" data-v="home">← Volver</button></div>
+  <div class="top">
     <div class="side">${it.img ? `<img src="${it.img}">` : `<div class="po"></div>`}</div>
     <div class="main">
       <h1>${esc(it.title)}</h1>
       <div class="mut">${it.type === "serie" ? `${(it.seasons || []).length} temporadas · ${keys(it).length} episodios` : "Peli / otro"}</div>
-      <div class="big" ${cell(a)}>${fmt(a)}</div>
-      <div class="bar">
-        <button class="${S.mode === "me" ? "on" : "g"}" data-mode="me">Mis notas</button>
-        <button class="${S.mode === "group" ? "on" : "g"}" data-mode="group">Grupo</button>
+      <div class="big" ${sty(a)}>${fmt(a)}</div>
+      <div class="bar">${me ? mb("me", "Mis notas") : ""}${mb("group", me ? "Mi grupo" : "Todos")}${me ? mb("all", "Todos") : ""}
         ${it.type === "serie" ? `<span style="width:10px"></span>
         <button class="${S.layout === "grid" ? "on" : "g"}" data-layout="grid">Grid</button>
         <button class="${S.layout === "wrapped" ? "on" : "g"}" data-layout="wrapped">Wrapped</button>
-        ${S.layout === "grid" ? `<button class="${S.invert ? "on" : "g"}" data-invert="1">Invertir</button>` : ""}` : ""}
-      </div>
+        ${S.layout === "grid" ? `<button class="${S.invert ? "on" : "g"}" data-invert="1">Invertir</button>` : ""}` : ""}</div>
       <div class="chart">${body}</div>
       <div class="legend">${SCALE.map(s => `<span><i style="background:${s[1]}"></i>${s[3]}</span>`).join("")}</div>
-      <p class="mut" style="font-size:.85em">Tocá un casillero para poner tu nota.</p>
-      <button class="g" data-del="${it.id}" style="margin-top:8px">Borrar (admin)</button>
+      <p class="mut" style="font-size:.85em">${me ? "Tocá un casillero para poner tu nota." : "Iniciá sesión (arriba) para poner tus notas."}</p>
+      ${me ? `<button class="g" data-del="${it.id}">Borrar (admin)</button>` : ""}
     </div>
   </div>`;
 }
 
 function peopleHTML() {
-  return `<h1>Amigos</h1>` + (S.users.filter(u => u.uid !== me.uid).map(u => `
+  return `<div style="padding-top:30px"><h1>Amigos</h1></div>` + (S.users.filter(u => !me || u.uid !== me.uid).map(u => `
     <div class="pr row"><img class="av" src="${esc(u.photo)}"><a href="#" data-prof="${u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(u.name)}</a>
     <button class="${following().includes(u.uid) ? "g" : ""}" data-follow="${u.uid}" style="margin-left:auto">${following().includes(u.uid) ? "Siguiendo" : "Seguir"}</button></div>`).join("")
     || "<p class='mut'>Todavía no entró nadie más.</p>");
 }
 
 function profileHTML() {
-  const u = user(S.who), mine = S.who === me.uid, rated = S.items.filter(it => itemAvg(it, [S.who]) != null);
-  return `<div class="row"><img class="av" style="width:72px;height:72px" src="${esc(u.photo)}">
+  const u = user(S.who), mine = me && S.who === me.uid, rated = S.items.filter(it => itemAvg(it, [S.who]) != null);
+  return `<div class="row" style="padding-top:30px"><img class="av" style="width:72px;height:72px" src="${esc(u.photo)}">
     <div><h1 style="margin:0">${esc(u.name)}</h1><div class="mut">Sigue a ${(u.following || []).length} · ${S.users.filter(x => (x.following || []).includes(S.who)).length} seguidores · ${rated.length} puntuadas</div></div>
     ${mine ? "" : `<button data-follow="${S.who}" style="margin-left:auto">${following().includes(S.who) ? "Siguiendo" : "Seguir"}</button>`}</div>
-    <div class="grid">${rated.map(it => card(it, itemAvg(it, [S.who]))).join("") || "<p class='mut'>Todavía no puntuó nada.</p>"}</div>`;
+    <div class="grid">${rated.map(it => posterCard(it, itemAvg(it, [S.who]))).join("") || "<p class='mut'>Todavía no puntuó nada.</p>"}</div>`;
 }
 
-// ---------- hoja (popup) ----------
+// ---------- popups ----------
 function openSheet(html) { $("sheet").innerHTML = html; $("ov").classList.add("open"); }
 function closeSheet() { $("ov").classList.remove("open"); }
 
 function openRate(k, lab) {
+  if (!me) return login();
   const cur = score(me.uid, k);
   openSheet(`<b style="font-size:1.1em">${esc(lab)}</b><div class="mut">Tu nota</div>
     <div class="chips">${[1,2,3,4,5,6,7,8,9,10].map(n => `<div class="c" data-n="${n}" style="background:${col(n)[0]};color:${col(n)[1]};${cur === n ? "outline:3px solid #fff" : ""}">${n}</div>`).join("")}</div>
@@ -285,7 +326,10 @@ function bind(el) {
   el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => { S.invert = !S.invert; S.anim = true; render(); });
   el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
   el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => openRate(c.dataset.rate, c.dataset.lab));
+  el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
+    const r = b.closest("section").querySelector(".rail"); r.scrollBy({ left: Number(b.dataset.sc) * r.clientWidth * .8, behavior: "smooth" }); });
   el.querySelectorAll("[data-follow]").forEach(b => b.onclick = async () => {
+    if (!me) return login();
     const id = b.dataset.follow, on = following().includes(id);
     await setDoc(doc(db, "users", me.uid), { following: on ? arrayRemove(id) : arrayUnion(id) }, { merge: true });
     await load(); render();
@@ -298,7 +342,6 @@ function bind(el) {
   if (q) q.oninput = () => { S.q = q.value; const p = q.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(p, p); };
 }
 
-// achica la imagen a ~320px y la guarda como texto en Firestore (sin Storage)
 function resize(file) {
   return new Promise(res => {
     const im = new Image();
