@@ -590,6 +590,7 @@ function profileHTML() {
     : S.tab === "lists" ? listsTab(id, own)
     : S.tab === "reviews" ? ratedRows(id) || `<p class="mut">Todavía no hay notas.</p>`
     : `<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po"${sqs(i)}>${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
+      ${favSecsHTML(id, own)}
       <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
         <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
@@ -832,6 +833,115 @@ function openPickList(itemId) {
   draw();
 }
 
+// ---------- favoritos por categoría (canciones, álbumes, personajes...) ----------
+const favSecs = uid => user(uid).favSecs || [];
+const nzs = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+const FS_SHAPES = [["", "Rectángulo (vertical)"], ["square", "Cuadrado (canciones, álbumes)"], ["round", "Redondo (personajes, artistas)"]];
+const fsGuess = n => { n = nzs(n); return /cancion|album|disco|single|playlist|musica/.test(n) ? "square" : /personaje|artista|cantante|banda|actor|actriz|villano|heroe|waifu|husbando/.test(n) ? "round" : null; };
+const favEnt = e => { if (e.ref) { const it = S.items.find(i => i.id === e.ref); return it ? { title: it.title, sub: it.cat || "", img: it.img || "", ref: it.id } : null; }
+  return { title: e.title || "", sub: e.sub || "", img: e.img || "", ref: null }; };
+async function saveFavSecs(fn, quiet) {
+  if (!me) { login(); return false; }
+  const arr = JSON.parse(JSON.stringify(favSecs(me.uid))); fn(arr);
+  if (JSON.stringify({ ...user(me.uid), favSecs: arr }).length > 900000) { alert("Tu perfil ya casi llena el espacio disponible. Sacá alguna imagen, la foto o el banner para seguir."); return false; }
+  return saveMe({ favSecs: arr }, quiet);
+}
+const fsCard = (e, sc, n) => { const v = favEnt(e); if (!v) return "";
+  const st = sc.shape === "square" ? "aspect-ratio:1/1" : sc.shape === "round" ? "aspect-ratio:1/1;border-radius:50%" : "";
+  return `<div class="it" ${v.ref ? `data-item="${esc(v.ref)}"` : `style="cursor:default"`}><div class="po" style="${st}">${v.img ? `<img src="${esc(v.img)}" alt="">` : `<div style="display:grid;place-items:center;height:100%;font-size:2em;font-weight:800;color:var(--mut)">${esc((v.title || "?").charAt(0).toUpperCase())}</div>`}</div>
+    <div class="t">${n + 1}. ${esc(v.title)}</div>${v.sub ? `<div class="mut" style="font-size:.78em;margin:2px 2px 0">${esc(v.sub)}</div>` : ""}</div>`; };
+function favSecsHTML(uid, own) {
+  const secs = favSecs(uid).filter(sc => own || (sc.items || []).some(favEnt));
+  if (!own && !secs.length) return "";
+  return `<div class="sh" style="margin-top:34px"><h2>Favoritos por categoría</h2>${own ? `<button id="bFsNew">+ Nueva categoría</button>` : ""}</div>` +
+    (secs.map(sc => { const ents = (sc.items || []).filter(favEnt);
+      return `<section class="sec" style="margin:18px 0"><div class="sh"><div><b style="font-size:1.05em">${esc(sc.name)}</b> <span class="mut" style="font-size:.85em">${ents.length}</span></div>${own ? `<div class="row" style="gap:6px"><button class="g" data-fsadd="${esc(sc.id)}">+ Agregar</button><button class="g" data-fsedit="${esc(sc.id)}">Editar</button></div>` : ""}</div>
+        ${ents.length ? `<div class="rail">${ents.map((e, n) => fsCard(e, sc, n)).join("")}</div>` : `<p class="mut">Todavía no agregaste nada.</p>`}</section>`; }).join("") ||
+    `<p class="mut">Armá categorías como Canciones, Álbumes o Personajes y sumá tus favoritos.</p>`);
+}
+function openFavSec(id) {
+  if (!me) return login();
+  const cur = id ? favSecs(me.uid).find(x => x.id === id) : null;
+  if (id && !cur) return;
+  let touched = !!cur;
+  openSheet(`<b style="font-size:1.1em">${cur ? "Editar categoría" : "Nueva categoría de favoritos"}</b>
+    <div style="display:grid;gap:12px;margin:14px 0;max-height:60vh;overflow:auto">
+      <label style="display:grid;gap:5px;font-size:.85em">Nombre<input id="fsN" list="fsList" maxlength="40" placeholder="Canciones, Álbumes, Personajes..." value="${esc(cur?.name || "")}"></label><datalist id="fsList">${["Canciones", "Álbumes", "Personajes", "Artistas", "Series", "Películas", "Videojuegos", "Libros"].map(x => `<option>${x}</option>`).join("")}</datalist>
+      <label style="display:grid;gap:5px;font-size:.85em">Forma de las imágenes<select id="fsS">${FS_SHAPES.map(([v, t]) => `<option value="${v}" ${(cur?.shape || "") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      ${cur ? `<div><div style="font-size:.85em;margin-bottom:4px">Orden y contenido</div><div id="fsEnt"></div></div>` : ""}</div>
+    <div class="row"><button id="ok">${cur ? "Guardar" : "Crear y agregar"}</button><button class="g" id="cx">Cerrar</button>${cur ? `<button class="g" id="fsDel" style="margin-left:auto;color:#f87171;border-color:#f87171">Borrar categoría</button>` : ""}</div>`);
+  $("cx").onclick = closeSheet;
+  $("fsS").onchange = () => { touched = true; };
+  $("fsN").oninput = () => { if (touched) return; const g = fsGuess($("fsN").value); if (g) $("fsS").value = g; };
+  const drawEnts = () => { const box = $("fsEnt"); if (!box) return; const l = favSecs(me.uid).find(x => x.id === id)?.items || [];
+    box.innerHTML = l.map((e, n) => { const v = favEnt(e);
+      return `<div class="lr" style="padding:6px 0"><span class="n" style="width:26px">${n + 1}</span><span class="t">${v ? esc(v.title) : `<i class="mut">(obra borrada)</i>`}<small>${v ? esc(v.sub) : ""}</small></span><span class="ct"><button class="g" data-em="${esc(e.id)}|-1" ${n === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button class="g" data-em="${esc(e.id)}|1" ${n === l.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button><button class="g" data-ex="${esc(e.id)}" aria-label="Quitar">✕</button></span></div>`; }).join("") || `<p class="mut">Todavía no agregaste nada.</p>`; };
+  drawEnts();
+  if (cur) {
+    $("fsEnt").onclick = async e => { const b = e.target.closest("button"); if (!b || b.disabled) return; b.disabled = true;
+      const [eid, d] = (b.dataset.em || b.dataset.ex).split("|");
+      await saveFavSecs(arr => { const l = arr.find(x => x.id === id)?.items; if (!l) return; const i = l.findIndex(x => x.id === eid); if (i < 0) return;
+        if (b.dataset.ex != null) l.splice(i, 1); else { const j = i + +d; if (j >= 0 && j < l.length) [l[i], l[j]] = [l[j], l[i]]; } }, true);
+      drawEnts(); render(); };
+    $("fsDel").onclick = async () => { if (!confirm("¿Borrar esta categoría y todo lo que tiene?")) return; closeSheet();
+      await saveFavSecs(arr => { const i = arr.findIndex(x => x.id === id); if (i >= 0) arr.splice(i, 1); }); };
+  }
+  $("ok").onclick = async () => {
+    const name = $("fsN").value.trim(), shape = $("fsS").value;
+    if (!name) return alert("Poné un nombre para la categoría.");
+    if (!cur && favSecs(me.uid).length >= 20) return alert("Podés tener hasta 20 categorías.");
+    $("ok").disabled = true;
+    const nid = id || newId();
+    const ok = await saveFavSecs(arr => { const sc = arr.find(x => x.id === nid); if (sc) Object.assign(sc, { name, shape }); else arr.push({ id: nid, name, shape, items: [] }); }, true);
+    if (!ok) { $("ok").disabled = false; return; }
+    closeSheet(); render(); if (!cur) openFavAdd(nid);
+  };
+}
+function openFavAdd(secId, mode = "w") {
+  if (!me) return login();
+  const sec = () => favSecs(me.uid).find(x => x.id === secId); if (!sec()) return;
+  const sh = sec().shape || "";
+  const head = `<b style="font-size:1.1em">Agregar a ${esc(sec().name)}</b><div class="mut" style="font-size:.85em;margin-top:4px">Elegí algo que ya esté en la página, o escribí uno nuevo (un personaje, una canción...).</div>
+    <div class="row" style="gap:6px;margin:10px 0 4px"><button class="${mode === "w" ? "" : "g"}" data-fm="w">De las obras</button><button class="${mode === "o" ? "" : "g"}" data-fm="o">Escribir uno</button></div>`;
+  const tabsBind = () => $("sheet").querySelectorAll("[data-fm]").forEach(b => b.onclick = () => openFavAdd(secId, b.dataset.fm));
+  if (mode === "w") {
+    openSheet(`${head}<input id="fq" placeholder="Buscar..." style="width:100%;margin:12px 0"><div id="fres" style="max-height:45vh;overflow:auto"></div><div class="row" style="margin-top:12px"><button id="fok">Listo</button></div>`);
+    tabsBind();
+    const draw = () => { const s0 = sec(); if (!s0) return; const q = nzs($("fq").value), have = new Set(s0.items.map(e => e.ref).filter(Boolean));
+      $("fres").innerHTML = S.items.filter(i => !q || nzs(i.title).includes(q)).slice(0, 40).map(i => { const on = have.has(i.id);
+        return `<div class="lr" style="padding:8px 0"><span class="row" style="flex:1;gap:10px;flex-wrap:nowrap;min-width:0">${i.img ? `<img src="${i.img}" alt="" style="width:34px;height:${i.shape === "square" ? 34 : 51}px">` : ""}<span class="t">${esc(i.title)}<small>${esc(i.cat || "")}</small></span></span><button class="${on ? "g" : ""}" data-fp="${i.id}">${on ? "Quitar" : "Agregar"}</button></div>`; }).join("") || `<p class="mut">No encontré nada.</p>`; };
+    $("fq").oninput = draw; draw();
+    $("fres").onclick = async e => { const b = e.target.closest("[data-fp]"); if (!b) return; const iid = b.dataset.fp; b.disabled = true;
+      await saveFavSecs(arr => { const l = arr.find(x => x.id === secId)?.items; if (!l) return; const i = l.findIndex(x => x.ref === iid);
+        if (i >= 0) l.splice(i, 1); else if (l.length < 50) l.push({ id: newId(), ref: iid }); else alert("Una categoría puede tener hasta 50 cosas."); }, true);
+      draw(); render(); };
+    $("fok").onclick = closeSheet;
+    return;
+  }
+  const pv = sh === "round" ? "width:90px;aspect-ratio:1/1;border-radius:50%" : sh === "square" ? "width:90px;aspect-ratio:1/1;border-radius:8px" : "width:90px;aspect-ratio:2/3;border-radius:8px";
+  openSheet(`${head}<div style="display:grid;gap:12px;margin:12px 0;max-height:50vh;overflow:auto">
+      <label style="display:grid;gap:5px;font-size:.85em">Nombre<input id="fN" maxlength="60" placeholder="Ej: Zelda, Bohemian Rhapsody..."></label>
+      <label style="display:grid;gap:5px;font-size:.85em">Detalle (opcional)<input id="fD" maxlength="60" placeholder="Ej: de The Legend of Zelda, de Queen..."></label>
+      <label style="display:grid;gap:5px;font-size:.85em">Imagen (opcional, después la encuadrás)<input id="fI" type="file" accept="image/*"></label>
+      <div class="row"><img id="fP" class="hide" alt="Imagen" style="${pv};object-fit:cover;border:1px solid var(--line)"><button class="g hide" type="button" id="fRm">Quitar imagen</button></div></div>
+    <div class="row"><button id="fadd">Agregar</button><button class="g" id="fok">Listo</button></div>`);
+  tabsBind();
+  let img = "";
+  const prev = () => { if (img) $("fP").src = img; $("fP").classList.toggle("hide", !img); $("fRm").classList.toggle("hide", !img); };
+  $("fRm").onclick = () => { img = ""; prev(); };
+  $("fI").onchange = async () => { const x = $("fI"), f = x.files[0]; x.value = ""; if (!f) return;
+    const r = sh ? await cropKeep(f, 300, 300, sh === "round", 0.6, "Encuadrá la imagen") : await cropKeep(f, 300, 450, false, 0.6, "Encuadrá la imagen"); if (r) { img = r; prev(); } };
+  $("fok").onclick = closeSheet;
+  $("fadd").onclick = async () => {
+    const title = $("fN").value.trim(), sub = $("fD").value.trim();
+    if (!title) return alert("Poné un nombre.");
+    $("fadd").disabled = true;
+    const ok = await saveFavSecs(arr => { const l = arr.find(x => x.id === secId)?.items; if (!l) return; if (l.length >= 50) return alert("Una categoría puede tener hasta 50 cosas.");
+      l.push({ id: newId(), title, ...(sub ? { sub } : {}), ...(img ? { img } : {}) }); }, true);
+    if (!ok) { $("fadd").disabled = false; return; }
+    render(); openFavAdd(secId, "o");
+  };
+}
 async function saveDrafts(fn, quiet) {
   if (!me) { login(); return false; }
   const arr = JSON.parse(JSON.stringify(mine("drafts"))); fn(arr);
@@ -1040,6 +1150,9 @@ function bind(el) {
   el.querySelectorAll("[data-rp]").forEach(d => d.onclick = () => openPersonRatings(d.dataset.rp));
   el.querySelectorAll("[data-lback]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.lback, tab: "lists" }); });
   on("#bNewList", "onclick", () => openListForm());
+  on("#bFsNew", "onclick", () => openFavSec());
+  el.querySelectorAll("[data-fsadd]").forEach(b => b.onclick = () => openFavAdd(b.dataset.fsadd));
+  el.querySelectorAll("[data-fsedit]").forEach(b => b.onclick = () => openFavSec(b.dataset.fsedit));
   on("#bLAdd", "onclick", () => S.listUid === me?.uid && openAddToList(S.listId));
   on("#bLEdit", "onclick", () => S.listUid === me?.uid && openListForm(findList(S.listUid, S.listId)));
   on("#bLShare", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#l=${S.listUid}.${S.listId}`).then(() => b.textContent = "Link copiado", () => alert("No se pudo copiar el link.")));
