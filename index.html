@@ -338,6 +338,7 @@ function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
   if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
   const labels = modeLabels();
+  const vw = S.mode === "user" && !!S.viewUid;
   const serie = it.type === "serie", uids = uidsFor(), ks = keys(it), a = itemAvg(it, uids);
   const count = ks.filter(k => cellAvg(k, uids) != null).length, se = serie ? it.seasons || [] : [1];
   const tiles = se.map((n, s) => { const row = Array.from({ length: n }, (_, e) => ek(it, s, e));
@@ -345,19 +346,22 @@ function itemHTML() {
       const x = cellAvg(k, uids); return `<div class="c noanim" data-rate="${k}" data-s="${s}" ${sty(x)}><small>${esc(U(it)[0])}${e + 1}</small>${one(x)}</div>`; }).join("")}</div>`; }).join("");
   const s = Math.min(S.season, se.length - 1);
   const list = serie ? Array.from({ length: se[s] }, (_, e) => [ek(it, s, e), e + 1, `${U(it)} ${e + 1}`]) : [[it.id, 1, it.title]];
-  const rows = list.map(([k, n, t0]) => { const v = me ? score(me.uid, k) : null;
+  const rows = list.map(([k, n, t0]) => { const v = vw ? score(S.viewUid, k) : me ? score(me.uid, k) : null;
     const m = serie ? it.eps?.[`${s + 1}x${n}`] || {} : {}, t = m.name || t0, th = m.img || it.img;
-    const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
+    const ctl = vw ? `<span class="evn" style="background:${col(v)[0]};color:${col(v)[1]};min-width:46px;height:34px;font-size:1em">${v == null ? "–" : one(v)}</span>` : S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
-    const others = S.ratings.filter(r => r.reviews?.[k] && !mine("blocked").includes(r.uid)).map(r => `<div class="rv"><b data-prof="${r.uid}">${esc(user(r.uid).name || r.name)}</b>${r.scores?.[k] != null ? ` (${r.scores[k]}/10)` : ""}: ${esc(r.reviews[k])}</div>`).join("");
-    return `<div class="ep" data-epview="${s}x${n}"><span class="n">${n}</span>${th ? `<img src="${th}" alt="">` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span><button class="g" data-review="${k}">${me && review(me.uid, k) ? "Editar reseña" : "Reseña"}</button>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>${others}`; }).join("");
+    const others = S.ratings.filter(r => r.reviews?.[k] && !mine("blocked").includes(r.uid) && (!vw || r.uid === S.viewUid)).map(r => `<div class="rv"><b data-prof="${r.uid}">${esc(user(r.uid).name || r.name)}</b>${r.scores?.[k] != null ? ` (${r.scores[k]}/10)` : ""}: ${esc(r.reviews[k])}</div>`).join("");
+    return `<div class="ep" data-epview="${s}x${n}"><span class="n">${n}</span>${th ? `<img src="${th}" alt="">` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${vw ? "" : `<button class="g" data-review="${k}">${me && review(me.uid, k) ? "Editar reseña" : "Crear reseña"}</button>`}${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>${others}`; }).join("");
   const gk = `${it.id}_all`, gx = cellAvg(gk, uids), gv = me ? score(me.uid, gk) : null;
-  const ovOthers = S.ratings.filter(r => r.reviews?.[gk] && !mine("blocked").includes(r.uid)).map(r => `<div class="rv" style="margin-left:0"><b data-prof="${r.uid}">${esc(user(r.uid).name || r.name)}</b>${r.scores?.[gk] != null ? ` (${r.scores[gk]}/10)` : ""}: ${esc(r.reviews[gk])}</div>`).join("");
-  const ovBlock = !serie ? "" : `<div class="row" style="gap:10px;margin:2px 0 12px"><b>Nota general</b><span class="evn" style="background:${col(gx)[0]};color:${col(gx)[1]};min-width:40px;height:34px;font-size:1em">${gx == null ? "–" : one(gx)}</span>${me ? `<span class="mut">Tu nota</span><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"><button class="g" data-review="${gk}">${review(me.uid, gk) ? "Editar reseña" : "Reseña"}</button>` : ""}</div>${ovOthers}`;
+  const ovOthers = S.ratings.filter(r => r.reviews?.[gk] && !mine("blocked").includes(r.uid) && (!vw || r.uid === S.viewUid)).map(r => `<div class="rv" style="margin-left:0"><b data-prof="${r.uid}">${esc(user(r.uid).name || r.name)}</b>${r.scores?.[gk] != null ? ` (${r.scores[gk]}/10)` : ""}: ${esc(r.reviews[gk])}</div>`).join("");
+  const ovBlock = !serie ? "" : `<div class="row" style="gap:10px;margin:2px 0 12px"><b>Nota general</b><span class="evn" style="background:${col(gx)[0]};color:${col(gx)[1]};min-width:40px;height:34px;font-size:1em">${gx == null ? "–" : one(gx)}</span>${me && !vw ? `<span class="mut">Tu nota</span><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"><button class="g" data-review="${gk}">${review(me.uid, gk) ? "Editar reseña" : "Crear reseña"}</button>` : ""}</div>${ovOthers}`;
+  const raters = S.ratings.filter(r => r.uid !== me?.uid && !mine("blocked").includes(r.uid) && (ks.some(k => r.scores?.[k] != null) || (serie && r.scores?.[gk] != null)));
+  const ratersBlock = !raters.length ? "" : `<h2 style="margin-top:28px">Ratings de otras personas</h2>${raters.map(r => { const v = itemAvg(it, [r.uid]), nn = ks.filter(k => r.scores?.[k] != null).length;
+    return `<div class="pr row" data-rp="${r.uid}" style="cursor:pointer"><img class="av" src="${esc(user(r.uid).photo || "")}" alt=""><span><b>${esc(user(r.uid).name || r.name)}</b>${serie ? `<div class="mut" style="font-size:.8em">${nn}/${ks.length} puntuados${r.scores?.[gk] != null ? ` · general ${one(r.scores[gk])}` : ""}</div>` : ""}</span><span class="evn" style="margin-left:auto;background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:32px;font-size:.95em">${v == null ? "–" : one(v)}</span></div>`; }).join("")}`;
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
   return `${it.bg || it.img ? `<div class="back" style="background-image:url('${it.bg || it.img}')"></div>` : ""}
   <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt="">` : `<div class="po"></div>`}
-      <button id="bEdit">Editar notas</button>
+      ${vw ? "" : `<button id="bEdit">Editar notas</button>`}
       <button class="g" id="bFav">${mine("favs").includes(it.id) ? "Quitar de favoritos" : "Agregar a favoritos"}</button>
       <button class="g" id="bLists">Agregar a una lista</button>
       <button class="g" id="bWatch">${mine("watch").includes(it.id) ? "En tu lista" : "Agregar a mi lista"}</button></div>
@@ -370,7 +374,7 @@ function itemHTML() {
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : tiles}</div></div>
   <div id="list"><div class="tabs">${serie ? se.map((n, i) => `<button class="${i === s ? "on" : ""}" data-season="${i}">${gName(it, i) || esc(plural(U(it)))} ${Array.from({ length: n }, (_, e) => ek(it, i, e)).filter(k => me && score(me.uid, k) != null).length}/${n}</button>`).join("") : ""}</div>
-    <p style="text-align:right"><button class="g" id="bStars">${S.stars ? "Usar decimales" : "Usar estrellas"}</button></p>${rows}</div>
+    ${vw ? "" : `<p style="text-align:right"><button class="g" id="bStars">${S.stars ? "Usar decimales" : "Usar estrellas"}</button></p>`}${rows}</div>${ratersBlock}
   ${isAdmin() ? `<p><button class="g" data-edit="${it.id}">Editar graph (admin)</button> <button class="g" data-del="${it.id}">Borrar (admin)</button></p>` : ""}`;
 }
 
@@ -543,21 +547,22 @@ function epView() {
   const it = S.items.find(i => i.id === EV?.id); if (!it) return closeEpView();
   const { s, n } = EV, k = ek(it, s, n - 1), m = it.eps?.[`${s + 1}x${n}`] || {}, uids = uidsFor();
   const f = evFlat(it), i = f.findIndex(([a, b]) => a === s && b === n), def = `${U(it)} ${n}`, th = m.img || it.img;
-  const x = cellAvg(k, uids), v = me ? score(me.uid, k) : null, box = z => `style="background:${col(z)[0]};color:${col(z)[1]}"`;
+  const vw = S.mode === "user" && !!S.viewUid, x = cellAvg(k, uids), v = vw ? score(S.viewUid, k) : me ? score(me.uid, k) : null, box = z => `style="background:${col(z)[0]};color:${col(z)[1]}"`;
   const date = m.date ? new Date(m.date + "T00:00:00Z").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const meta = [`${G(it) ? `${G(it)} ${s + 1}, ` : ""}${def}`, date, m.min ? `${m.min} min` : ""].filter(Boolean).join(" · ");
-  const rv = S.ratings.filter(r => r.reviews?.[k] && !mine("blocked").includes(r.uid));
+  const rv = S.ratings.filter(r => r.reviews?.[k] && !mine("blocked").includes(r.uid) && (!vw || r.uid === S.viewUid));
+  const fb = `${vw ? "" : `<button data-eva>${me && review(me.uid, k) ? "Editar mi reseña" : "Crear reseña"}</button>`}${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}`;
   $("evo").innerHTML = `<div class="evw"><div class="evl"><div class="evi">${th ? `<img src="${th}" alt="">` : ""}</div>
     <div class="evb"><h2>${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
-      <div class="row" style="gap:18px;margin:16px 0"><span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>
-        <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">TU NOTA</b></span></div>
+      <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
+        <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
       <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin descripción todavía.</span>`}</p></div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
       <div class="evc"><div class="mut" style="font-size:.8em;margin-bottom:12px">${rv.length} ${rv.length === 1 ? "reseña" : "reseñas"}</div>
         ${rv.map(r => `<div class="evrv"><img src="${esc(user(r.uid).photo || "")}" alt=""><div><b>${esc(user(r.uid).name || r.name)}</b>${r.scores?.[k] != null ? ` <span class="mut">${r.scores[k]}/10</span>` : ""}<div>${esc(r.reviews[k])}</div></div></div>`).join("") || `<p class="mut">Todavía nadie escribió una reseña.</p>`}</div>
-      <div class="evf"><button data-eva>${me && review(me.uid, k) ? "Editar mi reseña" : "Agregar reseña"}</button>${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}</div></div></div>`;
+      ${fb ? `<div class="evf">${fb}</div>` : ""}</div></div>`;
 }
 
 function openEpisode(it, s, n) {
@@ -588,6 +593,17 @@ function openEpisode(it, s, n) {
       closeSheet(); await load(); render(); if (EV) epView(); }
     catch { $("ok").disabled = false; alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
   };
+}
+
+function openPersonRatings(uid) {
+  const u = user(uid), its = S.items.filter(i => itemAvg(i, [uid]) != null).sort((a, b) => itemAvg(b, [uid]) - itemAvg(a, [uid]));
+  openSheet(`<div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(u.photo || "")}" alt="" style="width:40px;height:40px;flex:none"><b style="font-size:1.1em;flex:1;min-width:0">Ratings de ${esc(u.name || "esta persona")}</b><button class="g" id="cx">Cerrar</button></div>
+    <div style="margin:12px 0;max-height:60vh;overflow:auto">${its.map(i => { const v = itemAvg(i, [uid]);
+      return `<div class="lr" data-rpi="${i.id}" style="cursor:pointer;padding:8px 0">${i.img ? `<img src="${i.img}" alt="" style="width:36px;height:54px">` : ""}<span class="t">${esc(i.title)}<small>${esc(i.cat || "")}</small></span><span class="evn" style="background:${col(v)[0]};color:${col(v)[1]};min-width:38px;height:32px;font-size:.95em">${one(v)}</span></div>`; }).join("") || `<p class="mut">Todavía no puntuó nada.</p>`}</div>
+    <div class="row"><button class="g" id="rpProf">Ver perfil</button></div>`);
+  $("cx").onclick = closeSheet;
+  $("rpProf").onclick = () => { closeSheet(); go("profile", { who: uid }); };
+  $("sheet").querySelectorAll("[data-rpi]").forEach(r => r.onclick = () => { closeSheet(); S.viewUid = uid === me?.uid ? null : uid; S.mode = uid === me?.uid ? "me" : "user"; go("item", { sel: r.dataset.rpi, season: 0 }); });
 }
 
 // ---------- listas ----------
@@ -763,7 +779,7 @@ function bind(el) {
   el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => {
     const ow = S.view === "profile" ? S.who : S.view === "list" ? S.listUid : null;
     if (ow && ow !== me?.uid) { S.viewUid = ow; S.mode = "user"; }
-    else { S.viewUid = null; if (S.mode === "user") S.mode = me ? "me" : "all"; }
+    else { S.viewUid = null; S.mode = S.view === "home" || !me ? "all" : "me"; }
     go("item", { sel: c.dataset.item, season: 0 });
   });
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
@@ -790,6 +806,7 @@ function bind(el) {
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
   on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
   el.querySelectorAll("[data-list]").forEach(c => c.onclick = () => { const [u, i] = c.dataset.list.split("."); go("list", { listUid: u, listId: i }); });
+  el.querySelectorAll("[data-rp]").forEach(d => d.onclick = () => openPersonRatings(d.dataset.rp));
   el.querySelectorAll("[data-lback]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.lback, tab: "lists" }); });
   on("#bNewList", "onclick", () => openListForm());
   on("#bLAdd", "onclick", () => S.listUid === me?.uid && openAddToList(S.listId));
