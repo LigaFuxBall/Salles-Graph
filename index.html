@@ -161,6 +161,9 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let me = null;
+// Solo cambia lo que se VE: quién puede guardar lo deciden las reglas de Firestore.
+const ADMIN_EMAILS = ["versania2020@gmail.com"];
+const isAdmin = () => !!me && ADMIN_EMAILS.includes((me.email || "").toLowerCase());
 const S = { viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
 
 const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
@@ -186,9 +189,9 @@ document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { S.q =
 
 function navRight() {
   $("navR").innerHTML = me
-    ? `<span class="row" style="gap:8px"><button class="g" id="bNew">+ Crear</button><button class="n" id="bBell" aria-label="Notificaciones" title="Notificaciones" style="display:flex;background:none;padding:7px">${icon(I.bell)}</button><img class="nav-av" id="bMe" src="${esc(user(me.uid).photo || me.photoURL || "")}" title="Mi perfil"></span>`
+    ? `<span class="row" style="gap:8px">${isAdmin() ? `<button class="g" id="bNew">+ Crear</button>` : ""}<button class="n" id="bBell" aria-label="Notificaciones" title="Notificaciones" style="display:flex;background:none;padding:7px">${icon(I.bell)}</button><img class="nav-av" id="bMe" src="${esc(user(me.uid).photo || me.photoURL || "")}" title="Mi perfil"></span>`
     : `<button id="bIn">Iniciar sesión</button>`;
-  if (me) { $("bBell").onclick = () => { closeMenu(); go("notif"); }; $("bNew").onclick = () => openCreate(); $("bMe").onclick = () => { drawMenu(); $("menu").classList.toggle("hide"); }; }
+  if (me) { $("bBell").onclick = () => { closeMenu(); go("notif"); }; if ($("bNew")) $("bNew").onclick = () => openCreate(); $("bMe").onclick = () => { drawMenu(); $("menu").classList.toggle("hide"); }; }
   else $("bIn").onclick = login;
 }
 
@@ -319,7 +322,7 @@ function itemHTML() {
     const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
     const others = S.ratings.filter(r => r.reviews?.[k] && !mine("blocked").includes(r.uid)).map(r => `<div class="rv"><b data-prof="${r.uid}">${esc(user(r.uid).name || r.name)}</b>${r.scores?.[k] != null ? ` (${r.scores[k]}/10)` : ""}: ${esc(r.reviews[k])}</div>`).join("");
-    return `<div class="ep" data-epview="${s}x${n}"><span class="n">${n}</span>${th ? `<img src="${th}" alt="">` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span><button class="g" data-review="${k}">${me && review(me.uid, k) ? "Editar reseña" : "Reseña"}</button>${me && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>${others}`; }).join("");
+    return `<div class="ep" data-epview="${s}x${n}"><span class="n">${n}</span>${th ? `<img src="${th}" alt="">` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span><button class="g" data-review="${k}">${me && review(me.uid, k) ? "Editar reseña" : "Reseña"}</button>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>${others}`; }).join("");
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
   return `${it.bg || it.img ? `<div class="back" style="background-image:url('${it.bg || it.img}')"></div>` : ""}
   <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt="">` : `<div class="po"></div>`}
@@ -336,7 +339,7 @@ function itemHTML() {
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : tiles}</div></div>
   <div id="list"><div class="tabs">${serie ? se.map((n, i) => `<button class="${i === s ? "on" : ""}" data-season="${i}">${gName(it, i) || esc(plural(U(it)))} ${Array.from({ length: n }, (_, e) => ek(it, i, e)).filter(k => me && score(me.uid, k) != null).length}/${n}</button>`).join("") : ""}</div>
     <p style="text-align:right"><button class="g" id="bStars">${S.stars ? "Usar decimales" : "Usar estrellas"}</button></p>${rows}</div>
-  ${me ? `<p><button class="g" data-edit="${it.id}">Editar graph (admin)</button> <button class="g" data-del="${it.id}">Borrar (admin)</button></p>` : ""}`;
+  ${isAdmin() ? `<p><button class="g" data-edit="${it.id}">Editar graph (admin)</button> <button class="g" data-del="${it.id}">Borrar (admin)</button></p>` : ""}`;
 }
 
 const person = (u, extra) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><b data-prof="${u.uid}">${esc(u.name)}</b><span style="margin-left:auto">${extra}</span></div>`;
@@ -521,7 +524,7 @@ function epView() {
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
       <div class="evc"><div class="mut" style="font-size:.8em;margin-bottom:12px">${rv.length} ${rv.length === 1 ? "reseña" : "reseñas"}</div>
         ${rv.map(r => `<div class="evrv"><img src="${esc(user(r.uid).photo || "")}" alt=""><div><b>${esc(user(r.uid).name || r.name)}</b>${r.scores?.[k] != null ? ` <span class="mut">${r.scores[k]}/10</span>` : ""}<div>${esc(r.reviews[k])}</div></div></div>`).join("") || `<p class="mut">Todavía nadie escribió una reseña.</p>`}</div>
-      <div class="evf"><button data-eva>${me && review(me.uid, k) ? "Editar mi reseña" : "Agregar reseña"}</button>${me ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}</div></div></div>`;
+      <div class="evf"><button data-eva>${me && review(me.uid, k) ? "Editar mi reseña" : "Agregar reseña"}</button>${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}</div></div></div>`;
 }
 
 function openEpisode(it, s, n) {
