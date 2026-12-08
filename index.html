@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Salles Graph</title>
 <style>
-:root{--bg:#0a0a0a;--card:#161616;--line:#242424;--txt:#f5f5f5;--mut:#8c8c8c;--acc:#6d5efc}
+:root{--bg:#0a0a0a;--card:#161616;--line:#242424;--txt:#f5f5f5;--mut:#8c8c8c;--acc:#6d5efc;--hov:#1f1f1f;--empty:#2a2a2a}
+html.light{--bg:#fafafa;--card:#fff;--line:#e4e4e7;--txt:#18181b;--mut:#63636b;--hov:#f0f0f2;--empty:#d4d4d8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
 button,input,select{font:inherit;color:var(--txt)}
@@ -86,6 +87,25 @@ h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
 .chips .c{width:44px;height:44px;font-size:1em;animation:none}
 @media(min-width:600px){#ov{align-items:center}#sheet{border-radius:22px}}
 @media(max-width:600px){.hero{padding:50px 0 30px}.hero h1{font-size:1.8em}}
+button{color:#fff;font-weight:600;font-size:.9em}button.g{color:var(--mut)}button.g:hover,button.on{color:var(--txt);background:var(--hov);border-color:var(--line)}button.n{color:var(--txt)}
+nav{background:var(--bg)}
+#menu{position:fixed;top:60px;right:max(12px,calc((100% - 1100px)/2));width:310px;max-height:calc(100vh - 72px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px;z-index:15;box-shadow:0 20px 50px #0006}
+#menu button{display:flex;align-items:center;gap:12px;width:100%;background:none;color:var(--txt);border-radius:10px;padding:10px 12px;text-align:left}
+#menu button:hover{background:var(--hov)}#menu .me{background:var(--hov);border-radius:14px;margin-bottom:6px}
+#menu hr{border:0;border-top:1px solid var(--line);margin:6px 10px}#menu .th{display:flex;align-items:center;gap:4px;padding:2px 12px}
+#menu .th button{width:auto;border-radius:999px;padding:5px 12px}#menu .th .on{background:var(--txt);color:var(--bg)}#menu .out{color:#f87171}
+.back{height:200px;margin:0 -20px -90px;background-size:cover;background-position:center 25%;opacity:.4;mask-image:linear-gradient(#000 40%,transparent)}
+.top{position:relative}.side{width:220px}.side button{width:100%;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
+.tiles .c{width:auto;height:40px;position:relative;align-items:flex-end;justify-content:flex-end;padding:3px 6px;font-size:1em;border-radius:7px}
+.c small{position:absolute;top:3px;left:5px;font-size:.62em;opacity:.65}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:34px}
+.tabs button{background:none;color:var(--mut);border-radius:0;border-bottom:2px solid transparent;white-space:nowrap}.tabs button.on{color:var(--txt);background:none;border-bottom-color:var(--txt)}
+.ep{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ep img{width:100px;height:60px;object-fit:cover;border-radius:7px}.ep .n{width:24px;color:var(--mut)}.ep .t{flex:1;font-weight:600}
+.ep input{width:76px;text-align:center;font-weight:700;border-radius:7px;padding:7px}
+.stars button{background:none;padding:0 1px;color:var(--empty);font-size:1.15em}.stars button.f{color:#facc15}
+@media(max-width:600px){.side{width:150px;margin:auto}.ep img{display:none}.ep{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -97,6 +117,7 @@ h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
   <span id="navR"></span>
 </div></nav>
 <main><div id="view"></div></main>
+<div id="menu" class="hide"></div>
 <div id="ov"><div id="sheet"></div></div>
 
 <script type="module">
@@ -119,23 +140,37 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let me = null;
-const S = { items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "group", layout: "grid", invert: false, q: "", anim: true };
+const S = { items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
 
+const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
+theme(localStorage.getItem("theme") || "dark");
+const closeMenu = () => $("menu").classList.add("hide");
+document.addEventListener("click", e => { if (!e.composedPath().some(n => n.id === "menu" || n.id === "bMe")) closeMenu(); });
+function drawMenu() {
+  const u = user(me.uid), b = (v, i, t) => `<button data-m="${v}"><span>${i}</span>${t}</button>`;
+  const th = localStorage.getItem("theme");
+  $("menu").innerHTML = `<button class="me" data-m="profile"><img class="av" src="${esc(u.photo)}"><span><b>${esc(u.name || me.displayName)}</b><br><span class="mut">Ver perfil</span></span></button>
+    ${b("watch","🔖","Mi lista para ver")}${b("charts","📊","Mis gráficos")}<hr>
+    ${b("notif","🔔","Notificaciones")}${b("settings","⚙️","Ajustes")}${b("blocked","🔒","Usuarios bloqueados")}
+    <div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
+    <button class="out" data-m="out">Cerrar sesión</button>`;
+  $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
+  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : go(v, { who: me.uid }); });
+}
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 $("ov").onclick = e => { if (e.target.id === "ov") closeSheet(); };
 document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { S.q = ""; go(b.dataset.v); });
 
 function navRight() {
   $("navR").innerHTML = me
-    ? `<span class="row" style="gap:8px"><button class="g" id="bNew">+ Crear</button><button class="g" id="bOut">Salir</button>
-       <img class="nav-av" id="bMe" src="${esc(me.photoURL || "")}" title="Mi perfil"></span>`
+    ? `<span class="row" style="gap:8px"><button class="g" id="bNew">+ Crear</button><img class="nav-av" id="bMe" src="${esc(me.photoURL || "")}" title="Mi perfil"></span>`
     : `<button id="bIn">Iniciar sesión</button>`;
-  if (me) { $("bNew").onclick = openCreate; $("bOut").onclick = () => signOut(auth); $("bMe").onclick = () => go("profile", { who: me.uid }); }
+  if (me) { $("bNew").onclick = openCreate; $("bMe").onclick = () => { drawMenu(); $("menu").classList.toggle("hide"); }; }
   else $("bIn").onclick = login;
 }
 
 onAuthStateChanged(auth, async u => {
-  me = u; navRight();
+  me = u; navRight(); closeMenu(); if (!u && S.view !== "item") S.view = "home";
   if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "" }, { merge: true }).catch(() => {});
   await load(); S.anim = true; render();
 });
@@ -144,15 +179,16 @@ async function load() {
   const [i, r, u] = await Promise.all(["items", "ratings", "users"].map(c => getDocs(collection(db, c)).catch(() => ({ docs: [] }))));
   S.items = i.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.title || "").localeCompare(b.title || ""));
   S.ratings = r.docs.map(d => ({ uid: d.id, ...d.data() }));
-  S.users = u.docs.map(d => ({ uid: d.id, ...d.data() }));
+  S.users = u.docs.map(d => ({ uid: d.id, ...d.data() })).map(x => ({ ...x, name: x.nick || x.name }));
 }
 function go(v, extra) { S.view = v; S.anim = true; if (extra) Object.assign(S, extra); render(); scrollTo(0, 0); }
 
 // ---------- datos ----------
 const user = uid => S.users.find(u => u.uid === uid) || {};
 const following = () => me ? (user(me.uid).following || []) : [];
-const allUids = () => S.ratings.map(r => r.uid);
-const group = () => me ? [me.uid, ...following()] : allUids();
+const mine = f => me ? (user(me.uid)[f] || []) : [];
+const allUids = () => S.ratings.map(r => r.uid).filter(id => !mine("blocked").includes(id));
+const group = () => me ? [me.uid, ...following().filter(id => !mine("blocked").includes(id))] : allUids();
 const uidsFor = () => S.mode === "me" && me ? [me.uid] : S.mode === "all" ? allUids() : group();
 const ek = (it, s, e) => `${it.id}_${s + 1}x${e + 1}`;
 const keys = it => it.type === "serie" ? (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => ek(it, s, e))) : [it.id];
@@ -169,7 +205,7 @@ const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 // ---------- vistas ----------
 function render() {
   const el = $("view");
-  el.innerHTML = S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "people" ? peopleHTML() : profileHTML();
+  el.innerHTML = S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : menuHTML();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); S.anim = false;
 }
@@ -234,32 +270,49 @@ function chartHTML(it, uids) {
   return h;
 }
 
+const one = v => v == null ? "?" : v.toFixed(1);
+const labels = { me: "Mis notas", group: "Mi grupo", all: "Todos" };
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
-  const uids = uidsFor(), a = itemAvg(it, uids);
-  const raters = S.ratings.filter(r => uids.includes(r.uid) && r.scores?.[it.id] != null);
-  const body = it.type === "serie" ? chartHTML(it, uids) :
-    `<div class="c ${S.anim ? "" : "noanim"}" data-rate="${it.id}" data-lab="${esc(it.title)}" style="width:80px;height:80px;font-size:1.6em;background:${col(a)[0]};color:${col(a)[1]}">${fmt(a)}</div>
-     <div style="margin-top:14px">${raters.map(r => `<div class="pr row"><img class="av" src="${esc(user(r.uid).photo)}"><b>${esc(r.name)}</b><span class="mut" style="margin-left:auto">${r.scores[it.id]}</span></div>`).join("")}</div>`;
-  const mb = (m, t) => `<button class="${S.mode === m ? "on" : "g"}" data-mode="${m}">${t}</button>`;
-  return `<div style="padding-top:20px"><button class="g" data-v="home">← Volver</button></div>
-  <div class="top">
-    <div class="side">${it.img ? `<img src="${it.img}">` : `<div class="po"></div>`}</div>
-    <div class="main">
-      <h1>${esc(it.title)}</h1>
-      <div class="mut">${it.type === "serie" ? `${(it.seasons || []).length} temporadas · ${keys(it).length} episodios` : "Peli / otro"}</div>
-      <div class="big" ${sty(a)}>${fmt(a)}</div>
-      <div class="bar">${me ? mb("me", "Mis notas") : ""}${mb("group", me ? "Mi grupo" : "Todos")}${me ? mb("all", "Todos") : ""}
-        ${it.type === "serie" ? `<span style="width:10px"></span>
-        <button class="${S.layout === "grid" ? "on" : "g"}" data-layout="grid">Grid</button>
-        <button class="${S.layout === "wrapped" ? "on" : "g"}" data-layout="wrapped">Wrapped</button>
-        ${S.layout === "grid" ? `<button class="${S.invert ? "on" : "g"}" data-invert="1">Invertir</button>` : ""}` : ""}</div>
-      <div class="chart">${body}</div>
-      <div class="legend">${SCALE.map(s => `<span><i style="background:${s[1]}"></i>${s[3]}</span>`).join("")}</div>
-      <p class="mut" style="font-size:.85em">${me ? "Tocá un casillero para poner tu nota." : "Iniciá sesión (arriba) para poner tus notas."}</p>
-      ${me ? `<button class="g" data-del="${it.id}">Borrar (admin)</button>` : ""}
-    </div>
-  </div>`;
+  const serie = it.type === "serie", uids = uidsFor(), ks = keys(it), a = itemAvg(it, uids);
+  const count = ks.filter(k => cellAvg(k, uids) != null).length, se = serie ? it.seasons || [] : [1];
+  const tiles = se.map((n, s) => { const row = Array.from({ length: n }, (_, e) => ek(it, s, e));
+    return `<p><b>Temporada ${s + 1}</b> <span class="mut">(prom. ${one(avg(row.map(k => cellAvg(k, uids))))})</span></p><div class="tiles">${row.map((k, e) => {
+      const x = cellAvg(k, uids); return `<div class="c noanim" data-rate="${k}" data-s="${s}" ${sty(x)}><small>E${e + 1}</small>${one(x)}</div>`; }).join("")}</div>`; }).join("");
+  const s = Math.min(S.season, se.length - 1);
+  const list = serie ? Array.from({ length: se[s] }, (_, e) => [ek(it, s, e), e + 1, `Episodio ${e + 1}`]) : [[it.id, 1, it.title]];
+  const rows = list.map(([k, n, t]) => { const v = me ? score(me.uid, k) : null;
+    const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
+      : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
+    return `<div class="ep"><span class="n">${n}</span>${it.img ? `<img src="${it.img}" alt="">` : ""}<span class="t">${esc(t)}</span>${ctl}<span class="mut">/10</span></div>`; }).join("");
+  const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
+  return `${it.img ? `<div class="back" style="background-image:url('${it.img}')"></div>` : ""}
+  <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt="">` : `<div class="po"></div>`}
+      <button id="bEdit">✎ Editar notas</button>
+      <button class="g" id="bWatch">${mine("watch").includes(it.id) ? "✓ En tu lista" : "＋ Lista para ver"}</button></div>
+    <div class="main"><h1>${esc(it.title)}</h1>
+      <div class="mut">${serie ? `${se.length} temporadas, ${ks.length} episodios` : "Peli / otro"}</div>
+      <p>★ <b>${one(a)} prom.</b> <span class="mut">(${count} ${serie ? "episodios puntuados" : "puntuada"})</span></p>
+      <div class="bar">${me ? `<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select>` : ""}
+        ${serie ? `<select id="sLay">${opt("wrapped", S.layout, "Wrapped")}${opt("grid", S.layout, "Grid")}</select>` : ""}
+        ${serie && S.layout === "grid" ? `<button class="g" data-invert="1">Invertir</button>` : ""}</div>
+      <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
+      ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : tiles}</div></div>
+  <div id="list"><div class="tabs">${serie ? se.map((n, i) => `<button class="${i === s ? "on" : ""}" data-season="${i}">T${i + 1} ${Array.from({ length: n }, (_, e) => ek(it, i, e)).filter(k => me && score(me.uid, k) != null).length}/${n}</button>`).join("") : ""}</div>
+    <p style="text-align:right"><button class="g" id="bStars">${S.stars ? "Usar decimales" : "Usar estrellas"}</button></p>${rows}</div>
+  ${me ? `<p><button class="g" data-del="${it.id}">Borrar (admin)</button></p>` : ""}`;
+}
+
+const person = (u, extra) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><b data-prof="${u.uid}">${esc(u.name)}</b><span style="margin-left:auto">${extra}</span></div>`;
+function menuHTML() {
+  if (!me) return "";
+  const v = S.view, head = t => `<h1 style="padding-top:30px">${t}</h1>`;
+  const grid = (l, empty) => `<div class="grid">${l.map(i => posterCard(i, itemAvg(i, [me.uid]))).join("") || `<p class="mut">${empty}</p>`}</div>`;
+  if (v === "watch") return head("Mi lista para ver") + grid(S.items.filter(i => mine("watch").includes(i.id)), "Sumá algo desde su página con “Lista para ver”.");
+  if (v === "charts") return head("Mis gráficos") + grid(S.items.filter(i => itemAvg(i, [me.uid]) != null), "Puntuá algo para ver tu gráfico.");
+  if (v === "notif") return head("Notificaciones") + (S.users.filter(u => (u.following || []).includes(me.uid) && !mine("blocked").includes(u.uid)).map(u => person(u, "te sigue")).join("") || `<p class="mut">No hay novedades.</p>`);
+  if (v === "blocked") return head("Usuarios bloqueados") + `<p class="mut">Sus notas no cuentan en tus promedios.</p>` + S.users.filter(u => u.uid !== me.uid).map(u => person(u, `<button class="g" data-block="${u.uid}">${mine("blocked").includes(u.uid) ? "Desbloquear" : "Bloquear"}</button>`)).join("");
+  return head("Ajustes") + `<p>Nombre visible</p><div class="row"><input id="nick" maxlength="40" value="${esc(user(me.uid).name)}"><button id="bNick">Guardar nombre</button></div>`;
 }
 
 function peopleHTML() {
@@ -281,19 +334,17 @@ function profileHTML() {
 function openSheet(html) { $("sheet").innerHTML = html; $("ov").classList.add("open"); }
 function closeSheet() { $("ov").classList.remove("open"); }
 
-function openRate(k, lab) {
+async function rate(k, v) {
   if (!me) return login();
-  const cur = score(me.uid, k);
-  openSheet(`<b style="font-size:1.1em">${esc(lab)}</b><div class="mut">Tu nota</div>
-    <div class="chips">${[1,2,3,4,5,6,7,8,9,10].map(n => `<div class="c" data-n="${n}" style="background:${col(n)[0]};color:${col(n)[1]};${cur === n ? "outline:3px solid #fff" : ""}">${n}</div>`).join("")}</div>
-    <div class="row"><button class="g" id="clr">Borrar mi nota</button><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
-  const save = async v => {
-    closeSheet();
-    await setDoc(doc(db, "ratings", me.uid), { name: me.displayName || me.email, scores: { [k]: v == null ? deleteField() : v } }, { merge: true });
-    await load(); render();
-  };
-  $("sheet").querySelectorAll("[data-n]").forEach(c => c.onclick = () => save(Number(c.dataset.n)));
-  $("clr").onclick = () => save(null); $("cx").onclick = closeSheet;
+  try { await setDoc(doc(db, "ratings", me.uid), { name: me.displayName || me.email, scores: { [k]: v == null ? deleteField() : v } }, { merge: true }); }
+  catch { return alert("No se pudo guardar la nota."); }
+  await load();
+  const f = document.activeElement?.dataset?.in; render(); if (f) document.querySelector(`[data-in="${f}"]`)?.focus();
+}
+async function saveMe(data) {
+  if (!me) return login();
+  try { await setDoc(doc(db, "users", me.uid), data, { merge: true }); } catch { return alert("No se pudo guardar."); }
+  await load(); render();
 }
 
 function openCreate() {
@@ -320,12 +371,26 @@ function openCreate() {
 // ---------- acciones ----------
 function bind(el) {
   el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
-  el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => go("item", { sel: c.dataset.item }));
+  el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => go("item", { sel: c.dataset.item, season: 0 }));
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
   el.querySelectorAll("[data-layout]").forEach(b => b.onclick = () => { S.layout = b.dataset.layout; S.anim = true; render(); });
   el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => { S.invert = !S.invert; S.anim = true; render(); });
   el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
-  el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => openRate(c.dataset.rate, c.dataset.lab));
+  const jump = k => { const i = el.querySelector(`[data-in="${k}"]`) || el.querySelector(`[data-star="${k}"]`); i?.scrollIntoView({ block: "center", behavior: "smooth" }); i?.focus({ preventScroll: true }); };
+  el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => { const k = c.dataset.rate, m = k.match(/_(\d+)x/); S.season = m ? m[1] - 1 : 0; render(); jump(k); });
+  el.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { S.season = +b.dataset.season; render(); });
+  el.querySelectorAll("[data-in]").forEach(i => { i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
+    i.onchange = () => { const t = i.value.trim().replace(",", "."), v = t === "" ? null : Math.round(Number(t) * 10) / 10;
+      if (v != null && !(v >= 1 && v <= 10)) { alert("La nota va de 1 a 10."); return render(); } rate(i.dataset.in, v); }; });
+  el.querySelectorAll("[data-star]").forEach(b => b.onclick = () => { const k = b.dataset.star, n = +b.dataset.n; rate(k, me && score(me.uid, k) === n ? null : n); });
+  el.querySelectorAll("[data-block]").forEach(b => b.onclick = () => saveMe({ blocked: mine("blocked").includes(b.dataset.block) ? arrayRemove(b.dataset.block) : arrayUnion(b.dataset.block) }));
+  const on = (id, ev, fn) => { const x = el.querySelector(id); if (x) x[ev] = () => fn(x); };
+  on("#bStars", "onclick", () => { S.stars = !S.stars; render(); });
+  on("#bEdit", "onclick", () => me ? el.querySelector("#list").scrollIntoView({ behavior: "smooth" }) : login());
+  on("#bWatch", "onclick", () => saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
+  on("#sMode", "onchange", x => { S.mode = x.value; render(); });
+  on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
+  on("#bNick", "onclick", () => { const n = el.querySelector("#nick").value.trim(); if (n) saveMe({ nick: n }); });
   el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
     const r = b.closest("section").querySelector(".rail"); r.scrollBy({ left: Number(b.dataset.sc) * r.clientWidth * .8, behavior: "smooth" }); });
   el.querySelectorAll("[data-follow]").forEach(b => b.onclick = async () => {
