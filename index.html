@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salles Graph</title>
+<style>
+:root{--bg:#09090b;--card:#141418;--line:#23232b;--txt:#f4f4f6;--mut:#8a8a96;--acc:#6366f1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
+button,input,select{font:inherit;color:var(--txt)}
+button{cursor:pointer;border:0;border-radius:999px;padding:9px 16px;background:var(--acc);transition:transform .15s,opacity .15s,background .2s}
+button:hover{opacity:.9}button:active{transform:scale(.96)}
+button.g{background:transparent;border:1px solid var(--line);color:var(--mut)}
+button.g:hover,button.on{color:var(--txt);border-color:#44444f;background:#1b1b22}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:0;transition:border .2s}
+input:focus{border-color:var(--acc)}
+.mut{color:var(--mut)}
+.hide{display:none!important}
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:12px 18px;background:rgba(9,9,11,.8);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav b{font-size:1.1em;margin-right:12px;letter-spacing:-.02em}
+nav .sp{flex:1}
+nav button.g{border:0}
+main{max-width:1040px;margin:auto;padding:22px 18px 80px}
+#view.fade{animation:fade .4s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(.55)}}
+h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:18px}
+.it{position:relative;cursor:pointer;transition:transform .25s}
+.it:hover{transform:translateY(-6px)}
+.it .po{aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.it img{width:100%;height:100%;object-fit:cover;display:block}
+.it .t{margin:8px 2px 0;font-weight:600;font-size:.95em;line-height:1.2}
+.badge{position:absolute;top:8px;right:8px;min-width:38px;text-align:center;padding:4px 8px;border-radius:9px;font-weight:700;font-size:.85em;box-shadow:0 2px 8px #0008}
+.top{display:flex;gap:28px;flex-wrap:wrap}
+.side{width:210px;flex:none}
+.side img,.side .po{width:100%;border-radius:16px;aspect-ratio:2/3;object-fit:cover;background:var(--card);display:block}
+.big{display:inline-block;margin:12px 0 4px;font-size:2.4em;font-weight:800;padding:2px 16px;border-radius:14px}
+.main{flex:1;min-width:280px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chart{overflow-x:auto;padding:6px 0 16px}
+.cg{display:grid;gap:4px;width:max-content}
+.c{width:42px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:700;font-size:.85em;cursor:pointer;animation:pop .4s both;animation-delay:var(--d,0ms);transition:transform .15s,filter .15s}
+.c:hover{transform:scale(1.18);filter:brightness(1.15);z-index:2}
+.c.noanim{animation:none}
+.h{width:42px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.75em;color:var(--mut)}
+.h.l{justify-content:flex-end;padding-right:6px;width:36px}
+.avg{border:2px solid #0000;opacity:.95}
+.wr{margin:10px 0}.wr .c{display:inline-flex;margin:2px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75em;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--card)}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+#ov{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+#ov.open{opacity:1;pointer-events:auto}
+#sheet{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:520px;transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+#ov.open #sheet{transform:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.chips .c{width:44px;height:44px;font-size:1em;animation:none}
+@media(min-width:600px){#ov{align-items:center}#sheet{border-radius:22px}}
+</style>
+</head>
+<body>
+<div id="login" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+  <h1 style="font-size:2.6em">Salles Graph</h1>
+  <p class="mut" style="margin:0">Puntuá series y pelis con tus amigos</p>
+  <button id="btnLogin" style="padding:12px 26px">Entrar con Google</button>
+</div>
+
+<div id="app" class="hide">
+  <nav>
+    <b>Salles Graph</b>
+    <button class="g" data-v="home">Explorar</button>
+    <button class="g" data-v="people">Amigos</button>
+    <button class="g" data-v="me">Mi perfil</button>
+    <span class="sp"></span>
+    <button id="btnNew" class="g">+ Crear</button>
+    <button id="btnLogout" class="g">Salir</button>
+  </nav>
+  <main><div id="view"></div></main>
+</div>
+<div id="ov"><div id="sheet"></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBkuTwbIGH_u8ONrlLYwz6t9wTI9nHv338",
+  authDomain: "salles-graph.firebaseapp.com",
+  projectId: "salles-graph",
+  storageBucket: "salles-graph.firebasestorage.app",
+  messagingSenderId: "548705291046",
+  appId: "1:548705291046:web:c56f4dcf80ad28a4af0fe7",
+  measurementId: "G-LY6SBGYJ16"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let me = null;
+const S = { items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", invert: false, q: "", anim: true };
+
+$("btnLogin").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
+$("btnLogout").onclick = () => signOut(auth);
+$("btnNew").onclick = openCreate;
+$("ov").onclick = e => { if (e.target.id === "ov") closeSheet(); };
+document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
+
+onAuthStateChanged(auth, async u => {
+  me = u;
+  $("login").classList.toggle("hide", !!u);
+  $("app").classList.toggle("hide", !u);
+  if (!u) return;
+  await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "" }, { merge: true });
+  await load(); go("home");
+});
+
+async function load() {
+  const [i, r, u] = await Promise.all(["items", "ratings", "users"].map(c => getDocs(collection(db, c))));
+  S.items = i.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+  S.ratings = r.docs.map(d => ({ uid: d.id, ...d.data() }));
+  S.users = u.docs.map(d => ({ uid: d.id, ...d.data() }));
+}
+function go(v, extra) {
+  S.view = v; S.anim = true;
+  if (v === "me") { S.view = "profile"; S.who = me.uid; }
+  if (extra) Object.assign(S, extra);
+  render(); scrollTo(0, 0);
+}
+
+// ---------- datos ----------
+const user = uid => S.users.find(u => u.uid === uid) || {};
+const following = () => user(me.uid).following || [];
+const group = () => [me.uid, ...following()];
+const keys = it => it.type === "serie"
+  ? (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => `${it.id}_${s + 1}x${e + 1}`)) : [it.id];
+const ek = (it, s, e) => `${it.id}_${s + 1}x${e + 1}`;
+const score = (uid, k) => S.ratings.find(r => r.uid === uid)?.scores?.[k];
+const avg = vals => { vals = vals.filter(v => v != null); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; };
+const cellAvg = (k, uids) => avg(uids.map(u => score(u, k)));
+const itemAvg = (it, uids) => avg(keys(it).flatMap(k => uids.map(u => score(u, k))));
+const fmt = v => v == null ? "-" : (Math.round(v * 10) / 10).toString();
+
+const SCALE = [
+  [9, "#4f8cff", "#fff", "Absolute Cinema"], [8, "#15803d", "#fff", "Awesome"], [7, "#4ade80", "#052e16", "Great"],
+  [6, "#facc15", "#422006", "Good"], [5, "#fb923c", "#431407", "Average"], [4, "#ef4444", "#fff", "Bad"], [0, "#a855f7", "#fff", "Garbage"]
+];
+const col = v => { if (v == null) return ["#1b1b22", "#555"]; const s = SCALE.find(x => v >= x[0]); return [s[1], s[2]]; };
+const cell = (v, extra = "", txt) => { const [b, f] = col(v); return `style="background:${b};color:${f}" ${extra}`; };
+
+// ---------- vistas ----------
+function render() {
+  const el = $("view");
+  el.innerHTML = S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "people" ? peopleHTML() : profileHTML();
+  if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
+  bind(el); S.anim = false;
+}
+const card = (it, v) => `<div class="it" data-item="${it.id}"><div class="po">${it.img ? `<img src="${it.img}">` : ""}</div>
+  ${v == null ? "" : `<div class="badge" ${cell(v)}>${fmt(v)}</div>`}<div class="t">${esc(it.title)}</div></div>`;
+
+function homeHTML() {
+  const q = S.q.toLowerCase(), list = S.items.filter(i => i.title.toLowerCase().includes(q));
+  return `<h1>Explorar</h1><p class="mut" style="margin:0 0 14px">Nota promedio de vos y la gente que seguís</p>
+    <input id="q" placeholder="Buscar..." value="${esc(S.q)}" style="width:100%;max-width:360px">
+    <div class="grid">${list.map(it => card(it, itemAvg(it, group()))).join("") || "<p class='mut'>No hay nada todavía. Tocá “+ Crear”.</p>"}</div>`;
+}
+
+function chartHTML(it, uids) {
+  const se = it.seasons || [], maxE = Math.max(0, ...se), anim = S.anim;
+  const v = (s, e) => e < se[s] ? cellAvg(ek(it, s, e), uids) : undefined;
+  const sAvg = s => avg(Array.from({ length: se[s] }, (_, e) => v(s, e)));
+  const mk = (s, e, i) => { const x = v(s, e); if (x === undefined) return `<div></div>`;
+    return `<div class="c ${anim ? "" : "noanim"}" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" style="background:${col(x)[0]};color:${col(x)[1]};--d:${i * 14}ms">${x == null ? "" : fmt(x)}</div>`; };
+  const av = (x, i) => `<div class="c avg ${anim ? "" : "noanim"}" style="background:${col(x)[0]};color:${col(x)[1]};--d:${i * 14}ms;cursor:default">${fmt(x)}</div>`;
+  if (S.layout === "wrapped")
+    return se.map((n, s) => `<div class="wr"><div class="mut" style="font-size:.8em;margin-bottom:4px">Temporada ${s + 1} · prom. ${fmt(sAvg(s))}</div>` +
+      Array.from({ length: n }, (_, e) => mk(s, e, e)).join("") + `</div>`).join("");
+  let h = "";
+  if (!S.invert) { // temporadas en columnas, episodios en filas
+    h = `<div class="cg" style="grid-template-columns:36px repeat(${se.length},42px)"><div></div>` + se.map((_, s) => `<div class="h">T${s + 1}</div>`).join("");
+    for (let e = 0; e < maxE; e++) h += `<div class="h l">${e + 1}</div>` + se.map((_, s) => mk(s, e, s * 3 + e)).join("");
+    h += `<div class="h l">AVG</div>` + se.map((_, s) => av(sAvg(s), s)).join("") + `</div>`;
+  } else { // temporadas en filas
+    h = `<div class="cg" style="grid-template-columns:36px repeat(${maxE},42px) 42px"><div></div>` + Array.from({ length: maxE }, (_, e) => `<div class="h">${e + 1}</div>`).join("") + `<div class="h">AVG</div>`;
+    se.forEach((_, s) => { h += `<div class="h l">T${s + 1}</div>` + Array.from({ length: maxE }, (_, e) => mk(s, e, s * 3 + e)).join("") + av(sAvg(s), s); });
+    h += `</div>`;
+  }
+  return h;
+}
+
+function itemHTML() {
+  const it = S.items.find(i => i.id === S.sel); if (!it) return "";
+  const uids = S.mode === "me" ? [me.uid] : group(), a = itemAvg(it, uids);
+  const body = it.type === "serie" ? chartHTML(it, uids) :
+    `<div class="c ${S.anim ? "" : "noanim"}" data-rate="${it.id}" data-lab="${esc(it.title)}" style="width:80px;height:80px;font-size:1.6em;background:${col(cellAvg(it.id, uids))[0]};color:${col(cellAvg(it.id, uids))[1]}">${fmt(cellAvg(it.id, uids))}</div>
+     <div style="margin-top:14px">${group().map(u => `<div class="pr row"><img class="av" src="${esc(user(u).photo)}"><b>${esc(user(u).name)}</b><span class="mut" style="margin-left:auto">${score(u, it.id) ?? "-"}</span></div>`).join("")}</div>`;
+  return `<button class="g" data-v="home">← Volver</button>
+  <div class="top" style="margin-top:16px">
+    <div class="side">${it.img ? `<img src="${it.img}">` : `<div class="po"></div>`}</div>
+    <div class="main">
+      <h1>${esc(it.title)}</h1>
+      <div class="mut">${it.type === "serie" ? `${(it.seasons || []).length} temporadas · ${keys(it).length} episodios` : "Peli / otro"}</div>
+      <div class="big" ${cell(a)}>${fmt(a)}</div>
+      <div class="bar">
+        <button class="${S.mode === "me" ? "on" : "g"}" data-mode="me">Mis notas</button>
+        <button class="${S.mode === "group" ? "on" : "g"}" data-mode="group">Grupo</button>
+        ${it.type === "serie" ? `<span style="width:10px"></span>
+        <button class="${S.layout === "grid" ? "on" : "g"}" data-layout="grid">Grid</button>
+        <button class="${S.layout === "wrapped" ? "on" : "g"}" data-layout="wrapped">Wrapped</button>
+        ${S.layout === "grid" ? `<button class="${S.invert ? "on" : "g"}" data-invert="1">Invertir</button>` : ""}` : ""}
+      </div>
+      <div class="chart">${body}</div>
+      <div class="legend">${SCALE.map(s => `<span><i style="background:${s[1]}"></i>${s[3]}</span>`).join("")}</div>
+      <p class="mut" style="font-size:.85em">Tocá un casillero para poner tu nota.</p>
+      <button class="g" data-del="${it.id}" style="margin-top:8px">Borrar (admin)</button>
+    </div>
+  </div>`;
+}
+
+function peopleHTML() {
+  return `<h1>Amigos</h1>` + (S.users.filter(u => u.uid !== me.uid).map(u => `
+    <div class="pr row"><img class="av" src="${esc(u.photo)}"><a href="#" data-prof="${u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(u.name)}</a>
+    <button class="${following().includes(u.uid) ? "g" : ""}" data-follow="${u.uid}" style="margin-left:auto">${following().includes(u.uid) ? "Siguiendo" : "Seguir"}</button></div>`).join("")
+    || "<p class='mut'>Todavía no entró nadie más.</p>");
+}
+
+function profileHTML() {
+  const u = user(S.who), mine = S.who === me.uid, rated = S.items.filter(it => itemAvg(it, [S.who]) != null);
+  return `<div class="row"><img class="av" style="width:72px;height:72px" src="${esc(u.photo)}">
+    <div><h1 style="margin:0">${esc(u.name)}</h1><div class="mut">Sigue a ${(u.following || []).length} · ${S.users.filter(x => (x.following || []).includes(S.who)).length} seguidores · ${rated.length} puntuadas</div></div>
+    ${mine ? "" : `<button data-follow="${S.who}" style="margin-left:auto">${following().includes(S.who) ? "Siguiendo" : "Seguir"}</button>`}</div>
+    <div class="grid">${rated.map(it => card(it, itemAvg(it, [S.who]))).join("") || "<p class='mut'>Todavía no puntuó nada.</p>"}</div>`;
+}
+
+// ---------- hoja (popup) ----------
+function openSheet(html) { $("sheet").innerHTML = html; $("ov").classList.add("open"); }
+function closeSheet() { $("ov").classList.remove("open"); }
+
+function openRate(k, lab) {
+  const cur = score(me.uid, k);
+  openSheet(`<b style="font-size:1.1em">${esc(lab)}</b><div class="mut">Tu nota</div>
+    <div class="chips">${[1,2,3,4,5,6,7,8,9,10].map(n => `<div class="c" data-n="${n}" style="background:${col(n)[0]};color:${col(n)[1]};${cur === n ? "outline:3px solid #fff" : ""}">${n}</div>`).join("")}</div>
+    <div class="row"><button class="g" id="clr">Borrar mi nota</button><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  const save = async v => {
+    closeSheet();
+    await setDoc(doc(db, "ratings", me.uid), { name: me.displayName || me.email, scores: { [k]: v == null ? deleteField() : v } }, { merge: true });
+    await load(); render();
+  };
+  $("sheet").querySelectorAll("[data-n]").forEach(c => c.onclick = () => save(Number(c.dataset.n)));
+  $("clr").onclick = () => save(null); $("cx").onclick = closeSheet;
+}
+
+function openCreate() {
+  openSheet(`<b style="font-size:1.1em">Agregar (solo admin)</b>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <input id="nTitle" placeholder="Nombre">
+      <select id="nType"><option value="serie">Serie</option><option value="otro">Peli / juego / otro</option></select>
+      <input id="nSeasons" placeholder="Episodios por temporada: 10,8,8">
+      <input id="nImg" type="file" accept="image/*">
+    </div><div class="row"><button id="ok">Guardar</button><button class="g" id="cx">Cancelar</button></div>`);
+  $("cx").onclick = closeSheet;
+  $("nType").onchange = () => $("nSeasons").classList.toggle("hide", $("nType").value !== "serie");
+  $("ok").onclick = async () => {
+    const title = $("nTitle").value.trim(), type = $("nType").value;
+    const seasons = $("nSeasons").value.split(",").map(x => parseInt(x)).filter(x => x > 0);
+    if (!title) return alert("Falta el nombre");
+    if (type === "serie" && !seasons.length) return alert("Poné los episodios por temporada, ej: 10,8,8");
+    const f = $("nImg").files[0], img = f ? await resize(f) : "";
+    try { await addDoc(collection(db, "items"), { title, type, seasons: type === "serie" ? seasons : [], img, created: serverTimestamp() });
+      closeSheet(); await load(); go("home"); } catch { alert("No tenés permiso (solo el admin)."); }
+  };
+}
+
+// ---------- acciones ----------
+function bind(el) {
+  el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
+  el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => go("item", { sel: c.dataset.item }));
+  el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
+  el.querySelectorAll("[data-layout]").forEach(b => b.onclick = () => { S.layout = b.dataset.layout; S.anim = true; render(); });
+  el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => { S.invert = !S.invert; S.anim = true; render(); });
+  el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
+  el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => openRate(c.dataset.rate, c.dataset.lab));
+  el.querySelectorAll("[data-follow]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.follow, on = following().includes(id);
+    await setDoc(doc(db, "users", me.uid), { following: on ? arrayRemove(id) : arrayUnion(id) }, { merge: true });
+    await load(); render();
+  });
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("¿Borrar esto?")) return;
+    try { await deleteDoc(doc(db, "items", b.dataset.del)); await load(); go("home"); } catch { alert("Solo el admin puede borrar."); }
+  });
+  const q = el.querySelector("#q");
+  if (q) q.oninput = () => { S.q = q.value; const p = q.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(p, p); };
+}
+
+// achica la imagen a ~320px y la guarda como texto en Firestore (sin Storage)
+function resize(file) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const w = 320, h = Math.round(im.height * w / im.width), c = document.createElement("canvas");
+      c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h);
+      res(c.toDataURL("image/jpeg", 0.7));
+    };
+    im.src = URL.createObjectURL(file);
+  });
+}
+</script>
+</body>
+</html>
