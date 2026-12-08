@@ -304,7 +304,11 @@ function homeHTML() {
       ${ppl.length ? `<h2>Personas</h2>${ppl.map(u => pRow(u)).join("")}` : ""}
       ${its.length ? `${ppl.length ? "<h2>Graphs</h2>" : ""}<div class="grid">${its.map(i => posterCard(i, itemAvg(i, g))).join("")}</div>` : ppl.length ? "" : "<p class='mut'>No encontré nada.</p>"}`;
   }
-  const series = S.items.filter(i => i.type === "serie"), otros = S.items.filter(i => i.type !== "serie");
+  const series = S.items.filter(i => i.type === "serie");
+  const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), byCat = new Map();
+  S.items.forEach(i => { const c = (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim(), k = nz(c); if (!byCat.has(k)) byCat.set(k, { label: c, items: [] }); byCat.get(k).items.push(i); });
+  const catSecs = [...byCat.values()].sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label))
+    .map(x => section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, itemAvg(i, g))).join(""))).join("");
   const cont = me ? series.filter(it => { const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; }) : [];
   const top = S.items.filter(i => itemAvg(i, g) != null).sort((a, b) => itemAvg(b, g) - itemAvg(a, g)).slice(0, 12);
   const tryIt = S.items.slice(0, 3).map(i => `<a data-item="${i.id}">${esc(i.title)}</a>`).join(",");
@@ -313,8 +317,7 @@ function homeHTML() {
     ${search}${tryIt ? `<div class="try">Probá con: ${tryIt}</div>` : ""}</div>
     ${cont.length ? section("Continuar puntuando", "Lo que te falta terminar de puntuar.", cont.map(contCard).join("")) : ""}
     ${top.length ? section("Mejor puntuadas", `Promedio ${label}.`, top.map(i => posterCard(i, itemAvg(i, g))).join("")) : ""}
-    ${series.length ? section("Por partes", "Series, animes y todo lo que se puntúa por partes.", series.map(i => posterCard(i, itemAvg(i, g))).join("")) : ""}
-    ${otros.length ? section("Nota única", "Una sola nota por cada uno.", otros.map(i => posterCard(i, itemAvg(i, g))).join("")) : ""}
+    ${catSecs}
     ${S.items.length ? "" : `<p class="mut" style="text-align:center">Todavía no hay nada cargado. Iniciá sesión con la cuenta admin y tocá “+ Crear”.</p>`}`;
 }
 
