@@ -110,7 +110,7 @@ nav button.n[data-v]{background:var(--bg);color:var(--txt);border:1px solid #4a4
 nav button.n[data-v]:hover{border-color:var(--txt);opacity:1}
 html.light nav button.n[data-v]{border-color:#c4c4cc}
 html.light nav button.n[data-v]:hover{border-color:var(--txt)}
-.cover{height:170px;border-radius:0 0 16px 16px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ctext x='10' y='28' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3Ctext x='46' y='64' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3C/svg%3E")}
+.cover{aspect-ratio:5/1;min-height:120px;max-height:240px;border-radius:0 0 16px 16px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ctext x='10' y='28' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3Ctext x='46' y='64' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3C/svg%3E")}
 .ph{display:flex;justify-content:space-between;align-items:flex-end;margin:-65px 24px 0;flex-wrap:wrap;gap:10px}.ph img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid var(--bg);background:var(--card)}
 .pf{padding:0 24px}.pf h1{font-size:2.1em;margin-top:14px}.cols{display:flex;gap:30px;flex-wrap:wrap}.cols>div{flex:1;min-width:280px}
 .dist{display:flex;align-items:flex-end;gap:4px;height:110px}.dist div{flex:1;text-align:center;font-size:.7em;color:var(--mut)}.dist i{display:block;border-radius:3px 3px 0 0;min-height:2px}
@@ -290,7 +290,7 @@ function chartHTML(it, uids) {
 }
 
 const one = v => v == null ? "?" : v.toFixed(1);
-const modeLabels = () => ({ ...(me ? { me: "Mis notas" } : {}), ...(S.viewUid ? { user: `Notas de ${user(S.viewUid).name || "esta persona"}` } : {}), ...(me ? { group: "Mi grupo" } : {}), all: "Todos" });
+const modeLabels = () => ({ ...(me ? { me: "Mis notas" } : {}), ...(S.viewUid ? { user: `Notas de ${user(S.viewUid).name || "esta persona"}` } : {}), all: "Todos" });
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
   if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
@@ -337,9 +337,9 @@ function menuHTML() {
   if (v === "blocked") return head("Usuarios bloqueados") + `<p class="mut">Sus notas no cuentan en tus promedios.</p>` + S.users.filter(u => u.uid !== me.uid).map(u => person(u, `<button class="g" data-block="${u.uid}">${mine("blocked").includes(u.uid) ? "Desbloquear" : "Bloquear"}</button>`)).join("");
   const u = user(me.uid);
   return head("Editar perfil") + `<div style="display:grid;gap:12px;max-width:420px">
-    <img class="av" style="width:90px;height:90px" src="${esc(u.photo)}" alt="Tu foto actual">
-    <label>Foto<br><input id="pic" type="file" accept="image/*"></label>
-    <div>Banner<div class="cover" style="height:110px;border-radius:14px;margin:6px 0;${u.banner ? `background-image:url('${esc(u.banner)}');background-size:cover;background-position:center` : ""}"></div>
+    <img class="av" id="picPrev" style="width:90px;height:90px" src="${esc(u.photo)}" alt="Tu foto actual">
+    <label>Foto (después la encuadrás)<br><input id="pic" type="file" accept="image/*"></label>
+    <div>Banner (después lo encuadrás)<div class="cover" id="banPrev" style="min-height:0;border-radius:14px;margin:6px 0;${u.banner ? `background-image:url('${esc(u.banner)}');background-size:cover;background-position:center` : ""}"></div>
       <input id="banner" type="file" accept="image/*">${u.banner ? ` <button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
     <label>Nombre<br><input id="nick" maxlength="40" style="width:100%" value="${esc(u.name)}"></label>
     <label>Usuario (@)<br><input id="handle" maxlength="20" value="${esc(u.handle)}"></label>
@@ -417,6 +417,36 @@ function openReview(k) {
 }
 
 // ---------- popups ----------
+function openCrop(file, W, H, round) {
+  return new Promise(res => {
+    const im = new Image(), url = URL.createObjectURL(file);
+    im.onerror = () => { alert("No se pudo abrir la imagen."); res(null); };
+    im.onload = () => {
+      openSheet(`<b style="font-size:1.1em">${round ? "Encuadrá tu foto" : "Encuadrá tu banner"}</b>
+        <p class="mut" style="font-size:.85em;margin:6px 0 12px">Arrastrá la imagen para moverla y usá el control de abajo para acercar o alejar. Lo que ves en el marco es lo que se guarda.</p>
+        <canvas id="cv" width="${W}" height="${H}" style="width:100%;${round ? "max-width:300px;border-radius:50%;" : "border-radius:12px;"}display:block;margin:auto;touch-action:none;cursor:grab;background:#000"></canvas>
+        <input id="zm" type="range" min="100" max="400" value="100" style="width:100%;margin:16px 0 14px;padding:0" aria-label="Zoom">
+        <div class="row"><button id="cOk">Usar esta imagen</button><button class="g" id="cNo" style="margin-left:auto">Cancelar</button></div>`);
+      const cv = $("cv"), ctx = cv.getContext("2d"), zm = $("zm"), k0 = Math.max(W / im.width, H / im.height);
+      let z = 1, ox = W / 2, oy = H / 2, drag = null;
+      const draw = () => {
+        const k = k0 * z, hw = im.width * k / 2, hh = im.height * k / 2;
+        ox = Math.min(hw, Math.max(W - hw, ox)); oy = Math.min(hh, Math.max(H - hh, oy));
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.drawImage(im, ox - hw, oy - hh, hw * 2, hh * 2);
+      };
+      const setZoom = v => { const nz = Math.min(4, Math.max(1, v)), r = nz / z; ox = W / 2 + (ox - W / 2) * r; oy = H / 2 + (oy - H / 2) * r; z = nz; zm.value = Math.round(z * 100); draw(); };
+      zm.oninput = () => setZoom(zm.value / 100);
+      cv.onwheel = e => { e.preventDefault(); setZoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
+      cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, ox, oy }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; };
+      cv.onpointermove = e => { if (!drag) return; const r = W / cv.clientWidth; ox = drag.ox + (e.clientX - drag.x) * r; oy = drag.oy + (e.clientY - drag.y) * r; draw(); };
+      cv.onpointerup = cv.onpointercancel = () => { drag = null; cv.style.cursor = "grab"; };
+      $("cNo").onclick = () => { closeSheet(); URL.revokeObjectURL(url); res(null); };
+      $("cOk").onclick = () => { const out = cv.toDataURL("image/jpeg", 0.82); closeSheet(); URL.revokeObjectURL(url); res(out); };
+      draw();
+    };
+    im.src = url;
+  });
+}
 function openSheet(html) { $("sheet").innerHTML = html; $("ov").classList.add("open"); }
 function closeSheet() { $("ov").classList.remove("open"); }
 
@@ -518,8 +548,14 @@ function bind(el) {
   on("#bWatch", "onclick", () => saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
   on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
+  const pend = {};
+  on("#pic", "onchange", async x => { const f = x.files[0]; x.value = ""; if (!f) return;
+    const r = await openCrop(f, 320, 320, true); if (r) { pend.pic = r; el.querySelector("#picPrev").src = r; } });
+  on("#banner", "onchange", async x => { const f = x.files[0]; x.value = ""; if (!f) return;
+    const r = await openCrop(f, 1500, 300, false);
+    if (r) { pend.banner = r; const v = el.querySelector("#banPrev"); v.style.backgroundImage = `url('${r}')`; v.style.backgroundSize = "cover"; v.style.backgroundPosition = "center"; } });
   on("#bProfile", "onclick", async b => {
-    const nick = el.querySelector("#nick").value.trim(), bio = el.querySelector("#bio").value.trim(), f = el.querySelector("#pic").files[0], bf = el.querySelector("#banner").files[0];
+    const nick = el.querySelector("#nick").value.trim(), bio = el.querySelector("#bio").value.trim(), pic = pend.pic, banner = pend.banner;
     if (!nick) return alert("Falta el nombre");
     b.disabled = true;
     const handle = el.querySelector("#handle").value.trim().replace(/[^\w.]/g, "");
@@ -527,7 +563,7 @@ function bind(el) {
       await load();
       if (S.users.some(x => x.uid !== me.uid && (x.handle || "").toLowerCase() === handle.toLowerCase())) { b.disabled = false; return alert(`@${handle} ya lo usa otra persona. Elegí otro.`); }
     }
-    const ok = await saveMe({ nick, bio, handle, ...(f ? { pic: await resize(f) } : {}), ...(bf ? { banner: await resize(bf, 1000, 300) } : {}) }, true);
+    const ok = await saveMe({ nick, bio, handle, ...(pic ? { pic } : {}), ...(banner ? { banner } : {}) }, true);
     if (!ok) { b.disabled = false; return; }
     navRight(); go("profile", { who: me.uid });
   });
