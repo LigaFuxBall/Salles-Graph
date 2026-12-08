@@ -437,7 +437,7 @@ function bindThreads(root) {
     if (!text) return;
     b.disabled = true;
     try { await addDoc(collection(db, "comments"), { item: box.dataset.citem, k: box.dataset.ck, uid: me.uid, name: me.displayName || me.email || "", text, parent: box.dataset.cparent || null, created: serverTimestamp() }); }
-    catch { b.disabled = false; return alert("No se pudo publicar el comentario."); }
+    catch (e) { b.disabled = false; return alert("No se pudo publicar el comentario. (" + (e.code || e.message) + ")"); }
     await refreshThreads();
   });
   root.querySelectorAll("[data-creply]").forEach(a => a.onclick = e => { e.preventDefault();
