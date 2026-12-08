@@ -157,6 +157,7 @@ input[data-cb]{padding-right:36px;background-image:url("data:image/svg+xml,%3Csv
 @keyframes cbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 button.bx{background:none;border:0;padding:2px 6px;margin-left:2px;color:var(--mut);vertical-align:middle;display:inline-flex;font-weight:400}button.bx:hover{color:var(--txt)}button.bx svg{transition:transform .2s}button.bx.open svg{transform:rotate(180deg)}
 .bdgp{margin:10px 0 4px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:420px}
+.flk{cursor:pointer}.flk:hover span{color:var(--txt)}
 .vb[data-bdg]{cursor:pointer}.vb{display:inline-flex;vertical-align:-2px;margin-left:3px}.vb svg{width:.82em;height:.82em}
 button.hd{color:#ef4444;border-color:#ef444466}button.hd:hover{color:#ef4444}
 html{color-scheme:dark}html.light{color-scheme:light}
@@ -203,7 +204,7 @@ select option{background:var(--card);color:var(--txt)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, getDocs as _getDocs, addDoc as _addDoc, deleteDoc as _deleteDoc, doc, setDoc as _setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -218,6 +219,9 @@ const app = initializeApp({
   measurementId: "G-LY6SBGYJ16"
 });
 const auth = getAuth(app), db = getFirestore(app);
+// que la sesión no se cierre sola: guardado local estable + pedirle al navegador que no borre los datos del sitio
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+try { navigator.storage?.persist?.(); } catch {}
 const $ = id => document.getElementById(id);
 // indicador "procesando" abajo a la derecha: se prende mientras haya operaciones con Firebase en curso
 let busyN = 0, busyT = 0;
@@ -264,7 +268,7 @@ document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { S.q =
 const followersOf = () => me ? S.users.filter(u => (u.following || []).includes(me.uid) && !mine("blocked").includes(u.uid)) : [];
 function notifList() { const seen = mine("notifSeen"), items = [];
   followersOf().forEach(u => items.push({ id: u.uid, kind: "follow", u, to: u.uid }));
-  if (me) S.users.filter(isAdminU).forEach(a => BADGES.forEach(b => { const t = +(a[b.f]?.[me.uid]) || 0; if (t) items.push({ id: `${b.id}:${a.uid}:${t}`, kind: "badge", b, u: a, to: me.uid, t }); }));
+  if (me) S.users.filter(a => isAdminU(a) && a.uid !== me.uid).forEach(a => BADGES.forEach(b => { const t = +(a[b.f]?.[me.uid]) || 0; if (t) items.push({ id: `${b.id}:${a.uid}:${t}`, kind: "badge", b, u: a, to: me.uid, t }); }));
   const un = items.filter(n => !seen.includes(n.id)).sort((a, b) => (b.t || 0) - (a.t || 0));
   return { un, all: [...un, ...items.filter(n => seen.includes(n.id)).sort((a, b) => seen.indexOf(b.id) - seen.indexOf(a.id))] }; }
 const badgeTxt = () => { const n = notifList().un.length; return n > 9 ? "9+" : String(n); };
@@ -344,6 +348,35 @@ const badgePanel = (u, own) => { const l = badgeList(u); if (l.length < 2 || S.b
     <span class="vb" data-bdg="${b.id}" data-buid="${esc(u.uid)}" style="margin:0;width:26px;height:26px;flex:none">${b.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
     <span style="min-width:0;flex:1"><b style="color:${b.color}">${b.name}</b><div class="mut" style="font-size:.8em">${b.short}</div></span>
     ${own ? (b.id === m.id ? `<span class="mut" style="font-size:.8em;flex:none">Principal ✓</span>` : `<button class="g" data-mainb="${b.id}" style="padding:5px 12px;font-size:.8em;flex:none">Usar primero</button>`) : ""}</div>`).join("")}</div>`; };
+function openBadges(uid) {
+  const u = user(uid);
+  openSheet(`<div class="row" style="gap:10px;flex-wrap:nowrap"><img class="av" src="${esc(u.photo || "")}" alt="" style="width:40px;height:40px;flex:none"><b style="font-size:1.1em;flex:1;min-width:0">Insignias de ${esc(u.name || "esta persona")}</b></div>
+    <p class="mut" style="font-size:.85em;margin:8px 0 0">${me && uid === me.uid ? "Son tus propias insignias." : "Al dar una, a la persona le llega una notificación."}</p>
+    <div style="margin:14px 0;display:grid;gap:8px">${BADGES.map(b => { const has = bTs(b, uid);
+      return `<div class="pr row" style="margin:0;flex-wrap:nowrap;gap:12px"><span style="display:inline-flex;width:30px;height:30px;flex:none">${b.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
+        <span style="min-width:0;flex:1"><b>${b.name}</b><div class="mut" style="font-size:.8em">${b.short}</div></span>
+        <button class="${has ? "g" : ""}" data-bg="${b.id}" style="flex:none;padding:7px 14px">${has ? "Quitar" : "Dar"}</button></div>`; }).join("")}</div>
+    <div class="row"><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  $("cx").onclick = closeSheet;
+  $("sheet").querySelectorAll("[data-bg]").forEach(btn => btn.onclick = async () => { const b = bOf(btn.dataset.bg), has = bTs(b, uid);
+    if (has && !confirm(`¿Quitarle la insignia ${b.name} a esta persona?`)) return; btn.disabled = true;
+    const ok = await saveMe({ [b.f]: { [uid]: has ? deleteField() : Date.now() } }, true);
+    if (ok) { openBadges(uid); render(); } else btn.disabled = false; });
+}
+function openFollows(uid, kind) {
+  const u = user(uid), bl = mine("blocked"), isMe = x => !!me && x.uid === me.uid;
+  const fol = S.users.filter(x => (x.following || []).includes(uid) && !bl.includes(x.uid)), ing = (u.following || []).map(id => uIdx.get(id)).filter(x => x && !bl.includes(x.uid));
+  const list = kind === "followers" ? fol : ing;
+  openSheet(`<div class="row" style="gap:10px;flex-wrap:nowrap"><img class="av" src="${esc(u.photo || "")}" alt="" style="width:40px;height:40px;flex:none"><b style="font-size:1.1em;flex:1;min-width:0">${esc(u.name || "Perfil")}</b><button class="g" id="cx">Cerrar</button></div>
+    <div class="tabs" style="margin-top:14px"><button class="${kind === "followers" ? "on" : ""}" data-fk="followers">Seguidores ${fol.length}</button><button class="${kind === "following" ? "on" : ""}" data-fk="following">Siguiendo ${ing.length}</button></div>
+    <div style="margin:10px 0;max-height:55vh;overflow:auto">${list.map(x => isMe(x) ? pRow(x).replace(/<button[\s\S]*<\/button>/, "") : pRow(x)).join("") || `<p class="mut">${kind === "followers" ? "Todavía no tiene seguidores." : "Todavía no sigue a nadie."}</p>`}</div>`);
+  $("cx").onclick = closeSheet;
+  $("sheet").querySelectorAll("[data-fk]").forEach(b => b.onclick = () => openFollows(uid, b.dataset.fk));
+  $("sheet").querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); closeSheet(); go("profile", { who: a.dataset.prof }); });
+  $("sheet").querySelectorAll("[data-follow]").forEach(b => b.onclick = async () => { if (!me) return login(); const id = b.dataset.follow, on = following().includes(id); b.disabled = true;
+    try { await setDoc(doc(db, "users", me.uid), { following: on ? arrayRemove(id) : arrayUnion(id) }, { merge: true }); } catch { b.disabled = false; return alert("No se pudo guardar."); }
+    await load(["users"]); openFollows(uid, kind); render(); });
+}
 // al tocar una insignia se explica qué significa
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-bdg]"); if (!b) return; e.preventDefault(); e.stopPropagation();
   const bd = bOf(b.dataset.bdg), nm = user(b.dataset.buid).name, who = nm ? `<b>${esc(nm)}</b>` : "Esta persona";
@@ -655,9 +688,9 @@ function profileHTML() {
         <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
-      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}${isAdmin() && !own ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
+      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1>${esc(u.name)}${badges(u)}${badgeArrow(u)}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
-      <p><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span> &nbsp; <b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></p>
+      <p><span class="flk" data-fl="followers" data-flu="${id}"><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span></span> &nbsp; <span class="flk" data-fl="following" data-flu="${id}"><b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></span></p>
       <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Para ver"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
 }
 
@@ -1276,6 +1309,7 @@ function bind(el) {
   on("#bStars", "onclick", () => { S.stars = !S.stars; render(); });
   on("#bEdit", "onclick", () => me ? go("rate", { sel: S.sel }) : login());
   el.querySelectorAll("[data-rback]").forEach(a => a.onclick = e => { e.preventDefault(); go("item", { sel: S.sel }); });
+  el.querySelectorAll("[data-fl]").forEach(b => b.onclick = () => openFollows(b.dataset.flu, b.dataset.fl));
   el.querySelectorAll("[data-bdgx]").forEach(b => b.onclick = () => { const id = b.dataset.bdgx; S.bdgOpen = S.bdgOpen === id ? null : id; render(); });
   el.querySelectorAll("[data-mainb]").forEach(b => b.onclick = () => { b.disabled = true; saveMe({ mainBadge: b.dataset.mainb }); });
   el.querySelectorAll("[data-bdgs]").forEach(b => b.onclick = () => { if (isAdmin()) openBadges(b.dataset.bdgs); });
