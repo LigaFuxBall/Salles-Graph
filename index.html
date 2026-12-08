@@ -147,6 +147,7 @@ html{color-scheme:dark}html.light{color-scheme:light}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d4d4d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
 html.light select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%233f3f46' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 select option{background:var(--card);color:var(--txt)}
+@media(max-width:520px){.bnl{display:none}}
 </style>
 </head>
 <body>
@@ -185,7 +186,7 @@ let me = null;
 // Solo cambia lo que se VE: quién puede guardar lo deciden las reglas de Firestore.
 const ADMIN_EMAILS = ["versania2020@gmail.com"];
 const isAdmin = () => !!me && ADMIN_EMAILS.includes((me.email || "").toLowerCase());
-const S = { comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
+const S = { sugs: [], comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
 
 const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
 theme(localStorage.getItem("theme") || "dark");
@@ -227,9 +228,9 @@ $("nmenu").onclick = e => { const b = e.target.closest("button"); if (!b) return
 
 function navRight() {
   $("navR").innerHTML = me
-    ? `<span class="row" style="gap:8px">${isAdmin() ? `<button class="g" id="bNew">+ Crear</button>` : ""}<span style="position:relative;display:flex"><button class="n" id="bBell" aria-label="Notificaciones" title="Notificaciones" style="display:flex;background:none;padding:7px">${icon(I.bell)}</button><span class="bdg ${notifList().un.length ? "" : "hide"}" id="bBadge">${badgeTxt()}</span></span><img class="nav-av" id="bMe" src="${esc(user(me.uid).photo || me.photoURL || "")}" title="Mi perfil"></span>`
+    ? `<span class="row" style="gap:8px">${isAdmin() ? `<button class="g" id="bReq">Solicitudes${S.sugs.length ? ` (${S.sugs.length})` : ""}</button>` : ""}<button class="g" id="bNew" title="${isAdmin() ? "Crear" : "Recomendar una obra"}">+<span class="bnl"> ${isAdmin() ? "Crear" : "Recomendar"}</span></button><span style="position:relative;display:flex"><button class="n" id="bBell" aria-label="Notificaciones" title="Notificaciones" style="display:flex;background:none;padding:7px">${icon(I.bell)}</button><span class="bdg ${notifList().un.length ? "" : "hide"}" id="bBadge">${badgeTxt()}</span></span><img class="nav-av" id="bMe" src="${esc(user(me.uid).photo || me.photoURL || "")}" title="Mi perfil"></span>`
     : `<button id="bIn">Iniciar sesión</button>`;
-  if (me) { $("bBell").onclick = toggleNMenu; if ($("bNew")) $("bNew").onclick = () => openCreate(); $("bMe").onclick = () => { closeNMenu(); drawMenu(); $("menu").classList.toggle("hide"); }; }
+  if (me) { $("bBell").onclick = toggleNMenu; if ($("bNew")) $("bNew").onclick = () => openCreate(); if ($("bReq")) $("bReq").onclick = () => go("requests"); $("bMe").onclick = () => { closeNMenu(); drawMenu(); $("menu").classList.toggle("hide"); }; }
   else $("bIn").onclick = login;
 }
 
@@ -240,10 +241,11 @@ onAuthStateChanged(auth, async u => {
 });
 
 async function load() {
-  const [i, r, u, cm] = await Promise.all(["items", "ratings", "users", "comments"].map(c => getDocs(collection(db, c)).catch(() => ({ docs: [] }))));
+  const [i, r, u, cm, sg] = await Promise.all(["items", "ratings", "users", "comments", ...(isAdmin() ? ["suggestions"] : [])].map(c => getDocs(collection(db, c)).catch(() => ({ docs: [] }))));
   S.items = i.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.title || "").localeCompare(b.title || ""));
   S.ratings = r.docs.map(d => ({ uid: d.id, ...d.data() }));
   S.comments = cm.docs.map(d => ({ id: d.id, ...d.data() }));
+  S.sugs = (sg?.docs || []).map(d => ({ id: d.id, ...d.data() })).sort((a, b) => cMs(a) - cMs(b));
   S.users = u.docs.map(d => ({ uid: d.id, ...d.data() })).map(x => ({ ...x, name: x.nick || x.name, photo: x.pic || x.photo }));
   updateBadge();
 }
@@ -274,7 +276,7 @@ const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 // ---------- vistas ----------
 function render() {
   const el = $("view");
-  el.innerHTML = S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : menuHTML();
+  el.innerHTML = S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : menuHTML();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); S.anim = false;
   if (S.view === "notif" && me) markSeen(notifList().un.map(u => u.uid));
@@ -461,6 +463,15 @@ function bindThreads(root) {
   if (root.id === "evo") root.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); closeEpView(); go("profile", { who: a.dataset.prof }); });
 }
 
+function requestsHTML() {
+  if (!isAdmin()) return "";
+  const rows = S.sugs.map(g => { const n = (g.seasons || []).reduce((a, b) => a + b, 0);
+    return `<div class="pr row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px">${g.img ? `<img src="${g.img}" alt="" style="width:54px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;flex:none">` : ""}<span style="min-width:0;flex:1"><b>${esc(g.title)}</b>
+      <div class="mut" style="font-size:.85em">${esc(g.cat || "")}${g.type === "serie" ? ` · ${n} ${esc(plural(U(g).toLowerCase()))}${G(g) ? ` en ${g.seasons.length} ${esc(plural(G(g).toLowerCase()))}` : ""}` : " · nota única"}</div>
+      <div class="mut" style="font-size:.8em">Recomendada por ${esc(g.name || "alguien")} ${ago(cMs(g))}</div></span>
+      <span style="display:grid;gap:6px"><button data-sgo="${g.id}">Revisar y publicar</button><button class="g" data-sgx="${g.id}">Rechazar</button></span></div>`; }).join("");
+  return `<div style="padding-top:30px"><h1>Solicitudes</h1><p class="mut">Obras que recomendó la gente. Revisalas, arreglá lo que haga falta y publicalas.</p></div>${rows || `<p class="mut">No hay solicitudes pendientes.</p>`}`;
+}
 const person = (u, extra) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><b data-prof="${u.uid}">${esc(u.name)}</b><span style="margin-left:auto">${extra}</span></div>`;
 function menuHTML() {
   if (!me) return "";
@@ -770,10 +781,11 @@ function openPickList(itemId) {
   draw();
 }
 
-function openCreate(old) {
+function openCreate(old, opts = {}) {
+  const pre = old || opts.pre || null, asSug = !isAdmin(), sid = opts.sid || null;
   const op = l => l.map(x => `<option>${x}</option>`).join("");
   const field = (t, c) => `<label style="display:grid;gap:5px;font-size:.85em">${t}${c}</label>`;
-  openSheet(`<b style="font-size:1.1em">${old ? "Editar graph" : "Agregar para puntuar"} (solo admin)</b>
+  openSheet(`<b style="font-size:1.1em">${asSug ? "Recomendar una obra" : sid ? `Revisar recomendación de ${esc(pre?.name || "alguien")}` : old ? "Editar graph (solo admin)" : "Agregar para puntuar (solo admin)"}</b>${asSug ? `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.). El admin la revisa, la arregla si hace falta y la publica.</p>` : ""}
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       ${field("Nombre", `<input id="nTitle">`)}
       ${field("Categoría (escribí lo que quieras)", `<input id="nCat" list="catList" maxlength="30" value="Serie" placeholder="Serie, película, anime, videojuego...">`)}<datalist id="catList">${op(["Serie","Anime","Película","Documental","Juego","Libro","Manga","Álbum","Podcast"])}</datalist>
@@ -787,11 +799,11 @@ function openCreate(old) {
       </div>
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
       <img id="nPrev" class="hide" alt="Póster" style="width:90px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
-      ${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
-      <div class="row"><img id="nBgPrev" class="hide" alt="Fondo" style="width:100%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g hide" type="button" id="nBgRm">Usar el póster</button></div>
-    </div><div class="row"><button id="ok">Guardar</button><button class="g" id="cx">Cancelar</button></div>`);
+      <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
+      <div class="row"><img id="nBgPrev" class="hide" alt="Fondo" style="width:100%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g hide" type="button" id="nBgRm">Usar el póster</button></div></div>
+    </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button></div>`);
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
-  let cnt = [0], newImg = null, bgCur = old?.bg || "";
+  let cnt = [0], newImg = null, bgCur = pre?.bg || "";
   const bgPrev = () => { $("nBgPrev").src = bgCur; $("nBgPrev").classList.toggle("hide", !bgCur); $("nBgRm").classList.toggle("hide", !bgCur); };
   const counts = () => cnt.filter(x => x > 0 && x <= 2000);
   const grp = () => cap($("nGroup").value);
@@ -828,13 +840,13 @@ function openCreate(old) {
     $("nType").value = p[0]; $("nType").onchange();
     if (p[1]) { $("nUnit").value = p[1]; $("nGroup").value = p[2]; } rows(); };
   $("nGroup").oninput = () => rows();
-  if (old) {
-    const parts = old.type === "serie", u = old.unit || "Episodio";
-    $("nTitle").value = old.title; $("nCat").value = old.cat || (parts ? "Serie" : "Otro"); $("nType").value = old.type; $("nType").onchange();
+  if (pre) {
+    const parts = pre.type === "serie", u = pre.unit || "Episodio";
+    $("nTitle").value = pre.title; $("nCat").value = pre.cat || (parts ? "Serie" : "Otro"); $("nType").value = pre.type; $("nType").onchange();
     $("nUnit").value = u;
-    $("nGroup").value = parts ? old.group ?? "Temporada" : "Temporada";
-    if ((old.seasons || []).length) cnt = [...old.seasons];
-    if (old.img) { $("nPrev").src = old.img; $("nPrev").classList.remove("hide"); }
+    $("nGroup").value = parts ? pre.group ?? "Temporada" : "Temporada";
+    if ((pre.seasons || []).length) cnt = [...pre.seasons];
+    if (pre.img) { $("nPrev").src = pre.img; $("nPrev").classList.remove("hide"); }
   }
   rows(); bgPrev();
   $("ok").onclick = async () => {
@@ -848,15 +860,24 @@ function openCreate(old) {
     const lost = old && keys(old).some(k => !keys({ id: old.id, type, seasons }).includes(k) && S.ratings.some(r => r.scores?.[k] != null));
     if (lost && !confirm("Con este cambio algunas notas ya cargadas dejan de verse. ¿Guardar igual?")) return;
     $("ok").disabled = true;
-    const img = newImg || old?.img || "";
+    if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
+    const img = newImg || pre?.img || "";
     const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, bg: bgCur };
-    try { old ? await setDoc(doc(db, "items", old.id), data, { merge: true }) : await addDoc(collection(db, "items"), { ...data, created: serverTimestamp() });
-      closeSheet(); await load(); old ? go("item", { sel: old.id, season: 0 }) : go("home"); } catch { $("ok").disabled = false; alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
+    try {
+      if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
+        closeSheet(); return alert("¡Gracias! Tu recomendación quedó pendiente: el admin la revisa antes de publicarla."); }
+      if (old) await setDoc(doc(db, "items", old.id), data, { merge: true });
+      else { await addDoc(collection(db, "items"), { ...data, created: serverTimestamp() }); if (sid) { try { await deleteDoc(doc(db, "suggestions", sid)); } catch {} } }
+      closeSheet(); await load(); navRight(); old ? go("item", { sel: old.id, season: 0 }) : sid ? go("requests") : go("home");
+    } catch { $("ok").disabled = false; alert(asSug ? "No se pudo enviar la recomendación." : "No se pudo guardar. Revisá que sea la cuenta admin."); }
   };
 }
 
 // ---------- acciones ----------
 function bind(el) {
+  el.querySelectorAll("[data-sgo]").forEach(b => b.onclick = () => { const g = S.sugs.find(x => x.id === b.dataset.sgo); if (g) openCreate(null, { pre: g, sid: g.id }); });
+  el.querySelectorAll("[data-sgx]").forEach(b => b.onclick = async () => { if (!confirm("¿Rechazar y borrar esta recomendación?")) return;
+    try { await deleteDoc(doc(db, "suggestions", b.dataset.sgx)); } catch { return alert("No se pudo borrar."); } await load(); navRight(); render(); });
   bindThreads(el);
   el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
   el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => {
