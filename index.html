@@ -330,7 +330,8 @@ function render() {
   bind(el); S.anim = false;
   if (S.view === "notif" && me) markSeen(notifList().un.map(u => u.uid));
 }
-const posterCard = (it, v) => `<div class="it" data-item="${it.id}"><div class="po">${it.img ? `<img src="${it.img}">` : ""}</div>
+const sqs = it => it.shape === "square" ? ' style="aspect-ratio:1/1"' : "", sqw = it => it.shape === "square" ? ' style="width:86px"' : "";
+const posterCard = (it, v) => `<div class="it" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}">` : ""}</div>
   ${v == null ? "" : `<div class="badge" ${sty(v)}>${fmt(v)}</div>`}<div class="t">${esc(it.title)}</div></div>`;
 
 function mini(it, uids) {
@@ -341,7 +342,7 @@ function mini(it, uids) {
 function contCard(it) {
   const ks = keys(it), done = ks.filter(k => score(me.uid, k) != null).length, next = ks.find(k => score(me.uid, k) == null);
   const m = next && next.match(/_(\d+)x(\d+)$/);
-  return `<div class="cc" data-item="${it.id}"><div class="in">${it.img ? `<img src="${it.img}">` : `<div class="po"></div>`}${mini(it, [me.uid])}
+  return `<div class="cc" data-item="${it.id}"><div class="in">${it.img ? `<img src="${it.img}"${sqw(it)}>` : `<div class="po"${sqw(it)}></div>`}${mini(it, [me.uid])}
     <div class="pb" style="width:${done / ks.length * 100}%"></div></div>
     <div class="m"><b>${esc(it.title)}</b><span>${done}/${ks.length}</span></div>
     <div class="nx">Siguiente: ${m ? `${G(it) ? gName(it, m[1] - 1) + ", " : ""}${esc(U(it))} ${m[2]}` : "-"}</div></div>`;
@@ -425,7 +426,7 @@ function itemHTML() {
   const vwHead = vw ? `<div class="row" style="gap:8px;margin:12px 0 2px;flex-wrap:nowrap"><span style="font-size:1.1em">Notas de</span><img class="av" style="width:30px;height:30px;flex:none" src="${esc(vwU.photo || "")}" alt=""><b data-prof="${S.viewUid}" style="font-size:1.1em;cursor:pointer">${esc(vwU.name || "esta persona")}</b></div>` : "";
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
   return `${it.bg || it.img ? `<div class="back" style="background-image:url('${it.bg || it.img}')"></div>` : ""}
-  <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt="">` : `<div class="po"></div>`}
+  <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt=""${sqs(it)}>` : `<div class="po"${sqs(it)}></div>`}
       <button id="bEdit">${mineDone ? "Editar reseña" : "Crear reseña"}</button>
       <button class="g" id="bFav">${mine("favs").includes(it.id) ? "Quitar de favoritos" : "Agregar a favoritos"}</button>
       <button class="g" id="bLists">Agregar a una lista</button>
@@ -516,7 +517,7 @@ function bindThreads(root) {
 function requestsHTML() {
   if (!isAdmin()) return "";
   const rows = S.sugs.map(g => { const n = (g.seasons || []).reduce((a, b) => a + b, 0);
-    return `<div class="pr row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px">${g.img ? `<img src="${g.img}" alt="" style="width:54px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;flex:none">` : ""}<span style="min-width:0;flex:1"><b>${esc(g.title)}</b>
+    return `<div class="pr row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px">${g.img ? `<img src="${g.img}" alt="" style="width:54px;aspect-ratio:${g.shape === "square" ? "1/1" : "2/3"};object-fit:cover;border-radius:8px;flex:none">` : ""}<span style="min-width:0;flex:1"><b>${esc(g.title)}</b>
       <div class="mut" style="font-size:.85em">${esc(g.cat || "")}${g.type === "serie" ? ` · ${n} ${esc(plural(U(g).toLowerCase()))}${G(g) ? ` en ${g.seasons.length} ${esc(plural(G(g).toLowerCase()))}` : ""}` : " · nota única"}</div>
       <div class="mut" style="font-size:.8em">Recomendada por ${esc(g.name || "alguien")} ${ago(cMs(g))}</div></span>
       <span style="display:grid;gap:6px"><button data-sgo="${g.id}">Revisar y publicar</button><button class="g" data-sgx="${g.id}">Rechazar</button></span></div>`; }).join("");
@@ -588,7 +589,7 @@ function profileHTML() {
     : S.tab === "watch" ? grid(S.items.filter(i => (u.watch || []).includes(i.id)), "La lista está vacía.")
     : S.tab === "lists" ? listsTab(id, own)
     : S.tab === "reviews" ? ratedRows(id) || `<p class="mut">Todavía no hay notas.</p>`
-    : `<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po">${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
+    : `<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po"${sqs(i)}>${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
       <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
         <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
@@ -742,7 +743,7 @@ function openPersonRatings(uid) {
   const u = user(uid), its = S.items.filter(i => itemAvg(i, [uid]) != null).sort((a, b) => itemAvg(b, [uid]) - itemAvg(a, [uid]));
   openSheet(`<div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(u.photo || "")}" alt="" style="width:40px;height:40px;flex:none"><b style="font-size:1.1em;flex:1;min-width:0">Ratings de ${esc(u.name || "esta persona")}</b><button class="g" id="cx">Cerrar</button></div>
     <div style="margin:12px 0;max-height:60vh;overflow:auto">${its.map(i => { const v = itemAvg(i, [uid]);
-      return `<div class="lr" data-rpi="${i.id}" style="cursor:pointer;padding:8px 0">${i.img ? `<img src="${i.img}" alt="" style="width:36px;height:54px">` : ""}<span class="t">${esc(i.title)}<small>${esc(i.cat || "")}</small></span><span class="evn" style="background:${col(v)[0]};color:${col(v)[1]};min-width:38px;height:32px;font-size:.95em">${one(v)}</span></div>`; }).join("") || `<p class="mut">Todavía no puntuó nada.</p>`}</div>
+      return `<div class="lr" data-rpi="${i.id}" style="cursor:pointer;padding:8px 0">${i.img ? `<img src="${i.img}" alt="" style="width:36px;height:${i.shape === "square" ? 36 : 54}px">` : ""}<span class="t">${esc(i.title)}<small>${esc(i.cat || "")}</small></span><span class="evn" style="background:${col(v)[0]};color:${col(v)[1]};min-width:38px;height:32px;font-size:.95em">${one(v)}</span></div>`; }).join("") || `<p class="mut">Todavía no puntuó nada.</p>`}</div>
     <div class="row"><button class="g" id="rpProf">Ver perfil</button></div>`);
   $("cx").onclick = closeSheet;
   $("rpProf").onclick = () => { closeSheet(); go("profile", { who: uid }); };
@@ -764,7 +765,7 @@ const lop = (id, fn) => !me || S.listUid !== me.uid ? null : saveLists(arr => { 
 const lcard = (uid, l) => { const its = l.items.map(id => S.items.find(i => i.id === id)).filter(Boolean);
   return `<div class="pr" data-list="${uid}.${l.id}" style="cursor:pointer"><div class="row"><b>${esc(l.name)}</b><span class="mut" style="margin-left:auto;font-size:.85em">${l.ranked ? "Ranking" : "Sin ranking"} · ${its.length}</span></div>
     ${l.desc ? `<div class="mut" style="font-size:.85em;margin-top:4px">${esc(l.desc)}</div>` : ""}
-    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:nowrap;overflow:hidden">${its.slice(0, 7).map((i, n) => `<span style="position:relative;flex:none">${l.ranked ? `<b style="position:absolute;left:5px;top:2px;font-size:.8em;color:#fff;text-shadow:0 1px 3px #000">${n + 1}</b>` : ""}${i.img ? `<img src="${i.img}" alt="" style="width:46px;height:69px;object-fit:cover;border-radius:6px;display:block">` : `<span style="display:block;width:46px;height:69px;border-radius:6px;background:var(--bg)"></span>`}</span>`).join("")}</div></div>`; };
+    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:nowrap;overflow:hidden">${its.slice(0, 7).map((i, n) => `<span style="position:relative;flex:none">${l.ranked ? `<b style="position:absolute;left:5px;top:2px;font-size:.8em;color:#fff;text-shadow:0 1px 3px #000">${n + 1}</b>` : ""}${i.img ? `<img src="${i.img}" alt="" style="width:46px;height:${i.shape === "square" ? 46 : 69}px;object-fit:cover;border-radius:6px;display:block">` : `<span style="display:block;width:46px;height:69px;border-radius:6px;background:var(--bg)"></span>`}</span>`).join("")}</div></div>`; };
 const listsTab = (uid, own) => `${own ? `<p><button id="bNewList">+ Nueva lista</button></p>` : ""}${listsOf(uid).map(l => lcard(uid, l)).join("") || `<p class="mut">${own ? "Todavía no creaste ninguna lista. Probá con “Mi top 10 de animes”." : "Todavía no hizo listas."}</p>`}`;
 function listHTML() {
   const uid = S.listUid, u = user(uid), l = findList(uid, S.listId), own = !!me && me.uid === uid;
@@ -772,7 +773,7 @@ function listHTML() {
   const its = l.items.map(id => S.items.find(i => i.id === id)).filter(Boolean);
   const rows = its.map((it, n, a) => { const v = itemAvg(it, [uid]);
     return `<div class="lr"><span class="n">${l.ranked ? (own ? `<span data-lpos="${it.id}" title="Cambiar posición" style="cursor:pointer">${n + 1}</span>` : n + 1) : "•"}</span>
-      <span class="row" data-item="${it.id}" style="flex:1;gap:12px;flex-wrap:nowrap;min-width:0;cursor:pointer">${it.img ? `<img src="${it.img}" alt="">` : `<span class="ph2"></span>`}<span class="t">${esc(it.title)}<small>${esc(it.cat || "")}</small></span></span>
+      <span class="row" data-item="${it.id}" style="flex:1;gap:12px;flex-wrap:nowrap;min-width:0;cursor:pointer">${it.img ? `<img src="${it.img}" alt=""${it.shape === "square" ? ' style="height:48px"' : ""}>` : `<span class="ph2"></span>`}<span class="t">${esc(it.title)}<small>${esc(it.cat || "")}</small></span></span>
       ${v == null ? "" : `<span class="evn" style="background:${col(v)[0]};color:${col(v)[1]};min-width:38px;height:32px;font-size:.95em">${one(v)}</span>`}
       ${own ? `<span class="ct">${l.ranked ? `<button class="g" data-lmv="${it.id}|-1" ${n === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button class="g" data-lmv="${it.id}|1" ${n === a.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button>` : ""}<button class="g" data-lrm="${it.id}" aria-label="Quitar">✕</button></span>` : ""}</div>`; }).join("");
   return `<div style="padding-top:30px"><a href="#" data-lback="${uid}" class="mut" style="text-decoration:none">← ${esc(u.name || "Perfil")}</a>
@@ -810,7 +811,7 @@ function openAddToList(listId) {
   openSheet(`<b style="font-size:1.1em">Agregar obras</b><input id="lq" placeholder="Buscar..." style="width:100%;margin:12px 0"><div id="lres" style="max-height:50vh;overflow:auto"></div><div class="row" style="margin-top:12px"><button id="lok">Listo</button></div>`);
   const draw = () => { const l = findList(me.uid, listId); if (!l) return; const q = nz($("lq").value);
     $("lres").innerHTML = S.items.filter(i => !q || nz(i.title).includes(q)).slice(0, 40).map(i => { const on = l.items.includes(i.id);
-      return `<div class="lr" style="padding:8px 0"><span class="row" style="flex:1;gap:10px;flex-wrap:nowrap;min-width:0">${i.img ? `<img src="${i.img}" alt="" style="width:34px;height:51px">` : ""}<span class="t">${esc(i.title)}<small>${esc(i.cat || "")}</small></span></span><button class="${on ? "g" : ""}" data-pick="${i.id}">${on ? "Quitar" : "Agregar"}</button></div>`; }).join("") || `<p class="mut">No encontré nada.</p>`; };
+      return `<div class="lr" style="padding:8px 0"><span class="row" style="flex:1;gap:10px;flex-wrap:nowrap;min-width:0">${i.img ? `<img src="${i.img}" alt="" style="width:34px;height:${i.shape === "square" ? 34 : 51}px">` : ""}<span class="t">${esc(i.title)}<small>${esc(i.cat || "")}</small></span></span><button class="${on ? "g" : ""}" data-pick="${i.id}">${on ? "Quitar" : "Agregar"}</button></div>`; }).join("") || `<p class="mut">No encontré nada.</p>`; };
   $("lq").oninput = draw; draw();
   $("lres").onclick = async e => { const b = e.target.closest("[data-pick]"); if (!b) return; const id = b.dataset.pick; b.disabled = true;
     await saveLists(arr => { const l = arr.find(x => x.id === listId); if (!l) return; const i = l.items.indexOf(id);
@@ -868,6 +869,7 @@ function openCreate(old, opts = {}) {
         <span class="mut" id="nSum" style="font-size:.85em"></span>
         ${epsOn ? `<div id="nEps" class="hide" style="display:grid;gap:8px"><b id="eTit" style="font-size:.9em"></b><span class="mut" style="font-size:.8em">Podés ponerle nombre, descripción, fecha, duración y miniatura a cada parte. Todo es opcional.</span><select id="eSel" class="hide"></select><div id="eList"></div></div>` : ""}
       </div>
+      ${field("Formato de la portada", `<select id="nShape"><option value="">Rectángulo (vertical, lo normal)</option><option value="square">Cuadrado (álbumes, canciones)</option></select>`)}
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
       <img id="nPrev" class="hide" alt="Póster" style="width:90px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
       <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
@@ -931,14 +933,16 @@ function openCreate(old, opts = {}) {
   $("nRows").onkeydown = e => { if (e.key === "Enter" && grp() && e.target.dataset.i != null && +e.target.dataset.i === cnt.length - 1 && cnt[cnt.length - 1] > 0) { e.preventDefault(); $("nAdd").click(); } };
   $("nAdd").onclick = () => { cnt.push(cnt.at(-1) || 0); rows(true); };
   $("nImg").onchange = async () => { const x = $("nImg"), f = x.files[0]; x.value = ""; if (!f) return;
-    const r = await cropKeep(f, 400, 600, false);
+    const r = shape() ? await cropKeep(f, 600, 600, false, undefined, "Encuadrá la portada") : await cropKeep(f, 400, 600, false);
     if (r) { newImg = r; $("nPrev").src = r; $("nPrev").classList.remove("hide"); } };
   $("nBg").onchange = async () => { const x = $("nBg"), f = x.files[0]; x.value = ""; if (!f) return;
     const r = await cropKeep(f, 1200, 675, false, 0.7, "Encuadrá el fondo"); if (r) { bgCur = r; bgPrev(); } };
   $("nBgRm").onclick = () => { bgCur = ""; bgPrev(); };
   $("cx").onclick = closeSheet;
   $("nType").onchange = () => $("nParts").classList.toggle("hide", $("nType").value !== "serie");
-  $("nCat").oninput = () => { const p = PRE[norm($("nCat").value)]; if (!p) return;
+  const shape = () => $("nShape").value === "square", shapeUI = () => { $("nPrev").style.aspectRatio = shape() ? "1/1" : "2/3"; };
+  $("nShape").onchange = shapeUI;
+  $("nCat").oninput = () => { const p = PRE[norm($("nCat").value)]; if (!p) return; if (norm($("nCat").value) === "album") { $("nShape").value = "square"; shapeUI(); }
     $("nType").value = p[0]; $("nType").onchange();
     if (p[1]) { $("nUnit").value = p[1]; $("nGroup").value = p[2]; } rows(); };
   $("nGroup").oninput = () => rows();
@@ -948,6 +952,7 @@ function openCreate(old, opts = {}) {
     $("nUnit").value = u;
     $("nGroup").value = parts ? pre.group ?? "Temporada" : "Temporada";
     if ((pre.seasons || []).length) cnt = [...pre.seasons];
+    $("nShape").value = pre.shape === "square" ? "square" : ""; shapeUI();
     if (pre.img) { $("nPrev").src = pre.img; $("nPrev").classList.remove("hide"); }
   }
   rows(); bgPrev();
@@ -961,7 +966,7 @@ function openCreate(old, opts = {}) {
   if (asSug) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", eps: cleanEps(), updated: Date.now() };
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", shape: $("nShape").value === "square" ? "square" : "", eps: cleanEps(), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -980,7 +985,7 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, bg: bgCur, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
