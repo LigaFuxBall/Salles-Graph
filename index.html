@@ -149,6 +149,12 @@ html.light nav button.n[data-v]:hover{border-color:var(--txt)}
 .cm{margin:14px 0}.kids{margin-top:10px;padding-left:12px;border-left:2px solid var(--line)}
 .ctext{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 6px;line-height:1.4}
 .lk{color:var(--mut);font-size:.82em;text-decoration:none;cursor:pointer}.lk:hover{color:var(--txt)}
+/* desplegable propio para campos con opciones */
+input[data-cb]{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+#cbm{position:fixed;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px #0007;overflow:auto;display:none;animation:cbin .14s ease-out}
+#cbm button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:9px 12px;cursor:pointer}
+#cbm button:hover,#cbm button.on{background:var(--hov)}
+@keyframes cbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 html{color-scheme:dark}html.light{color-scheme:light}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d4d4d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
 html.light select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%233f3f46' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
@@ -442,6 +448,7 @@ function itemHTML() {
       <button class="g" id="bWatch">${mine("watch").includes(it.id) ? "En tu lista" : "Agregar a mi lista"}</button></div>
     <div class="main"><h1>${esc(it.title)}</h1>
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
+      ${it.by ? `<div class="row" style="gap:10px;margin:10px 0 0;flex-wrap:nowrap">${byAv(it, 34)}<span style="min-width:0"><span class="mut" style="font-size:.8em">Creador</span><div style="font-weight:600">${esc(it.by)}</div></span></div>` : ""}
       ${vwHead}<p>★ <b>${one(a)} prom.</b> <span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>${ovBlock}
       <div class="bar">${me || S.viewUid ? `<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select>` : ""}
         ${serie ? `<select id="sLay">${opt("wrapped", S.layout, "Wrapped")}${opt("grid", S.layout, "Grid")}</select>` : ""}
@@ -660,9 +667,38 @@ async function cropKeep(file, W, H, round, q, title) {
   const saved = [...$("sheet").childNodes], r = await openCrop(file, W, H, round, q, title);
   $("sheet").replaceChildren(...saved); $("ov").classList.add("open"); return r;
 }
-function openSheet(html) { $("sheet").innerHTML = html; $("ov").classList.add("open"); }
+function openSheet(html) { $("sheet").innerHTML = html; $("ov").classList.add("open"); initCombos($("sheet")); }
+// campos con <datalist> → desplegable que se abre al tocar, con filtro al escribir
+let cbIn = null, cbAll = true;
+function cbClose() { const m = $("cbm"); if (m) m.style.display = "none"; cbIn = null; }
+function cbOpen(inp, all) {
+  let m = $("cbm"); if (!m) { m = document.createElement("div"); m.id = "cbm"; document.body.appendChild(m);
+    m.addEventListener("mousedown", e => e.preventDefault()); }
+  cbAll = all; const q = all ? "" : inp.value.trim().toLowerCase();
+  const opts = [...(document.getElementById(inp.dataset.cb)?.options || [])].map(o => o.value).filter(v => !q || v.toLowerCase().includes(q));
+  if (!opts.length) return cbClose();
+  cbIn = inp; m.innerHTML = opts.map(v => `<button type="button" class="${v === inp.value ? "on" : ""}">${esc(v)}</button>`).join("");
+  m.querySelectorAll("button").forEach((b, i) => b.onclick = () => { inp.value = opts[i]; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); cbClose(); });
+  const r = inp.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12, up = below < 160 && above > below;
+  m.style.display = "block"; m.style.left = r.left + "px"; m.style.width = r.width + "px";
+  m.style.maxHeight = Math.max(120, Math.min(260, up ? above : below)) + "px";
+  if (up) { m.style.top = "auto"; m.style.bottom = (innerHeight - r.top + 6) + "px"; } else { m.style.bottom = "auto"; m.style.top = (r.bottom + 6) + "px"; }
+}
+function initCombos(root) {
+  root.querySelectorAll("input[list]").forEach(inp => {
+    inp.dataset.cb = inp.getAttribute("list"); inp.removeAttribute("list"); inp.autocomplete = "off";
+    inp.addEventListener("focus", () => cbOpen(inp, true));
+    inp.addEventListener("click", () => { if (cbIn !== inp) cbOpen(inp, true); });
+    inp.addEventListener("input", () => cbOpen(inp, false));
+    inp.addEventListener("keydown", e => { if (e.key === "Escape" && cbIn) { e.stopPropagation(); cbClose(); } });
+  });
+}
+document.addEventListener("mousedown", e => { if (cbIn && e.target !== cbIn && !e.target.closest("#cbm")) cbClose(); });
+document.addEventListener("touchstart", e => { if (cbIn && e.target !== cbIn && !e.target.closest("#cbm")) cbClose(); }, { passive: true });
+document.addEventListener("scroll", e => { if (cbIn && e.target !== $("cbm")) cbOpen(cbIn, cbAll); }, true);
+addEventListener("resize", () => { if (cbIn) cbOpen(cbIn, cbAll); });
 let cropCancel = null;
-function closeSheet() { $("ov").classList.remove("open"); const c = cropCancel; cropCancel = null; c?.(); }
+function closeSheet() { cbClose(); $("ov").classList.remove("open"); const c = cropCancel; cropCancel = null; c?.(); }
 
 async function rate(k, v, text) {
   const rv = v == null || text === "" ? deleteField() : text;
@@ -980,6 +1016,14 @@ function catOpts() {
   ["Serie","Anime","Película","Documental","Juego","Libro","Manga","Álbum","Podcast"].forEach(add);
   return [...seen.values()].map(esc);
 }
+// creadores ya cargados (nombre + foto), los más usados primero
+function creators() {
+  const m = new Map(), norm = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  S.items.forEach(i => { const n = (i.by || "").trim(); if (!n) return; const k = norm(n), c = m.get(k) || { name: n, img: "", n: 0 };
+    c.n++; if (i.byImg && !c.img) c.img = i.byImg; m.set(k, c); });
+  return m;
+}
+const byAv = (c, sz) => c.byImg ? `<img class="av" src="${c.byImg}" alt="" style="width:${sz}px;height:${sz}px;flex:none">` : `<span class="av" style="width:${sz}px;height:${sz}px;flex:none;display:grid;place-items:center;font-weight:700;font-size:${Math.round(sz * .45)}px;background:var(--hov);color:var(--mut)">${esc((c.by || "?").trim().charAt(0).toUpperCase())}</span>`;
 function openCreate(old, opts = {}) {
   const pre = old || opts.pre || null, asSug = !isAdmin(), sid = opts.sid || null, epsOn = asSug || !!opts.sid;
   const op = l => l.map(x => `<option>${x}</option>`).join("");
@@ -988,6 +1032,9 @@ function openCreate(old, opts = {}) {
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       ${field("Nombre", `<input id="nTitle">`)}
       ${field("Categoría (escribí lo que quieras)", `<input id="nCat" list="catList" maxlength="30" value="Serie" placeholder="Serie, película, anime, videojuego...">`)}<datalist id="catList">${op(catOpts())}</datalist>
+      ${field("Creador (opcional: artista, director, autor...)", `<input id="nBy" list="byList" maxlength="60" placeholder="Nombre del creador">`)}<datalist id="byList">${op([...creators().values()].sort((a, b) => b.n - a.n).map(c => esc(c.name)))}</datalist>
+      <div class="row" style="gap:12px;flex-wrap:nowrap"><img id="nByPrev" class="av hide" alt="Foto del creador" style="width:56px;height:56px;flex:none">
+        <div style="display:grid;gap:5px;flex:1;min-width:0">${field("Foto del creador (opcional)", `<input id="nByImg" type="file" accept="image/*">`)}<button class="g hide" type="button" id="nByRm" style="justify-self:start">Quitar foto</button></div></div>
       ${field("Cómo se puntúa", `<select id="nType"><option value="serie">Por partes</option><option value="otro">Una sola nota</option></select>`)}
       <div id="nParts" style="display:grid;gap:12px">
         ${field("Cada parte es un (en singular)", `<input id="nUnit" list="unitList" maxlength="20" value="Episodio" placeholder="Episodio, capítulo, misión...">`)}<datalist id="unitList">${op(["Episodio","Capítulo","Nivel","Canción","Partido"])}</datalist>
@@ -1006,6 +1053,8 @@ function openCreate(old, opts = {}) {
 
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
   let cnt = [0], newImg = null, bgCur = pre?.bg || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "";
+  let byCur = pre?.byImg || "";
+  const byPrev = () => { $("nByPrev").src = byCur; $("nByPrev").classList.toggle("hide", !byCur); $("nByRm").classList.toggle("hide", !byCur); };
   const bgPrev = () => { $("nBgPrev").src = bgCur; $("nBgPrev").classList.toggle("hide", !bgCur); $("nBgRm").classList.toggle("hide", !bgCur); };
   const counts = () => cnt.filter(x => x > 0 && x <= 2000);
   const grp = () => cap($("nGroup").value);
@@ -1066,6 +1115,12 @@ function openCreate(old, opts = {}) {
   $("nBg").onchange = async () => { const x = $("nBg"), f = x.files[0]; x.value = ""; if (!f) return;
     const r = await cropKeep(f, 1200, 675, false, 0.7, "Encuadrá el fondo"); if (r) { bgCur = r; bgPrev(); } };
   $("nBgRm").onclick = () => { bgCur = ""; bgPrev(); };
+  $("nByImg").onchange = async () => { const x = $("nByImg"), f = x.files[0]; x.value = ""; if (!f) return;
+    const r = await cropKeep(f, 240, 240, true, 0.7, "Encuadrá la foto"); if (r) { byCur = r; byPrev(); } };
+  $("nByRm").onclick = () => { byCur = ""; byPrev(); };
+  // si el creador ya existe en la página, se completa su foto sola
+  const byFill = () => { const c = creators().get(norm($("nBy").value)); if (c && c.img && !byCur) { byCur = c.img; byPrev(); } };
+  $("nBy").addEventListener("input", byFill); $("nBy").addEventListener("change", byFill);
   $("cx").onclick = closeSheet;
   $("nType").onchange = () => $("nParts").classList.toggle("hide", $("nType").value !== "serie");
   const shape = () => $("nShape").value === "square", shapeUI = () => { $("nPrev").style.aspectRatio = shape() ? "1/1" : "2/3"; };
@@ -1083,7 +1138,8 @@ function openCreate(old, opts = {}) {
     $("nShape").value = pre.shape === "square" ? "square" : ""; shapeUI();
     if (pre.img) { $("nPrev").src = pre.img; $("nPrev").classList.remove("hide"); }
   }
-  rows(); bgPrev();
+  if (pre) $("nBy").value = pre.by || "";
+  rows(); bgPrev(); byPrev();
   const cleanEps = seasons => { const out = {};
     Object.entries(eps).forEach(([k, m]) => { const [si, n] = k.split("x").map(Number);
       if (seasons && !(si >= 1 && si <= seasons.length && n >= 1 && n <= seasons[si - 1])) return;
@@ -1094,7 +1150,7 @@ function openCreate(old, opts = {}) {
   if (asSug) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", shape: $("nShape").value === "square" ? "square" : "", eps: cleanEps(), updated: Date.now() };
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", shape: $("nShape").value === "square" ? "square" : "", by: $("nBy").value.trim(), byImg: $("nBy").value.trim() ? byCur : "", eps: cleanEps(), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -1113,7 +1169,7 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, by: $("nBy").value.trim(), byImg: $("nBy").value.trim() ? byCur : "", ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
