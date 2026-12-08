@@ -155,7 +155,7 @@ input[data-cb]{padding-right:36px;background-image:url("data:image/svg+xml,%3Csv
 #cbm button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:9px 12px;cursor:pointer}
 #cbm button:hover,#cbm button.on{background:var(--hov)}
 @keyframes cbin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.vb{display:inline-flex;vertical-align:-2px;margin-left:3px}.vb svg{width:.82em;height:.82em}
+.vb[data-bdg]{cursor:pointer}.vb{display:inline-flex;vertical-align:-2px;margin-left:3px}.vb svg{width:.82em;height:.82em}
 button.hd{color:#ef4444;border-color:#ef444466}button.hd:hover{color:#ef4444}
 html{color-scheme:dark}html.light{color-scheme:light}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d4d4d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
@@ -272,7 +272,7 @@ const closeNMenu = () => $("nmenu").classList.add("hide");
 function toggleNMenu() {
   const m = $("nmenu"); if (!m.classList.contains("hide")) return closeNMenu();
   closeMenu(); const { un, all } = notifList(), show = all.slice(0, 4);
-  m.innerHTML = `<div style="padding:10px 12px;font-weight:700">Notificaciones</div>${show.map(n => `<button data-nprof="${n.to}"><img class="av" src="${esc(n.u.photo)}" alt="" style="width:36px;height:36px;flex:none"><span style="flex:1;min-width:0"><b>${esc(n.u.name)}</b>${n.kind === "chad" ? `<span class="vb">${VER}</span> <span class="mut">te dio un</span> <b style="color:#f43f5e">CHAD</b><span class="vb">${VERC}</span>` : ` <span class="mut">empezó a seguirte</span>`}</span>${un.includes(n) ? `<i style="width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none"></i>` : ""}</button>`).join("") || `<p class="mut" style="padding:8px 14px;margin:0">No hay novedades.</p>`}${all.length > 4 ? `<hr><button data-nmore style="justify-content:center;font-weight:600">Ver más</button>` : ""}`;
+  m.innerHTML = `<div style="padding:10px 12px;font-weight:700">Notificaciones</div>${show.map(n => `<button data-nprof="${n.to}"><img class="av" src="${esc(n.u.photo)}" alt="" style="width:36px;height:36px;flex:none"><span style="flex:1;min-width:0"><b>${esc(n.u.name)}</b>${n.kind === "chad" ? `<span class="vb" data-bdg="admin" data-buid="${n.u.uid}" title="Admin">${VER}</span> <span class="mut">te dio un</span> <b style="color:#f43f5e">CHAD</b><span class="vb" data-bdg="chad" data-buid="${me.uid}" title="CHAD">${VERC}</span>` : ` <span class="mut">empezó a seguirte</span>`}</span>${un.includes(n) ? `<i style="width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none"></i>` : ""}</button>`).join("") || `<p class="mut" style="padding:8px 14px;margin:0">No hay novedades.</p>`}${all.length > 4 ? `<hr><button data-nmore style="justify-content:center;font-weight:600">Ver más</button>` : ""}`;
   m.classList.remove("hide");
   markSeen(show.filter(n => un.includes(n)).map(n => n.id));
 }
@@ -322,7 +322,15 @@ const chadTs = uid => Math.max(0, ...S.users.filter(isAdminU).map(a => +(a.chads
 const verIcon = (c, k = "#fff") => { let d = ""; for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2, r = 10 + 1.4 * Math.cos(8 * t); d += (i ? "L" : "M") + (12 + r * Math.cos(t)).toFixed(2) + " " + (12 + r * Math.sin(t)).toFixed(2); }
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}Z" fill="${c}"/><path d="M7.4 12.4l3.1 3.1 6.1-6.6" fill="none" stroke="${k}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 const VER = verIcon("#c9ced6", "#26262b"), VERC = verIcon("#f43f5e");
-const badges = u => !u ? "" : `${isAdminU(u) ? `<span class="vb" title="Admin verificado">${VER}</span>` : ""}${u.uid && chadTs(u.uid) ? `<span class="vb" title="CHAD">${VERC}</span>` : ""}`;
+const badges = u => !u ? "" : `${isAdminU(u) ? `<span class="vb" data-bdg="admin" data-buid="${esc(u.uid)}" title="Admin">${VER}</span>` : ""}${u.uid && chadTs(u.uid) ? `<span class="vb" data-bdg="chad" data-buid="${esc(u.uid)}" title="CHAD">${VERC}</span>` : ""}`;
+// al tocar una insignia se explica qué significa
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-bdg]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const chad = b.dataset.bdg === "chad", nm = user(b.dataset.buid).name, who = nm ? `<b>${esc(nm)}</b>` : "Esta persona";
+  closeNMenu();
+  openSheet(`<div class="row" style="gap:12px;flex-wrap:nowrap"><span style="display:inline-flex;width:44px;height:44px;flex:none">${(chad ? VERC : VER).replace("<svg ", `<svg style="width:100%;height:100%" `)}</span><b style="font-size:1.15em">${chad ? "CHAD" : "Admin verificado"}</b></div>
+    <p style="margin:14px 0 0;line-height:1.5">${chad ? `${who} tiene el CHAD. Es una insignia que entrega el admin a los usuarios que se la merecen por ser buenos usuarios de la comunidad: aportan, puntúan con onda y hacen que la página sea mejor para todos.` : `${who} es el admin de la página. El tilde gris indica que la cuenta es la oficial.`}</p>
+    <div class="row" style="margin-top:18px"><button id="cx">Entendido</button></div>`);
+  $("cx").onclick = closeSheet; }, true);
 const allUids = () => S.ratings.map(r => r.uid).filter(id => !mine("blocked").includes(id));
 const group = () => me ? [me.uid, ...following().filter(id => !mine("blocked").includes(id))] : allUids();
 const uidsFor = () => S.mode === "user" && S.viewUid ? [S.viewUid] : S.mode === "me" && me ? [me.uid] : S.mode === "all" ? allUids() : group();
@@ -561,7 +569,7 @@ function menuHTML() {
   const grid = (l, empty) => `<div class="grid">${l.map(i => posterCard(i, itemAvg(i, [me.uid]))).join("") || `<p class="mut">${empty}</p>`}</div>`;
   if (v === "watch") return head("Mi lista para ver") + grid(S.items.filter(i => mine("watch").includes(i.id)), "Sumá algo desde su página con “Agregar a mi lista”.");
   if (v === "charts") return head("Mis gráficos") + grid(S.items.filter(i => itemAvg(i, [me.uid]) != null), "Puntuá algo para ver tu gráfico.");
-  if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "chad" ? `te dio un <b style="color:#f43f5e">CHAD</b><span class="vb">${VERC}</span>` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
+  if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "chad" ? `te dio un <b style="color:#f43f5e">CHAD</b><span class="vb" data-bdg="chad" data-buid="${me.uid}" title="CHAD">${VERC}</span>` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
   if (v === "blocked") return head("Usuarios bloqueados") + `<p class="mut">Sus notas no cuentan en tus promedios.</p>` + S.users.filter(u => u.uid !== me.uid).map(u => person(u, `<button class="g" data-block="${u.uid}">${mine("blocked").includes(u.uid) ? "Desbloquear" : "Bloquear"}</button>`)).join("");
   const u = user(me.uid);
   return head("Editar perfil") + `<div style="display:grid;gap:12px;max-width:420px">
