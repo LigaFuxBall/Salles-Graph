@@ -140,6 +140,9 @@ html.light nav button.n[data-v]:hover{border-color:var(--txt)}
 .rc .mini{background:var(--bg);border-radius:10px;padding:8px;flex:none;margin-top:12px}.rc .mr i{width:11px;height:11px}
 .rr{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:.9em;line-height:1.4}
 .rc details summary{cursor:pointer;color:var(--mut);font-size:.85em;margin-top:10px}
+.cm{margin:14px 0}.kids{margin-top:10px;padding-left:12px;border-left:2px solid var(--line)}
+.ctext{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 6px;line-height:1.4}
+.lk{color:var(--mut);font-size:.82em;text-decoration:none;cursor:pointer}.lk:hover{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -178,7 +181,7 @@ let me = null;
 // Solo cambia lo que se VE: quién puede guardar lo deciden las reglas de Firestore.
 const ADMIN_EMAILS = ["versania2020@gmail.com"];
 const isAdmin = () => !!me && ADMIN_EMAILS.includes((me.email || "").toLowerCase());
-const S = { viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
+const S = { comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
 
 const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
 theme(localStorage.getItem("theme") || "dark");
@@ -233,9 +236,10 @@ onAuthStateChanged(auth, async u => {
 });
 
 async function load() {
-  const [i, r, u] = await Promise.all(["items", "ratings", "users"].map(c => getDocs(collection(db, c)).catch(() => ({ docs: [] }))));
+  const [i, r, u, cm] = await Promise.all(["items", "ratings", "users", "comments"].map(c => getDocs(collection(db, c)).catch(() => ({ docs: [] }))));
   S.items = i.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.title || "").localeCompare(b.title || ""));
   S.ratings = r.docs.map(d => ({ uid: d.id, ...d.data() }));
+  S.comments = cm.docs.map(d => ({ id: d.id, ...d.data() }));
   S.users = u.docs.map(d => ({ uid: d.id, ...d.data() })).map(x => ({ ...x, name: x.nick || x.name, photo: x.pic || x.photo }));
   updateBadge();
 }
@@ -350,18 +354,16 @@ function itemHTML() {
     return `<p><b>${gName(it, s)}</b> <span class="mut">(prom. ${one(avg(row.map(k => cellAvg(k, uids))))})</span></p><div class="tiles">${row.map((k, e) => {
       const x = cellAvg(k, uids); return `<div class="c noanim" data-rate="${k}" data-s="${s}" ${sty(x)}><small>${esc(U(it)[0])}${e + 1}</small>${one(x)}</div>`; }).join("")}</div>`; }).join("");
   const gk = `${it.id}_all`, gx = cellAvg(gk, uids);
-  const mineDone = !!me && (ks.some(k => score(me.uid, k) != null || review(me.uid, k)) || (serie && (score(me.uid, gk) != null || review(me.uid, gk))));
+  const mineDone = !!me && (ks.some(k => score(me.uid, k) != null) || (serie && score(me.uid, gk) != null));
   const ovBlock = !serie ? "" : `<div class="row" style="gap:10px;margin:2px 0 12px"><b>Nota general</b><span class="evn" style="background:${col(gx)[0]};color:${col(gx)[1]};min-width:40px;height:34px;font-size:1em">${gx == null ? "–" : one(gx)}</span></div>`;
   const rkeys = [...ks, ...(serie ? [gk] : [])];
-  const raters = S.ratings.filter(r => r.uid !== me?.uid && !mine("blocked").includes(r.uid) && rkeys.some(k => r.scores?.[k] != null || r.reviews?.[k]));
-  const rcard = r => {
-    const v = itemAvg(it, [r.uid]), nn = ks.filter(k => r.scores?.[k] != null).length;
-    const revs = rkeys.filter(k => r.reviews?.[k]).map(k => { const m = k.match(/_(\d+)x(\d+)$/), lab = m ? `${G(it) ? gName(it, m[1] - 1) + " · " : ""}${esc(U(it))} ${m[2]}` : k === gk ? "Nota general" : "";
-      return `<div class="rr">${lab ? `<span class="mut">${lab}</span> ` : ""}${r.scores?.[k] != null ? `<b>${r.scores[k]}/10</b>` : ""}<div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px">${esc(r.reviews[k])}</div></div>`; });
+  const raters = S.ratings.filter(r => r.uid !== me?.uid && !(vw && r.uid === S.viewUid) && !mine("blocked").includes(r.uid) && rkeys.some(k => r.scores?.[k] != null));
+  const rcard = r => { const v = itemAvg(it, [r.uid]), nn = ks.filter(k => r.scores?.[k] != null).length;
     return `<div class="rc"><div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(user(r.uid).photo || "")}" alt=""><span style="min-width:0"><b data-prof="${r.uid}" style="cursor:pointer">${esc(user(r.uid).name || r.name)}</b>${serie ? `<div class="mut" style="font-size:.8em">${nn}/${ks.length} puntuados${r.scores?.[gk] != null ? ` · general ${one(r.scores[gk])}` : ""}</div>` : ""}</span><span class="evn" style="margin-left:auto;background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:32px;font-size:.95em">${v == null ? "–" : one(v)}</span></div>
-      ${serie && nn ? `${mini(it, [r.uid])}<button class="g" data-rpv="${r.uid}" style="margin-top:10px">Ver su gráfico</button>` : ""}
-      ${revs.slice(0, 3).join("")}${revs.length > 3 ? `<details><summary>Ver ${revs.length - 3} más</summary>${revs.slice(3).join("")}</details>` : ""}</div>`; };
-  const reviewsBlock = `<h2 style="margin-top:34px">Reseñas y gráficos de la gente</h2>${raters.length ? `<div class="rgrid">${raters.map(rcard).join("")}</div>` : `<p class="mut">Todavía nadie puntuó ni reseñó esto.</p>`}`;
+      ${serie && nn ? `${mini(it, [r.uid])}<button class="g" data-rpv="${r.uid}" style="margin-top:10px">Ver su gráfico</button>` : ""}</div>`; };
+  const reviewsBlock = `${raters.length ? `<h2 style="margin-top:34px">Notas y gráficos de la gente</h2><div class="rgrid">${raters.map(rcard).join("")}</div>` : ""}<h2 style="margin-top:34px">Comentarios</h2>${threadHTML(it, serie ? gk : it.id)}`;
+  const vwU = vw ? user(S.viewUid) : null;
+  const vwHead = vw ? `<div class="row" style="gap:8px;margin:12px 0 2px;flex-wrap:nowrap"><span style="font-size:1.1em">Notas de</span><img class="av" style="width:30px;height:30px;flex:none" src="${esc(vwU.photo || "")}" alt=""><b data-prof="${S.viewUid}" style="font-size:1.1em;cursor:pointer">${esc(vwU.name || "esta persona")}</b></div>` : "";
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
   return `${it.bg || it.img ? `<div class="back" style="background-image:url('${it.bg || it.img}')"></div>` : ""}
   <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt="">` : `<div class="po"></div>`}
@@ -371,7 +373,7 @@ function itemHTML() {
       <button class="g" id="bWatch">${mine("watch").includes(it.id) ? "En tu lista" : "Agregar a mi lista"}</button></div>
     <div class="main"><h1>${esc(it.title)}</h1>
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
-      <p>★ <b>${one(a)} prom.</b> <span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>${ovBlock}
+      ${vwHead}<p>★ <b>${one(a)} prom.</b> <span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>${ovBlock}
       <div class="bar">${me || S.viewUid ? `<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select>` : ""}
         ${serie ? `<select id="sLay">${opt("wrapped", S.layout, "Wrapped")}${opt("grid", S.layout, "Grid")}</select>` : ""}
         ${serie && S.layout === "grid" ? `<button class="g" data-invert="1">Invertir</button>` : ""}</div>
@@ -389,13 +391,67 @@ function rateHTML() {
     const m = serie ? it.eps?.[`${s + 1}x${n}`] || {} : {}, t = m.name || t0, th = m.img || it.img;
     const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
-    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<img src="${th}" alt="">` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span><button class="g" data-review="${k}">${review(me.uid, k) ? "Editar reseña" : "Crear reseña"}</button>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
+    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<img src="${th}" alt="">` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
   const gk = `${it.id}_all`, gv = score(me.uid, gk);
-  const ov = !serie ? "" : `<div class="row" style="gap:10px;margin:16px 0 4px"><b>Nota general</b><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"><button class="g" data-review="${gk}">${review(me.uid, gk) ? "Editar reseña" : "Crear reseña"}</button></div>`;
+  const ov = !serie ? "" : `<div class="row" style="gap:10px;margin:16px 0 4px"><b>Nota general</b><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"></div>`;
   return `<div style="padding-top:30px"><a href="#" data-rback class="mut" style="text-decoration:none">← ${esc(it.title)}</a>
-    <h1 style="margin:10px 0 0">Tus notas y reseñas</h1><div class="mut">${esc(it.title)}</div>${ov}</div>
+    <h1 style="margin:10px 0 0">Tus notas</h1><div class="mut">${esc(it.title)}</div><div class="mut" style="font-size:.85em;margin-top:4px">${serie ? "Acá ponés tus notas. Los comentarios van aparte: tocá un episodio para escribir uno." : "Acá ponés tu nota. Los comentarios los escribís en la página de la obra."}</div>${ov}</div>
     <div id="list"><div class="tabs">${serie ? se.map((n, i) => `<button class="${i === s ? "on" : ""}" data-season="${i}">${gName(it, i) || esc(plural(U(it)))} ${Array.from({ length: n }, (_, e) => ek(it, i, e)).filter(k => score(me.uid, k) != null).length}/${n}</button>`).join("") : ""}</div>
     <p style="text-align:right"><button class="g" id="bStars">${S.stars ? "Usar decimales" : "Usar estrellas"}</button></p>${rows}</div>`;
+}
+
+// ---------- comentarios (independientes de las notas) ----------
+const DEL_MS = 15 * 60 * 1000;
+const cMs = c => c.created?.toMillis ? c.created.toMillis() : typeof c.created === "number" ? c.created : 0;
+const ago = ms => { if (!ms) return ""; const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h` : `hace ${Math.floor(m / 1440)} d`; };
+function threadOf(k) {
+  const bl = mine("blocked");
+  const real = S.comments.filter(c => c.k === k && !bl.includes(c.uid));
+  const old = S.ratings.filter(r => r.reviews?.[k] && !bl.includes(r.uid)).map(r => ({ id: "L_" + r.uid, legacy: true, k, uid: r.uid, name: r.name, text: r.reviews[k], parent: null, created: 0 }));
+  return [...real, ...old];
+}
+const composer = (itemId, k, parent) => `<div class="cmp" data-citem="${esc(itemId)}" data-ck="${esc(k)}" data-cparent="${esc(parent || "")}"><textarea rows="${parent ? 2 : 3}" maxlength="1000" placeholder="${parent ? "Escribí tu respuesta..." : "¿Qué te pareció? Podés comentar sin puntuar."}" style="width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px"></textarea><div class="row" style="margin-top:6px"><button data-cpost>${parent ? "Responder" : "Comentar"}</button>${parent ? `<button class="g" data-ccancel>Cancelar</button>` : ""}</div></div>`;
+function cHTML(c, all, depth) {
+  const u = user(c.uid), sc = score(c.uid, c.k), ms = cMs(c), kids = all.filter(x => x.parent === c.id).sort((a, b) => cMs(a) - cMs(b));
+  const canDel = !c.legacy && !!me && ((c.uid === me.uid && ms && Date.now() - ms < DEL_MS) || isAdmin());
+  return `<div class="cm"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><img class="av" style="width:32px;height:32px;flex:none" src="${esc(u.photo || "")}" alt="">
+    <div style="min-width:0;flex:1"><div><b data-prof="${c.uid}" style="cursor:pointer">${esc(u.name || c.name || "Anónimo")}</b>${sc != null ? ` <span class="evn" style="background:${col(sc)[0]};color:${col(sc)[1]};min-width:32px;height:20px;font-size:.75em;border-radius:6px;vertical-align:middle">${one(sc)}</span>` : ""}${ms ? ` <span class="mut" style="font-size:.8em">· ${ago(ms)}</span>` : ""}</div>
+      <div class="ctext">${esc(c.text)}</div>
+      <div class="row" style="gap:14px">${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : ""}</div>
+      <div class="rpl"></div>${kids.length ? `<div class="kids">${kids.map(x => cHTML(x, all, depth + 1)).join("")}</div>` : ""}</div></div></div>`;
+}
+function threadHTML(it, k) {
+  const all = threadOf(k), ids = new Set(all.map(c => c.id)), tops = all.filter(c => !c.parent || !ids.has(c.parent)).sort((a, b) => cMs(b) - cMs(a));
+  return `<div class="thr" data-citem="${esc(it.id)}" data-ck="${esc(k)}"><div class="mut" style="font-size:.85em;margin:0 0 10px">${all.length} ${all.length === 1 ? "comentario" : "comentarios"}</div>${composer(it.id, k)}
+    <div style="margin-top:14px">${tops.map(c => cHTML(c, all, 0)).join("") || `<p class="mut">Todavía no hay comentarios. ¡Sé el primero!</p>`}</div></div>`;
+}
+async function refreshThreads() {
+  const sc = document.querySelector(".evc")?.scrollTop;
+  await load(); render();
+  if (EV) { epView(); const c = document.querySelector(".evc"); if (c && sc) c.scrollTop = sc; }
+}
+function bindThreads(root) {
+  root.querySelectorAll("[data-cpost]").forEach(b => b.onclick = async () => {
+    const box = b.closest(".cmp"), text = box.querySelector("textarea").value.trim();
+    if (!me) return login();
+    if (!text) return;
+    b.disabled = true;
+    try { await addDoc(collection(db, "comments"), { item: box.dataset.citem, k: box.dataset.ck, uid: me.uid, name: me.displayName || me.email || "", text, parent: box.dataset.cparent || null, created: serverTimestamp() }); }
+    catch { b.disabled = false; return alert("No se pudo publicar el comentario."); }
+    await refreshThreads();
+  });
+  root.querySelectorAll("[data-creply]").forEach(a => a.onclick = e => { e.preventDefault();
+    const slot = a.closest(".cm").querySelector(".rpl"), t = a.closest(".thr");
+    if (slot.innerHTML) { slot.innerHTML = ""; return; }
+    slot.innerHTML = composer(t.dataset.citem, t.dataset.ck, a.dataset.creply); bindThreads(slot); slot.querySelector("textarea").focus(); });
+  root.querySelectorAll("[data-ccancel]").forEach(b => b.onclick = () => { b.closest(".rpl").innerHTML = ""; });
+  root.querySelectorAll("[data-cdel]").forEach(a => a.onclick = async e => { e.preventDefault();
+    const c = S.comments.find(x => x.id === a.dataset.cdel); if (!c || !me) return;
+    if (!isAdmin() && !(c.uid === me.uid && Date.now() - cMs(c) < DEL_MS)) { alert("Ya pasó el tiempo para borrar este comentario."); return refreshThreads(); }
+    if (!confirm("¿Borrar este comentario?")) return;
+    try { await deleteDoc(doc(db, "comments", c.id)); } catch { return alert("No se pudo borrar. Puede que ya haya pasado el tiempo permitido."); }
+    await refreshThreads(); });
+  if (root.id === "evo") root.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); closeEpView(); go("profile", { who: a.dataset.prof }); });
 }
 
 const person = (u, extra) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><b data-prof="${u.uid}">${esc(u.name)}</b><span style="margin-left:auto">${extra}</span></div>`;
@@ -559,7 +615,7 @@ function openEpView(id, s, n) {
       else if (b.dataset.evn) evNav(+b.dataset.evn);
       else if (b.dataset.eva != null) me ? openReview(ek(it, EV.s, EV.n - 1)) : login();
       else if (b.dataset.eve != null) openEpisode(it, EV.s, EV.n); };
-    document.addEventListener("keydown", e => { if (!EV || $("ov").classList.contains("open")) return;
+    document.addEventListener("keydown", e => { if (!EV || $("ov").classList.contains("open") || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
       if (e.key === "Escape") closeEpView(); else if (e.key === "ArrowLeft") evNav(-1); else if (e.key === "ArrowRight") evNav(1); }); }
   o.classList.add("open"); document.body.style.overflow = "hidden"; epView();
 }
@@ -570,8 +626,7 @@ function epView() {
   const vw = S.mode === "user" && !!S.viewUid, x = cellAvg(k, uids), v = vw ? score(S.viewUid, k) : me ? score(me.uid, k) : null, box = z => `style="background:${col(z)[0]};color:${col(z)[1]}"`;
   const date = m.date ? new Date(m.date + "T00:00:00Z").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const meta = [`${G(it) ? `${G(it)} ${s + 1}, ` : ""}${def}`, date, m.min ? `${m.min} min` : ""].filter(Boolean).join(" · ");
-  const rv = S.ratings.filter(r => r.reviews?.[k] && !mine("blocked").includes(r.uid) && (!vw || r.uid === S.viewUid));
-  const fb = `${vw ? "" : `<button data-eva>${me && review(me.uid, k) ? "Editar mi reseña" : "Crear reseña"}</button>`}${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}`;
+  const fb = `${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}`;
   $("evo").innerHTML = `<div class="evw"><div class="evl"><div class="evi">${th ? `<img src="${th}" alt="">` : ""}</div>
     <div class="evb"><h2>${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
@@ -580,9 +635,9 @@ function epView() {
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
-      <div class="evc"><div class="mut" style="font-size:.8em;margin-bottom:12px">${rv.length} ${rv.length === 1 ? "reseña" : "reseñas"}</div>
-        ${rv.map(r => `<div class="evrv"><img src="${esc(user(r.uid).photo || "")}" alt=""><div><b>${esc(user(r.uid).name || r.name)}</b>${r.scores?.[k] != null ? ` <span class="mut">${r.scores[k]}/10</span>` : ""}<div>${esc(r.reviews[k])}</div></div></div>`).join("") || `<p class="mut">Todavía nadie escribió una reseña.</p>`}</div>
+      <div class="evc">${threadHTML(it, k)}</div>
       ${fb ? `<div class="evf">${fb}</div>` : ""}</div></div>`;
+  bindThreads($("evo"));
 }
 
 function openEpisode(it, s, n) {
@@ -795,6 +850,7 @@ function openCreate(old) {
 
 // ---------- acciones ----------
 function bind(el) {
+  bindThreads(el);
   el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
   el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => {
     const ow = S.view === "profile" ? S.who : S.view === "list" ? S.listUid : null;
