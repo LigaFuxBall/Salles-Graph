@@ -262,7 +262,7 @@ function navRight() {
   $("navR").innerHTML = me
     ? `<span class="row" style="gap:8px">${isAdmin() ? `<button class="g" id="bReq">Solicitudes${S.sugs.length ? ` (${S.sugs.length})` : ""}</button>` : ""}<button class="g" id="bNew" title="${isAdmin() ? "Crear" : "Recomendar una obra"}">+<span class="bnl"> ${isAdmin() ? "Crear" : "Recomendar"}</span></button><span style="position:relative;display:flex"><button class="n" id="bBell" aria-label="Notificaciones" title="Notificaciones" style="display:flex;background:none;padding:7px">${icon(I.bell)}</button><span class="bdg ${notifList().un.length ? "" : "hide"}" id="bBadge">${badgeTxt()}</span></span><img class="nav-av" id="bMe" src="${esc(user(me.uid).photo || me.photoURL || "")}" title="Mi perfil"></span>`
     : `<button id="bIn">Iniciar sesión</button>`;
-  if (me) { $("bBell").onclick = toggleNMenu; if ($("bNew")) $("bNew").onclick = () => openCreate(); if ($("bReq")) $("bReq").onclick = () => go("requests"); $("bMe").onclick = () => { closeNMenu(); drawMenu(); $("menu").classList.toggle("hide"); }; }
+  if (me) { $("bBell").onclick = toggleNMenu; if ($("bNew")) $("bNew").onclick = () => isAdmin() ? openCreate() : openRecommend(); if ($("bReq")) $("bReq").onclick = () => go("requests"); $("bMe").onclick = () => { closeNMenu(); drawMenu(); $("menu").classList.toggle("hide"); }; }
   else $("bIn").onclick = login;
 }
 
@@ -821,11 +821,31 @@ function openPickList(itemId) {
   draw();
 }
 
+async function saveDrafts(fn, quiet) {
+  if (!me) { login(); return false; }
+  const arr = JSON.parse(JSON.stringify(mine("drafts"))); fn(arr);
+  if (JSON.stringify({ ...user(me.uid), drafts: arr }).length > 900000) { alert("Tu perfil ya casi llena el espacio disponible. Borrá algún borrador, la foto o el banner para seguir."); return false; }
+  return saveMe({ drafts: arr }, quiet);
+}
+function openRecommend() {
+  if (!me) return login();
+  const ds = mine("drafts");
+  if (!ds.length) return openCreate();
+  openSheet(`<b style="font-size:1.1em">Recomendar una obra</b><p class="mut" style="font-size:.85em;margin:6px 0 0">Tenés recomendaciones guardadas como borrador. Podés seguir con una o armar otra nueva.</p>
+    <div style="margin:12px 0;max-height:50vh;overflow:auto">${ds.map(d => `<div class="lr" style="padding:8px 0"><span class="t">${esc(d.title || "Sin nombre")}<small>${esc(d.cat || "")}${d.updated ? ` · guardado ${ago(d.updated)}` : ""}</small></span><button data-dr="${esc(d.id)}">Continuar</button><button class="g" data-dx="${esc(d.id)}">Borrar</button></div>`).join("")}</div>
+    <div class="row"><button id="dNew">+ Nueva recomendación</button><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  $("cx").onclick = closeSheet;
+  $("dNew").onclick = () => { closeSheet(); openCreate(); };
+  $("sheet").querySelectorAll("[data-dr]").forEach(b => b.onclick = () => { const d = mine("drafts").find(x => x.id === b.dataset.dr); if (d) { closeSheet(); openCreate(null, { pre: d, draft: d.id }); } });
+  $("sheet").querySelectorAll("[data-dx]").forEach(b => b.onclick = async () => { if (!confirm("¿Borrar este borrador?")) return; b.disabled = true;
+    const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === b.dataset.dx); if (i >= 0) arr.splice(i, 1); }, true);
+    if (ok) openRecommend(); else b.disabled = false; });
+}
 function openCreate(old, opts = {}) {
-  const pre = old || opts.pre || null, asSug = !isAdmin(), sid = opts.sid || null;
+  const pre = old || opts.pre || null, asSug = !isAdmin(), sid = opts.sid || null, epsOn = asSug || !!opts.sid;
   const op = l => l.map(x => `<option>${x}</option>`).join("");
   const field = (t, c) => `<label style="display:grid;gap:5px;font-size:.85em">${t}${c}</label>`;
-  openSheet(`<b style="font-size:1.1em">${asSug ? "Recomendar una obra" : sid ? `Revisar recomendación de ${esc(pre?.name || "alguien")}` : old ? "Editar graph (solo admin)" : "Agregar para puntuar (solo admin)"}</b>${asSug ? `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.). El admin la revisa, la arregla si hace falta y la publica.</p>` : ""}
+  openSheet(`<b style="font-size:1.1em">${asSug ? "Recomendar una obra" : sid ? `Revisar recomendación de ${esc(pre?.name || "alguien")}` : old ? "Editar graph (solo admin)" : "Agregar para puntuar (solo admin)"}</b>${asSug ? `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.). El admin la revisa, la arregla si hace falta y la publica. Si no la terminás, guardala como borrador y seguila después.</p>` : ""}
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       ${field("Nombre", `<input id="nTitle">`)}
       ${field("Categoría (escribí lo que quieras)", `<input id="nCat" list="catList" maxlength="30" value="Serie" placeholder="Serie, película, anime, videojuego...">`)}<datalist id="catList">${op(["Serie","Anime","Película","Documental","Juego","Libro","Manga","Álbum","Podcast"])}</datalist>
@@ -836,14 +856,16 @@ function openCreate(old, opts = {}) {
         <div style="display:grid;gap:8px"><span style="font-size:.85em" id="nRowsT"></span><div id="nRows" style="display:grid;gap:8px"></div>
           <button class="g" id="nAdd" type="button" style="justify-self:start"></button></div>
         <span class="mut" id="nSum" style="font-size:.85em"></span>
+        ${epsOn ? `<div id="nEps" class="hide" style="display:grid;gap:8px"><b id="eTit" style="font-size:.9em"></b><span class="mut" style="font-size:.8em">Podés ponerle nombre, descripción, fecha, duración y miniatura a cada parte. Todo es opcional.</span><select id="eSel" class="hide"></select><div id="eList"></div></div>` : ""}
       </div>
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
       <img id="nPrev" class="hide" alt="Póster" style="width:90px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
       <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
       <div class="row"><img id="nBgPrev" class="hide" alt="Fondo" style="width:100%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g hide" type="button" id="nBgRm">Usar el póster</button></div></div>
-    </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button></div>`);
+    </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button>${asSug ? `<button class="g" id="nDraft" type="button" style="margin-left:auto">Guardar borrador</button>` : ""}</div>`);
+
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
-  let cnt = [0], newImg = null, bgCur = pre?.bg || "";
+  let cnt = [0], newImg = null, bgCur = pre?.bg || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "";
   const bgPrev = () => { $("nBgPrev").src = bgCur; $("nBgPrev").classList.toggle("hide", !bgCur); $("nBgRm").classList.toggle("hide", !bgCur); };
   const counts = () => cnt.filter(x => x > 0 && x <= 2000);
   const grp = () => cap($("nGroup").value);
@@ -862,7 +884,37 @@ function openCreate(old, opts = {}) {
   const PRE = { serie: ["serie","Episodio","Temporada"], anime: ["serie","Episodio","Temporada"], podcast: ["serie","Episodio","Temporada"], pelicula: ["otro"], documental: ["otro"],
     juego: ["serie","Nivel",""], libro: ["serie","Capítulo","Parte"], manga: ["serie","Capítulo","Tomo"], album: ["serie","Canción",""] };
   const sum = () => { const c = counts(), g = $("nGroup").value.trim();
-    $("nSum").textContent = c.length ? `Total: ${c.reduce((a, b) => a + b, 0)} en ${g ? `${c.length} grupo(s)` : "una sola lista"}` : ""; };
+    $("nSum").textContent = c.length ? `Total: ${c.reduce((a, b) => a + b, 0)} en ${g ? `${c.length} grupo(s)` : "una sola lista"}` : ""; epDraw(); };
+  const epK = (si, n) => `${si + 1}x${n}`, taStyle = "width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px";
+  const epBody = m => `<div style="display:grid;gap:10px;padding:10px 0 6px">
+    <label style="display:grid;gap:5px;font-size:.85em">Nombre<input data-f="name" maxlength="80" value="${esc(m.name || "")}"></label>
+    <label style="display:grid;gap:5px;font-size:.85em">Descripción<textarea data-f="desc" rows="3" maxlength="600" style="${taStyle}">${esc(m.desc || "")}</textarea></label>
+    <div class="row" style="gap:10px;flex-wrap:nowrap"><label style="display:grid;gap:5px;font-size:.85em;flex:1;min-width:0">Fecha<input data-f="date" type="date" value="${esc(m.date || "")}"></label>
+      <label style="display:grid;gap:5px;font-size:.85em;width:110px">Minutos<input data-f="min" type="number" inputmode="numeric" min="1" max="1000" value="${m.min || ""}"></label></div>
+    <label style="display:grid;gap:5px;font-size:.85em">Miniatura (después la encuadrás)<input data-fi type="file" accept="image/*"></label>
+    <div class="row"><img data-fp alt="Miniatura" ${m.img ? `src="${esc(m.img)}"` : ""} class="${m.img ? "" : "hide"}" style="width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g ${m.img ? "" : "hide"}" type="button" data-frm>Quitar miniatura</button></div></div>`;
+  const setEpImg = (d, r) => { const im = d.querySelector("[data-fp]"), b = d.querySelector("[data-frm]"); if (r) im.src = r; else im.removeAttribute("src"); im.classList.toggle("hide", !r); b.classList.toggle("hide", !r); };
+  function epDraw() {
+    const box = $("nEps"); if (!box) return;
+    const c = counts(), on = $("nType").value === "serie" && c.length; box.classList.toggle("hide", !on); if (!on) return;
+    if (epS >= c.length) epS = 0;
+    const g = grp(), u = unit() || "Episodio", sig = [epS, c.length, c[epS], g, u].join("|");
+    if (sig === epSig) return; epSig = sig;
+    $("eTit").textContent = `Detalles de cada ${u.toLowerCase()} (opcional)`;
+    const sel = $("eSel"); sel.innerHTML = c.map((n, i) => `<option value="${i}">${esc(g ? `${g} ${i + 1}` : plural(u))} (${n})</option>`).join(""); sel.value = epS; sel.classList.toggle("hide", c.length < 2);
+    $("eList").innerHTML = Array.from({ length: c[epS] }, (_, e) => { const m = eps[epK(epS, e + 1)] || {};
+      return `<details data-ek="${epK(epS, e + 1)}" style="border-bottom:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(u)} ${e + 1}</b> <span class="mut">${m.name ? "· " + esc(m.name) : ""}</span></summary></details>`; }).join("");
+  }
+  if (epsOn) {
+    $("eSel").onchange = () => { epS = +$("eSel").value; epDraw(); };
+    $("eList").addEventListener("toggle", e => { const d = e.target; if (!d.dataset?.ek || !d.open || d.dataset.b) return; d.dataset.b = "1"; d.insertAdjacentHTML("beforeend", epBody(eps[d.dataset.ek] || {})); }, true);
+    $("eList").oninput = e => { const f = e.target.dataset.f; if (!f) return; const d = e.target.closest("details"), k = d.dataset.ek, m = eps[k] = { ...(eps[k] || {}) };
+      m[f] = e.target.value; if (f === "name") d.querySelector("summary .mut").textContent = e.target.value.trim() ? "· " + e.target.value.trim() : ""; };
+    $("eList").onchange = async e => { const x = e.target; if (x.dataset.fi == null) return; const f = x.files[0]; x.value = ""; if (!f) return; const d = x.closest("details"), k = d.dataset.ek;
+      const r = await cropKeep(f, 400, 225, false, 0.55, "Encuadrá la miniatura"); if (r) { eps[k] = { ...(eps[k] || {}), img: r }; setEpImg(d, r); } };
+    $("eList").onclick = e => { const b = e.target.closest("[data-frm]"); if (!b) return; const d = b.closest("details"), k = d.dataset.ek; eps[k] = { ...(eps[k] || {}), img: "" }; setEpImg(d, ""); };
+    $("nUnit").onchange = () => epDraw();
+  }
   $("nRows").oninput = e => { const i = e.target.dataset.i; if (i == null) return; const v = parseInt(e.target.value) || 0;
     if (grp()) cnt[+i] = v; else cnt = [v]; sum(); };
   $("nRows").onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return; cnt.splice(+b.dataset.rm, 1); rows(); };
@@ -889,6 +941,22 @@ function openCreate(old, opts = {}) {
     if (pre.img) { $("nPrev").src = pre.img; $("nPrev").classList.remove("hide"); }
   }
   rows(); bgPrev();
+  const cleanEps = seasons => { const out = {};
+    Object.entries(eps).forEach(([k, m]) => { const [si, n] = k.split("x").map(Number);
+      if (seasons && !(si >= 1 && si <= seasons.length && n >= 1 && n <= seasons[si - 1])) return;
+      const v = {}, name = (m.name || "").trim(), desc = (m.desc || "").trim(), min = Math.min(1000, parseInt(m.min) || 0);
+      if (name) v.name = name; if (desc) v.desc = desc; if (m.img) v.img = m.img; if (m.date) v.date = m.date; if (min) v.min = min;
+      if (Object.keys(v).length) out[k] = v; });
+    return out; };
+  if (asSug) $("nDraft").onclick = async () => {
+    const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
+    if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", eps: cleanEps(), updated: Date.now() };
+    $("nDraft").disabled = true;
+    const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
+    if (!ok) { $("nDraft").disabled = false; return; }
+    did = d.id; closeSheet(); alert("Borrador guardado. Lo seguís desde “+ Recomendar”.");
+  };
   $("ok").onclick = async () => {
     const title = $("nTitle").value.trim(), type = $("nType").value, parts = type === "serie", group = cap($("nGroup").value);
     let seasons = parts ? counts() : [];
@@ -902,9 +970,11 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, bg: bgCur };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, bg: bgCur, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
+        if (did) { try { await setDoc(doc(db, "users", me.uid), { drafts: mine("drafts").filter(x => x.id !== did) }, { merge: true }); await load(["users"]); } catch {} }
         closeSheet(); return alert("¡Gracias! Tu recomendación quedó pendiente: el admin la revisa antes de publicarla."); }
       if (old) await setDoc(doc(db, "items", old.id), data, { merge: true });
       else { await addDoc(collection(db, "items"), { ...data, created: serverTimestamp() }); if (sid) { try { await deleteDoc(doc(db, "suggestions", sid)); } catch {} } }
