@@ -149,7 +149,7 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let me = null;
-const S = { tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
+const S = { viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
 
 const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
 theme(localStorage.getItem("theme") || "dark");
@@ -200,7 +200,7 @@ const following = () => me ? (user(me.uid).following || []) : [];
 const mine = f => me ? (user(me.uid)[f] || []) : [];
 const allUids = () => S.ratings.map(r => r.uid).filter(id => !mine("blocked").includes(id));
 const group = () => me ? [me.uid, ...following().filter(id => !mine("blocked").includes(id))] : allUids();
-const uidsFor = () => S.mode === "me" && me ? [me.uid] : S.mode === "all" ? allUids() : group();
+const uidsFor = () => S.mode === "user" && S.viewUid ? [S.viewUid] : S.mode === "me" && me ? [me.uid] : S.mode === "all" ? allUids() : group();
 const U = it => it.unit || "Episodio", G = it => it.group ?? "Temporada";
 const plural = w => w + (/[aeiouáéó]$/i.test(w) ? "s" : "es");
 const gName = (it, s) => G(it) ? `${esc(G(it))} ${s + 1}` : "";
@@ -244,9 +244,14 @@ const section = (t, sub, inner) => `<section class="sec"><div class="sh"><div><h
 
 function homeHTML() {
   const q = S.q.trim().toLowerCase(), g = group(), label = me ? "de vos y la gente que seguís" : "de todos";
-  const search = `<div class="sb"><input id="q" placeholder="Buscar..." value="${esc(S.q)}"></div>`;
-  if (q) return `<div class="hero" style="padding:40px 0 10px">${search}</div><div class="grid">${
-    S.items.filter(i => i.title.toLowerCase().includes(q)).map(i => posterCard(i, itemAvg(i, g))).join("") || "<p class='mut'>No encontré nada.</p>"}</div>`;
+  const search = `<div class="sb"><input id="q" placeholder="Buscar graphs o personas..." value="${esc(S.q)}"></div>`;
+  if (q) {
+    const ql = q.replace(/^@/, ""), its = S.items.filter(i => i.title.toLowerCase().includes(q));
+    const ppl = S.users.filter(u => (!me || u.uid !== me.uid) && ((u.name || "").toLowerCase().includes(ql) || (u.handle || "").toLowerCase().includes(ql)));
+    return `<div class="hero" style="padding:40px 0 10px">${search}</div>
+      ${ppl.length ? `<h2>Personas</h2>${ppl.map(u => pRow(u)).join("")}` : ""}
+      ${its.length ? `${ppl.length ? "<h2>Graphs</h2>" : ""}<div class="grid">${its.map(i => posterCard(i, itemAvg(i, g))).join("")}</div>` : ppl.length ? "" : "<p class='mut'>No encontré nada.</p>"}`;
+  }
   const series = S.items.filter(i => i.type === "serie"), otros = S.items.filter(i => i.type !== "serie");
   const cont = me ? series.filter(it => { const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; }) : [];
   const top = S.items.filter(i => itemAvg(i, g) != null).sort((a, b) => itemAvg(b, g) - itemAvg(a, g)).slice(0, 12);
@@ -285,9 +290,11 @@ function chartHTML(it, uids) {
 }
 
 const one = v => v == null ? "?" : v.toFixed(1);
-const labels = { me: "Mis notas", group: "Mi grupo", all: "Todos" };
+const modeLabels = () => ({ ...(me ? { me: "Mis notas" } : {}), ...(S.viewUid ? { user: `Notas de ${user(S.viewUid).name || "esta persona"}` } : {}), ...(me ? { group: "Mi grupo" } : {}), all: "Todos" });
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
+  if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
+  const labels = modeLabels();
   const serie = it.type === "serie", uids = uidsFor(), ks = keys(it), a = itemAvg(it, uids);
   const count = ks.filter(k => cellAvg(k, uids) != null).length, se = serie ? it.seasons || [] : [1];
   const tiles = se.map((n, s) => { const row = Array.from({ length: n }, (_, e) => ek(it, s, e));
@@ -309,7 +316,7 @@ function itemHTML() {
     <div class="main"><h1>${esc(it.title)}</h1>
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       <p>★ <b>${one(a)} prom.</b> <span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>
-      <div class="bar">${me ? `<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select>` : ""}
+      <div class="bar">${me || S.viewUid ? `<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select>` : ""}
         ${serie ? `<select id="sLay">${opt("wrapped", S.layout, "Wrapped")}${opt("grid", S.layout, "Grid")}</select>` : ""}
         ${serie && S.layout === "grid" ? `<button class="g" data-invert="1">Invertir</button>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
@@ -332,17 +339,38 @@ function menuHTML() {
   return head("Editar perfil") + `<div style="display:grid;gap:12px;max-width:420px">
     <img class="av" style="width:90px;height:90px" src="${esc(u.photo)}" alt="Tu foto actual">
     <label>Foto<br><input id="pic" type="file" accept="image/*"></label>
+    <div>Banner<div class="cover" style="height:110px;border-radius:14px;margin:6px 0;${u.banner ? `background-image:url('${esc(u.banner)}');background-size:cover;background-position:center` : ""}"></div>
+      <input id="banner" type="file" accept="image/*">${u.banner ? ` <button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
     <label>Nombre<br><input id="nick" maxlength="40" style="width:100%" value="${esc(u.name)}"></label>
     <label>Usuario (@)<br><input id="handle" maxlength="20" value="${esc(u.handle)}"></label>
     <label>Descripción<br><textarea id="bio" maxlength="200" rows="3" style="width:100%;font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(u.bio)}</textarea></label>
-    <button id="bProfile">Guardar cambios</button></div>`;
+    <button id="bProfile">Guardar cambios</button>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:14px 0 4px">
+    <div class="mut" style="font-size:.85em">Si borrás tu perfil se eliminan tus datos (foto, banner, descripción, notas, reseñas, favoritos y lista). No se puede deshacer.</div>
+    <button class="g" id="bDelProfile" style="color:#f87171;border-color:#f87171">Borrar mi perfil</button></div>`;
 }
 
+const pRow = (u, sub) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><span><a href="#" data-prof="${u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(u.name)}</a>${u.handle ? ` <span class="mut">@${esc(u.handle)}</span>` : ""}${sub ? `<div class="mut" style="font-size:.8em">${sub}</div>` : ""}</span>
+  <button class="${following().includes(u.uid) ? "g" : ""}" data-follow="${u.uid}" style="margin-left:auto">${following().includes(u.uid) ? "Siguiendo" : "Seguir"}</button></div>`;
+const myKeys = () => me ? S.items.flatMap(keys).filter(k => score(me.uid, k) != null) : [];
+function suggestions() {
+  const mk = myKeys(); if (!mk.length) return [];
+  const blocked = mine("blocked"), fol = following();
+  return S.users.filter(u => u.uid !== me.uid && !blocked.includes(u.uid) && !fol.includes(u.uid)).map(u => {
+    const sh = mk.filter(k => score(u.uid, k) != null); if (!sh.length) return null;
+    const d = sh.reduce((a, k) => a + Math.abs(score(me.uid, k) - score(u.uid, k)), 0) / sh.length, sim = Math.max(0, 1 - d / 9);
+    const common = S.items.filter(it => itemAvg(it, [me.uid]) != null && itemAvg(it, [u.uid]) != null).length;
+    return { u, common, pct: Math.round(sim * 100), rank: sim * Math.log2(1 + sh.length) };
+  }).filter(Boolean).sort((a, b) => b.rank - a.rank).slice(0, 6);
+}
 function peopleHTML() {
-  return `<div style="padding-top:30px"><h1>Amigos</h1></div>` + (S.users.filter(u => !me || u.uid !== me.uid).map(u => `
-    <div class="pr row"><img class="av" src="${esc(u.photo)}"><a href="#" data-prof="${u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(u.name)}</a>
-    <button class="${following().includes(u.uid) ? "g" : ""}" data-follow="${u.uid}" style="margin-left:auto">${following().includes(u.uid) ? "Siguiendo" : "Seguir"}</button></div>`).join("")
-    || "<p class='mut'>Todavía no entró nadie más.</p>");
+  const sug = me ? suggestions() : [];
+  const sugBody = !me ? `<p class="mut">Iniciá sesión y puntuá algo para ver sugerencias.</p>`
+    : !myKeys().length ? `<p class="mut">Puntuá algo para ver gente con gustos parecidos a los tuyos.</p>`
+    : sug.length ? sug.map(x => pRow(x.u, `${x.pct}% de afinidad · ${x.common} ${x.common === 1 ? "graph" : "graphs"} en común`)).join("")
+    : `<p class="mut">Todavía no hay gente nueva con gustos parecidos para sugerirte.</p>`;
+  return `<div style="padding-top:30px"><h1>Amigos</h1></div><h2 style="margin-top:22px">Sugerencias para vos</h2>${sugBody}<h2 style="margin-top:28px">Todos</h2>` +
+    (S.users.filter(u => !me || u.uid !== me.uid).map(u => pRow(u)).join("") || "<p class='mut'>Todavía no entró nadie más.</p>");
 }
 
 const review = (uid, k) => S.ratings.find(r => r.uid === uid)?.reviews?.[k];
@@ -367,7 +395,7 @@ function profileHTML() {
       <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
         <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
-  return `<div class="cover"></div><div class="ph"><img src="${esc(u.photo)}" alt="">
+  return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
       <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1>${esc(u.name)}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}<p>${esc(u.bio)}</p>
       <p><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span> &nbsp; <b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></p>
@@ -400,10 +428,10 @@ async function rate(k, v, text) {
   await load();
   const f = document.activeElement?.dataset?.in; render(); if (f) document.querySelector(`[data-in="${f}"]`)?.focus();
 }
-async function saveMe(data) {
-  if (!me) return login();
-  try { await setDoc(doc(db, "users", me.uid), data, { merge: true }); } catch { return alert("No se pudo guardar."); }
-  await load(); render();
+async function saveMe(data, quiet) {
+  if (!me) { login(); return false; }
+  try { await setDoc(doc(db, "users", me.uid), data, { merge: true }); } catch { alert("No se pudo guardar."); return false; }
+  await load(); if (!quiet) render(); return true;
 }
 
 function openCreate(old) {
@@ -412,38 +440,39 @@ function openCreate(old) {
   openSheet(`<b style="font-size:1.1em">${old ? "Editar graph" : "Agregar para puntuar"} (solo admin)</b>
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       ${field("Nombre", `<input id="nTitle">`)}
-      ${field("Categoría", `<select id="nCat">${op(["Serie","Anime","Película","Documental","Juego","Libro","Manga","Álbum","Podcast","Otro"])}</select>`)}
+      ${field("Categoría (escribí lo que quieras)", `<input id="nCat" list="catList" maxlength="30" value="Serie" placeholder="Serie, película, anime, videojuego...">`)}<datalist id="catList">${op(["Serie","Anime","Película","Documental","Juego","Libro","Manga","Álbum","Podcast"])}</datalist>
       ${field("Cómo se puntúa", `<select id="nType"><option value="serie">Por partes</option><option value="otro">Una sola nota</option></select>`)}
       <div id="nParts" style="display:grid;gap:12px">
-        ${field("Cada parte es un", `<select id="nUnit">${op(["Episodio","Capítulo","Nivel","Canción","Partido","Personalizado"])}</select>`)}
-        <input id="nCustom" class="hide" maxlength="20" placeholder="Nombre en singular, ej: Misión">
-        ${field("Agrupadas en", `<select id="nGroup">${op(["Temporada","Tomo","Arco","Parte","Disco"])}<option value="">Sin grupos</option></select>`)}
+        ${field("Cada parte es un (en singular)", `<input id="nUnit" list="unitList" maxlength="20" value="Episodio" placeholder="Episodio, capítulo, misión...">`)}<datalist id="unitList">${op(["Episodio","Capítulo","Nivel","Canción","Partido"])}</datalist>
+        ${field("Agrupadas en (vacío = sin grupos)", `<input id="nGroup" list="grpList" maxlength="20" value="Temporada" placeholder="Temporada, tomo, arco...">`)}<datalist id="grpList">${op(["Temporada","Tomo","Arco","Parte","Disco"])}</datalist>
         ${field("Cantidad por grupo (separá con comas)", `<input id="nSeasons" inputmode="text" placeholder="Ej: 24,23,12">`)}
         <span class="mut" id="nSum" style="font-size:.85em"></span>
       </div>
       ${field("Imagen (opcional)", `<input id="nImg" type="file" accept="image/*">`)}
     </div><div class="row"><button id="ok">Guardar</button><button class="g" id="cx">Cancelar</button></div>`);
   const counts = () => $("nSeasons").value.split(",").map(x => parseInt(x)).filter(x => x > 0 && x <= 2000);
-  const unit = () => $("nUnit").value === "Personalizado" ? $("nCustom").value.trim() : $("nUnit").value;
-  const sum = () => { const c = counts(), g = $("nGroup").value;
+  const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
+  const unit = () => cap($("nUnit").value);
+  const norm = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const PRE = { serie: ["serie","Episodio","Temporada"], anime: ["serie","Episodio","Temporada"], podcast: ["serie","Episodio","Temporada"], pelicula: ["otro"], documental: ["otro"],
+    juego: ["serie","Nivel",""], libro: ["serie","Capítulo","Parte"], manga: ["serie","Capítulo","Tomo"], album: ["serie","Canción",""] };
+  const sum = () => { const c = counts(), g = $("nGroup").value.trim();
     $("nSum").textContent = c.length ? `Total: ${c.reduce((a, b) => a + b, 0)} en ${g ? `${c.length} grupo(s)` : "una sola lista"}` : ""; };
   $("cx").onclick = closeSheet;
   $("nType").onchange = () => $("nParts").classList.toggle("hide", $("nType").value !== "serie");
-  $("nCat").onchange = () => { const c = $("nCat").value;
-    $("nType").value = ["Película","Documental"].includes(c) ? "otro" : "serie"; $("nType").onchange();
-    $("nUnit").value = { Libro: "Capítulo", Manga: "Capítulo", Juego: "Nivel", "Álbum": "Canción" }[c] || "Episodio"; $("nUnit").onchange();
-    $("nGroup").value = { Manga: "Tomo", Libro: "Parte", Juego: "", "Álbum": "" }[c] ?? "Temporada"; sum(); };
-  $("nUnit").onchange = () => $("nCustom").classList.toggle("hide", $("nUnit").value !== "Personalizado");
-  $("nSeasons").oninput = sum; $("nGroup").onchange = sum;
+  $("nCat").oninput = () => { const p = PRE[norm($("nCat").value)]; if (!p) return;
+    $("nType").value = p[0]; $("nType").onchange();
+    if (p[1]) { $("nUnit").value = p[1]; $("nGroup").value = p[2]; } sum(); };
+  $("nSeasons").oninput = sum; $("nGroup").oninput = sum;
   if (old) {
     const parts = old.type === "serie", u = old.unit || "Episodio";
     $("nTitle").value = old.title; $("nCat").value = old.cat || (parts ? "Serie" : "Otro"); $("nType").value = old.type; $("nType").onchange();
-    $("nUnit").value = u; if ($("nUnit").value !== u) { $("nUnit").value = "Personalizado"; $("nCustom").value = u; } $("nUnit").onchange();
+    $("nUnit").value = u;
     $("nGroup").value = parts ? old.group ?? "Temporada" : "Temporada";
     $("nSeasons").value = (old.seasons || []).join(","); sum();
   }
   $("ok").onclick = async () => {
-    const title = $("nTitle").value.trim(), type = $("nType").value, parts = type === "serie", group = $("nGroup").value;
+    const title = $("nTitle").value.trim(), type = $("nType").value, parts = type === "serie", group = cap($("nGroup").value);
     let seasons = parts ? counts() : [];
     if (!title) return alert("Falta el nombre");
     if (parts && !seasons.length) return alert("Poné la cantidad, ej: 12");
@@ -453,7 +482,7 @@ function openCreate(old) {
     if (lost && !confirm("Con este cambio algunas notas ya cargadas dejan de verse. ¿Guardar igual?")) return;
     $("ok").disabled = true;
     const f = $("nImg").files[0], img = f ? await resize(f) : old?.img || "";
-    const data = { title, type, cat: $("nCat").value, unit: parts ? unit() : "", group: parts ? group : "", seasons, img };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img };
     try { old ? await setDoc(doc(db, "items", old.id), data, { merge: true }) : await addDoc(collection(db, "items"), { ...data, created: serverTimestamp() });
       closeSheet(); await load(); old ? go("item", { sel: old.id, season: 0 }) : go("home"); } catch { $("ok").disabled = false; alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
   };
@@ -462,7 +491,11 @@ function openCreate(old) {
 // ---------- acciones ----------
 function bind(el) {
   el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
-  el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => go("item", { sel: c.dataset.item, season: 0 }));
+  el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => {
+    if (S.view === "profile" && S.who && S.who !== me?.uid) { S.viewUid = S.who; S.mode = "user"; }
+    else { S.viewUid = null; if (S.mode === "user") S.mode = me ? "me" : "all"; }
+    go("item", { sel: c.dataset.item, season: 0 });
+  });
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
   el.querySelectorAll("[data-layout]").forEach(b => b.onclick = () => { S.layout = b.dataset.layout; S.anim = true; render(); });
   el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => { S.invert = !S.invert; S.anim = true; render(); });
@@ -486,12 +519,28 @@ function bind(el) {
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
   on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
   on("#bProfile", "onclick", async b => {
-    const nick = el.querySelector("#nick").value.trim(), bio = el.querySelector("#bio").value.trim(), f = el.querySelector("#pic").files[0];
+    const nick = el.querySelector("#nick").value.trim(), bio = el.querySelector("#bio").value.trim(), f = el.querySelector("#pic").files[0], bf = el.querySelector("#banner").files[0];
     if (!nick) return alert("Falta el nombre");
     b.disabled = true;
     const handle = el.querySelector("#handle").value.trim().replace(/[^\w.]/g, "");
-    await saveMe({ nick, bio, handle, ...(f ? { pic: await resize(f) } : {}) });
-    b.disabled = false; navRight();
+    if (handle) {
+      await load();
+      if (S.users.some(x => x.uid !== me.uid && (x.handle || "").toLowerCase() === handle.toLowerCase())) { b.disabled = false; return alert(`@${handle} ya lo usa otra persona. Elegí otro.`); }
+    }
+    const ok = await saveMe({ nick, bio, handle, ...(f ? { pic: await resize(f) } : {}), ...(bf ? { banner: await resize(bf, 1000, 300) } : {}) }, true);
+    if (!ok) { b.disabled = false; return; }
+    navRight(); go("profile", { who: me.uid });
+  });
+  on("#bRmBanner", "onclick", () => saveMe({ banner: deleteField() }));
+  on("#bDelProfile", "onclick", async b => {
+    if (!me) return;
+    if (!confirm("¿Seguro que querés borrar tu perfil? Se pierden tu perfil, tus notas y tus reseñas. No se puede deshacer.")) return;
+    const t = prompt('Para confirmar, escribí BORRAR');
+    if ((t || "").trim().toUpperCase() !== "BORRAR") return;
+    b.disabled = true;
+    try { await deleteDoc(doc(db, "ratings", me.uid)); await deleteDoc(doc(db, "users", me.uid)); }
+    catch { b.disabled = false; return alert("No se pudo borrar el perfil."); }
+    S.view = "home"; await signOut(auth); alert("Tu perfil fue borrado.");
   });
   el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openCreate(S.items.find(i => i.id === b.dataset.edit)));
   el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
@@ -510,12 +559,14 @@ function bind(el) {
   if (q) q.oninput = () => { S.q = q.value; const p = q.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(p, p); };
 }
 
-function resize(file) {
+function resize(file, w = 320, fixedH) {
   return new Promise(res => {
     const im = new Image();
     im.onload = () => {
-      const w = 320, h = Math.round(im.height * w / im.width), c = document.createElement("canvas");
-      c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h);
+      const h = fixedH || Math.round(im.height * w / im.width), c = document.createElement("canvas"), x = c.getContext("2d");
+      c.width = w; c.height = h;
+      if (fixedH) { const k = Math.max(w / im.width, h / im.height), dw = im.width * k, dh = im.height * k; x.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh); }
+      else x.drawImage(im, 0, 0, w, h);
       res(c.toDataURL("image/jpeg", 0.7));
     };
     im.src = URL.createObjectURL(file);
