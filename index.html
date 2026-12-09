@@ -333,15 +333,39 @@ const BADGES = [
   { id: "musico", f: "b_musico", name: "MÚSICO", color: "#2fb89f", short: "Ganó un Bondiolas Award a mejor álbum o canción", how: "Se obtiene ganando un Bondiolas Award al mejor álbum o a la mejor canción. La entrega el admin.",
     desc: who => `${who} es MÚSICO. Es una insignia que entrega el admin a quienes ganaron un Bondiolas Award al mejor álbum o a la mejor canción.` }];
 const bTs = (b, uid) => Math.max(0, ...S.users.filter(isAdminU).map(a => +(a[b.f]?.[uid]) || 0));
-const bOf = id => BADGES.find(b => b.id === id);
+const bOf = id => [...BADGES, CROWNB].find(b => b.id === id);
 const verIcon = (c, k = "#fff") => { let d = ""; for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2, r = 10 + 1.4 * Math.cos(8 * t); d += (i ? "L" : "M") + (12 + r * Math.cos(t)).toFixed(2) + " " + (12 + r * Math.sin(t)).toFixed(2); }
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}Z" fill="${c}"/><path d="M7.4 12.4l3.1 3.1 6.1-6.6" fill="none" stroke="${k}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 const VER = verIcon("#c9ced6", "#26262b");
 BADGES.forEach(b => b.icon = verIcon(b.color));
 const ADMINB = { id: "admin", name: "Admin", color: "#c9ced6", icon: VER, short: "Cuenta oficial de la página", how: "Es exclusiva de la cuenta oficial de la página, así que no se puede conseguir." };
+// ---------- CORONA: automática. La tiene quien más notas puso en toda la página, y solo mientras siga primero ----------
+// Se recalcula sola cada vez que se recargan notas/obras/usuarios (cache por referencia, así no pesa al renderizar).
+// Desempate: más notas → más obras distintas. Si siguen empatados, la comparten. Cuenta solo obras que existen y perfiles con nombre.
+const crownIcon = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 7.4l4.7 4.2L12 4l4.5 7.6 4.7-4.2-1.9 11.3H4.7z" fill="#f5b301" stroke="#b45309" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.2 17.2h13.6" stroke="#b45309" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>`;
+const CROWNB = { id: "crown", name: "CORONA", color: "#f5b301", icon: crownIcon(), short: "La tiene quien más notas puso",
+  how: "Es automática: la tiene la persona que más notas puso en toda la página y se la queda solo mientras siga primera. Si alguien la pasa, la corona cambia de manos. Nadie la entrega.",
+  desc: who => `${who} tiene la CORONA porque es quien más notas puso en toda la página. Es automática: se la queda mientras siga primera y, si otra persona la pasa, la corona cambia de manos.` };
+let _crown = null;
+function crownInfo() {
+  if (_crown && _crown.r === S.ratings && _crown.i === S.items && _crown.u === S.users) return _crown;
+  const c = { r: S.ratings, i: S.items, u: S.users, uids: new Set(), notas: 0 };
+  let best = null;
+  (S.ratings || []).forEach(r => {
+    const u = uIdx.get(r.uid); if (!u || !u.name) return;
+    let notas = 0, obras = 0;
+    (S.items || []).forEach(it => { const n = keys(it).filter(k => r.scores?.[k] != null).length; if (n) { notas += n; obras++; } });
+    if (!notas) return;
+    if (!best || notas > best.notas || (notas === best.notas && obras > best.obras)) { best = { notas, obras }; c.uids = new Set([r.uid]); }
+    else if (notas === best.notas && obras === best.obras) c.uids.add(r.uid);
+  });
+  c.notas = best ? best.notas : 0;
+  return (_crown = c);
+}
+const hasCrown = uid => !!uid && crownInfo().uids.has(uid);
 const badgeSpan = (b, uid) => `<span class="vb" data-bdg="${b.id}" data-buid="${esc(uid)}" title="${b.name}">${b.icon}</span>`;
 // insignias de una persona (admin primero) y la que muestra al lado del nombre (la que eligió, o la primera)
-const badgeList = u => !u ? [] : [...(isAdminU(u) ? [ADMINB] : []), ...(u.uid ? BADGES.filter(b => bTs(b, u.uid)) : [])];
+const badgeList = u => !u ? [] : [...(isAdminU(u) ? [ADMINB] : []), ...(u.uid ? BADGES.filter(b => bTs(b, u.uid)) : []), ...(hasCrown(u.uid) ? [CROWNB] : [])];
 const mainBadge = u => { const l = badgeList(u); return l.find(b => b.id === u.mainBadge) || l[0] || null; };
 const badges = u => { const m = mainBadge(u); return m ? badgeSpan(m, u.uid) : ""; };
 const badgeArrow = u => badgeList(u).length > 1 ? `<button class="bx ${S.bdgOpen === u.uid ? "open" : ""}" data-bdgx="${esc(u.uid)}" title="Ver todas sus insignias" aria-label="Ver todas sus insignias"><svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
@@ -351,9 +375,10 @@ const badgePanel = (u, own) => { const l = badgeList(u); if (l.length < 2 || S.b
     <span style="min-width:0;flex:1"><b style="color:${b.color}">${b.name}</b><div class="mut" style="font-size:.8em">${b.short}</div></span>
     ${own ? (b.id === m.id ? `<span class="mut" style="font-size:.8em;flex:none">Principal ✓</span>` : `<button class="g" data-mainb="${b.id}" style="padding:5px 12px;font-size:.8em;flex:none">Usar primero</button>`) : ""}</div>`).join("")}</div>`; };
 function badgesHTML() {
-  const mu = me ? user(me.uid) : null, all = [ADMINB, ...BADGES];
-  const has = b => !mu ? false : b.id === "admin" ? isAdminU(mu) : !!bTs(b, mu.uid);
-  const cnt = b => b.id === "admin" ? S.users.filter(isAdminU).length : S.users.filter(x => x.uid && bTs(b, x.uid)).length;
+  const mu = me ? user(me.uid) : null, all = [ADMINB, ...BADGES, CROWNB];
+  const has = b => !mu ? false : b.id === "admin" ? isAdminU(mu) : b.id === "crown" ? hasCrown(mu.uid) : !!bTs(b, mu.uid);
+  const cnt = b => b.id === "admin" ? S.users.filter(isAdminU).length : b.id === "crown" ? crownInfo().uids.size : S.users.filter(x => x.uid && bTs(b, x.uid)).length;
+  const holders = () => { const l = [...crownInfo().uids].map(id => user(id).name).filter(Boolean).map(esc); return l.length ? `Ahora la ${l.length === 1 ? "tiene" : "tienen"} <b>${l.join(", ")}</b> (${crownInfo().notas} notas)` : "Nadie la tiene todavía"; };
   const got = all.filter(has).length, main = mu ? mainBadge(mu) : null;
   return `<div style="padding-top:30px;text-align:center"><h1>Insignias</h1><p class="mut">Todas las insignias que existen y cómo se consiguen.${me ? ` Tenés <b>${got}</b> de ${all.length}.` : " Iniciá sesión para ver cuáles tenés."}</p></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;max-width:960px;margin:22px auto 0">${all.map(b => { const h = has(b);
@@ -362,7 +387,7 @@ function badgesHTML() {
         <b style="font-size:1.25em;color:${b.color}">${b.name}</b>
         ${me && h ? `<span style="color:#4ade80;font-size:.85em;font-weight:600">✓ La tenés${main && main.id === b.id && got > 1 ? " · principal" : ""}</span>` : ""}
         <div style="line-height:1.5;font-size:.92em">${b.how}</div>
-        <div class="mut" style="font-size:.78em">${cnt(b)} ${cnt(b) === 1 ? "persona la tiene" : "personas la tienen"}</div></div>`; }).join("")}</div>`;
+        <div class="mut" style="font-size:.78em">${b.id === "crown" ? holders() : `${cnt(b)} ${cnt(b) === 1 ? "persona la tiene" : "personas la tienen"}`}</div></div>`; }).join("")}</div>`;
 }
 function openBadges(uid) {
   const u = user(uid);
