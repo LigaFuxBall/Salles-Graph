@@ -269,6 +269,15 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .pc .sc{position:absolute;top:6px;right:6px;padding:2px 6px;border-radius:5px;font-size:.75em;font-weight:700}
 .pc .cp{position:absolute;inset:auto 0 0;padding:22px 8px 8px;background:linear-gradient(#0000,#000d);color:#fff;font-size:.8em;font-weight:600}
 @media(max-width:600px){.pg{grid-template-columns:repeat(3,1fr)}}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:7px 8px}
+.tiles .c{height:48px;border-radius:6px;font-size:1.5em;padding:2px 7px}.tiles .c small{font-size:.48em;opacity:.8}
+.sn{margin:18px 0 8px;font-size:1.15em}.sn span{font-size:.75em;color:var(--mut);font-weight:500;margin-left:6px}
+.el{display:flex;gap:12px;padding:13px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.el img,.el .ni{width:160px;height:90px;object-fit:cover;border-radius:6px;background:var(--card);flex:none}
+.el .b{flex:1;min-width:0}.el .tt{display:flex;justify-content:space-between;gap:10px;font-size:.9em}.el .tt span{color:var(--mut);flex:none}
+.el p{margin:4px 0 0;color:var(--mut);font-size:.82em;line-height:1.35}
+.vt{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:.8em;color:var(--mut)}.vt i{font-style:normal;font-weight:700;padding:3px 8px;border-radius:4px}
+@media(max-width:600px){.el img,.el .ni{width:100px;height:58px}.el .tt{flex-direction:column;gap:2px}}
 </style>
 </head>
 <body>
@@ -673,6 +682,21 @@ function chartHTML(it, uids) {
 
 const one = v => v == null ? "?" : v.toFixed(1);
 const modeLabels = () => ({ ...(me ? { me: "Mis notas" } : {}), ...(S.viewUid ? { user: `Notas de ${user(S.viewUid).name || "esta persona"}` } : {}), all: "Todos" });
+function timelineHTML(it, uids) {
+  const pts = (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => ({ s, e, k: ek(it, s, e), v: cellAvg(ek(it, s, e), uids) })));
+  const vals = pts.filter(p => p.v != null).map(p => p.v);
+  if (!vals.length) return `<p class="mut">Todavía no hay notas para mostrar.</p>`;
+  const lo = Math.max(0, Math.floor(Math.min(...vals)) - 1), W = Math.max(600, pts.length * 28 + 60), x = i => 40 + i * (W - 60) / Math.max(1, pts.length - 1), y = v => 20 + (10 - v) * 240 / (10 - lo);
+  const grid = Array.from({ length: 11 - lo }, (_, i) => lo + i).map(v => `<path d="M30 ${y(v)}H${W - 10}" stroke="var(--line)"/><text x="6" y="${y(v) + 4}">${v}</text>`).join("");
+  const line = pts.map((p, i) => p.v == null ? "" : `${x(i)},${y(p.v)}`).filter(Boolean).join(" ");
+  return `<div class="chart"><svg width="${W}" height="290" fill="var(--mut)" font-size="11">${grid}<polyline points="${line}" fill="none" stroke="var(--mut)" stroke-width="2"/>${pts.map((p, i) => `${p.e === 0 && G(it) ? `<text x="${x(i)}" y="282">${esc(G(it)[0])}${p.s + 1}</text>` : ""}${p.v == null ? "" : `<circle data-rate="${p.k}" cx="${x(i)}" cy="${y(p.v)}" r="6" fill="${col(p.v)[0]}" style="cursor:pointer"><title>${esc(U(it)[0])}${p.e + 1}: ${fmt(p.v)}</title></circle>`}`).join("")}</svg></div>`;
+}
+function epListHTML(it, uids) {
+  return (it.seasons || []).map((n, s) => `<h3 class="sn">${gName(it, s)} <span>prom. ${one(avg(Array.from({ length: n }, (_, e) => cellAvg(ek(it, s, e), uids))))}</span></h3>` + Array.from({ length: n }, (_, e) => {
+    const k = ek(it, s, e), m = it.eps?.[`${s + 1}x${e + 1}`] || {}, v = cellAvg(k, uids), votes = uids.filter(u => score(u, k) != null).length, my = me ? score(me.uid, k) : null;
+    const d = m.date ? new Date(m.date + "T12:00:00") : null;
+    return `<div class="el" data-rate="${k}">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div></div></div>`; }).join("")).join("");
+}
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
   if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
@@ -711,11 +735,11 @@ function itemHTML() {
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
       ${vwHead}<p class="rt"><span style="color:#f59e0b">★</span><b>${one(a)}</b><span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>
       <div class="bar">${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
-        ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("wrapped", S.layout, "Wrapped")}${opt("grid", S.layout, "Grid")}</select></span>` : ""}
+        ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("grid", S.layout, "Grid")}${opt("wrapped", S.layout, "Wrapped")}${opt("timeline", S.layout, "Timeline")}${opt("list", S.layout, "Episode List")}</select></span>` : ""}
         ${serie ? `<button class="exb" id="bExport">${icon(I.dl)}Exportar imagen</button>` : ""}
         ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
-      ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : tiles}</div></div>
+      ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
   ${reviewsBlock}
   ${isAdmin() ? `<p><button class="g" data-edit="${it.id}">Editar graph (admin)</button> <button class="g" data-del="${it.id}">Borrar (admin)</button></p>` : ""}`;
 }
@@ -1071,11 +1095,12 @@ function openPersonRatings(uid) {
 // ---------- desplegable propio para los selects en píldora ----------
 let smSel = null;
 function closeSelMenu() { const m = $("smn"); if (m) m.style.display = "none"; smSel?.closest(".sel")?.classList.remove("open"); smSel = null; }
+const LAYIC = { grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", wrapped: "M4 4h3v3H4zM11 4h3v3h-3zM18 4h3v3h-3zM4 11h3v3H4zM11 11h3v3h-3zM4 18h3v3H4z", timeline: "M3 4v16h18M6 15l4-6 4 4 6-7", list: "M4 6h1M10 6h10M4 12h1M10 12h10M4 18h1M10 18h10" };
 function openSelMenu(sel) {
   if (smSel === sel) return closeSelMenu(); closeSelMenu();
   let m = $("smn"); if (!m) { m = document.createElement("div"); m.id = "smn"; document.body.appendChild(m); m.addEventListener("mousedown", e => e.preventDefault()); }
   smSel = sel; const wrap = sel.closest(".sel") || sel; wrap.classList.add("open");
-  m.innerHTML = [...sel.options].map(o => `<button type="button" data-v="${esc(o.value)}" class="${o.value === sel.value ? "on" : ""}"><span>${esc(o.textContent)}</span>${o.value === sel.value ? icon(I.check) : ""}</button>`).join("");
+  m.innerHTML = [...sel.options].map(o => `<button type="button" data-v="${esc(o.value)}" class="${o.value === sel.value ? "on" : ""}"><span style="display:inline-flex;align-items:center;gap:10px">${sel.id === "sLay" ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="${LAYIC[o.value]}"/></svg>` : ""}${esc(o.textContent)}</span>${o.value === sel.value ? icon(I.check) : ""}</button>`).join("");
   m.querySelectorAll("button").forEach(b => b.onclick = () => { const v = b.dataset.v, ch = v !== sel.value; closeSelMenu(); if (ch) { sel.value = v; sel.dispatchEvent(new Event("change", { bubbles: true })); } });
   const r = wrap.getBoundingClientRect(); m.style.display = "block"; m.style.minWidth = Math.max(r.width, 170) + "px"; m.style.left = Math.min(r.left, innerWidth - 12 - Math.max(r.width, 170)) + "px";
   const below = innerHeight - r.bottom - 14, up = below < 180 && r.top > below; m.style.maxHeight = Math.max(140, Math.min(320, up ? r.top - 14 : below)) + "px";
@@ -1098,12 +1123,12 @@ const imgCache = new Map();
 const loadImg = src => { if (!src) return Promise.resolve(null); if (!imgCache.has(src)) imgCache.set(src, new Promise(res => { const im = new Image(); if (!src.startsWith("data:")) im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })); return imgCache.get(src); };
 const rrect = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
 function drawExport(cv, it, uids, o, poster) {
-  const dark = o.theme === "dark", bg = dark ? "#0a0a0a" : "#fafafa", tx = dark ? "#f5f5f5" : "#18181b", mu = dark ? "#8c8c8c" : "#63636b", emp = dark ? "#262626" : "#e4e4e7";
-  const se = it.seasons || [], maxE = Math.max(0, ...se), cw = 58, ch = 46, gp = 7, lw = 54, P = 44, F = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const dark = o.theme === "dark", bg = dark ? "#111111" : "#fafafa", tx = dark ? "#f5f5f5" : "#18181b", mu = dark ? "#8c8c8c" : "#63636b", emp = dark ? "#262626" : "#e4e4e7";
+  const se = it.seasons || [], maxE = Math.max(0, ...se), wr = S.layout === "wrapped", cw = wr ? 77 : 55, ch = wr ? 48 : 38, gp = 7, lw = 54, P = 44, F = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
   const v = (s, e) => e < se[s] ? cellAvg(ek(it, s, e), uids) : undefined;
   const sAvg = s => avg(Array.from({ length: se[s] }, (_, e) => v(s, e)));
-  const cols = o.inv ? maxE + 1 : se.length, rows = o.inv ? se.length : maxE + 1, hdr = 30;
-  const gw = lw + cols * (cw + gp) - gp, gh = hdr + rows * (ch + gp) - gp, W = Math.max(640, gw + P * 2);
+  const cols = wr ? 10 : o.inv ? maxE + 1 : se.length, rows = o.inv ? se.length : maxE + 1, hdr = 30;
+  const gw = (wr ? 0 : lw) + cols * (cw + gp) - gp, gh = wr ? se.reduce((a, n) => a + 36 + Math.ceil(n / 10) * (ch + gp), 0) : hdr + rows * (ch + gp) - gp, W = Math.max(640, gw + P * 2);
   const m = document.createElement("canvas").getContext("2d"); m.font = `500 15px ${F}`;
   let lx = 0, ly = 0; const lg = SCALE.map(x => { const w = 20 + m.measureText(x[3]).width + 22; if (lx + w > W - 2 * P) { lx = 0; ly += 26; } const r = { x: lx, y: ly, t: x[3], c: x[1] }; lx += w; return r; });
   const sq = it.shape === "square", pw = 160, ph = sq ? 160 : 240, gy = P + Math.max(ph, 240) + 30, H = gy + gh + 34 + ly + 26 + 30 + 40, k = 2;
@@ -1120,9 +1145,11 @@ function drawExport(cv, it, uids, o, poster) {
   const who = S.mode === "me" && me ? `Notas de ${user(me.uid).name || ""}` : S.mode === "user" && S.viewUid ? `Notas de ${user(S.viewUid).name || ""}` : "Promedio de todos";
   c.font = `500 17px ${F}`; c.fillStyle = mu; c.fillText(who, x0, P + 162);
   const cx = i => P + lw + i * (cw + gp), cy = i => gy + hdr + i * (ch + gp);
-  const cell = (x, y, val, big) => { if (val === undefined) return; rrect(c, x, y, cw, ch, 10); c.fillStyle = val == null ? "#bdbdbd" : col(val)[0]; c.fill();
-    if (val == null) { c.fillStyle = "#2b2b2b"; c.font = `800 21px ${F}`; c.textAlign = "center"; c.fillText("?", x + cw / 2, y + ch / 2 + 7.5); }
-    if (val != null) { c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 1.5; rrect(c, x + .75, y + .75, cw - 1.5, ch - 1.5, 9); c.stroke(); c.fillStyle = col(val)[1]; c.font = `800 21px ${F}`; c.textAlign = "center"; c.fillText(fmt(val), x + cw / 2, y + ch / 2 + 7.5); } };
+  const cell = (x, y, val, lab) => { if (val === undefined) return; rrect(c, x, y, cw, ch, 6); c.fillStyle = val == null ? "#bdbdbd" : col(val)[0]; c.fill();
+    c.fillStyle = val == null ? "#2b2b2b" : col(val)[1];
+    if (lab) { c.textAlign = "left"; c.font = `500 11px ${F}`; c.fillText(lab, x + 7, y + 15); }
+    c.textAlign = lab ? "right" : "center"; c.font = `700 ${lab ? 23 : 20}px ${F}`; c.fillText(val == null ? "?" : fmt(val), lab ? x + cw - 7 : x + cw / 2, lab ? y + ch - 8 : y + ch / 2 + 7); };
+  const foot = () => {
   c.textAlign = "center"; c.font = `700 14px ${F}`; c.fillStyle = tx;
   const pre = G(it) ? G(it)[0] : "", up = U(it)[0] || "";
   if (!o.inv) { se.forEach((_, s) => c.fillText(`${pre}${s + 1}`, cx(s) + cw / 2, gy + 14)); }
@@ -1134,6 +1161,10 @@ function drawExport(cv, it, uids, o, poster) {
     rrect(c, x, y + ch - 14, cw, 9, 4.5); c.fillStyle = val == null ? "#bdbdbd" : col(val)[0]; c.fill(); };
   se.forEach((_, s) => { for (let e = 0; e < maxE; e++) { const val = v(s, e); o.inv ? cell(cx(e), cy(s), val) : cell(cx(s), cy(e), val); }
     o.inv ? avc(cx(maxE), cy(s), sAvg(s)) : avc(cx(s), cy(maxE), sAvg(s)); });
+  };
+  if (wr) { let y = gy; se.forEach((n, s) => { c.textAlign = "left"; c.fillStyle = tx; c.font = `700 17px ${F}`; c.fillText(`${G(it) ? `${G(it)} ${s + 1}  ·  ` : ""}prom. ${fmt(sAvg(s))}`, P, y + 18);
+      for (let e = 0; e < n; e++) cell(P + (e % 10) * (cw + gp), y + 30 + Math.floor(e / 10) * (ch + gp), v(s, e), `${U(it)[0] || ""}${e + 1}`);
+      y += 36 + Math.ceil(n / 10) * (ch + gp); }); } else foot();
   const ly0 = gy + gh + 34; c.textAlign = "left"; c.font = `500 15px ${F}`;
   lg.forEach(l => { c.beginPath(); c.arc(P + l.x + 6, ly0 + l.y, 6, 0, 7); c.fillStyle = l.c; c.fill(); c.fillStyle = tx; c.fillText(l.t, P + l.x + 20, ly0 + l.y + 5); });
   c.font = `800 15px ${F}`; c.fillStyle = mu; try { c.letterSpacing = "3px"; } catch {} c.fillText("SALLES GRAPH", P, H - 28); try { c.letterSpacing = "0px"; } catch {}
@@ -1146,9 +1177,9 @@ function openExport(id) {
     <div class="exp"><canvas id="exC"></canvas></div>
     <div class="row" style="gap:14px;margin:14px 0">
       <span class="sel">${icon(I.moon)}<select id="exT"><option value="dark" ${o.theme === "dark" ? "selected" : ""}>Fondo oscuro</option><option value="light" ${o.theme === "light" ? "selected" : ""}>Fondo claro</option></select></span>
-      <label class="tg" style="margin:0"><span>Invertido</span><button type="button" class="sw${o.inv ? " on" : ""}" id="exI" role="switch" aria-checked="${o.inv}" aria-label="Invertido"></button></label></div>
+      <label class="tg${S.layout === "wrapped" ? " hide" : ""}" style="margin:0"><span>Invertido</span><button type="button" class="sw${o.inv ? " on" : ""}" id="exI" role="switch" aria-checked="${o.inv}" aria-label="Invertido"></button></label></div>
     <div class="row"><button id="exD">${icon(I.dl)} Descargar PNG</button><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
-  const draw = async () => { const cv = $("exC"); if (!cv) return; const poster = await loadImg(it.img); if ($("exC") === cv) drawExport(cv, it, uids, o, poster); };
+  const draw = async () => { const cv = $("exC"); if (!cv) return; const poster = await loadImg(it.img); await Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 20px Inter`))).catch(() => {}); if ($("exC") === cv) drawExport(cv, it, uids, o, poster); };
   $("cx").onclick = closeSheet;
   $("exT").onchange = () => { o.theme = $("exT").value; draw(); };
   $("exI").onclick = () => { o.inv = !o.inv; $("exI").classList.toggle("on", o.inv); $("exI").setAttribute("aria-checked", o.inv); draw(); };
