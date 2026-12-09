@@ -669,7 +669,7 @@ function itemHTML() {
   const rkeys = [...ks, ...(serie ? [gk] : [])];
   const raters = S.ratings.filter(r => r.uid !== me?.uid && !(vw && r.uid === S.viewUid) && !mine("blocked").includes(r.uid) && rkeys.some(k => r.scores?.[k] != null));
   const rcard = r => { const v = itemAvg(it, [r.uid]), nn = ks.filter(k => r.scores?.[k] != null).length;
-    return `<div class="rc"><div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(user(r.uid).photo || "")}" alt=""><span style="min-width:0"><b data-prof="${r.uid}" style="cursor:pointer">${esc(user(r.uid).name || r.name)}</b>${badges(user(r.uid))}${serie ? `<div class="mut" style="font-size:.8em">${nn}/${ks.length} puntuados${r.scores?.[gk] != null ? ` · general ${one(r.scores[gk])}` : ""}</div>` : ""}</span><span class="evn" style="margin-left:auto;background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:32px;font-size:.95em">${v == null ? "–" : one(v)}</span></div>
+    return `<div class="rc"><div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(user(r.uid).photo || "")}" alt=""><span style="min-width:0"><b data-prof="${r.uid}" style="cursor:pointer">${esc(user(r.uid).name || r.name)}</b>${badges(user(r.uid))}${serie ? `<div class="mut" style="font-size:.8em">${nn}/${ks.length} puntuados</div>` : ""}</span><span class="evn" style="margin-left:auto;background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:32px;font-size:.95em">${v == null ? "–" : one(v)}</span></div>
       ${serie && nn ? `${mini(it, [r.uid])}<div class="row" style="margin-top:10px;gap:8px"><button class="g" data-rpv="${r.uid}">Ver su gráfico</button>${heartBtn(r.uid, it.id)}</div>` : ""}</div>`; };
   const reviewsBlock = `${raters.length ? `<h2 style="margin-top:34px">Notas y gráficos de la gente</h2><div class="rgrid">${raters.map(rcard).join("")}</div>` : ""}<h2 style="margin-top:34px">Comentarios</h2>${threadHTML(it, serie ? gk : it.id)}`;
   const vwU = vw ? user(S.viewUid) : null;
@@ -689,7 +689,7 @@ function itemHTML() {
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
-      ${vwHead}<p class="rt"><span style="color:#f59e0b">★</span><b>${one(a)}</b><span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>${ovBlock}
+      ${vwHead}<p class="rt"><span style="color:#f59e0b">★</span><b>${one(a)}</b><span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>
       <div class="bar">${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
         ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("wrapped", S.layout, "Wrapped")}${opt("grid", S.layout, "Grid")}</select></span>` : ""}
         ${serie ? `<button class="exb" id="bExport">${icon(I.dl)}Exportar imagen</button>` : ""}
@@ -873,7 +873,18 @@ function openReview(k) {
 }
 
 // ---------- popups ----------
-function openCrop(file, W, H, round, q = 0.82, title) {
+// codifica a JPEG bajando la calidad (y al final el tamaño) solo lo necesario para entrar en el tope de caracteres
+function encodeFit(cv, q, maxLen) {
+  let c = cv, out = c.toDataURL("image/jpeg", q);
+  for (let i = 0; i < 10 && out.length > maxLen; i++) {
+    if (q > 0.6) q -= 0.05;
+    else { const n = document.createElement("canvas"); n.width = Math.round(c.width * 0.88); n.height = Math.round(c.height * 0.88);
+      const x = n.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, n.width, n.height); c = n; }
+    out = c.toDataURL("image/jpeg", q);
+  }
+  return out;
+}
+function openCrop(file, W, H, round, q = 0.82, title, maxLen) {
   return new Promise(res => {
     const im = new Image(), url = URL.createObjectURL(file);
     im.onerror = () => { alert("No se pudo abrir la imagen."); res(null); };
@@ -888,7 +899,7 @@ function openCrop(file, W, H, round, q = 0.82, title) {
       const draw = () => {
         const k = k0 * z, hw = im.width * k / 2, hh = im.height * k / 2;
         ox = Math.min(hw, Math.max(W - hw, ox)); oy = Math.min(hh, Math.max(H - hh, oy));
-        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.drawImage(im, ox - hw, oy - hh, hw * 2, hh * 2);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, ox - hw, oy - hh, hw * 2, hh * 2);
       };
       const setZoom = v => { const nz = Math.min(4, Math.max(1, v)), r = nz / z; ox = W / 2 + (ox - W / 2) * r; oy = H / 2 + (oy - H / 2) * r; z = nz; zm.value = Math.round(z * 100); draw(); };
       zm.oninput = () => setZoom(zm.value / 100);
@@ -898,14 +909,14 @@ function openCrop(file, W, H, round, q = 0.82, title) {
       cv.onpointerup = cv.onpointercancel = () => { drag = null; cv.style.cursor = "grab"; };
       cropCancel = () => { URL.revokeObjectURL(url); res(null); };
       $("cNo").onclick = closeSheet;
-      $("cOk").onclick = () => { const out = cv.toDataURL("image/jpeg", q); cropCancel = null; closeSheet(); URL.revokeObjectURL(url); res(out); };
+      $("cOk").onclick = () => { const out = encodeFit(cv, q, maxLen || 1e9); cropCancel = null; closeSheet(); URL.revokeObjectURL(url); res(out); };
       draw();
     };
     im.src = url;
   });
 }
-async function cropKeep(file, W, H, round, q, title) {
-  const saved = [...$("sheet").childNodes], r = await openCrop(file, W, H, round, q, title);
+async function cropKeep(file, W, H, round, q, title, maxLen) {
+  const saved = [...$("sheet").childNodes], r = await openCrop(file, W, H, round, q, title, maxLen);
   $("sheet").replaceChildren(...saved); $("ov").classList.add("open"); return r;
 }
 function openSheet(html) { closeSelMenu(); $("sheet").innerHTML = html; $("ov").classList.add("open"); initCombos($("sheet")); initSelMenus($("sheet")); }
@@ -1013,7 +1024,7 @@ function openEpisode(it, s, n) {
   $("cx").onclick = closeSheet;
   $("eRm").onclick = () => { img = ""; prev(); };
   $("eI").onchange = async () => { const x = $("eI"), f = x.files[0]; x.value = ""; if (!f) return;
-    const r = await cropKeep(f, 400, 225, false, 0.55, "Encuadrá la miniatura"); if (r) { img = r; prev(); } };
+    const r = await cropKeep(f, 480, 270, false, 0.72, "Encuadrá la miniatura", 18000); if (r) { img = r; prev(); } };
   $("ok").onclick = async () => {
     const name = $("eN").value.trim(), desc = $("eD").value.trim(), date = $("eF").value, min = Math.min(1000, parseInt($("eM").value) || 0), has = name || desc || img || date || min;
     const eps = { ...(it.eps || {}) }; if (has) eps[key] = { name, desc, img, date, min }; else delete eps[key];
@@ -1352,7 +1363,7 @@ function openFavAdd(secId, mode = "w") {
   const prev = () => { if (img) $("fP").src = img; $("fP").classList.toggle("hide", !img); $("fRm").classList.toggle("hide", !img); };
   $("fRm").onclick = () => { img = ""; prev(); };
   $("fI").onchange = async () => { const x = $("fI"), f = x.files[0]; x.value = ""; if (!f) return;
-    const r = sh ? await cropKeep(f, 300, 300, sh === "round", 0.6, "Encuadrá la imagen") : await cropKeep(f, 300, 450, false, 0.6, "Encuadrá la imagen"); if (r) { img = r; prev(); } };
+    const r = sh ? await cropKeep(f, 400, 400, sh === "round", 0.8, "Encuadrá la imagen", 45000) : await cropKeep(f, 400, 600, false, 0.8, "Encuadrá la imagen", 45000); if (r) { img = r; prev(); } };
   $("fok").onclick = closeSheet;
   $("fadd").onclick = async () => {
     const title = $("fN").value.trim(), sub = $("fD").value.trim();
@@ -1502,7 +1513,7 @@ function openCreate(old, opts = {}) {
     $("eList").oninput = e => { const f = e.target.dataset.f; if (!f) return; const d = e.target.closest("details"), k = d.dataset.ek, m = eps[k] = { ...(eps[k] || {}) };
       m[f] = e.target.value; if (f === "name") d.querySelector("summary .mut").textContent = e.target.value.trim() ? "· " + e.target.value.trim() : ""; };
     $("eList").onchange = async e => { const x = e.target; if (x.dataset.fi == null) return; const f = x.files[0]; x.value = ""; if (!f) return; const d = x.closest("details"), k = d.dataset.ek;
-      const r = await cropKeep(f, 400, 225, false, 0.55, "Encuadrá la miniatura"); if (r) { eps[k] = { ...(eps[k] || {}), img: r }; setEpImg(d, r); } };
+      const r = await cropKeep(f, 480, 270, false, 0.72, "Encuadrá la miniatura", 18000); if (r) { eps[k] = { ...(eps[k] || {}), img: r }; setEpImg(d, r); } };
     $("eList").onclick = e => { const b = e.target.closest("[data-frm]"); if (!b) return; const d = b.closest("details"), k = d.dataset.ek; eps[k] = { ...(eps[k] || {}), img: "" }; setEpImg(d, ""); };
     $("nUnit").onchange = () => epDraw();
   }
@@ -1512,14 +1523,14 @@ function openCreate(old, opts = {}) {
   $("nRows").onkeydown = e => { if (e.key === "Enter" && grp() && e.target.dataset.i != null && +e.target.dataset.i === cnt.length - 1 && cnt[cnt.length - 1] > 0) { e.preventDefault(); $("nAdd").click(); } };
   $("nAdd").onclick = () => { cnt.push(cnt.at(-1) || 0); rows(true); };
   $("nImg").onchange = async () => { const x = $("nImg"), f = x.files[0]; x.value = ""; if (!f) return;
-    const r = shape() ? await cropKeep(f, 600, 600, false, undefined, "Encuadrá la portada") : await cropKeep(f, 400, 600, false);
+    const r = shape() ? await cropKeep(f, 800, 800, false, 0.9, "Encuadrá la portada", 260000) : await cropKeep(f, 600, 900, false, 0.9, undefined, 260000);
     if (r) { newImg = r; $("nPrev").src = r; $("nPrev").classList.remove("hide"); } };
   $("nBg").onchange = async () => { const x = $("nBg"), f = x.files[0]; x.value = ""; if (!f) return;
-    const r = await cropKeep(f, 1200, 675, false, 0.7, "Encuadrá el fondo"); if (r) { bgCur = r; bgPrev(); } };
+    const r = await cropKeep(f, 1600, 900, false, 0.85, "Encuadrá el fondo", 330000); if (r) { bgCur = r; bgPrev(); } };
   $("nBgRm").onclick = () => { bgCur = ""; bgPrev(); };
   $("nByAdd").onclick = () => { if (bys.length < MAXBY) { bys.push({ name: "", img: "" }); byRows(); $("nBys").querySelector(`[data-byn="${bys.length - 1}"]`)?.focus(); } };
   $("nByFile").onchange = async () => { const x = $("nByFile"), f = x.files[0]; x.value = ""; if (!f || !bys[byIdx]) return;
-    const r = await cropKeep(f, 240, 240, true, 0.7, "Encuadrá la foto"); if (r && bys[byIdx]) { bys[byIdx].img = r; byRows(); } };
+    const r = await cropKeep(f, 320, 320, true, 0.85, "Encuadrá la foto", 30000); if (r && bys[byIdx]) { bys[byIdx].img = r; byRows(); } };
   $("cx").onclick = closeSheet;
   $("nType").onchange = () => $("nParts").classList.toggle("hide", $("nType").value !== "serie");
   const shape = () => $("nShape").value === "square", shapeUI = () => { $("nPrev").style.aspectRatio = shape() ? "1/1" : "2/3"; };
@@ -1645,9 +1656,9 @@ function bind(el) {
     lop(id, (a, i) => { a.splice(i, 1); a.splice(Math.min(p, a.length + 1) - 1, 0, id); }); });
   const pend = {};
   on("#pic", "onchange", async x => { const f = x.files[0]; x.value = ""; if (!f) return;
-    const r = await openCrop(f, 320, 320, true); if (r) { pend.pic = r; el.querySelector("#picPrev").src = r; } });
+    const r = await openCrop(f, 480, 480, true, 0.88, undefined, 70000); if (r) { pend.pic = r; el.querySelector("#picPrev").src = r; } });
   on("#banner", "onchange", async x => { const f = x.files[0]; x.value = ""; if (!f) return;
-    const r = await openCrop(f, 1500, 300, false);
+    const r = await openCrop(f, 1800, 360, false, 0.85, undefined, 220000);
     if (r) { pend.banner = r; const v = el.querySelector("#banPrev"); v.style.backgroundImage = `url('${r}')`; v.style.backgroundSize = "cover"; v.style.backgroundPosition = "center"; } });
   on("#bProfile", "onclick", async b => {
     const nick = el.querySelector("#nick").value.trim(), bio = el.querySelector("#bio").value.trim(), pic = pend.pic, banner = pend.banner;
