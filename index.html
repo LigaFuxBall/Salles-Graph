@@ -180,6 +180,7 @@ select option{background:var(--card);color:var(--txt)}
 #busy.on{opacity:1;transform:none;visibility:visible}
 #busy i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--acc);animation:bspin .8s linear infinite}
 @media(prefers-reduced-motion:reduce){#busy i{animation-duration:2.2s}}
+.ch{display:inline-block;cursor:pointer;transition:opacity .15s,transform .15s}.ch:hover{opacity:.7;transform:translateX(2px)}.ch:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -317,7 +318,7 @@ async function load(only, pre) {
   updateBadge();
 }
 // ---------- historial: el botón "atrás" del navegador vuelve a la pantalla anterior en vez de salir de la página ----------
-const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q"];
+const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort"];
 const snap = () => Object.fromEntries(NAV_KEYS.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const anyOpen = () => !!($("ov")?.classList.contains("open") || $("evo")?.classList.contains("open"));
 let navMarker = false, navBusy = false; const navQ = [];
@@ -473,7 +474,7 @@ const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 // ---------- vistas ----------
 function render() {
   const el = $("view");
-  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : menuHTML());
+  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : menuHTML());
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); S.anim = false;
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
@@ -495,7 +496,7 @@ function contCard(it) {
     <div class="m"><b>${esc(it.title)}</b><span>${done}/${ks.length}</span></div>
     <div class="nx">Siguiente: ${m ? `${G(it) ? gName(it, m[1] - 1) + ", " : ""}${esc(U(it))} ${m[2]}` : "-"}</div></div>`;
 }
-const section = (t, sub, inner) => `<section class="sec"><div class="sh"><div><h2>${t} ›</h2><div class="mut" style="font-size:.85em">${sub}</div></div>
+const section = (t, sub, inner, cat) => `<section class="sec"><div class="sh"><div><h2${cat ? ` class="ch" data-cat="${esc(cat)}" role="link" tabindex="0" title="Ver todo"` : ""}>${t} ›</h2><div class="mut" style="font-size:.85em">${sub}</div></div>
   <div class="ar"><button class="g" data-sc="-1">‹</button><button class="g" data-sc="1">›</button></div></div><div class="rail">${inner}</div></section>`;
 
 function homeHTML() {
@@ -511,9 +512,9 @@ function homeHTML() {
   }
   const series = S.items.filter(i => i.type === "serie");
   const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), byCat = new Map();
-  S.items.forEach(i => { const c = (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim(), k = nz(c); if (!byCat.has(k)) byCat.set(k, { label: c, items: [] }); byCat.get(k).items.push(i); });
+  S.items.forEach(i => { const c = (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim(), k = nz(c); if (!byCat.has(k)) byCat.set(k, { k, label: c, items: [] }); byCat.get(k).items.push(i); });
   const catSecs = [...byCat.values()].sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label))
-    .map(x => section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, av(i))).join(""))).join("");
+    .map(x => section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, av(i))).join(""), x.k)).join("");
   const cont = me ? series.filter(it => { const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; }) : [];
   const everyone = allUids(), _ga = new Map(), gav = i => { if (!_ga.has(i)) _ga.set(i, itemAvg(i, everyone)); return _ga.get(i); };
   const top = S.items.filter(i => gav(i) != null).sort((a, b) => gav(b) - gav(a)).slice(0, 12);
@@ -528,11 +529,30 @@ function homeHTML() {
   return `<div class="hero"><h1>Explorá episodios con gráficos de notas</h1>
     <p>Mirá los altos y bajos, descubrí joyitas ocultas y armá tus propios gráficos con tus amigos, todo de un vistazo.</p>
     ${search}${tryIt ? `<div class="try">Probá con: ${tryIt}</div>` : ""}</div>
-    ${cont.length ? section("Continuar puntuando", "Lo que te falta terminar de puntuar.", cont.map(contCard).join("")) : ""}
-    ${top.length ? section("Mejor puntuadas", "Promedio de todos los usuarios de la página.", top.map(i => posterCard(i, gav(i))).join("")) : ""}
+    ${cont.length ? section("Continuar puntuando", "Lo que te falta terminar de puntuar.", cont.map(contCard).join(""), "__cont") : ""}
+    ${top.length ? section("Mejor puntuadas", "Promedio de todos los usuarios de la página.", top.map(i => posterCard(i, gav(i))).join(""), "__top") : ""}
     ${catSecs}
     ${topUsersSec}
     ${S.items.length ? "" : `<p class="mut" style="text-align:center">Todavía no hay nada cargado. Iniciá sesión con la cuenta admin y tocá “+ Crear”.</p>`}`;
+}
+
+function catHTML() {
+  const k = S.cat || "", g = group(), everyone = allUids();
+  const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const lab = i => (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim();
+  let title, sub, its, val = i => itemAvg(i, g), cards, sortSel = "";
+  if (k === "__top") { title = "Mejor puntuadas"; sub = "Promedio de todos los usuarios de la página."; val = i => itemAvg(i, everyone);
+    its = S.items.filter(i => val(i) != null).sort((a, b) => val(b) - val(a)); }
+  else if (k === "__cont") { title = "Continuar puntuando"; sub = "Lo que te falta terminar de puntuar.";
+    its = me ? S.items.filter(it => it.type === "serie" && (() => { const d = keys(it).filter(x => score(me.uid, x) != null).length; return d > 0 && d < keys(it).length; })()) : []; }
+  else { its = S.items.filter(i => nz(lab(i)) === k); title = its.length ? plural(lab(its[0])) : "Categoría"; sub = "";
+    const m = new Map(its.map(i => [i.id, val(i)]));
+    if (S.catSort === "top") its = [...its].sort((a, b) => (m.get(b.id) ?? -1) - (m.get(a.id) ?? -1));
+    sortSel = `<div class="bar"><select id="sCat"><option value="az" ${S.catSort !== "top" ? "selected" : ""}>Orden A–Z</option><option value="top" ${S.catSort === "top" ? "selected" : ""}>Mejor puntuadas primero</option></select></div>`; }
+  cards = k === "__cont" ? its.map(contCard).join("") : its.map(i => posterCard(i, val(i))).join("");
+  return `<div style="padding-top:30px"><a href="#" data-catback class="mut" style="text-decoration:none">← Explorar</a>
+    <h1 style="margin:10px 0 4px">${esc(title)}</h1><div class="mut">${its.length} ${its.length === 1 ? "obra" : "obras"}${sub ? ` · ${sub}` : ""}</div>${sortSel}</div>
+    <div class="grid">${cards || `<p class="mut">Todavía no hay nada acá.</p>`}</div>`;
 }
 
 function chartHTML(it, uids) {
@@ -586,8 +606,7 @@ function itemHTML() {
   <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt=""${sqs(it)}>` : `<div class="po"${sqs(it)}></div>`}
       <button id="bEdit">${mineDone ? "Editar reseña" : "Crear reseña"}</button>
       <button class="g" id="bFav">${mine("favs").includes(it.id) ? "Quitar de favoritos" : "Agregar a favoritos"}</button>
-      <button class="g" id="bLists">Agregar a una lista</button>
-      <button class="g" id="bWatch">${mine("watch").includes(it.id) ? "En tu lista" : "Agregar a mi lista"}</button></div>
+      <button class="g" id="bLists">Agregar a una lista</button></div>
     <div class="main"><h1>${esc(it.title)}</h1>
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
@@ -687,7 +706,7 @@ function menuHTML() {
   if (!me) return "";
   const v = S.view, head = t => `<h1 style="padding-top:30px">${t}</h1>`;
   const grid = (l, empty) => `<div class="grid">${l.map(i => posterCard(i, itemAvg(i, [me.uid]))).join("") || `<p class="mut">${empty}</p>`}</div>`;
-  if (v === "watch") return head("Mi lista para ver") + grid(S.items.filter(i => mine("watch").includes(i.id)), "Sumá algo desde su página con “Agregar a mi lista”.");
+  if (v === "watch") return head("Mi lista para ver") + grid(S.items.filter(i => mine("watch").includes(i.id)), "La lista está vacía.");
   if (v === "charts") return head("Mis gráficos") + grid(S.items.filter(i => itemAvg(i, [me.uid]) != null), "Puntuá algo para ver tu gráfico.");
   if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "badge" ? `te dio la insignia <b style="color:${n.b.color}">${n.b.name}</b>${badgeSpan(n.b, me.uid)}` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
   if (v === "blocked") return head("Usuarios bloqueados") + `<p class="mut">Sus notas no cuentan en tus promedios.</p>` + S.users.filter(u => u.uid !== me.uid).map(u => person(u, `<button class="g" data-block="${u.uid}">${mine("blocked").includes(u.uid) ? "Desbloquear" : "Bloquear"}</button>`)).join("");
@@ -949,27 +968,45 @@ async function saveLists(fn, quiet) {
   if (JSON.stringify({ ...user(me.uid), lists: arr }).length > 900000) { alert("Tu perfil ya casi llena el espacio disponible. Sacá la foto, el banner o alguna lista para seguir."); return false; }
   return saveMe({ lists: arr }, quiet);
 }
+// Cada entrada de una lista puede ser: un id de obra (texto), un episodio ("idObra_1x3") o algo suelto {id,title,sub} (canción, personaje...)
+const EPK = /^(.+)_(\d+)x(\d+)$/, eid = x => typeof x === "string" ? x : x?.id;
+function lEnt(x) {
+  if (x && typeof x === "object") return x.title ? { id: x.id, kind: "custom", title: x.title, sub: x.sub || "", img: "", shape: "square" } : null;
+  const m = EPK.exec(x || "");
+  if (m) { const it = S.items.find(i => i.id === m[1]), s = +m[2] - 1, n = +m[3];
+    if (!it || it.type !== "serie" || !(n >= 1 && n <= (it.seasons?.[s] || 0))) return null;
+    const meta = it.eps?.[`${m[2]}x${n}`] || {};
+    return { id: x, kind: "ep", it, s, n, title: meta.name || `${U(it)} ${n}`, sub: `${it.title}${G(it) && (it.seasons || []).length > 1 ? ` · ${G(it)} ${s + 1}` : ""} · ${U(it)} ${n}`, img: it.img || "", shape: it.shape }; }
+  const it = S.items.find(i => i.id === x); return it ? { id: x, kind: "item", it, title: it.title, sub: it.cat || "", img: it.img || "", shape: it.shape } : null;
+}
+const lVal = (e, uid) => e.kind === "item" ? itemAvg(e.it, [uid]) : e.kind === "ep" ? score(uid, e.id) : null;
+const lThumb = (e, w, h) => { const hh = e.shape === "square" || e.kind === "custom" ? w : h;
+  return e.img ? `<img src="${esc(e.img)}" alt="" style="width:${w}px;height:${hh}px;object-fit:cover;border-radius:6px;display:block">`
+    : `<span style="display:grid;place-items:center;width:${w}px;height:${hh}px;border-radius:6px;background:var(--bg);font-weight:800;color:var(--mut)">${esc((e.title || "?").charAt(0).toUpperCase())}</span>`; };
 const lop = (id, fn) => !me || S.listUid !== me.uid ? null : saveLists(arr => { const l = arr.find(x => x.id === S.listId); if (!l) return;
-  l.items = l.items.filter(x => S.items.some(i => i.id === x)); const i = l.items.indexOf(id); if (i >= 0) fn(l.items, i); });
-const lcard = (uid, l) => { const its = l.items.map(id => S.items.find(i => i.id === id)).filter(Boolean);
+  l.items = l.items.filter(x => lEnt(x)); const i = l.items.findIndex(x => eid(x) === id); if (i >= 0) fn(l.items, i); });
+const lcard = (uid, l) => { const its = l.items.map(lEnt).filter(Boolean);
   return `<div class="pr" data-list="${uid}.${l.id}" style="cursor:pointer"><div class="row"><b>${esc(l.name)}</b><span class="mut" style="margin-left:auto;font-size:.85em">${l.ranked ? "Ranking" : "Sin ranking"} · ${its.length}</span></div>
     ${l.desc ? `<div class="mut" style="font-size:.85em;margin-top:4px">${esc(l.desc)}</div>` : ""}
-    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:nowrap;overflow:hidden">${its.slice(0, 7).map((i, n) => `<span style="position:relative;flex:none">${l.ranked ? `<b style="position:absolute;left:5px;top:2px;font-size:.8em;color:#fff;text-shadow:0 1px 3px #000">${n + 1}</b>` : ""}${i.img ? `<img src="${i.img}" alt="" style="width:46px;height:${i.shape === "square" ? 46 : 69}px;object-fit:cover;border-radius:6px;display:block">` : `<span style="display:block;width:46px;height:69px;border-radius:6px;background:var(--bg)"></span>`}</span>`).join("")}</div></div>`; };
+    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:nowrap;overflow:hidden">${its.slice(0, 7).map((e, n) => `<span style="position:relative;flex:none">${l.ranked ? `<b style="position:absolute;left:5px;top:2px;z-index:1;font-size:.8em;color:#fff;text-shadow:0 1px 3px #000">${n + 1}</b>` : ""}${lThumb(e, 46, 69)}</span>`).join("")}</div></div>`; };
 const listsTab = (uid, own) => `${own ? `<p><button id="bNewList">+ Nueva lista</button></p>` : ""}${listsOf(uid).map(l => lcard(uid, l)).join("") || `<p class="mut">${own ? "Todavía no creaste ninguna lista. Probá con “Mi top 10 de animes”." : "Todavía no hizo listas."}</p>`}`;
 function listHTML() {
   const uid = S.listUid, u = user(uid), l = findList(uid, S.listId), own = !!me && me.uid === uid;
   if (!l) return `<div style="padding-top:30px"><p class="mut">Esta lista no existe, o la borraron.</p><button class="g" data-lback="${uid}">Volver</button></div>`;
-  const its = l.items.map(id => S.items.find(i => i.id === id)).filter(Boolean);
-  const rows = its.map((it, n, a) => { const v = itemAvg(it, [uid]);
-    return `<div class="lr"><span class="n">${l.ranked ? (own ? `<span data-lpos="${it.id}" title="Cambiar posición" style="cursor:pointer">${n + 1}</span>` : n + 1) : "•"}</span>
-      <span class="row" data-item="${it.id}" style="flex:1;gap:12px;flex-wrap:nowrap;min-width:0;cursor:pointer">${it.img ? `<img src="${it.img}" alt=""${it.shape === "square" ? ' style="height:48px"' : ""}>` : `<span class="ph2"></span>`}<span class="t">${esc(it.title)}<small>${esc(it.cat || "")}</small></span></span>
+  const its = l.items.map(lEnt).filter(Boolean);
+  const rows = its.map((e, n, a) => { const v = lVal(e, uid), k = esc(e.id);
+    const go_ = e.kind === "item" ? `data-item="${k}"` : e.kind === "ep" ? `data-lep="${esc(e.it.id)}|${e.s}|${e.n}"` : "";
+    const th = e.img ? `<img src="${esc(e.img)}" alt=""${e.shape === "square" ? ' style="height:48px"' : ""}>`
+      : e.kind === "custom" ? `<span class="ph2" style="display:grid;place-items:center;height:48px;font-weight:800;color:var(--mut)">${esc(e.title.charAt(0).toUpperCase())}</span>` : `<span class="ph2"></span>`;
+    return `<div class="lr"><span class="n">${l.ranked ? (own ? `<span data-lpos="${k}" title="Cambiar posición" style="cursor:pointer">${n + 1}</span>` : n + 1) : "•"}</span>
+      <span class="row" ${go_} style="flex:1;gap:12px;flex-wrap:nowrap;min-width:0;${go_ ? "cursor:pointer" : ""}">${th}<span class="t">${esc(e.title)}<small>${esc(e.sub)}</small></span></span>
       ${v == null ? "" : `<span class="evn" style="background:${col(v)[0]};color:${col(v)[1]};min-width:38px;height:32px;font-size:.95em">${one(v)}</span>`}
-      ${own ? `<span class="ct">${l.ranked ? `<button class="g" data-lmv="${it.id}|-1" ${n === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button class="g" data-lmv="${it.id}|1" ${n === a.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button>` : ""}<button class="g" data-lrm="${it.id}" aria-label="Quitar">✕</button></span>` : ""}</div>`; }).join("");
+      ${own ? `<span class="ct">${l.ranked ? `<button class="g" data-lmv="${k}|-1" ${n === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button class="g" data-lmv="${k}|1" ${n === a.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button>` : ""}<button class="g" data-lrm="${k}" aria-label="Quitar">✕</button></span>` : ""}</div>`; }).join("");
   return `<div style="padding-top:30px"><a href="#" data-lback="${uid}" class="mut" style="text-decoration:none">← ${esc(u.name || "Perfil")}</a>
-    <h1 style="margin:10px 0 4px">${esc(l.name)}</h1><div class="mut">${l.ranked ? "Ranking" : "Sin ranking"} · ${its.length} ${its.length === 1 ? "obra" : "obras"}</div>
+    <h1 style="margin:10px 0 4px">${esc(l.name)}</h1><div class="mut">${l.ranked ? "Ranking" : "Sin ranking"} · ${its.length} ${its.length === 1 ? "elemento" : "elementos"}</div>
     ${l.desc ? `<p style="white-space:pre-wrap">${esc(l.desc)}</p>` : ""}
-    <div class="row" style="margin:14px 0">${own ? `<button id="bLAdd">+ Agregar obras</button><button class="g" id="bLEdit">Editar lista</button>` : ""}<button class="g" id="bLShare">Compartir</button></div></div>
-    ${rows || `<p class="mut">${own ? "Está vacía. Tocá “+ Agregar obras”." : "Todavía no tiene obras."}</p>`}`;
+    <div class="row" style="margin:14px 0">${own ? `<button id="bLAdd">+ Agregar</button><button class="g" id="bLEdit">Editar lista</button>` : ""}<button class="g" id="bLShare">Compartir</button></div></div>
+    ${rows || `<p class="mut">${own ? "Está vacía. Tocá “+ Agregar” para sumar obras, episodios, canciones y más." : "Todavía no tiene nada."}</p>`}`;
 }
 function openListForm(old, thenAdd) {
   if (!me) return login();
@@ -997,16 +1034,43 @@ function openListForm(old, thenAdd) {
 }
 function openAddToList(listId) {
   const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  openSheet(`<b style="font-size:1.1em">Agregar obras</b><input id="lq" placeholder="Buscar..." style="width:100%;margin:12px 0"><div id="lres" style="max-height:50vh;overflow:auto"></div><div class="row" style="margin-top:12px"><button id="lok">Listo</button></div>`);
-  const draw = () => { const l = findList(me.uid, listId); if (!l) return; const q = nz($("lq").value);
-    $("lres").innerHTML = S.items.filter(i => !q || nz(i.title).includes(q)).slice(0, 40).map(i => { const on = l.items.includes(i.id);
-      return `<div class="lr" style="padding:8px 0"><span class="row" style="flex:1;gap:10px;flex-wrap:nowrap;min-width:0">${i.img ? `<img src="${i.img}" alt="" style="width:34px;height:${i.shape === "square" ? 34 : 51}px">` : ""}<span class="t">${esc(i.title)}<small>${esc(i.cat || "")}</small></span></span><button class="${on ? "g" : ""}" data-pick="${i.id}">${on ? "Quitar" : "Agregar"}</button></div>`; }).join("") || `<p class="mut">No encontré nada.</p>`; };
-  $("lq").oninput = draw; draw();
-  $("lres").onclick = async e => { const b = e.target.closest("[data-pick]"); if (!b) return; const id = b.dataset.pick; b.disabled = true;
-    await saveLists(arr => { const l = arr.find(x => x.id === listId); if (!l) return; const i = l.items.indexOf(id);
-      if (i >= 0) l.items.splice(i, 1); else if (l.items.length < 300) l.items.push(id); else alert("Una lista puede tener hasta 300 obras."); }, true);
-    draw(); render(); };
+  let tab = "obras", ser = null;
+  const TABS = [["obras", "Obras"], ["eps", "Episodios"], ["otro", "Otro"]];
+  openSheet(`<b style="font-size:1.1em">Agregar a la lista</b>
+    <div class="tabs" id="lTabs" style="margin-top:12px">${TABS.map(([k, t]) => `<button data-lt="${k}">${t}</button>`).join("")}</div>
+    <div id="lBody" style="margin-top:12px"></div><div class="row" style="margin-top:12px"><button id="lok">Listo</button></div>`);
+  const has = id => !!findList(me.uid, listId)?.items.some(x => eid(x) === id);
+  const btn = id => `<button class="${has(id) ? "g" : ""}" data-pick="${esc(id)}">${has(id) ? "Quitar" : "Agregar"}</button>`;
+  const toggle = id => saveLists(arr => { const l = arr.find(x => x.id === listId); if (!l) return; const i = l.items.findIndex(x => eid(x) === id);
+    if (i >= 0) l.items.splice(i, 1); else if (l.items.length < 300) l.items.push(id); else alert("Una lista puede tener hasta 300 elementos."); }, true);
+  const row = (img, sq, t, sm, id) => `<div class="lr" style="padding:8px 0"><span class="row" style="flex:1;gap:10px;flex-wrap:nowrap;min-width:0">${img ? `<img src="${esc(img)}" alt="" style="width:34px;height:${sq ? 34 : 51}px">` : ""}<span class="t">${esc(t)}<small>${esc(sm)}</small></span></span>${btn(id)}</div>`;
+  const res = () => { const r = $("lres"); if (!r) return; const q = nz($("lq")?.value);
+    if (tab === "obras") r.innerHTML = S.items.filter(i => !q || nz(i.title).includes(q)).slice(0, 40).map(i => row(i.img, i.shape === "square", i.title, i.cat || "", i.id)).join("") || `<p class="mut">No encontré nada.</p>`;
+    else if (!ser) r.innerHTML = S.items.filter(i => i.type === "serie" && (!q || nz(i.title).includes(q))).slice(0, 40).map(i => `<div class="lr" data-ser="${esc(i.id)}" style="padding:8px 0;cursor:pointer">${i.img ? `<img src="${esc(i.img)}" alt="" style="width:34px;height:${i.shape === "square" ? 34 : 51}px">` : ""}<span class="t">${esc(i.title)}<small>${keys(i).length} ${esc(plural(U(i).toLowerCase()))}</small></span><span class="mut">›</span></div>`).join("") || `<p class="mut">No encontré ninguna serie.</p>`;
+    else r.innerHTML = (ser.seasons || []).map((cnt, s) => `${G(ser) ? `<div class="mut" style="margin:10px 0 2px;font-size:.85em">${gName(ser, s)}</div>` : ""}${Array.from({ length: cnt }, (_, e) => { const k = ek(ser, s, e), nm = ser.eps?.[`${s + 1}x${e + 1}`]?.name;
+      return `<div class="lr" style="padding:6px 0"><span class="n" style="width:30px">${e + 1}</span><span class="t">${esc(nm || `${U(ser)} ${e + 1}`)}</span>${btn(k)}</div>`; }).join("")}`).join("") || `<p class="mut">Esta serie no tiene episodios.</p>`; };
+  const body = () => { const bd = $("lBody");
+    $("lTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.lt === tab));
+    if (tab === "otro") { bd.innerHTML = `<p class="mut" style="font-size:.85em;margin:0 0 10px">Para algo que no está cargado en la página: una canción, un personaje, un lugar...</p>
+      <div style="display:grid;gap:10px"><input id="oT" maxlength="80" placeholder="Nombre (ej: Bohemian Rhapsody)"><input id="oS" maxlength="80" placeholder="Detalle (opcional, ej: Queen)"><div class="row"><button id="oAdd">Agregar a la lista</button><span id="oMsg" class="mut" style="font-size:.85em"></span></div></div>`; return; }
+    bd.innerHTML = `${tab === "eps" && ser ? `<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><button class="g" data-serback="1">← Series</button><b style="min-width:0">${esc(ser.title)}</b></div>` : `<input id="lq" placeholder="${tab === "eps" ? "Buscar serie..." : "Buscar..."}" style="width:100%;margin-bottom:8px">`}<div id="lres" style="max-height:44vh;overflow:auto"></div>`;
+    if ($("lq")) $("lq").oninput = res; res(); };
+  $("lTabs").onclick = e => { const x = e.target.closest("[data-lt]"); if (!x) return; tab = x.dataset.lt; ser = null; body(); };
+  $("lBody").onclick = async e => {
+    const p = e.target.closest("[data-pick]");
+    if (p) { p.disabled = true; await toggle(p.dataset.pick); res(); render(); return; }
+    const sr = e.target.closest("[data-ser]"); if (sr) { ser = S.items.find(i => i.id === sr.dataset.ser) || null; body(); return; }
+    if (e.target.closest("[data-serback]")) { ser = null; body(); return; }
+    const add = e.target.closest("#oAdd"); if (!add) return;
+    const t = $("oT").value.trim(), sub = $("oS").value.trim(), msg = $("oMsg");
+    if (!t) { msg.textContent = "Escribí un nombre."; return; }
+    if ((findList(me.uid, listId)?.items.length || 0) >= 300) { msg.textContent = "Una lista puede tener hasta 300 elementos."; return; }
+    add.disabled = true;
+    const ok = await saveLists(arr => { const l = arr.find(x => x.id === listId); if (l && l.items.length < 300) l.items.push({ id: newId(), title: t, sub }); }, true);
+    add.disabled = false;
+    if (ok) { $("oT").value = ""; $("oS").value = ""; msg.textContent = "Agregado ✓"; $("oT").focus(); render(); } };
   $("lok").onclick = closeSheet;
+  body();
 }
 function openPickList(itemId) {
   const draw = () => { const ls = listsOf(me.uid);
@@ -1042,9 +1106,9 @@ function favSecsHTML(uid, own) {
   const secs = favSecs(uid).filter(sc => own || (sc.items || []).some(favEnt));
   if (!own && !secs.length) return "";
   return `<div class="sh" style="margin-top:34px"><h2>Favoritos por categoría</h2>${own ? `<button id="bFsNew">+ Nueva categoría</button>` : ""}</div>` +
-    (secs.map(sc => { const ents = (sc.items || []).filter(favEnt);
-      return `<section class="sec" style="margin:18px 0"><div class="sh"><div><b style="font-size:1.05em">${esc(sc.name)}</b> <span class="mut" style="font-size:.85em">${ents.length}</span></div>${own ? `<div class="row" style="gap:6px"><button class="g" data-fsadd="${esc(sc.id)}">+ Agregar</button><button class="g" data-fsedit="${esc(sc.id)}">Editar</button></div>` : ""}</div>
-        ${ents.length ? `<div class="rail">${ents.map((e, n) => fsCard(e, sc, n)).join("")}</div>` : `<p class="mut">Todavía no agregaste nada.</p>`}</section>`; }).join("") ||
+    (secs.map(sc => { const ents = (sc.items || []).filter(favEnt), open = !!S.fsOpen?.[sc.id];
+      return `<section class="sec" style="margin:8px 0"><div class="sh fsh" data-fstog="${esc(sc.id)}" role="button" tabindex="0" aria-expanded="${open}" style="margin:0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;align-items:center;cursor:pointer"><div class="row" style="gap:10px;flex-wrap:nowrap"><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" style="flex:none;transition:transform .2s;transform:rotate(${open ? 0 : -90}deg)"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:1.05em">${esc(sc.name)}</b> <span class="mut" style="font-size:.85em">${ents.length}</span></div>${own && open ? `<div class="row" style="gap:6px"><button class="g" data-fsadd="${esc(sc.id)}">+ Agregar</button><button class="g" data-fsedit="${esc(sc.id)}">Editar</button></div>` : ""}</div>
+        ${open ? `<div style="margin-top:12px">${ents.length ? `<div class="rail">${ents.map((e, n) => fsCard(e, sc, n)).join("")}</div>` : `<p class="mut">Todavía no agregaste nada.</p>`}</div>` : ""}</section>`; }).join("") ||
     `<p class="mut">Armá categorías como Canciones, Álbumes o Personajes y sumá tus favoritos.</p>`);
 }
 function openFavSec(id) {
@@ -1356,7 +1420,7 @@ function bind(el) {
   el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => {
     const ow = S.view === "profile" ? S.who : S.view === "list" ? S.listUid : null;
     if (ow && ow !== me?.uid) { S.viewUid = ow; S.mode = "user"; }
-    else { S.viewUid = null; S.mode = S.view === "home" || !me ? "all" : "me"; }
+    else { S.viewUid = null; S.mode = S.view === "home" || S.view === "cat" || !me ? "all" : "me"; }
     go("item", { sel: c.dataset.item, season: 0 });
   });
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
@@ -1387,7 +1451,6 @@ function bind(el) {
   el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { navPre(); S.tab = b.dataset.tab; render(); navPost(); });
   on("#bShare", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#u=${S.who}`).then(() => b.textContent = "Link copiado", () => alert("No se pudo copiar el link.")));
   on("#bLists", "onclick", () => me ? openPickList(S.sel) : login());
-  on("#bWatch", "onclick", () => saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
   on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
   el.querySelectorAll("[data-list]").forEach(c => c.onclick = () => { const [u, i] = c.dataset.list.split("."); go("list", { listUid: u, listId: i }); });
@@ -1395,6 +1458,8 @@ function bind(el) {
   el.querySelectorAll("[data-lback]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.lback, tab: "lists" }); });
   on("#bNewList", "onclick", () => openListForm());
   on("#bFsNew", "onclick", () => openFavSec());
+  el.querySelectorAll("[data-fstog]").forEach(h => { const tg = e => { if (e && e.target.closest("button")) return; const id = h.dataset.fstog; S.fsOpen = { ...S.fsOpen, [id]: !S.fsOpen?.[id] }; render(); };
+    h.onclick = tg; h.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target === h) { e.preventDefault(); tg(); } }; });
   el.querySelectorAll("[data-fsadd]").forEach(b => b.onclick = () => openFavAdd(b.dataset.fsadd));
   el.querySelectorAll("[data-fsedit]").forEach(b => b.onclick = () => openFavSec(b.dataset.fsedit));
   on("#bLAdd", "onclick", () => S.listUid === me?.uid && openAddToList(S.listId));
@@ -1437,6 +1502,12 @@ function bind(el) {
   el.querySelectorAll("[data-epview]").forEach(d => d.onclick = e => { if (e.target.closest("input,button,[data-prof]")) return; const [si, n] = d.dataset.epview.split("x").map(Number); openEpView(S.sel, si, n); });
   el.querySelectorAll("[data-epedit]").forEach(b => b.onclick = () => { const [si, n] = b.dataset.epedit.split("x").map(Number); openEpisode(S.items.find(i => i.id === S.sel), si, n); });
   el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openCreate(S.items.find(i => i.id === b.dataset.edit)));
+  el.querySelectorAll("[data-cat]").forEach(h => { h.onclick = () => go("cat", { cat: h.dataset.cat }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
+  el.querySelectorAll("[data-catback]").forEach(a => a.onclick = e => { e.preventDefault(); go("home"); });
+  on("#sCat", "onchange", x => { S.catSort = x.value; render(); });
+  el.querySelectorAll("[data-lep]").forEach(c => c.onclick = () => { const [id, si, n] = c.dataset.lep.split("|");
+    if (S.listUid && S.listUid !== me?.uid) { S.viewUid = S.listUid; S.mode = "user"; } else { S.viewUid = null; S.mode = me ? "me" : "all"; }
+    go("item", { sel: id, season: +si }); openEpView(id, +si, +n); });
   el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
     const r = b.closest("section").querySelector(".rail"); r.scrollBy({ left: Number(b.dataset.sc) * r.clientWidth * .8, behavior: "smooth" }); });
   el.querySelectorAll("[data-follow]").forEach(b => b.onclick = async () => {
