@@ -181,6 +181,68 @@ select option{background:var(--card);color:var(--txt)}
 #busy i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--acc);animation:bspin .8s linear infinite}
 @media(prefers-reduced-motion:reduce){#busy i{animation-duration:2.2s}}
 .ch{display:inline-block;cursor:pointer;transition:opacity .15s,transform .15s}.ch:hover{opacity:.7;transform:translateX(2px)}.ch:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+
+/* ---------- nuevo look: barra y ficha de la obra ---------- */
+:root{--pill:#262626;--cw:50px;--lw:42px;--bw:min(1196px,calc(100vw - 48px))}
+html.light{--pill:#ececef}
+nav{border-bottom:0}.ni{height:60px}
+@media(min-width:561px){.logo{font-size:1.15em;letter-spacing:.16em}nav button.n[data-v],html.light nav button.n[data-v]{padding:8px 12px}}
+nav button.n[data-v],html.light nav button.n[data-v]{background:none;border:0;color:var(--mut);font-weight:500}
+nav button.n[data-v]:hover,html.light nav button.n[data-v]:hover{color:var(--txt);border:0}
+.nsrch{display:flex;align-items:center;gap:8px;background:var(--pill);border-radius:999px;padding:0 14px;width:300px;margin-right:12px;color:var(--mut)}
+.nsrch svg{flex:none}
+.nsrch input{background:transparent;border:0;padding:9px 0;flex:1;min-width:0;font-size:.9em;color:var(--txt)}
+nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
+@media(max-width:860px){.nsrch{display:none}}
+@media(min-width:861px){.hero .sb{display:none}}
+.banner{height:390px;width:var(--bw);margin:12px 0 0 calc(50% - var(--bw) / 2);border-radius:20px 20px 0 0;background:linear-gradient(180deg,transparent 35%,var(--bg) 100%),var(--bi) center 22%/cover no-repeat,var(--card)}
+.top{column-gap:48px}
+.top.hasb{width:calc(var(--bw) - 96px);margin:-165px auto 0;padding-top:0;z-index:1}
+.top.hasb .main{padding-top:56px}
+.side>img,.side>.po{border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 36px #0009}
+.side .rate{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;margin-top:16px;background:var(--txt);color:var(--bg);font-size:1em;font-weight:700;white-space:nowrap;padding:0 8px}
+.sidei{display:flex;gap:8px;margin-top:10px}
+.side .sidei .ib{flex:1;width:auto;margin:0;height:38px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--pill);color:var(--txt)}
+.ib.on svg{fill:currentColor}
+.side .mo{background:none;color:var(--mut);font-weight:500;margin-top:8px}.side .mo:hover{color:var(--txt)}
+.side .mo2{margin-top:2px}
+.top .main h1{font-size:2.3em;letter-spacing:-.03em;line-height:1.1;margin:0 0 8px;text-shadow:0 2px 16px var(--bg)}
+.rt{display:flex;align-items:center;gap:6px;margin:14px 0 6px}
+.bar{align-items:center;gap:10px;margin:16px 0 14px}
+.sel{position:relative;display:inline-flex;align-items:center}
+.sel>svg{position:absolute;left:14px;width:16px;height:16px;pointer-events:none}
+.sel select{background-color:var(--pill);border-color:transparent;border-radius:999px;padding:9px 38px 9px 38px;font-weight:600}
+.sel select:hover{filter:brightness(1.15)}
+.tg{display:inline-flex;align-items:center;gap:10px;margin-left:8px;cursor:pointer;font-weight:600;font-size:.92em}
+.sw{position:relative;width:44px;height:24px;padding:0;border-radius:999px;background:var(--pill);border:1px solid var(--line)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--txt);transition:transform .2s}
+.sw.on{background:var(--acc);border-color:var(--acc)}.sw.on::after{transform:translateX(20px);background:#fff}
+.legend{gap:8px 22px;font-size:.9em;color:var(--txt);margin:4px 0 14px}
+.legend span{display:inline-flex;align-items:center}
+.legend i{width:12px;height:12px;border-radius:50%;margin-right:8px}
+.chart{padding:10px 0 20px}
+.cg{gap:6px}
+.cg .c{width:var(--cw);height:42px;border-radius:9px;font-size:1.2em;box-shadow:inset 0 0 0 1.5px #ffffff2e}
+.h{width:var(--cw);height:26px;color:var(--txt);font-size:.82em;font-weight:600}
+.h.l{width:var(--lw);justify-content:flex-end;padding-right:8px}
+@media(max-width:600px){.side .rate{font-size:.88em}:root{--cw:44px;--lw:38px}.banner{height:250px;width:auto;margin-left:0}.top.hasb{width:auto;margin-top:-110px}.top.hasb .main{padding-top:8px}.top .main h1{font-size:1.8em}}
+
+#topbar{position:fixed;top:0;left:0;width:40vw;height:3px;z-index:200;pointer-events:none;opacity:0;border-radius:0 3px 3px 0;background:linear-gradient(90deg,transparent,#a78bfa 55%,#ddd6fe);box-shadow:0 0 10px #a78bfa99}
+#topbar.go{animation:tbar .6s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes tbar{0%{transform:translateX(-40vw);opacity:1}85%{opacity:1}100%{transform:translateX(100vw);opacity:0}}
+@media(prefers-reduced-motion:reduce){#topbar.go{animation-duration:.01s}}
+.exb{display:inline-flex;align-items:center;gap:8px;background:var(--pill);color:var(--txt);font-weight:600;margin-left:auto}
+.exp{max-height:46vh;overflow:auto;border-radius:12px;border:1px solid var(--line)}
+.exp canvas{display:block;width:100%;height:auto}
+
+.rail{padding-top:10px}
+.cg .c.q{background:#bdbdbd;color:#2b2b2b}
+.avc{width:var(--cw);height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;animation:pop .4s both;animation-delay:var(--d,0ms)}
+.avc.noanim{animation:none}
+.avc b{font-size:1.25em;line-height:1;min-height:1em}
+.avc i{display:block;width:100%;height:9px;border-radius:5px;background:#bdbdbd}
+.h.ag{color:var(--mut);font-size:.65em;letter-spacing:.04em}
+.h.l{height:42px}
 </style>
 </head>
 <body>
@@ -190,6 +252,7 @@ select option{background:var(--card);color:var(--txt)}
   <div class="bm" id="bootMsg">Cargando…</div>
   <div id="bootHint">Está tardando más de lo normal. Revisá tu conexión, ya casi.</div>
 </div>
+<div id="topbar" aria-hidden="true"></div>
 <div id="busy" role="status" aria-live="polite"><i></i><span>Procesando…</span></div>
 <script>window.__bootT=setTimeout(function(){var e=document.getElementById("bootHint");if(e)e.classList.add("show")},12000)</script>
 <nav><div class="ni">
@@ -198,6 +261,7 @@ select option{background:var(--card);color:var(--txt)}
   <button class="n" data-v="people">Amigos</button>
   <button class="n" data-v="badges">Insignias</button>
   <span class="sp"></span>
+  <label class="nsrch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="nq" placeholder="Buscar graphs o personas..." autocomplete="off"></label>
   <span id="navR"></span>
 </div></nav>
 <main><div id="view"></div></main>
@@ -245,12 +309,12 @@ let me = null;
 // Solo cambia lo que se VE: quién puede guardar lo deciden las reglas de Firestore.
 const ADMIN_EMAILS = ["versania2020@gmail.com"];
 const isAdmin = () => !!me && ADMIN_EMAILS.includes((me.email || "").toLowerCase());
-const S = { sugs: [], comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "wrapped", season: 0, stars: false, invert: false, q: "", anim: true };
+const S = { sugs: [], comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", season: 0, stars: false, invert: false, q: "", anim: true };
 
 const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
 theme(localStorage.getItem("theme") || "dark");
 const icon = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I = { watch: "M6 3h12v18l-6-4-6 4z", charts: "M5 20v-7M10 20V4M15 20v-10M20 20V8", bell: "M18 9a6 6 0 0 0-12 0c0 7-2 8-2 8h16s-2-1-2-8M10 21h4", set: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" };
+const I = { watch: "M6 3h12v18l-6-4-6 4z", charts: "M5 20v-7M10 20V4M15 20v-10M20 20V8", bell: "M18 9a6 6 0 0 0-12 0c0 7-2 8-2 8h16s-2-1-2-8M10 21h4", set: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", pen: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", share: "M12 15V4M8 8l4-4 4 4M5 13v6h14v-6", globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", check: "M5 12l5 5 9-10", dl: "M12 4v11M8 11l4 4 4-4M5 20h14" };
 const closeMenu = () => $("menu").classList.add("hide");
 document.addEventListener("click", e => { const pa = e.composedPath(); if (!pa.some(n => n.id === "menu" || n.id === "bMe")) closeMenu(); if (!pa.some(n => n.id === "nmenu" || n.id === "bBell")) closeNMenu(); });
 function drawMenu() {
@@ -266,7 +330,9 @@ function drawMenu() {
 }
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 $("ov").onclick = e => { if (e.target.id === "ov") closeSheet(); };
-document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { S.q = ""; go(b.dataset.v); });
+const topLoad = () => { const t = $("topbar"); t.classList.remove("go"); void t.offsetWidth; t.classList.add("go"); };
+document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v); });
+{ const nq = $("nq"); let nqT; nq.oninput = () => { S.q = nq.value; clearTimeout(nqT); nqT = setTimeout(() => { if (S.view === "home") { S.anim = false; render(); } else go("home"); }, 140); }; }
 
 const followersOf = () => me ? S.users.filter(u => (u.following || []).includes(me.uid) && !mine("blocked").includes(u.uid)) : [];
 function notifList() { const seen = mine("notifSeen"), items = [];
@@ -301,7 +367,7 @@ onAuthStateChanged(auth, async u => { try {
   me = u; navRight(); closeMenu(); if (!u && S.view !== "item" && S.view !== "list") S.view = "home";
   const pre = {}; ["items", "ratings", "comments", ...(isAdmin() ? ["suggestions"] : [])].forEach(c => pre[c] = fetchCol(c));
   if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {});
-  await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } S.anim = true; render(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
+  await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } S.anim = true; render(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
   } finally { await hideBoot(); }
 });
 
@@ -342,7 +408,7 @@ addEventListener("popstate", e => {
   if (st?.n) { NAV_KEYS.forEach(k => k in st.n ? S[k] = st.n[k] : delete S[k]); S.anim = true; closeMenu(); closeNMenu(); render(); scrollTo(0, st.y || 0); }
   else if (st?.ov) { navBusy = true; history.back(); }
 });
-function go(v, extra) { navPre(); S.view = v; if (v === "profile") S.tab = "profile"; S.anim = true; if (extra) Object.assign(S, extra); render(); scrollTo(0, 0); navPost(); }
+function go(v, extra) { navPre(); S.view = v; S.moreOpen = false; if (v === "profile") S.tab = "profile"; S.anim = true; if (extra) Object.assign(S, extra); render(); scrollTo(0, 0); navPost(); }
 
 // ---------- datos ----------
 const user = uid => uIdx.get(uid) || {};
@@ -465,7 +531,7 @@ const score = (uid, k) => rIdx.get(uid)?.scores?.[k];
 const avg = vals => { vals = vals.filter(v => v != null); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; };
 const cellAvg = (k, uids) => avg(uids.map(u => score(u, k)));
 const itemAvg = (it, uids) => avg(keys(it).flatMap(k => uids.map(u => score(u, k)))) ?? (it.type === "serie" ? avg(uids.map(u => score(u, `${it.id}_all`))) : null);
-const fmt = v => v == null ? "-" : (Math.round(v * 10) / 10).toString();
+const fmt = v => v == null ? "-" : (Math.round(v * 10) / 10).toFixed(1);
 const SCALE = [[9, "#4f8cff", "#fff", "Absolute Cinema"], [8, "#15803d", "#fff", "Awesome"], [7, "#4ade80", "#052e16", "Great"],
   [6, "#facc15", "#422006", "Good"], [5, "#fb923c", "#431407", "Average"], [4, "#ef4444", "#fff", "Bad"], [0, "#a855f7", "#fff", "Garbage"]];
 const col = v => { if (v == null) return ["#262626", "#666"]; const s = SCALE.find(x => v >= x[0]); return [s[1], s[2]]; };
@@ -473,7 +539,7 @@ const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 
 // ---------- vistas ----------
 function render() {
-  const el = $("view");
+  const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q) nq.value = S.q;
   el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : menuHTML());
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); S.anim = false;
@@ -560,18 +626,18 @@ function chartHTML(it, uids) {
   const v = (s, e) => e < se[s] ? cellAvg(ek(it, s, e), uids) : undefined;
   const sAvg = s => avg(Array.from({ length: se[s] }, (_, e) => v(s, e)));
   const mk = (s, e, i) => { const x = v(s, e); if (x === undefined) return `<div></div>`;
-    return `<div class="c ${anim ? "" : "noanim"}" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" style="background:${col(x)[0]};color:${col(x)[1]};--d:${i * 14}ms">${x == null ? "" : fmt(x)}</div>`; };
-  const av = (x, i) => `<div class="c avg ${anim ? "" : "noanim"}" style="background:${col(x)[0]};color:${col(x)[1]};--d:${i * 14}ms">${fmt(x)}</div>`;
+    return `<div class="c ${x == null ? "q " : ""}${anim ? "" : "noanim"}" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" style="${x == null ? "" : `background:${col(x)[0]};color:${col(x)[1]};`}--d:${i * 14}ms">${x == null ? "?" : fmt(x)}</div>`; };
+  const av = (x, i) => `<div class="avc ${anim ? "" : "noanim"}" style="--d:${i * 14}ms"><b>${x == null ? "" : fmt(x)}</b><i${x == null ? "" : ` style="background:${col(x)[0]}"`}></i></div>`;
   if (S.layout === "wrapped")
     return se.map((n, s) => `<div class="wr"><div class="mut" style="font-size:.8em;margin-bottom:4px">Temporada ${s + 1} · prom. ${fmt(sAvg(s))}</div>` +
       Array.from({ length: n }, (_, e) => mk(s, e, e)).join("") + `</div>`).join("");
   let h;
   if (!S.invert) {
-    h = `<div class="cg" style="grid-template-columns:36px repeat(${se.length},42px)"><div></div>` + se.map((_, s) => `<div class="h">${esc(G(it)[0] || "")}${s + 1}</div>`).join("");
-    for (let e = 0; e < maxE; e++) h += `<div class="h l">${e + 1}</div>` + se.map((_, s) => mk(s, e, s * 3 + e)).join("");
-    h += `<div class="h l">AVG</div>` + se.map((_, s) => av(sAvg(s), s)).join("") + `</div>`;
+    h = `<div class="cg" style="grid-template-columns:var(--lw) repeat(${se.length},var(--cw))"><div></div>` + se.map((_, s) => `<div class="h">${esc(G(it)[0] || "")}${s + 1}</div>`).join("");
+    for (let e = 0; e < maxE; e++) h += `<div class="h l">${esc(U(it)[0] || "")}${e + 1}</div>` + se.map((_, s) => mk(s, e, s * 3 + e)).join("");
+    h += `<div class="h l ag">AVG.</div>` + se.map((_, s) => av(sAvg(s), s)).join("") + `</div>`;
   } else {
-    h = `<div class="cg" style="grid-template-columns:36px repeat(${maxE},42px) 42px"><div></div>` + Array.from({ length: maxE }, (_, e) => `<div class="h">${e + 1}</div>`).join("") + `<div class="h">AVG</div>`;
+    h = `<div class="cg" style="grid-template-columns:var(--lw) repeat(${maxE},var(--cw)) var(--cw)"><div></div>` + Array.from({ length: maxE }, (_, e) => `<div class="h">${esc(U(it)[0] || "")}${e + 1}</div>`).join("") + `<div class="h ag">AVG.</div>`;
     se.forEach((_, s) => { h += `<div class="h l">${esc(G(it)[0] || "")}${s + 1}</div>` + Array.from({ length: maxE }, (_, e) => mk(s, e, s * 3 + e)).join("") + av(sAvg(s), s); });
     h += `</div>`;
   }
@@ -602,19 +668,25 @@ function itemHTML() {
   const vwU = vw ? user(S.viewUid) : null;
   const vwHead = vw ? `<div class="row" style="gap:8px;margin:12px 0 2px;flex-wrap:nowrap"><span style="font-size:1.1em">Notas de</span><img class="av" style="width:30px;height:30px;flex:none" src="${esc(vwU.photo || "")}" alt=""><b data-prof="${S.viewUid}" style="font-size:1.1em;cursor:pointer">${esc(vwU.name || "esta persona")}</b>${badges(vwU)}${serie ? `<span style="margin-left:auto;padding-left:8px">${heartBtn(S.viewUid, it.id)}</span>` : ""}</div>` : "";
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
-  return `${it.bg || it.img ? `<div class="back" style="background-image:url('${it.bg || it.img}')"></div>` : ""}
-  <div class="top"><div class="side">${it.img ? `<img src="${it.img}" alt=""${sqs(it)}>` : `<div class="po"${sqs(it)}></div>`}
-      <button id="bEdit">${mineDone ? "Editar reseña" : "Crear reseña"}</button>
-      <button class="g" id="bFav">${mine("favs").includes(it.id) ? "Quitar de favoritos" : "Agregar a favoritos"}</button>
-      <button class="g" id="bLists">Agregar a una lista</button></div>
+  const isFav = mine("favs").includes(it.id), isWatch = mine("watch").includes(it.id), hasB = !!(it.bg || it.img);
+  return `${hasB ? `<div class="banner" style="--bi:url('${it.bg || it.img}')"></div>` : ""}
+  <div class="top${hasB ? " hasb" : ""}"><div class="side">${it.img ? `<img src="${it.img}" alt=""${sqs(it)}>` : `<div class="po"${sqs(it)}></div>`}
+      <button class="rate" id="bEdit">${icon(I.pen)}${mineDone ? "Editar reseña" : "Crear reseña"}</button>
+      <div class="sidei">
+        <button class="ib${isFav ? " on" : ""}" id="bFav" title="${isFav ? "Quitar de favoritos" : "Agregar a favoritos"}" aria-label="${isFav ? "Quitar de favoritos" : "Agregar a favoritos"}">${icon(I.watch)}</button>
+        <button class="ib" id="bShareI" title="Copiar link" aria-label="Copiar link">${icon(I.share)}</button>
+        <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
+      <button class="mo" id="bMore" aria-expanded="${!!S.moreOpen}">··· Más</button>
+      ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>` : ""}</div>
     <div class="main"><h1>${esc(it.title)}</h1>
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
-      ${vwHead}<p>★ <b>${one(a)} prom.</b> <span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>${ovBlock}
-      <div class="bar">${me || S.viewUid ? `<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select>` : ""}
-        ${serie ? `<select id="sLay">${opt("wrapped", S.layout, "Wrapped")}${opt("grid", S.layout, "Grid")}</select>` : ""}
-        ${serie && S.layout === "grid" ? `<button class="g" data-invert="1">Invertir</button>` : ""}</div>
+      ${vwHead}<p class="rt"><span style="color:#f59e0b">★</span><b>${one(a)}</b><span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>${ovBlock}
+      <div class="bar">${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
+        ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("wrapped", S.layout, "Wrapped")}${opt("grid", S.layout, "Grid")}</select></span>` : ""}
+        ${serie ? `<button class="exb" id="bExport">${icon(I.dl)}Exportar imagen</button>` : ""}
+        ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : tiles}</div></div>
   ${reviewsBlock}
@@ -956,6 +1028,72 @@ function openPersonRatings(uid) {
   $("cx").onclick = closeSheet;
   $("rpProf").onclick = () => { closeSheet(); go("profile", { who: uid }); };
   $("sheet").querySelectorAll("[data-rpi]").forEach(r => r.onclick = () => { closeSheet(); S.viewUid = uid === me?.uid ? null : uid; S.mode = uid === me?.uid ? "me" : "user"; go("item", { sel: r.dataset.rpi, season: 0 }); });
+}
+
+// ---------- exportar el gráfico como imagen ----------
+const imgCache = new Map();
+const loadImg = src => { if (!src) return Promise.resolve(null); if (!imgCache.has(src)) imgCache.set(src, new Promise(res => { const im = new Image(); if (!src.startsWith("data:")) im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })); return imgCache.get(src); };
+const rrect = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
+function drawExport(cv, it, uids, o, poster) {
+  const dark = o.theme === "dark", bg = dark ? "#0a0a0a" : "#fafafa", tx = dark ? "#f5f5f5" : "#18181b", mu = dark ? "#8c8c8c" : "#63636b", emp = dark ? "#262626" : "#e4e4e7";
+  const se = it.seasons || [], maxE = Math.max(0, ...se), cw = 58, ch = 46, gp = 7, lw = 54, P = 44, F = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const v = (s, e) => e < se[s] ? cellAvg(ek(it, s, e), uids) : undefined;
+  const sAvg = s => avg(Array.from({ length: se[s] }, (_, e) => v(s, e)));
+  const cols = o.inv ? maxE + 1 : se.length, rows = o.inv ? se.length : maxE + 1, hdr = 30;
+  const gw = lw + cols * (cw + gp) - gp, gh = hdr + rows * (ch + gp) - gp, W = Math.max(640, gw + P * 2);
+  const m = document.createElement("canvas").getContext("2d"); m.font = `500 15px ${F}`;
+  let lx = 0, ly = 0; const lg = SCALE.map(x => { const w = 20 + m.measureText(x[3]).width + 22; if (lx + w > W - 2 * P) { lx = 0; ly += 26; } const r = { x: lx, y: ly, t: x[3], c: x[1] }; lx += w; return r; });
+  const sq = it.shape === "square", pw = 160, ph = sq ? 160 : 240, gy = P + Math.max(ph, 240) + 30, H = gy + gh + 34 + ly + 26 + 30 + 40, k = 2;
+  cv.width = W * k; cv.height = H * k; const c = cv.getContext("2d"); c.scale(k, k);
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  rrect(c, P, P, pw, ph, 14); c.fillStyle = emp; c.fill();
+  if (poster) { c.save(); rrect(c, P, P, pw, ph, 14); c.clip(); const r = Math.max(pw / poster.width, ph / poster.height), dw = poster.width * r, dh = poster.height * r; c.drawImage(poster, P + (pw - dw) / 2, P + (ph - dh) / 2, dw, dh); c.restore(); }
+  const x0 = P + pw + 30, avail = W - x0 - P; let fs = 44; c.font = `800 ${fs}px ${F}`;
+  while (c.measureText(it.title).width > avail && fs > 22) { fs -= 2; c.font = `800 ${fs}px ${F}`; }
+  c.fillStyle = tx; c.textAlign = "left"; c.fillText(it.title, x0, P + 46);
+  c.font = `500 18px ${F}`; c.fillStyle = mu;
+  c.fillText(`${it.cat || "Serie"}, ${G(it) ? `${se.length} ${plural(G(it).toLowerCase())}, ` : ""}${keys(it).length} ${plural(U(it).toLowerCase())}`, x0, P + 80);
+  c.font = `800 30px ${F}`; c.fillStyle = "#f59e0b"; c.fillText("★", x0, P + 130); c.fillStyle = tx; c.fillText(one(itemAvg(it, uids)), x0 + 40, P + 130);
+  const who = S.mode === "me" && me ? `Notas de ${user(me.uid).name || ""}` : S.mode === "user" && S.viewUid ? `Notas de ${user(S.viewUid).name || ""}` : "Promedio de todos";
+  c.font = `500 17px ${F}`; c.fillStyle = mu; c.fillText(who, x0, P + 162);
+  const cx = i => P + lw + i * (cw + gp), cy = i => gy + hdr + i * (ch + gp);
+  const cell = (x, y, val, big) => { if (val === undefined) return; rrect(c, x, y, cw, ch, 10); c.fillStyle = val == null ? "#bdbdbd" : col(val)[0]; c.fill();
+    if (val == null) { c.fillStyle = "#2b2b2b"; c.font = `800 21px ${F}`; c.textAlign = "center"; c.fillText("?", x + cw / 2, y + ch / 2 + 7.5); }
+    if (val != null) { c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 1.5; rrect(c, x + .75, y + .75, cw - 1.5, ch - 1.5, 9); c.stroke(); c.fillStyle = col(val)[1]; c.font = `800 21px ${F}`; c.textAlign = "center"; c.fillText(fmt(val), x + cw / 2, y + ch / 2 + 7.5); } };
+  c.textAlign = "center"; c.font = `700 14px ${F}`; c.fillStyle = tx;
+  const pre = G(it) ? G(it)[0] : "", up = U(it)[0] || "";
+  if (!o.inv) { se.forEach((_, s) => c.fillText(`${pre}${s + 1}`, cx(s) + cw / 2, gy + 14)); }
+  else { for (let e = 0; e < maxE; e++) c.fillText(`${up}${e + 1}`, cx(e) + cw / 2, gy + 14); c.font = `700 11px ${F}`; c.fillStyle = mu; c.fillText("AVG.", cx(maxE) + cw / 2, gy + 14); }
+  c.textAlign = "right"; c.font = `700 14px ${F}`; c.fillStyle = tx;
+  if (!o.inv) { for (let e = 0; e < maxE; e++) c.fillText(`${up}${e + 1}`, P + lw - 12, cy(e) + ch / 2 + 5); c.font = `700 11px ${F}`; c.fillStyle = mu; c.fillText("AVG.", P + lw - 12, cy(maxE) + ch / 2 + 5); }
+  else se.forEach((_, s) => c.fillText(`${pre}${s + 1}`, P + lw - 12, cy(s) + ch / 2 + 5));
+  const avc = (x, y, val) => { c.textAlign = "center"; if (val != null) { c.font = `800 22px ${F}`; c.fillStyle = tx; c.fillText(fmt(val), x + cw / 2, y + 22); }
+    rrect(c, x, y + ch - 14, cw, 9, 4.5); c.fillStyle = val == null ? "#bdbdbd" : col(val)[0]; c.fill(); };
+  se.forEach((_, s) => { for (let e = 0; e < maxE; e++) { const val = v(s, e); o.inv ? cell(cx(e), cy(s), val) : cell(cx(s), cy(e), val); }
+    o.inv ? avc(cx(maxE), cy(s), sAvg(s)) : avc(cx(s), cy(maxE), sAvg(s)); });
+  const ly0 = gy + gh + 34; c.textAlign = "left"; c.font = `500 15px ${F}`;
+  lg.forEach(l => { c.beginPath(); c.arc(P + l.x + 6, ly0 + l.y, 6, 0, 7); c.fillStyle = l.c; c.fill(); c.fillStyle = tx; c.fillText(l.t, P + l.x + 20, ly0 + l.y + 5); });
+  c.font = `800 15px ${F}`; c.fillStyle = mu; try { c.letterSpacing = "3px"; } catch {} c.fillText("SALLES GRAPH", P, H - 28); try { c.letterSpacing = "0px"; } catch {}
+}
+function openExport(id) {
+  const it = S.items.find(i => i.id === id); if (!it || it.type !== "serie") return;
+  const uids = uidsFor(), o = { theme: document.documentElement.classList.contains("light") ? "light" : "dark", inv: !!S.invert };
+  openSheet(`<b style="font-size:1.1em">Exportar como imagen</b>
+    <p class="mut" style="font-size:.85em;margin:6px 0 12px">Se exporta lo que estás viendo (${S.mode === "all" ? "el promedio de todos" : "las notas elegidas"}). Elegí cómo querés que quede.</p>
+    <div class="exp"><canvas id="exC"></canvas></div>
+    <div class="row" style="gap:14px;margin:14px 0">
+      <select id="exT"><option value="dark" ${o.theme === "dark" ? "selected" : ""}>Fondo oscuro</option><option value="light" ${o.theme === "light" ? "selected" : ""}>Fondo claro</option></select>
+      <label class="tg" style="margin:0"><span>Invertido</span><button type="button" class="sw${o.inv ? " on" : ""}" id="exI" role="switch" aria-checked="${o.inv}" aria-label="Invertido"></button></label></div>
+    <div class="row"><button id="exD">${icon(I.dl)} Descargar PNG</button><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  const draw = async () => { const cv = $("exC"); if (!cv) return; const poster = await loadImg(it.img); if ($("exC") === cv) drawExport(cv, it, uids, o, poster); };
+  $("cx").onclick = closeSheet;
+  $("exT").onchange = () => { o.theme = $("exT").value; draw(); };
+  $("exI").onclick = () => { o.inv = !o.inv; $("exI").classList.toggle("on", o.inv); $("exI").setAttribute("aria-checked", o.inv); draw(); };
+  $("exD").onclick = () => { const cv = $("exC"); try { cv.toBlob(b => { if (!b) return alert("No se pudo generar la imagen.");
+      const a = document.createElement("a"), nm = (it.title || "graph").replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "graph";
+      a.href = URL.createObjectURL(b); a.download = `${nm}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png"); }
+    catch { alert("No se pudo generar la imagen."); } };
+  draw();
 }
 
 // ---------- listas ----------
@@ -1451,6 +1589,10 @@ function bind(el) {
   el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { navPre(); S.tab = b.dataset.tab; render(); navPost(); });
   on("#bShare", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#u=${S.who}`).then(() => b.textContent = "Link copiado", () => alert("No se pudo copiar el link.")));
   on("#bLists", "onclick", () => me ? openPickList(S.sel) : login());
+  on("#bExport", "onclick", () => openExport(S.sel));
+  on("#bMore", "onclick", () => { S.moreOpen = !S.moreOpen; render(); });
+  on("#bWatch", "onclick", () => me ? saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }) : login());
+  on("#bShareI", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#i=${S.sel}`).then(() => { const h = b.innerHTML; b.innerHTML = icon(I.check); setTimeout(() => { b.innerHTML = h; }, 1400); }, () => alert("No se pudo copiar el link.")));
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
   on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
   el.querySelectorAll("[data-list]").forEach(c => c.onclick = () => { const [u, i] = c.dataset.list.split("."); go("list", { listUid: u, listId: i }); });
