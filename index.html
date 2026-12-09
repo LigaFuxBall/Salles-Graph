@@ -300,7 +300,7 @@ onAuthStateChanged(auth, async u => { try {
   me = u; navRight(); closeMenu(); if (!u && S.view !== "item" && S.view !== "list") S.view = "home";
   const pre = {}; ["items", "ratings", "comments", ...(isAdmin() ? ["suggestions"] : [])].forEach(c => pre[c] = fetchCol(c));
   if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {});
-  await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } S.anim = true; render();
+  await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } S.anim = true; render(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
   } finally { await hideBoot(); }
 });
 
@@ -316,7 +316,32 @@ async function load(only, pre) {
   if (res.users) { S.users = res.users.docs.map(d => ({ uid: d.id, ...d.data() })).map(x => ({ ...x, name: x.nick || x.name, photo: x.pic || x.photo })); uIdx = new Map(S.users.map(u => [u.uid, u])); }
   updateBadge();
 }
-function go(v, extra) { S.view = v; if (v === "profile") S.tab = "profile"; S.anim = true; if (extra) Object.assign(S, extra); render(); scrollTo(0, 0); }
+// ---------- historial: el botón "atrás" del navegador vuelve a la pantalla anterior en vez de salir de la página ----------
+const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q"];
+const snap = () => Object.fromEntries(NAV_KEYS.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
+const anyOpen = () => !!($("ov")?.classList.contains("open") || $("evo")?.classList.contains("open"));
+let navMarker = false, navBusy = false; const navQ = [];
+const navRun = fn => { if (navBusy) navQ.push(fn); else fn(); };
+const navDrain = () => { while (!navBusy && navQ.length) navQ.shift()(); };
+history.scrollRestoration = "manual";
+function navPre() { if (!navMarker && !navBusy) try { history.replaceState({ n: snap(), y: scrollY }, ""); } catch {} }
+function navPost() { navRun(() => { const n = snap();
+  if (navMarker && !anyOpen()) { navMarker = false; history.replaceState({ n }, ""); return; }
+  if (JSON.stringify(history.state?.n) === JSON.stringify(n)) return;
+  history.pushState({ n }, ""); }); }
+// ventanas (hoja y vista de episodio): una entrada extra en el historial para que "atrás" las cierre
+new MutationObserver(() => { if (anyOpen() === navMarker) return; navRun(() => { const open = anyOpen();
+  if (open && !navMarker) { navPre(); history.pushState({ ov: 1 }, ""); navMarker = true; }
+  else if (!open && navMarker) { navMarker = false; navBusy = true; history.back(); } }); })
+  .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+addEventListener("popstate", e => {
+  if (navBusy) { navBusy = false; navDrain(); return; }
+  if (navMarker) { navMarker = false; $("ov")?.classList.contains("open") ? closeSheet() : closeEpView(); return; }
+  const st = e.state;
+  if (st?.n) { NAV_KEYS.forEach(k => k in st.n ? S[k] = st.n[k] : delete S[k]); S.anim = true; closeMenu(); closeNMenu(); render(); scrollTo(0, st.y || 0); }
+  else if (st?.ov) { navBusy = true; history.back(); }
+});
+function go(v, extra) { navPre(); S.view = v; if (v === "profile") S.tab = "profile"; S.anim = true; if (extra) Object.assign(S, extra); render(); scrollTo(0, 0); navPost(); }
 
 // ---------- datos ----------
 const user = uid => uIdx.get(uid) || {};
@@ -1340,7 +1365,7 @@ function bind(el) {
   el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
   const jump = k => { const i = el.querySelector(`[data-in="${k}"]`) || el.querySelector(`[data-star="${k}"]`); i?.scrollIntoView({ block: "center", behavior: "smooth" }); i?.focus({ preventScroll: true }); };
   el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => { const k = c.dataset.rate, m = k.match(/_(\d+)x/); S.season = m ? m[1] - 1 : 0; render(); const ep = k.match(/_\d+x(\d+)$/); ep ? openEpView(S.sel, S.season, +ep[1]) : jump(k); });
-  el.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { S.season = +b.dataset.season; render(); });
+  el.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { navPre(); S.season = +b.dataset.season; render(); navPost(); });
   el.querySelectorAll("[data-in]").forEach(i => { i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
     i.onchange = () => { const t = i.value.trim().replace(",", "."), v = t === "" ? null : Math.round(Number(t) * 10) / 10;
       if (v != null && !(v >= 1 && v <= 10)) { alert("La nota va de 1 a 10."); return render(); } rate(i.dataset.in, v); }; });
@@ -1356,10 +1381,10 @@ function bind(el) {
   el.querySelectorAll("[data-bdgs]").forEach(b => b.onclick = () => { if (isAdmin()) openBadges(b.dataset.bdgs); });
   el.querySelectorAll("[data-heart]").forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.heart; b.disabled = true;
     saveMe({ hearts: mine("hearts").includes(k) ? arrayRemove(k) : arrayUnion(k) }).then(ok => { if (!ok) b.disabled = false; }); });
-  el.querySelectorAll("[data-rpv]").forEach(b => b.onclick = () => { S.viewUid = b.dataset.rpv; S.mode = "user"; S.anim = true; render(); scrollTo({ top: 0, behavior: "smooth" }); });
+  el.querySelectorAll("[data-rpv]").forEach(b => b.onclick = () => { navPre(); S.viewUid = b.dataset.rpv; S.mode = "user"; S.anim = true; render(); scrollTo({ top: 0, behavior: "smooth" }); navPost(); });
   on("#bFav", "onclick", () => saveMe({ favs: mine("favs").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
   el.querySelectorAll("[data-review]").forEach(b => b.onclick = () => openReview(b.dataset.review));
-  el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+  el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { navPre(); S.tab = b.dataset.tab; render(); navPost(); });
   on("#bShare", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#u=${S.who}`).then(() => b.textContent = "Link copiado", () => alert("No se pudo copiar el link.")));
   on("#bLists", "onclick", () => me ? openPickList(S.sel) : login());
   on("#bWatch", "onclick", () => saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
