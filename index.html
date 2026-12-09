@@ -278,6 +278,8 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .el p{margin:4px 0 0;color:var(--mut);font-size:.82em;line-height:1.35}
 .vt{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:.8em;color:var(--mut)}.vt i{font-style:normal;font-weight:700;padding:3px 8px;border-radius:4px}
 @media(max-width:600px){.el img,.el .ni{width:100px;height:58px}.el .tt{flex-direction:column;gap:2px}}
+::selection{background:#8b6cf073;color:#fff}
+html.light ::selection{color:#18181b}
 </style>
 </head>
 <body>
@@ -695,7 +697,7 @@ function epListHTML(it, uids) {
   return (it.seasons || []).map((n, s) => `<h3 class="sn">${gName(it, s)} <span>prom. ${one(avg(Array.from({ length: n }, (_, e) => cellAvg(ek(it, s, e), uids))))}</span></h3>` + Array.from({ length: n }, (_, e) => {
     const k = ek(it, s, e), m = it.eps?.[`${s + 1}x${e + 1}`] || {}, v = cellAvg(k, uids), votes = uids.filter(u => score(u, k) != null).length, my = me ? score(me.uid, k) : null;
     const d = m.date ? new Date(m.date + "T12:00:00") : null;
-    return `<div class="el" data-rate="${k}">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div></div></div>`; }).join("")).join("");
+    return `<div class="el" data-rate="${k}">${m.img || it.img ? `<img src="${esc(m.img || it.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div></div></div>`; }).join("")).join("");
 }
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
