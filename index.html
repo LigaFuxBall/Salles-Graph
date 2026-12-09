@@ -558,7 +558,7 @@ const avg = vals => { vals = vals.filter(v => v != null); return vals.length ? v
 const cellAvg = (k, uids) => avg(uids.map(u => score(u, k)));
 const itemAvg = (it, uids) => avg(keys(it).flatMap(k => uids.map(u => score(u, k)))) ?? (it.type === "serie" ? avg(uids.map(u => score(u, `${it.id}_all`))) : null);
 const fmt = v => v == null ? "-" : (Math.round(v * 10) / 10).toFixed(1);
-const SCALE = [[9, "#186a3b", "#fff", "Awesome"], [8, "#28b463", "#0d1a12", "Great"], [7, "#f4d03f", "#1c1a0c", "Good"],
+const SCALE = [[9.45, "#1da1f2", "#fff", "Absolute Cinema"], [9, "#186a3b", "#fff", "Awesome"], [8, "#28b463", "#0d1a12", "Great"], [7, "#f4d03f", "#1c1a0c", "Good"],
   [6, "#f39c12", "#1f1503", "Average"], [5, "#e74c3c", "#fff", "Bad"], [0, "#633974", "#fff", "Garbage"]];
 const col = v => { if (v == null) return ["#262626", "#666"]; const s = SCALE.find(x => v >= x[0]); return [s[1], s[2]]; };
 const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
