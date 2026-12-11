@@ -278,6 +278,11 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .el p{margin:4px 0 0;color:var(--mut);font-size:.82em;line-height:1.35}
 .vt{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:.8em;color:var(--mut)}.vt i{font-style:normal;font-weight:700;padding:3px 8px;border-radius:4px}
 @media(max-width:600px){.el img,.el .ni{width:100px;height:58px}.el .tt{flex-direction:column;gap:2px}}
+.epd{border-bottom:1px solid var(--line);padding:8px 0;background:var(--card)}
+.epd summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}.epd summary::-webkit-details-marker{display:none}
+.eph{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut);font-size:1.2em;line-height:1;padding:4px 6px;border-radius:6px;flex:none}.eph:hover{color:var(--txt);background:var(--hov)}
+.epd.drag{opacity:.85;box-shadow:0 8px 24px #0008;border-radius:10px;outline:1px solid var(--acc);position:relative;z-index:2}.epd.drag .eph{cursor:grabbing}
+body:has(.epd.drag){cursor:grabbing;user-select:none;-webkit-user-select:none}
 ::selection{background:#8b6cf073;color:#fff}
 html.light ::selection{color:#18181b}
 :root{--logo:url("data:image/png;base64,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")}
@@ -371,7 +376,11 @@ function drawMenu() {
   $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid }); });
 }
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
-$("ov").onclick = e => { if (e.target.id === "ov") closeSheet(); };
+// Solo se cierra si el clic EMPEZÓ y TERMINÓ en el fondo oscuro. Antes, al seleccionar texto dentro de la ventana y soltar
+// el mouse afuera, el navegador mandaba el "click" al fondo y la ventana se cerraba, perdiendo lo escrito.
+let ovDown = false;
+$("ov").addEventListener("pointerdown", e => { ovDown = e.target.id === "ov"; });
+$("ov").onclick = e => { if (e.target.id === "ov" && ovDown) closeSheet(); ovDown = false; };
 const topLoad = () => { const t = $("topbar"); t.classList.remove("go"); void t.offsetWidth; t.classList.add("go"); };
 document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v); });
 { const nq = $("nq"); let nqT; nq.oninput = () => { S.q = nq.value; clearTimeout(nqT); nqT = setTimeout(() => { if (S.view === "home") { S.anim = false; render(); } else go("home"); }, 140); }; }
@@ -566,7 +575,23 @@ const uidsFor = () => S.mode === "user" && S.viewUid ? [S.viewUid] : S.mode === 
 const U = it => it.unit || "Episodio", G = it => it.group ?? "Temporada";
 const plural = w => w + (/[aeiouáéó]$/i.test(w) ? "s" : "es");
 const gName = (it, s) => G(it) ? `${esc(G(it))} ${s + 1}` : "";
-const ek = (it, s, e) => `${it.id}_${s + 1}x${e + 1}`;
+// Cada episodio tiene un id fijo (el "slot") y las notas, comentarios y datos se guardan con ese id, no con la posición.
+// Las obras viejas no tienen "slots": su id es la posición original ("1x3"), así las notas que ya existen siguen valiendo.
+// it.slots se guarda como un texto por temporada con los ids separados por comas (Firestore no acepta listas dentro de listas).
+const fitSlots = (base, seasons) => { const used = new Set(base.flat());
+  return (seasons || []).map((n, s) => { const a = (base[s] || []).slice(0, Math.max(0, n));
+    for (let e = a.length; e < n; e++) { let id = `${s + 1}x${e + 1}`, k = 0; while (used.has(id)) id = `${s + 1}x${e + 1}${String.fromCharCode(98 + (k++ % 25))}${k > 25 ? k : ""}`; used.add(id); a.push(id); }
+    return a; }); };
+const parseSlots = it => Array.isArray(it?.slots) ? it.slots.map(x => typeof x === "string" && x ? x.split(",") : []) : [];
+const sc_ = new WeakMap();
+const slotsOf = it => { let r = sc_.get(it); if (!r) { r = fitSlots(parseSlots(it), it.seasons || []); sc_.set(it, r); } return r; };
+const slotAt = (it, s, e) => slotsOf(it)[s]?.[e] ?? `${s + 1}x${e + 1}`;
+const ek = (it, s, e) => `${it.id}_${slotAt(it, s, e)}`;
+const epMeta = (it, s, e) => it.eps?.[slotAt(it, s, e)] || {};
+// de una clave de nota ("idObra_slot") a su posición actual {s, e} (e empieza en 0)
+const pc_ = new WeakMap();
+const posOf = (it, k) => { if (!it || typeof k !== "string" || !k.startsWith(it.id + "_")) return null; let m = pc_.get(it);
+  if (!m) { m = new Map(); slotsOf(it).forEach((a, s) => a.forEach((id, e) => m.set(id, { s, e }))); pc_.set(it, m); } return m.get(k.slice(it.id.length + 1)) || null; };
 const kc = new WeakMap();
 const keys = it => { let r = kc.get(it); if (!r) { r = it.type === "serie" ? (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => ek(it, s, e))) : [it.id]; kc.set(it, r); } return r; };
 const score = (uid, k) => rIdx.get(uid)?.scores?.[k];
@@ -599,7 +624,7 @@ function mini(it, uids) {
 }
 function contCard(it) {
   const ks = keys(it), done = ks.filter(k => score(me.uid, k) != null).length, next = ks.find(k => score(me.uid, k) == null);
-  const m = next && next.match(/_(\d+)x(\d+)$/);
+  const p = next && posOf(it, next), m = p && [0, p.s + 1, p.e + 1];
   return `<div class="cc" data-item="${it.id}"><div class="in">${it.img ? `<img src="${it.img}"${sqw(it)}>` : `<div class="po"${sqw(it)}></div>`}${mini(it, [me.uid])}
     <div class="pb" style="width:${done / ks.length * 100}%"></div></div>
     <div class="m"><b>${esc(it.title)}</b><span>${done}/${ks.length}</span></div>
@@ -700,7 +725,7 @@ function timelineHTML(it, uids) {
 }
 function epListHTML(it, uids) {
   return (it.seasons || []).map((n, s) => `<h3 class="sn">${gName(it, s)} <span>prom. ${one(avg(Array.from({ length: n }, (_, e) => cellAvg(ek(it, s, e), uids))))}</span></h3>` + Array.from({ length: n }, (_, e) => {
-    const k = ek(it, s, e), m = it.eps?.[`${s + 1}x${e + 1}`] || {}, v = cellAvg(k, uids), votes = uids.filter(u => score(u, k) != null).length, my = me ? score(me.uid, k) : null;
+    const k = ek(it, s, e), m = epMeta(it, s, e), v = cellAvg(k, uids), votes = uids.filter(u => score(u, k) != null).length, my = me ? score(me.uid, k) : null;
     const d = m.date ? new Date(m.date + "T12:00:00") : null;
     return `<div class="el" data-rate="${k}">${m.img || it.img ? `<img src="${esc(m.img || it.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div></div></div>`; }).join("")).join("");
 }
@@ -756,7 +781,7 @@ function rateHTML() {
   const serie = it.type === "serie", se = serie ? it.seasons || [] : [1], s = Math.min(S.season, se.length - 1);
   const list = serie ? Array.from({ length: se[s] }, (_, e) => [ek(it, s, e), e + 1, `${U(it)} ${e + 1}`]) : [[it.id, 1, it.title]];
   const rows = list.map(([k, n, t0]) => { const v = score(me.uid, k);
-    const m = serie ? it.eps?.[`${s + 1}x${n}`] || {} : {}, t = m.name || t0, th = m.img || it.img;
+    const m = serie ? epMeta(it, s, n - 1) : {}, t = m.name || t0, th = m.img || it.img;
     const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
     return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<img src="${th}" alt="">` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
@@ -881,7 +906,7 @@ function peopleHTML() {
 const review = (uid, k) => rIdx.get(uid)?.reviews?.[k];
 function ratedRows(uid) {
   return S.items.flatMap(it => [...keys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])].filter(k => score(uid, k) != null || review(uid, k)).map(k => {
-    const m = k.match(/_(\d+)x(\d+)$/), v = score(uid, k), t = review(uid, k);
+    const p = posOf(it, k), m = p && [0, p.s + 1, p.e + 1], v = score(uid, k), t = review(uid, k);
     return `<div class="pr"><div class="row"><b data-item="${it.id}">${esc(it.title)}</b><span class="mut">${m ? `${gName(it, m[1] - 1)} ${esc(U(it))} ${m[2]}` : k.endsWith("_all") ? "Nota general" : ""}</span>
       <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${me?.uid === uid ? `<button class="g" data-review="${k}">Editar</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${esc(t)}</div>` : ""}</div>`; })).join("");
 }
@@ -1027,7 +1052,8 @@ function openEpView(id, s, n) {
   EV = { id, s, n };
   let o = $("evo");
   if (!o) { o = document.createElement("div"); o.id = "evo"; document.body.appendChild(o);
-    o.onclick = e => { if (e.target === o) return closeEpView(); const b = e.target.closest("button"); if (!b || !EV) return;
+    let evDown = false; o.addEventListener("pointerdown", e => { evDown = e.target === o; });
+    o.onclick = e => { if (e.target === o) { if (evDown) closeEpView(); evDown = false; return; } const b = e.target.closest("button"); if (!b || !EV) return;
       const it = S.items.find(i => i.id === EV.id);
       if (b.dataset.evx != null) closeEpView();
       else if (b.dataset.evn) evNav(+b.dataset.evn);
@@ -1039,7 +1065,7 @@ function openEpView(id, s, n) {
 }
 function epView() {
   const it = S.items.find(i => i.id === EV?.id); if (!it) return closeEpView();
-  const { s, n } = EV, k = ek(it, s, n - 1), m = it.eps?.[`${s + 1}x${n}`] || {}, uids = uidsFor();
+  const { s, n } = EV, k = ek(it, s, n - 1), m = epMeta(it, s, n - 1), uids = uidsFor();
   const f = evFlat(it), i = f.findIndex(([a, b]) => a === s && b === n), def = `${U(it)} ${n}`, th = m.img || it.img;
   const vw = S.mode === "user" && !!S.viewUid, x = cellAvg(k, uids), v = vw ? score(S.viewUid, k) : me ? score(me.uid, k) : null, box = z => `style="background:${col(z)[0]};color:${col(z)[1]}"`;
   const date = m.date ? new Date(m.date + "T00:00:00Z").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
@@ -1059,7 +1085,7 @@ function epView() {
 }
 
 function openEpisode(it, s, n) {
-  const key = `${s + 1}x${n}`, m = it.eps?.[key] || {}, def = `${U(it)} ${n}`;
+  const key = slotAt(it, s, n - 1), m = it.eps?.[key] || {}, def = `${U(it)} ${n}`;
   let img = m.img || "";
   openSheet(`<b style="font-size:1.1em">${gName(it, s) ? `${gName(it, s)} · ` : ""}${esc(def)}</b>
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
@@ -1211,13 +1237,13 @@ async function saveLists(fn, quiet) {
   return saveMe({ lists: arr }, quiet);
 }
 // Cada entrada de una lista puede ser: un id de obra (texto), un episodio ("idObra_1x3") o algo suelto {id,title,sub} (canción, personaje...)
-const EPK = /^(.+)_(\d+)x(\d+)$/, eid = x => typeof x === "string" ? x : x?.id;
+const EPK = /^([^_]+)_(.+)$/, eid = x => typeof x === "string" ? x : x?.id;
 function lEnt(x) {
   if (x && typeof x === "object") return x.title ? { id: x.id, kind: "custom", title: x.title, sub: x.sub || "", img: "", shape: "square" } : null;
   const m = EPK.exec(x || "");
-  if (m) { const it = S.items.find(i => i.id === m[1]), s = +m[2] - 1, n = +m[3];
-    if (!it || it.type !== "serie" || !(n >= 1 && n <= (it.seasons?.[s] || 0))) return null;
-    const meta = it.eps?.[`${m[2]}x${n}`] || {};
+  if (m && m[2] !== "all") { const it = S.items.find(i => i.id === m[1]), p = posOf(it, x);
+    if (!it || it.type !== "serie" || !p) return null;
+    const s = p.s, n = p.e + 1, meta = epMeta(it, s, p.e);
     return { id: x, kind: "ep", it, s, n, title: meta.name || `${U(it)} ${n}`, sub: `${it.title}${G(it) && (it.seasons || []).length > 1 ? ` · ${G(it)} ${s + 1}` : ""} · ${U(it)} ${n}`, img: it.img || "", shape: it.shape }; }
   const it = S.items.find(i => i.id === x); return it ? { id: x, kind: "item", it, title: it.title, sub: it.cat || "", img: it.img || "", shape: it.shape } : null;
 }
@@ -1294,7 +1320,7 @@ function openAddToList(listId) {
   const res = () => { const r = $("lres"); if (!r) return; const q = nz($("lq")?.value);
     if (tab === "obras") r.innerHTML = S.items.filter(i => !q || nz(i.title).includes(q)).slice(0, 40).map(i => row(i.img, i.shape === "square", i.title, i.cat || "", i.id)).join("") || `<p class="mut">No encontré nada.</p>`;
     else if (!ser) r.innerHTML = S.items.filter(i => i.type === "serie" && (!q || nz(i.title).includes(q))).slice(0, 40).map(i => `<div class="lr" data-ser="${esc(i.id)}" style="padding:8px 0;cursor:pointer">${i.img ? `<img src="${esc(i.img)}" alt="" style="width:34px;height:${i.shape === "square" ? 34 : 51}px">` : ""}<span class="t">${esc(i.title)}<small>${keys(i).length} ${esc(plural(U(i).toLowerCase()))}</small></span><span class="mut">›</span></div>`).join("") || `<p class="mut">No encontré ninguna serie.</p>`;
-    else r.innerHTML = (ser.seasons || []).map((cnt, s) => `${G(ser) ? `<div class="mut" style="margin:10px 0 2px;font-size:.85em">${gName(ser, s)}</div>` : ""}${Array.from({ length: cnt }, (_, e) => { const k = ek(ser, s, e), nm = ser.eps?.[`${s + 1}x${e + 1}`]?.name;
+    else r.innerHTML = (ser.seasons || []).map((cnt, s) => `${G(ser) ? `<div class="mut" style="margin:10px 0 2px;font-size:.85em">${gName(ser, s)}</div>` : ""}${Array.from({ length: cnt }, (_, e) => { const k = ek(ser, s, e), nm = epMeta(ser, s, e).name;
       return `<div class="lr" style="padding:6px 0"><span class="n" style="width:30px">${e + 1}</span><span class="t">${esc(nm || `${U(ser)} ${e + 1}`)}</span>${btn(k)}</div>`; }).join("")}`).join("") || `<p class="mut">Esta serie no tiene episodios.</p>`; };
   const body = () => { const bd = $("lBody");
     $("lTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.lt === tab));
@@ -1495,7 +1521,7 @@ function openCreate(old, opts = {}) {
   const op = l => l.map(x => `<option>${x}</option>`).join("");
   const field = (t, c) => `<label style="display:grid;gap:5px;font-size:.85em">${t}${c}</label>`;
   openSheet(`<b style="font-size:1.1em">${asSug ? "Recomendar una obra" : sid ? `Revisar recomendación de ${esc(pre?.name || "alguien")}` : old ? "Editar graph (solo admin)" : "Agregar para puntuar (solo admin)"}</b>${asSug ? `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.). El admin la revisa, la arregla si hace falta y la publica. Si no la terminás, guardala como borrador y seguila después.</p>` : `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.) y personalizá cada episodio: nombre, descripción, fecha, duración, miniatura y orden.${canDraft ? " Si no la terminás, guardala como borrador y seguila después." : ""}</p>`}
-    <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
+    <div data-scroll style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       ${field("Nombre", `<input id="nTitle">`)}
       ${field("Categoría (escribí lo que quieras)", `<input id="nCat" list="catList" maxlength="30" value="Serie" placeholder="Serie, película, anime, videojuego...">`)}<datalist id="catList">${op(catOpts())}</datalist>
       <div style="display:grid;gap:8px"><span style="font-size:.85em">Creadores (opcional: artistas, directores, autores...)</span>
@@ -1508,7 +1534,7 @@ function openCreate(old, opts = {}) {
         <div style="display:grid;gap:8px"><span style="font-size:.85em" id="nRowsT"></span><div id="nRows" style="display:grid;gap:8px"></div>
           <button class="g" id="nAdd" type="button" style="justify-self:start"></button></div>
         <span class="mut" id="nSum" style="font-size:.85em"></span>
-        ${epsOn ? `<div id="nEps" class="hide" style="display:grid;gap:8px"><b id="eTit" style="font-size:.9em"></b><span class="mut" style="font-size:.8em">Podés ponerle nombre, descripción, fecha, duración y miniatura a cada parte. Todo es opcional. Con las flechas cambiás el orden.</span><div class="row" style="gap:8px"><select id="eSel" class="hide"></select><button class="g hide" type="button" id="eByDate" style="padding:7px 12px">Ordenar por fecha</button></div><div id="eList"></div></div>` : ""}
+        ${epsOn ? `<div id="nEps" class="hide" style="display:grid;gap:8px"><b id="eTit" style="font-size:.9em"></b><span class="mut" style="font-size:.8em">Podés ponerle nombre, descripción, fecha, duración y miniatura a cada parte. Todo es opcional. Arrastrá desde ⠿ para cambiar el orden: las notas se mueven con cada episodio.</span><div class="row" style="gap:8px"><select id="eSel" class="hide"></select><button class="g hide" type="button" id="eByDate" style="padding:7px 12px">Ordenar por fecha</button></div><div id="eList"></div></div>` : ""}
       </div>
       ${field("Formato de la portada", `<select id="nShape"><option value="">Rectángulo (vertical, lo normal)</option><option value="square">Cuadrado (álbumes, canciones)</option></select>`)}
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
@@ -1518,7 +1544,7 @@ function openCreate(old, opts = {}) {
     </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button>${canDraft ? `<button class="g" id="nDraft" type="button" style="margin-left:auto">Guardar borrador</button>` : ""}</div>`);
 
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
-  let cnt = [0], newImg = null, bgCur = pre?.bg || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", moved = false;
+  let cnt = [0], newImg = null, bgCur = pre?.bg || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
   let bys = creatorsOf(pre).map(c => ({ name: c.name, img: c.img || "" })), byIdx = 0;
   const norm2 = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const byRows = () => { cbClose();
@@ -1554,7 +1580,10 @@ function openCreate(old, opts = {}) {
     juego: ["serie","Nivel",""], libro: ["serie","Capítulo","Parte"], manga: ["serie","Capítulo","Tomo"], album: ["serie","Canción",""] };
   const sum = () => { const c = counts(), g = $("nGroup").value.trim();
     $("nSum").textContent = c.length ? `Total: ${c.reduce((a, b) => a + b, 0)} en ${g ? `${c.length} grupo(s)` : "una sola lista"}` : ""; epDraw(); };
-  const epK = (si, n) => `${si + 1}x${n}`, taStyle = "width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px";
+  // ids de los episodios según lo que hay escrito ahora (sin grupos = una sola lista con todos)
+  const slotsFor = seasons => fitSlots(grp() ? slots : [slots.flat()], seasons);
+  const curSlots = () => slotsFor(counts());
+  const epK = (si, n) => curSlots()[si]?.[n - 1] ?? `${si + 1}x${n}`, taStyle = "width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px";
   const epBody = m => `<div style="display:grid;gap:10px;padding:10px 0 6px">
     <label style="display:grid;gap:5px;font-size:.85em">Nombre<input data-f="name" maxlength="80" value="${esc(m.name || "")}"></label>
     <label style="display:grid;gap:5px;font-size:.85em">Descripción<textarea data-f="desc" rows="3" maxlength="600" style="${taStyle}">${esc(m.desc || "")}</textarea></label>
@@ -1571,17 +1600,28 @@ function openCreate(old, opts = {}) {
     if (sig === epSig) return; epSig = sig;
     $("eTit").textContent = `Detalles de cada ${u.toLowerCase()} (opcional)`;
     const sel = $("eSel"); sel.innerHTML = c.map((n, i) => `<option value="${i}">${esc(g ? `${g} ${i + 1}` : plural(u))} (${n})</option>`).join(""); sel.value = epS; sel.classList.toggle("hide", c.length < 2);
-    $("eList").innerHTML = Array.from({ length: c[epS] }, (_, e) => { const m = eps[epK(epS, e + 1)] || {};
-      const ab = "padding:3px 9px;font-size:.85em;flex:none";
-      return `<details data-ek="${epK(epS, e + 1)}" style="border-bottom:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer;display:flex;align-items:center;gap:6px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(u)} ${e + 1}</b> <span class="mut">${m.name ? "· " + esc(m.name) : ""}</span></span>${m.date ? `<span class="mut" style="font-size:.75em;flex:none">${esc(m.date)}</span>` : ""}
-        <button class="g" type="button" data-emv="${e + 1}|-1" style="${ab}" ${e === 0 ? "disabled" : ""} aria-label="Subir" title="Subir">↑</button><button class="g" type="button" data-emv="${e + 1}|1" style="${ab}" ${e === c[epS] - 1 ? "disabled" : ""} aria-label="Bajar" title="Bajar">↓</button><button class="g" type="button" data-epos="${e + 1}" style="${ab}" aria-label="Mover a una posición" title="Mover a una posición">#</button></summary></details>`; }).join("");
-    $("eByDate").classList.toggle("hide", !Array.from({ length: c[epS] }, (_, e) => eps[epK(epS, e + 1)]?.date).some(Boolean));
+    const ids = curSlots()[epS] || [];
+    $("eList").innerHTML = ids.map((id, e) => { const m = eps[id] || {};
+      return `<details class="epd" data-ek="${esc(id)}"><summary><span class="eph" data-drag title="Arrastrá para cambiar el orden" aria-label="Arrastrar para ordenar">⠿</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b class="epn">${esc(u)} ${e + 1}</b> <span class="mut">${m.name ? "· " + esc(m.name) : ""}</span></span>${m.date ? `<span class="mut" style="font-size:.75em;flex:none">${esc(m.date)}</span>` : ""}</summary></details>`; }).join("");
+    $("eByDate").classList.toggle("hide", !ids.some(id => eps[id]?.date));
   }
   // mueve los datos de un episodio (nombre, descripción, fecha, minutos y miniatura) a otra posición de la misma temporada
-  const epArr = () => Array.from({ length: counts()[epS] || 0 }, (_, e) => eps[epK(epS, e + 1)]);
-  const epSet = arr => { arr.forEach((m, e) => { const k = epK(epS, e + 1); if (m) eps[k] = m; else delete eps[k]; }); moved = true; };
-  const epRedraw = open => { epSig = ""; epDraw(); if (!open) return; const d = $("eList").querySelector(`[data-ek="${epK(epS, open)}"]`); if (d) { d.open = true; d.scrollIntoView({ block: "nearest" }); } };
-  const epMove = (from, to) => { const a = epArr(); to = Math.max(1, Math.min(a.length, to)); if (to === from) return; const [m] = a.splice(from - 1, 1); a.splice(to - 1, 0, m); epSet(a); epRedraw(to); };
+  // cambiar el orden = cambiar el orden de los ids; los datos y las notas viajan con el id
+  const setOrder = ids => { const cur = curSlots(); cur[epS] = ids; slots = grp() ? cur : [cur.flat()]; epSig = ""; epDraw(); };
+  function startDrag(ev, d) {
+    const list = $("eList"), scroller = list.closest("[data-scroll]") || list.parentElement; let lastY = ev.clientY, raf = 0;
+    d.classList.add("drag"); ev.target.setPointerCapture?.(ev.pointerId);
+    const place = () => { const sib = [...list.children].filter(x => x !== d), nx = sib.find(x => { const r = x.getBoundingClientRect(); return lastY < r.top + r.height / 2; });
+      if (nx) { if (d.nextElementSibling !== nx) list.insertBefore(d, nx); } else if (list.lastElementChild !== d) list.appendChild(d); };
+    const tick = () => { const r = scroller.getBoundingClientRect(), z = 48; let v = 0;
+      if (lastY < r.top + z) v = -Math.ceil((r.top + z - lastY) / 4); else if (lastY > r.bottom - z) v = Math.ceil((lastY - r.bottom + z) / 4);
+      if (v) { scroller.scrollTop += v; place(); } raf = requestAnimationFrame(tick); };
+    const mv = e => { lastY = e.clientY; e.preventDefault(); place(); };
+    const up = () => { cancelAnimationFrame(raf); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      d.classList.remove("drag"); const ids = [...list.children].map(x => x.dataset.ek), u = unit() || "Episodio";
+      if (ids.join() !== curSlots()[epS].join()) setOrder(ids); else list.querySelectorAll(".epn").forEach((b, i) => b.textContent = `${u} ${i + 1}`); };
+    addEventListener("pointermove", mv, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up); raf = requestAnimationFrame(tick);
+  }
   if (epsOn) {
     $("eSel").onchange = () => { epS = +$("eSel").value; epDraw(); };
     $("eList").addEventListener("toggle", e => { const d = e.target; if (!d.dataset?.ek || !d.open || d.dataset.b) return; d.dataset.b = "1"; d.insertAdjacentHTML("beforeend", epBody(eps[d.dataset.ek] || {})); }, true);
@@ -1589,17 +1629,16 @@ function openCreate(old, opts = {}) {
       m[f] = e.target.value; if (f === "name") d.querySelector("summary .mut").textContent = e.target.value.trim() ? "· " + e.target.value.trim() : ""; };
     $("eList").onchange = async e => { const x = e.target; if (x.dataset.fi == null) return; const f = x.files[0]; x.value = ""; if (!f) return; const d = x.closest("details"), k = d.dataset.ek;
       const r = await cropKeep(f, 480, 270, false, 0.72, "Encuadrá la miniatura", 18000); if (r) { eps[k] = { ...(eps[k] || {}), img: r }; setEpImg(d, r); } };
-    $("eByDate").onclick = () => { const a = epArr().map((m, i) => ({ m, i })), d = x => x.m?.date || "9999";
-      a.sort((x, y) => d(x).localeCompare(d(y)) || x.i - y.i); epSet(a.map(x => x.m)); epRedraw(); };
-    $("eList").addEventListener("click", e => { const b = e.target.closest("[data-emv],[data-epos]"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (b.disabled) return;
-      if (b.dataset.emv) { const [n, d] = b.dataset.emv.split("|").map(Number); epMove(n, n + d); }
-      else { const n = +b.dataset.epos, p = parseInt(prompt(`¿A qué posición lo movés? (1 a ${counts()[epS]})`, n)); if (p >= 1) epMove(n, p); } }, true);
+    $("eByDate").onclick = () => { const a = curSlots()[epS].map((id, i) => ({ id, i })), d = x => eps[x.id]?.date || "9999";
+      a.sort((x, y) => d(x).localeCompare(d(y)) || x.i - y.i); setOrder(a.map(x => x.id)); };
+    $("eList").addEventListener("pointerdown", e => { const h = e.target.closest("[data-drag]"); if (!h || e.button > 0) return; e.preventDefault(); startDrag(e, h.closest("details")); });
+    $("eList").addEventListener("click", e => { if (e.target.closest("[data-drag]")) e.preventDefault(); }, true);
     $("eList").onclick = e => { const b = e.target.closest("[data-frm]"); if (!b) return; const d = b.closest("details"), k = d.dataset.ek; eps[k] = { ...(eps[k] || {}), img: "" }; setEpImg(d, ""); };
     $("nUnit").onchange = () => epDraw();
   }
   $("nRows").oninput = e => { const i = e.target.dataset.i; if (i == null) return; const v = parseInt(e.target.value) || 0;
     if (grp()) cnt[+i] = v; else cnt = [v]; sum(); };
-  $("nRows").onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return; cnt.splice(+b.dataset.rm, 1); rows(); };
+  $("nRows").onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return; const i = +b.dataset.rm; if (grp()) slots.splice(i, 1); cnt.splice(i, 1); rows(); };
   $("nRows").onkeydown = e => { if (e.key === "Enter" && grp() && e.target.dataset.i != null && +e.target.dataset.i === cnt.length - 1 && cnt[cnt.length - 1] > 0) { e.preventDefault(); $("nAdd").click(); } };
   $("nAdd").onclick = () => { cnt.push(cnt.at(-1) || 0); rows(true); };
   $("nImg").onchange = async () => { const x = $("nImg"), f = x.files[0]; x.value = ""; if (!f) return;
@@ -1629,9 +1668,8 @@ function openCreate(old, opts = {}) {
     if (pre.img) { $("nPrev").src = pre.img; $("nPrev").classList.remove("hide"); }
   }
   rows(); bgPrev(); byRows();
-  const cleanEps = seasons => { const out = {};
-    Object.entries(eps).forEach(([k, m]) => { const [si, n] = k.split("x").map(Number);
-      if (seasons && !(si >= 1 && si <= seasons.length && n >= 1 && n <= seasons[si - 1])) return;
+  const cleanEps = seasons => { const out = {}, ok = seasons ? new Set(slotsFor(seasons).flat()) : null;
+    Object.entries(eps).forEach(([k, m]) => { if (ok && !ok.has(k)) return;
       const v = {}, name = (m.name || "").trim(), desc = (m.desc || "").trim(), min = Math.min(1000, parseInt(m.min) || 0);
       if (name) v.name = name; if (desc) v.desc = desc; if (m.img) v.img = m.img; if (m.date) v.date = m.date; if (min) v.min = min;
       if (Object.keys(v).length) out[k] = v; });
@@ -1639,7 +1677,7 @@ function openCreate(old, opts = {}) {
   if (canDraft) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", shape: $("nShape").value === "square" ? "square" : "", bys: byClean(), eps: cleanEps(), updated: Date.now() };
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", shape: $("nShape").value === "square" ? "square" : "", bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -1653,13 +1691,13 @@ function openCreate(old, opts = {}) {
     if (parts && group && cnt.some(x => !(x > 0 && x <= 2000))) return alert(`Completá la cantidad de cada ${group.toLowerCase()} (o quitá la fila vacía).`);
     if (parts && !unit()) return alert("Escribí cómo se llama cada parte");
     if (!group && seasons.length) seasons = [seasons.reduce((a, b) => a + b, 0)];
-    if (old && moved && S.ratings.some(r => keys(old).some(k => r.scores?.[k] != null)) && !confirm("Cambiaste el orden de episodios. Se mueven sus datos (nombre, descripción, fecha, miniatura), pero las notas que ya puso la gente quedan en la posición (número) donde estaban. ¿Guardar igual?")) return;
-    const lost = old && keys(old).some(k => !keys({ id: old.id, type, seasons }).includes(k) && S.ratings.some(r => r.scores?.[k] != null));
+    const slotStr = parts ? slotsFor(seasons).map(a => a.join(",")) : [];
+    const lost = old && keys(old).some(k => !keys({ id: old.id, type, seasons, slots: slotStr }).includes(k) && S.ratings.some(r => r.scores?.[k] != null));
     if (lost && !confirm("Con este cambio algunas notas ya cargadas dejan de verse. ¿Guardar igual?")) return;
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bys: byClean(), by: "", byImg: "", ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
@@ -1691,7 +1729,7 @@ function bind(el) {
   el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => { S.invert = !S.invert; S.anim = true; render(); });
   el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
   const jump = k => { const i = el.querySelector(`[data-in="${k}"]`) || el.querySelector(`[data-star="${k}"]`); i?.scrollIntoView({ block: "center", behavior: "smooth" }); i?.focus({ preventScroll: true }); };
-  el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => { const k = c.dataset.rate, m = k.match(/_(\d+)x/); S.season = m ? m[1] - 1 : 0; render(); const ep = k.match(/_\d+x(\d+)$/); ep ? openEpView(S.sel, S.season, +ep[1]) : jump(k); });
+  el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => { const k = c.dataset.rate, p = posOf(S.items.find(i => i.id === S.sel), k); S.season = p ? p.s : 0; render(); p ? openEpView(S.sel, p.s, p.e + 1) : jump(k); });
   el.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { navPre(); S.season = +b.dataset.season; render(); navPost(); });
   el.querySelectorAll("[data-in]").forEach(i => { i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
     i.onchange = () => { const t = i.value.trim().replace(",", "."), v = t === "" ? null : Math.round(Number(t) * 10) / 10;
