@@ -291,6 +291,21 @@ html.light ::selection{color:#18181b}
 html.light .lg{filter:invert(1)}
 .logo.lg{height:20px;letter-spacing:0}#boot .bl.lg{height:26px}
 @media(max-width:560px){.logo.lg{height:14px}}
+/* rankings */
+.rklist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rkrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.rkrow:last-child{border-bottom:0}.rkrow:hover{background:var(--hov)}
+.rkn{width:30px;text-align:center;flex:none;font-size:1.05em}
+.rkth{width:56px;flex:none;display:flex;justify-content:center}
+.rkimg{width:40px;height:60px;border-radius:7px;object-fit:cover;background:var(--hov);display:grid;place-items:center;color:var(--mut);font-weight:800}
+.rkimg.sq{width:56px;height:56px}
+.rkx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rkx b,.rkx .mut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkx .mut{font-size:.82em}
+.rkr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none;font-size:.75em}
+.rkv{min-width:46px;text-align:center;padding:4px 10px;border-radius:8px;font-weight:800;font-size:1.05rem}
+.rkmore{margin-top:10px}
+@media(max-width:600px){.rkrow{gap:9px;padding:9px 10px}.rkn{width:24px}}
 </style>
 </head>
 <body>
@@ -305,7 +320,7 @@ html.light .lg{filter:invert(1)}
 <script>window.__bootT=setTimeout(function(){var e=document.getElementById("bootHint");if(e)e.classList.add("show")},12000)</script>
 <nav><div class="ni">
   <span class="logo lg" data-v="home" role="img" aria-label="Salles Graph">SALLES GRAPH</span>
-  <button class="n" data-v="home">Explorar</button>
+  <button class="n" data-v="rankings">Rankings</button>
   <button class="n" data-v="people">Amigos</button>
   <button class="n" data-v="badges">Insignias</button>
   <span class="sp"></span>
@@ -383,7 +398,7 @@ let ovDown = false;
 $("ov").addEventListener("pointerdown", e => { ovDown = e.target.id === "ov"; });
 $("ov").onclick = e => { if (e.target.id === "ov" && ovDown) closeSheet(); ovDown = false; };
 const topLoad = () => { const t = $("topbar"); t.classList.remove("go"); void t.offsetWidth; t.classList.add("go"); };
-document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v); });
+document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v, b.dataset.v === "rankings" ? { rk: "" } : undefined); });
 { const nq = $("nq"); let nqT; nq.oninput = () => { S.q = nq.value; clearTimeout(nqT); nqT = setTimeout(() => { if (S.view === "home") { S.anim = false; render(); } else go("home"); }, 140); }; }
 
 const followersOf = () => me ? S.users.filter(u => (u.following || []).includes(me.uid) && !mine("blocked").includes(u.uid)) : [];
@@ -467,7 +482,7 @@ async function load(only, pre) {
   updateBadge();
 }
 // ---------- historial: el botón "atrás" del navegador vuelve a la pantalla anterior en vez de salir de la página ----------
-const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort"];
+const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort", "rk", "rkScope"];
 const snap = () => Object.fromEntries(NAV_KEYS.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const anyOpen = () => !!($("ov")?.classList.contains("open") || $("evo")?.classList.contains("open"));
 let navMarker = false, navBusy = false; const navQ = [];
@@ -641,7 +656,7 @@ const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 // ---------- vistas ----------
 function render() {
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q) nq.value = S.q;
-  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : menuHTML());
+  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); initSelMenus(el); S.anim = false;
@@ -718,9 +733,64 @@ function catHTML() {
     if (S.catSort === "top") its = [...its].sort((a, b) => (m.get(b.id) ?? -1) - (m.get(a.id) ?? -1));
     sortSel = `<div class="bar"><select id="sCat"><option value="az" ${S.catSort !== "top" ? "selected" : ""}>Orden A–Z</option><option value="top" ${S.catSort === "top" ? "selected" : ""}>Mejor puntuadas primero</option></select></div>`; }
   cards = k === "__cont" ? its.map(contCard).join("") : its.map(i => posterCard(i, val(i))).join("");
-  return `<div style="padding-top:30px"><a href="#" data-catback class="mut" style="text-decoration:none">← Explorar</a>
+  return `<div style="padding-top:30px"><a href="#" data-catback class="mut" style="text-decoration:none">← Inicio</a>
     <h1 style="margin:10px 0 4px">${esc(title)}</h1><div class="mut">${its.length} ${its.length === 1 ? "obra" : "obras"}${sub ? ` · ${sub}` : ""}</div>${sortSel}</div>
     <div class="grid">${cards || `<p class="mut">Todavía no hay nada acá.</p>`}</div>`;
+}
+
+// ---------- rankings: canciones, episodios, álbumes, series... (se arman solos con lo que haya cargado) ----------
+const rkPlu = w => /s$/i.test(w) ? w : /ón$/i.test(w) ? w.slice(0, -2) + "ones" : plural(w);
+function rankData(uids) {
+  const nk = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const parts = new Map(), works = new Map();
+  const put = (m, key, label, row) => { let x = m.get(key); if (!x) m.set(key, x = { key, label, rows: [] }); x.rows.push(row); };
+  S.items.forEach(it => {
+    const serie = it.type === "serie", ks = keys(it), v = itemAvg(it, uids);
+    if (v != null) {
+      const votes = uids.filter(u => ks.some(k => score(u, k) != null) || (serie && score(u, `${it.id}_all`) != null)).length;
+      const c = (it.cat || (serie ? "Serie" : "Otro")).trim();
+      put(works, "w:" + nk(c), rkPlu(c), { v, votes, title: it.title, sub: creatorsOf(it).map(x => x.name).join(", "), img: it.img || "", sq: it.shape === "square", item: it.id });
+    }
+    if (!serie) return;
+    const un = U(it).trim();
+    (it.seasons || []).forEach((n, s) => { for (let e = 0; e < n; e++) {
+      const k = ek(it, s, e), vals = uids.map(u => score(u, k)).filter(x => x != null);
+      if (!vals.length) continue;
+      const m = epMeta(it, s, e);
+      put(parts, "p:" + nk(un), rkPlu(un), { v: avg(vals), votes: vals.length, title: m.name || `${un} ${e + 1}`,
+        sub: `${it.title}${G(it) && (it.seasons || []).length > 1 ? ` · ${G(it)} ${s + 1}` : ""}`, img: m.img || it.img || "", sq: true, ep: `${it.id}|${s}|${e + 1}` });
+    } });
+  });
+  const fin = m => [...m.values()].map(x => ({ ...x, rows: x.rows.sort((a, b) => b.v - a.v || b.votes - a.votes || a.title.localeCompare(b.title)) }))
+    .sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label));
+  return { parts: fin(parts), works: fin(works) };
+}
+function rankingsHTML() {
+  const scope = me && S.rkScope === "me" ? "me" : "all", uids = scope === "me" ? [me.uid] : allUids();
+  const { parts, works } = rankData(uids), all = [...parts, ...works], medal = ["🥇", "🥈", "🥉"];
+  const rkRow = (r, n) => `<div class="rkrow" ${r.ep ? `data-rkep="${esc(r.ep)}"` : `data-item="${esc(r.item)}"`}><b class="rkn">${medal[n] || n + 1}</b>
+    <span class="rkth">${r.img ? `<img class="rkimg${r.sq ? " sq" : ""}" src="${esc(r.img)}" alt="">` : `<span class="rkimg${r.sq ? " sq" : ""}">${esc((r.title || "?").charAt(0).toUpperCase())}</span>`}</span>
+    <span class="rkx"><b>${esc(r.title)}</b>${r.sub ? `<span class="mut">${esc(r.sub)}</span>` : ""}</span>
+    <span class="rkr"><span class="rkv" ${sty(r.v)}>${fmt(r.v)}</span><span class="mut">${r.votes} ${r.votes === 1 ? "voto" : "votos"}</span></span></div>`;
+  const toggle = me ? `<div class="bar"><button class="g${scope === "all" ? " on" : ""}" data-rkscope="all">Todos</button><button class="g${scope === "me" ? " on" : ""}" data-rkscope="me">Mis notas</button></div>` : "";
+  const subOf = x => scope === "me" ? "Según tus notas." : "Promedio de todos los usuarios de la página.";
+  const cnt = x => `${x.rows.length} ${x.rows.length === 1 ? "puntuado" : "puntuados"}`;
+  const cur = S.rk ? all.find(x => x.key === S.rk) : null;
+  if (cur) {
+    const MAX = 200, list = cur.rows.slice(0, MAX);
+    return `<div style="padding-top:30px"><a href="#" data-rkback class="mut" style="text-decoration:none">← Rankings</a>
+      <h1 style="margin:10px 0 4px">${esc(cur.label)}</h1><div class="mut">${cnt(cur)} · ${subOf(cur)}</div>${toggle}
+      <div class="tabs" style="margin-top:${me ? 6 : 18}px">${all.map(x => `<button class="${x.key === cur.key ? "on" : ""}" data-rk="${esc(x.key)}">${esc(x.label)}</button>`).join("")}</div></div>
+      <div class="rklist" style="margin-top:18px">${list.map(rkRow).join("")}</div>
+      ${cur.rows.length > MAX ? `<p class="mut" style="text-align:center">Mostrando los primeros ${MAX} de ${cur.rows.length}.</p>` : ""}`;
+  }
+  const sec = x => `<section class="sec"><div class="sh"><div><h2 class="ch" data-rk="${esc(x.key)}" role="link" tabindex="0" title="Ver ranking completo">${esc(x.label)} ›</h2>
+    <div class="mut" style="font-size:.85em">${cnt(x)} · ${subOf(x)}</div></div></div>
+    <div class="rklist">${x.rows.slice(0, 10).map(rkRow).join("")}</div>
+    ${x.rows.length > 10 ? `<button class="g rkmore" data-rk="${esc(x.key)}">Ver ranking completo (${x.rows.length})</button>` : ""}</section>`;
+  return `<div style="padding-top:30px"><h1 style="margin:0 0 4px">Rankings</h1>
+    <div class="mut">Lo mejor puntuado, ordenado de mayor a menor nota: canciones, episodios, álbumes y más.</div>${toggle}</div>
+    ${all.length ? all.map(sec).join("") : `<p class="mut" style="margin-top:30px">${scope === "me" ? "Todavía no puntuaste nada, así que no hay rankings para mostrar." : "Todavía no hay notas suficientes para armar rankings."}</p>`}`;
 }
 
 function chartHTML(it, uids) {
@@ -1764,7 +1834,7 @@ function bind(el) {
   el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => {
     const ow = S.view === "profile" ? S.who : S.view === "list" ? S.listUid : null;
     if (ow && ow !== me?.uid) { S.viewUid = ow; S.mode = "user"; }
-    else { S.viewUid = null; S.mode = S.view === "home" || S.view === "cat" || !me ? "all" : "me"; }
+    else { S.viewUid = null; S.mode = S.view === "rankings" ? (me && S.rkScope === "me" ? "me" : "all") : S.view === "home" || S.view === "cat" || !me ? "all" : "me"; }
     go("item", { sel: c.dataset.item, season: 0 });
   });
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
@@ -1856,6 +1926,11 @@ function bind(el) {
   el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openCreate(S.items.find(i => i.id === b.dataset.edit)));
   el.querySelectorAll("[data-cat]").forEach(h => { h.onclick = () => go("cat", { cat: h.dataset.cat }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
   el.querySelectorAll("[data-catback]").forEach(a => a.onclick = e => { e.preventDefault(); go("home"); });
+  el.querySelectorAll("[data-rk]").forEach(h => { h.onclick = () => go("rankings", { rk: h.dataset.rk }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
+  el.querySelectorAll("[data-rkback]").forEach(a => a.onclick = e => { e.preventDefault(); go("rankings", { rk: "" }); });
+  el.querySelectorAll("[data-rkscope]").forEach(b => b.onclick = () => { S.rkScope = b.dataset.rkscope; render(); });
+  el.querySelectorAll("[data-rkep]").forEach(c => c.onclick = () => { const [id, si, n] = c.dataset.rkep.split("|");
+    S.viewUid = null; S.mode = me && S.rkScope === "me" ? "me" : "all"; go("item", { sel: id, season: +si }); openEpView(id, +si, +n); });
   on("#sCat", "onchange", x => { S.catSort = x.value; render(); });
   el.querySelectorAll("[data-lep]").forEach(c => c.onclick = () => { const [id, si, n] = c.dataset.lep.split("|");
     if (S.listUid && S.listUid !== me?.uid) { S.viewUid = S.listUid; S.mode = "user"; } else { S.viewUid = null; S.mode = me ? "me" : "all"; }
