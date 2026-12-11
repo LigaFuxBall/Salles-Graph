@@ -60,6 +60,7 @@ h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
 .cc .m{display:flex;justify-content:space-between;margin-top:8px;font-weight:600;font-size:.9em}
 .cc .m span{color:var(--mut);font-weight:400;font-size:.9em}
 .cc .nx{color:var(--mut);font-size:.8em;margin-top:2px}
+.cc .fin{margin-top:8px;font-size:.78em;padding:5px 10px}
 .it{position:relative;cursor:pointer;transition:transform .25s;width:150px}
 .it:hover{transform:translateY(-6px)}
 .it .po{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
@@ -320,7 +321,7 @@ html.light .lg{filter:invert(1)}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs as _getDocs, addDoc as _addDoc, deleteDoc as _deleteDoc, doc, setDoc as _setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove }
+import { getFirestore, collection, getDocs as _getDocs, addDoc as _addDoc, deleteDoc as _deleteDoc, doc, setDoc as _setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove, onSnapshot, query, where }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
@@ -418,10 +419,41 @@ onAuthStateChanged(auth, async u => { try {
   me = u; navRight(); closeMenu(); if (!u && S.view !== "item" && S.view !== "list") S.view = "home";
   const pre = {}; ["items", "ratings", "comments", ...(isAdmin() ? ["suggestions"] : [])].forEach(c => pre[c] = fetchCol(c));
   if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {});
-  await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } S.anim = true; render(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
+  await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } S.anim = true; render(); startLive(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
   } finally { await hideBoot(); }
 });
 
+// ---------- tiempo real: seguidores, insignias y solicitudes (sin F5) ----------
+let liveOff = [];
+const normU = (id, x) => { const o = { uid: id, ...x }; return { ...o, name: o.nick || o.name, photo: o.pic || o.photo }; };
+function stopLive() { liveOff.forEach(f => { try { f(); } catch {} }); liveOff = []; }
+function liveRefresh() {
+  updateBadge();
+  if (!me) return;
+  if (!$("nmenu").classList.contains("hide")) { closeNMenu(); toggleNMenu(); }
+  else if (S.view === "notif") render();
+}
+function startLive() {
+  stopLive(); if (!me) return;
+  const uid = me.uid, onUsers = snap => {
+    let changed = false;
+    snap.docChanges().forEach(ch => {
+      if (ch.doc.id === uid) return;
+      const i = S.users.findIndex(u => u.uid === ch.doc.id);
+      if (ch.type === "removed") { if (i >= 0 && (S.users[i].following || []).includes(uid)) { S.users[i] = { ...S.users[i], following: S.users[i].following.filter(x => x !== uid) }; changed = true; } return; }
+      const n = normU(ch.doc.id, ch.doc.data());
+      if (i < 0) { S.users.push(n); changed = true; } else if (JSON.stringify(S.users[i]) !== JSON.stringify(n)) { S.users[i] = n; changed = true; }
+    });
+    if (changed) { uIdx = new Map(S.users.map(u => [u.uid, u])); liveRefresh(); }
+  };
+  // quienes te siguen (la lista "following" vive en el perfil de cada seguidor) y los admins (insignias)
+  liveOff.push(onSnapshot(query(collection(db, "users"), where("following", "array-contains", uid)), onUsers, () => {}));
+  liveOff.push(onSnapshot(query(collection(db, "users"), where("admin", "==", true)), onUsers, () => {}));
+  if (isAdmin()) liveOff.push(onSnapshot(collection(db, "suggestions"), snap => {
+    S.sugs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => cMs(a) - cMs(b));
+    navRight(); if (S.view === "requests") render();
+  }, () => {}));
+}
 const fetchCol = c => getDocs(collection(db, c)).catch(() => ({ docs: [] }));
 let rIdx = new Map(), uIdx = new Map();
 async function load(only, pre) {
@@ -465,6 +497,8 @@ function go(v, extra) { navPre(); S.view = v; S.moreOpen = false; if (v === "pro
 const user = uid => uIdx.get(uid) || {};
 const following = () => me ? (user(me.uid).following || []) : [];
 const mine = f => me ? (user(me.uid)[f] || []) : [];
+// "Continuar puntuando": series con algo puntuado pero incompletas, y que no marcaste como finalizadas
+const isCont = it => { if (!me || it.type !== "serie" || mine("finished").includes(it.id)) return false; const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; };
 // ---------- insignias: tilde de verificado (admin) y CHAD ----------
 // Opcional: poné acá tu UID (se ve en tu menú) para que nadie pueda hacerse pasar por admin.
 const ADMIN_UIDS = ["xRR8pyEw1kYm2jVVJDNoySit4f42"];
@@ -628,7 +662,7 @@ function contCard(it) {
   return `<div class="cc" data-item="${it.id}"><div class="in">${it.img ? `<img src="${it.img}"${sqw(it)}>` : `<div class="po"${sqw(it)}></div>`}${mini(it, [me.uid])}
     <div class="pb" style="width:${done / ks.length * 100}%"></div></div>
     <div class="m"><b>${esc(it.title)}</b><span>${done}/${ks.length}</span></div>
-    <div class="nx">Siguiente: ${m ? `${G(it) ? gName(it, m[1] - 1) + ", " : ""}${esc(U(it))} ${m[2]}` : "-"}</div></div>`;
+    <div class="nx">Siguiente: ${m ? `${G(it) ? gName(it, m[1] - 1) + ", " : ""}${esc(U(it))} ${m[2]}` : "-"}</div>\n    <button class="g fin" data-fin="${it.id}" title="Sacar de Continuar puntuando">✓ Dar por finalizada</button></div>`;
 }
 const section = (t, sub, inner, cat) => `<section class="sec"><div class="sh"><div><h2${cat ? ` class="ch" data-cat="${esc(cat)}" role="link" tabindex="0" title="Ver todo"` : ""}>${t} ›</h2><div class="mut" style="font-size:.85em">${sub}</div></div>
   <div class="ar"><button class="g" data-sc="-1">‹</button><button class="g" data-sc="1">›</button></div></div><div class="rail">${inner}</div></section>`;
@@ -649,7 +683,7 @@ function homeHTML() {
   S.items.forEach(i => { const c = (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim(), k = nz(c); if (!byCat.has(k)) byCat.set(k, { k, label: c, items: [] }); byCat.get(k).items.push(i); });
   const catSecs = [...byCat.values()].sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label))
     .map(x => section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, av(i))).join(""), x.k)).join("");
-  const cont = me ? series.filter(it => { const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; }) : [];
+  const cont = series.filter(isCont);
   const everyone = allUids(), _ga = new Map(), gav = i => { if (!_ga.has(i)) _ga.set(i, itemAvg(i, everyone)); return _ga.get(i); };
   const top = S.items.filter(i => gav(i) != null).sort((a, b) => gav(b) - gav(a)).slice(0, 12);
   // top de usuarios que más puntuaron (notas totales y obras distintas)
@@ -678,7 +712,7 @@ function catHTML() {
   if (k === "__top") { title = "Mejor puntuadas"; sub = "Promedio de todos los usuarios de la página."; val = i => itemAvg(i, everyone);
     its = S.items.filter(i => val(i) != null).sort((a, b) => val(b) - val(a)); }
   else if (k === "__cont") { title = "Continuar puntuando"; sub = "Lo que te falta terminar de puntuar.";
-    its = me ? S.items.filter(it => it.type === "serie" && (() => { const d = keys(it).filter(x => score(me.uid, x) != null).length; return d > 0 && d < keys(it).length; })()) : []; }
+    its = S.items.filter(isCont); }
   else { its = S.items.filter(i => nz(lab(i)) === k); title = its.length ? plural(lab(its[0])) : "Categoría"; sub = "";
     const m = new Map(its.map(i => [i.id, val(i)]));
     if (S.catSort === "top") its = [...its].sort((a, b) => (m.get(b.id) ?? -1) - (m.get(a.id) ?? -1));
@@ -752,6 +786,7 @@ function itemHTML() {
   const vwHead = vw ? `<div class="row" style="gap:8px;margin:12px 0 2px;flex-wrap:nowrap"><span style="font-size:1.1em">Notas de</span><img class="av" style="width:30px;height:30px;flex:none" src="${esc(vwU.photo || "")}" alt=""><b data-prof="${S.viewUid}" style="font-size:1.1em;cursor:pointer">${esc(vwU.name || "esta persona")}</b>${badges(vwU)}${serie ? `<span style="margin-left:auto;padding-left:8px">${heartBtn(S.viewUid, it.id)}</span>` : ""}</div>` : "";
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
   const isFav = mine("favs").includes(it.id), isWatch = mine("watch").includes(it.id), hasB = !!(it.bg || it.img);
+  const isFin = mine("finished").includes(it.id), canFin = !!me && serie && (isFin || isCont(it));
   return `${hasB ? `<div class="banner" style="--bi:url('${it.bg || it.img}')"></div>` : ""}
   <div class="top${hasB ? " hasb" : ""}"><div class="side">${it.img ? `<img src="${it.img}" alt=""${sqs(it)}>` : `<div class="po"${sqs(it)}></div>`}
       <button class="rate" id="bEdit">${icon(I.pen)}${mineDone ? "Editar reseña" : "Crear reseña"}</button>
@@ -760,7 +795,7 @@ function itemHTML() {
         <button class="ib" id="bShareI" title="Copiar link" aria-label="Copiar link">${icon(I.share)}</button>
         <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
       <button class="mo" id="bMore" aria-expanded="${!!S.moreOpen}">··· Más</button>
-      ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>` : ""}</div>
+      ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>${canFin ? `<button class="g mo2" id="bFin">${isFin ? "Volver a “Continuar puntuando”" : "Dar por finalizada"}</button>` : ""}` : ""}</div>
     <div class="main"><h1>${esc(it.title)}</h1>
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
@@ -905,10 +940,18 @@ function peopleHTML() {
 
 const review = (uid, k) => rIdx.get(uid)?.reviews?.[k];
 function ratedRows(uid) {
-  return S.items.flatMap(it => [...keys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])].filter(k => score(uid, k) != null || review(uid, k)).map(k => {
-    const p = posOf(it, k), m = p && [0, p.s + 1, p.e + 1], v = score(uid, k), t = review(uid, k);
+  // una fila por episodio/obra: nota + reseña (vieja) + comentarios escritos por esa persona; lo más reciente arriba
+  const rows = new Map(), mk = (it, k) => { const id = it.id + "|" + k; if (!rows.has(id)) { const ks = [...keys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])];
+    rows.set(id, { it, k, idx: ks.indexOf(k), v: score(uid, k), t: review(uid, k), cs: [] }); } return rows.get(id); };
+  S.items.forEach(it => [...keys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])].forEach(k => { if (score(uid, k) != null || review(uid, k)) mk(it, k); }));
+  S.comments.filter(c => c.uid === uid && c.text).forEach(c => { const it = S.items.find(i => i.id === c.item) || S.items.find(i => typeof c.k === "string" && c.k.startsWith(i.id + "_")) || S.items.find(i => i.id === c.k); if (it) mk(it, c.k).cs.push(c); });
+  const list = [...rows.values()].map(r => ({ ...r, ms: Math.max(cMs(r.it), ...r.cs.map(cMs)) }))
+    .sort((a, b) => b.ms - a.ms || (a.it.id < b.it.id ? -1 : a.it.id > b.it.id ? 1 : 0) || b.idx - a.idx);
+  return list.map(({ it, k, v, t, cs }) => {
+    const p = posOf(it, k), m = p && [0, p.s + 1, p.e + 1], own = me?.uid === uid;
+    const cl = [...cs].sort((a, b) => cMs(b) - cMs(a)).map(c => `<div class="rv" style="margin-left:0">${c.parent ? `<span class="mut" style="font-size:.8em">Respuesta · </span>` : ""}${esc(c.text)}${cMs(c) ? ` <span class="mut" style="font-size:.8em">· ${ago(cMs(c))}</span>` : ""}</div>`).join("");
     return `<div class="pr"><div class="row"><b data-item="${it.id}">${esc(it.title)}</b><span class="mut">${m ? `${gName(it, m[1] - 1)} ${esc(U(it))} ${m[2]}` : k.endsWith("_all") ? "Nota general" : ""}</span>
-      <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${me?.uid === uid ? `<button class="g" data-review="${k}">Editar</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${esc(t)}</div>` : ""}</div>`; })).join("");
+      <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${own && (v != null || t) ? `<button class="g" data-review="${k}">Editar</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${esc(t)}</div>` : ""}${cl}</div>`; }).join("");
 }
 function profileHTML() {
   const id = S.who, u = user(id), own = me && id === me.uid;
@@ -921,7 +964,7 @@ function profileHTML() {
   const body = S.tab === "charts" ? grid(rated, "Todavía no puntuó nada.")
     : S.tab === "watch" ? grid(S.items.filter(i => (u.watch || []).includes(i.id)), "La lista está vacía.")
     : S.tab === "lists" ? listsTab(id, own)
-    : S.tab === "reviews" ? ratedRows(id) || `<p class="mut">Todavía no hay notas.</p>`
+    : S.tab === "reviews" ? ratedRows(id) || `<p class="mut">Todavía no hay notas ni reseñas.</p>`
     : `<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po"${sqs(i)}>${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
       ${favSecsHTML(id, own)}
       <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
@@ -1747,6 +1790,8 @@ function bind(el) {
   el.querySelectorAll("[data-heart]").forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.heart; b.disabled = true;
     saveMe({ hearts: mine("hearts").includes(k) ? arrayRemove(k) : arrayUnion(k) }).then(ok => { if (!ok) b.disabled = false; }); });
   el.querySelectorAll("[data-rpv]").forEach(b => b.onclick = () => { navPre(); S.viewUid = b.dataset.rpv; S.mode = "user"; S.anim = true; render(); scrollTo({ top: 0, behavior: "smooth" }); navPost(); });
+  el.querySelectorAll("[data-fin]").forEach(b => b.onclick = e => { e.stopPropagation(); b.disabled = true; saveMe({ finished: arrayUnion(b.dataset.fin) }).then(ok => { if (!ok) b.disabled = false; }); });
+  on("#bFin", "onclick", () => saveMe({ finished: mine("finished").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
   on("#bFav", "onclick", () => saveMe({ favs: mine("favs").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
   el.querySelectorAll("[data-review]").forEach(b => b.onclick = () => openReview(b.dataset.review));
   el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { navPre(); S.tab = b.dataset.tab; render(); navPost(); });
