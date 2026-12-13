@@ -772,7 +772,7 @@ function rankData(uids) {
     if (v != null) {
       const votes = uids.filter(u => ks.some(k => score(u, k) != null) || (serie && score(u, `${it.id}_all`) != null)).length;
       const c = (it.cat || (serie ? "Serie" : "Otro")).trim();
-      put(works, "w:" + nk(c), rkPlu(c), { v, votes, title: it.title, sub: creatorsOf(it).map(x => x.name).join(", "), img: it.img || "", sq: it.shape === "square", item: it.id });
+      put(works, "w:" + nk(c), rkPlu(c), { v, votes, title: it.title, sub: creatorsOf(it).map(x => x.name).join(", "), img: it.imgO || it.img || "", sq: it.shape === "square", item: it.id });
     }
     if (!serie) return;
     const un = U(it).trim();
@@ -781,7 +781,7 @@ function rankData(uids) {
       if (!vals.length) continue;
       const m = epMeta(it, s, e);
       put(parts, "p:" + nk(un), rkPlu(un), { v: avg(vals), votes: vals.length, title: m.name || `${un} ${e + 1}`,
-        sub: `${it.title}${G(it) && (it.seasons || []).length > 1 ? ` · ${G(it)} ${s + 1}` : ""}`, img: m.img || it.img || "", sq: true, ep: `${it.id}|${s}|${e + 1}` });
+        sub: `${it.title}${G(it) && (it.seasons || []).length > 1 ? ` · ${G(it)} ${s + 1}` : ""}`, img: m.imgO || m.img || it.imgO || it.img || "", sq: true, ep: `${it.id}|${s}|${e + 1}` });
     } });
   });
   const fin = m => [...m.values()].map(x => ({ ...x, rows: x.rows.sort((a, b) => b.v - a.v || b.votes - a.votes || a.title.localeCompare(b.title)) }))
@@ -1107,6 +1107,7 @@ function encodeFit(cv, q, maxLen) {
 // Sube la imagen ORIGINAL tal cual (mismos bytes, sin recortar ni recomprimir) a Firebase Storage y devuelve su URL.
 // El recorte ya no se guarda: se hace al mostrarla (object-fit: cover en miniaturas y contain en rankings).
 const IMG_MAX = 25 * 1024 * 1024;
+const EP_CROP = { W: 480, H: 270, q: 0.72, maxLen: 18000, keep: true, title: "Ajustá la miniatura del episodio" };
 const takePick = x => { const u = x._url; x._url = null; const f = u || x.files[0]; x.value = ""; return f; };
 // a cada selector de imagen se le agrega una casilla para pegar un enlace
 function addUrlBox(inp) {
@@ -1119,19 +1120,8 @@ function addUrlBox(inp) {
 new MutationObserver(() => document.querySelectorAll('input[type=file][accept="image/*"]:not([data-ub]):not(.hide)').forEach(i => { i.dataset.ub = "1"; addUrlBox(i); })).observe(document.body, { childList: true, subtree: true });
 const canDecode = file => new Promise(res => { const u = URL.createObjectURL(file), im = new Image();
   im.onload = () => { URL.revokeObjectURL(u); res(true); }; im.onerror = () => { URL.revokeObjectURL(u); res(false); }; im.src = u; });
-// último recurso (solo si la persona lo acepta): versión reducida y entera (sin recorte) que entra en el documento
-function reducedCopy(file, maxLen) {
-  return new Promise(res => {
-    const im = new Image(), url = URL.createObjectURL(file);
-    im.onerror = () => { URL.revokeObjectURL(url); res(null); };
-    im.onload = () => { URL.revokeObjectURL(url); const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
-      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height);
-      res(encodeFit(c, 0.9, maxLen || 1e9)); };
-    im.src = url;
-  });
-}
 // Enlaces: se guarda la URL tal cual (Google Drive se convierte al enlace directo de la imagen).
-const imgLoads = src => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; });
+const imgLoads = (src, cors) => new Promise(res => { const im = new Image(); if (cors) im.crossOrigin = "anonymous"; im.onload = () => res(true); im.onerror = () => res(false); im.src = src; });
 async function linkImage(raw) {
   let u = String(raw).trim();
   if (/^http:\/\//i.test(u)) u = "https://" + u.slice(7);
@@ -1147,11 +1137,9 @@ async function linkImage(raw) {
   alert("No se pudo cargar esa imagen. Si es de Google Drive, compartila como “Cualquier persona con el enlace” y probá de nuevo.");
   return null;
 }
-async function putImage(file, maxLen) {
-  if (!me) { login(); return null; }
-  if (typeof file === "string") return linkImage(file);
-  if (!file.type.startsWith("image/") || !(await canDecode(file))) { alert("No se pudo abrir la imagen."); return null; }
-  if (file.size > IMG_MAX) { alert(`La imagen pesa ${(file.size / 1048576).toFixed(1)} MB y el máximo es ${IMG_MAX / 1048576} MB.`); return null; }
+// Sube el ORIGINAL tal cual (mismos bytes, sin recomprimir) a Firebase Storage.
+// Devuelve su URL, "" si se sigue sin original, o null si se cancela.
+async function uploadOriginal(file) {
   try {
     const ext = (file.name.match(/\.([a-z0-9]{2,5})$/i)?.[1] || file.type.split("/")[1] || "img").toLowerCase().replace(/[^a-z0-9]/g, "");
     const r = sRef(storage, `uploads/${me.uid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`);
@@ -1159,9 +1147,65 @@ async function putImage(file, maxLen) {
     return await track(getDownloadURL(r));
   } catch (e) {
     console.error("Subida de imagen:", e);
-    if (!confirm(`No se pudo subir la imagen original.\nMotivo: ${e?.code || e?.message || "desconocido"}\n\n¿Querés guardar una versión reducida para que entre en la base de datos? Va a perder calidad y tamaño.`)) return null;
-    return reducedCopy(file, maxLen);
+    return confirm(`No se pudo guardar la imagen original.\nMotivo: ${e?.code || e?.message || "desconocido"}\n\n¿Querés seguir guardando solo la miniatura que acabás de ajustar?`) ? "" : null;
   }
+}
+// Elegir una imagen (archivo o enlace): se ajusta la miniatura moviendo y con zoom (arranca centrada y sin zoom)
+// y, si o.keep, se guarda aparte el ORIGINAL sin tocar. Devuelve { t: miniatura, o: original } o null.
+async function pickImage(src, o) {
+  if (!me) { login(); return null; }
+  let cropSrc = src, orig = "";
+  if (typeof src === "string") {
+    const link = await linkImage(src); if (!link) return null;
+    orig = link;
+    if (!(await track(imgLoads(link, true)))) { alert("Ese enlace no deja recortar la miniatura desde acá: la imagen se va a mostrar centrada."); return { t: link, o: link }; }
+    cropSrc = link;
+  } else {
+    if (!src.type.startsWith("image/") || !(await canDecode(src))) { alert("No se pudo abrir la imagen."); return null; }
+    if (o.keep && src.size > IMG_MAX) { alert(`La imagen pesa ${(src.size / 1048576).toFixed(1)} MB y el máximo es ${IMG_MAX / 1048576} MB.`); return null; }
+  }
+  const t = await (o.page ? openCrop : cropKeep)(cropSrc, o.W, o.H, !!o.round, o.q, o.title, o.maxLen, o.keep ? "Esto solo cambia la miniatura: la imagen original se guarda aparte, sin recortar." : "");
+  if (!t) return null;
+  if (typeof src !== "string" && o.keep) { orig = await uploadOriginal(src); if (orig === null) return null; }
+  return { t, o: o.keep ? orig : "" };
+}
+function openCrop(src, W, H, round, q = 0.82, title, maxLen, note) {
+  return new Promise(res => {
+    const isF = typeof src !== "string", im = new Image(), url = isF ? URL.createObjectURL(src) : src;
+    if (!isF) im.crossOrigin = "anonymous";
+    const free = () => { if (isF) URL.revokeObjectURL(url); };
+    im.onerror = () => { free(); alert("No se pudo abrir la imagen."); res(null); };
+    im.onload = () => {
+      openSheet(`<b style="font-size:1.1em">${title || "Ajustá la miniatura"}</b>
+        <p class="mut" style="font-size:.85em;margin:6px 0 12px">Arrastrá la imagen para moverla y usá el control de abajo (o la rueda del mouse) para hacer zoom. Empieza centrada y sin zoom. ${note || ""}</p>
+        <canvas id="cv" width="${W}" height="${H}" style="width:100%;${round ? "max-width:300px;border-radius:50%;" : H > W ? "max-width:260px;border-radius:12px;" : "border-radius:12px;"}display:block;margin:auto;touch-action:none;cursor:grab;background:#000"></canvas>
+        <input id="zm" type="range" min="100" max="400" value="100" style="width:100%;margin:16px 0 14px;padding:0" aria-label="Zoom">
+        <div class="row"><button id="cOk">Usar esta miniatura</button><button class="g" id="cRs">Centrar</button><button class="g" id="cNo" style="margin-left:auto">Cancelar</button></div>`);
+      const cv = $("cv"), ctx = cv.getContext("2d"), zm = $("zm"), k0 = Math.max(W / im.width, H / im.height);
+      let z = 1, ox = W / 2, oy = H / 2, drag = null;
+      const draw = () => {
+        const k = k0 * z, hw = im.width * k / 2, hh = im.height * k / 2;
+        ox = Math.min(hw, Math.max(W - hw, ox)); oy = Math.min(hh, Math.max(H - hh, oy));
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, ox - hw, oy - hh, hw * 2, hh * 2);
+      };
+      const setZoom = v => { const nz = Math.min(4, Math.max(1, v)), r = nz / z; ox = W / 2 + (ox - W / 2) * r; oy = H / 2 + (oy - H / 2) * r; z = nz; zm.value = Math.round(z * 100); draw(); };
+      zm.oninput = () => setZoom(zm.value / 100);
+      cv.onwheel = e => { e.preventDefault(); setZoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
+      cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, ox, oy }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; };
+      cv.onpointermove = e => { if (!drag) return; const r = W / cv.clientWidth; ox = drag.ox + (e.clientX - drag.x) * r; oy = drag.oy + (e.clientY - drag.y) * r; draw(); };
+      cv.onpointerup = cv.onpointercancel = () => { drag = null; cv.style.cursor = "grab"; };
+      $("cRs").onclick = () => { z = 1; ox = W / 2; oy = H / 2; zm.value = 100; draw(); };
+      cropCancel = () => { free(); res(null); };
+      $("cNo").onclick = closeSheet;
+      $("cOk").onclick = () => { let out; try { out = encodeFit(cv, q, maxLen || 1e9); } catch { alert("No se pudo recortar esta imagen (el sitio no lo permite)."); return; } cropCancel = null; closeSheet(); free(); res(out); };
+      draw();
+    };
+    im.src = url;
+  });
+}
+async function cropKeep(src, W, H, round, q, title, maxLen, note) {
+  const saved = [...$("sheet").childNodes], r = await openCrop(src, W, H, round, q, title, maxLen, note);
+  $("sheet").replaceChildren(...saved); $("ov").classList.add("open"); return r;
 }
 function openSheet(html) { closeSelMenu(); $("sheet").innerHTML = html; $("ov").classList.add("open"); initCombos($("sheet")); initSelMenus($("sheet")); }
 // campos con <datalist> → desplegable que se abre al tocar, con filtro al escribir
@@ -1254,29 +1298,29 @@ function epView() {
 
 function openEpisode(it, s, n) {
   const key = slotAt(it, s, n - 1), m = it.eps?.[key] || {}, def = `${U(it)} ${n}`;
-  let img = m.img || "";
+  let img = m.img || "", imgO = m.imgO || "";
   openSheet(`<b style="font-size:1.1em">${gName(it, s) ? `${gName(it, s)} · ` : ""}${esc(def)}</b>
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       <label style="display:grid;gap:5px;font-size:.85em">Nombre<input id="eN" maxlength="80" placeholder="${esc(def)}" value="${esc(m.name || "")}"></label>
       <label style="display:grid;gap:5px;font-size:.85em">Descripción<textarea id="eD" rows="4" maxlength="600" style="width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(m.desc || "")}</textarea></label>
       <div class="row" style="gap:10px;flex-wrap:nowrap"><label style="display:grid;gap:5px;font-size:.85em;flex:1;min-width:0">Fecha<input id="eF" type="date" value="${esc(m.date || "")}"></label>
         <label style="display:grid;gap:5px;font-size:.85em;width:110px">Minutos<input id="eM" type="number" inputmode="numeric" min="1" max="1000" value="${m.min || ""}"></label></div>
-      <label style="display:grid;gap:5px;font-size:.85em">Miniatura (se sube original; se recorta solo al mostrarla)<input id="eI" type="file" accept="image/*"></label>
+      <label style="display:grid;gap:5px;font-size:.85em">Miniatura (la ajustás al subirla; se guarda también el original)<input id="eI" type="file" accept="image/*"></label>
       <div class="row"><img id="eP" class="hide" alt="Miniatura" style="width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g hide" type="button" id="eRm">Quitar miniatura</button></div>
     </div><div class="row"><button id="ok">Guardar</button><button class="g" id="cx">Cancelar</button></div>`);
   const prev = () => { $("eP").src = img; $("eP").classList.toggle("hide", !img); $("eRm").classList.toggle("hide", !img); };
   prev();
   $("cx").onclick = closeSheet;
-  $("eRm").onclick = () => { img = ""; prev(); };
+  $("eRm").onclick = () => { img = ""; imgO = ""; prev(); };
   $("eI").onchange = async () => { const x = $("eI"), f = takePick(x); if (!f) return;
-    const r = await putImage(f, 18000); if (r) { img = r; prev(); } };
+    const r = await pickImage(f, EP_CROP); if (r) { img = r.t; imgO = r.o; prev(); } };
   $("ok").onclick = async () => {
     const name = $("eN").value.trim(), desc = $("eD").value.trim(), date = $("eF").value, min = Math.min(1000, parseInt($("eM").value) || 0), has = name || desc || img || date || min;
-    const eps = { ...(it.eps || {}) }; if (has) eps[key] = { name, desc, img, date, min }; else delete eps[key];
+    const eps = { ...(it.eps || {}) }; if (has) eps[key] = { name, desc, img, ...(img && imgO ? { imgO } : {}), date, min }; else delete eps[key];
     if (JSON.stringify({ ...it, eps }).length > 900000) return alert("Esta serie ya casi llena el espacio que tiene un documento. Probá con una miniatura más chica o sacale miniaturas a otros episodios.");
     $("ok").disabled = true;
     const f = (v, k) => v ? v : deleteField();
-    try { await setDoc(doc(db, "items", it.id), { eps: { [key]: has ? { name: f(name), desc: f(desc), img: f(img), date: f(date), min: f(min) } : deleteField() } }, { merge: true });
+    try { await setDoc(doc(db, "items", it.id), { eps: { [key]: has ? { name: f(name), desc: f(desc), img: f(img), imgO: f(img ? imgO : ""), date: f(date), min: f(min) } : deleteField() } }, { merge: true });
       closeSheet(); await load(["items"]); render(); if (EV) epView(); }
     catch { $("ok").disabled = false; alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
   };
@@ -1623,7 +1667,7 @@ function openFavAdd(secId, mode = "w") {
   const prev = () => { if (img) $("fP").src = img; $("fP").classList.toggle("hide", !img); $("fRm").classList.toggle("hide", !img); };
   $("fRm").onclick = () => { img = ""; prev(); };
   $("fI").onchange = async () => { const x = $("fI"), f = takePick(x); if (!f) return;
-    const r = await putImage(f, 45000); if (r) { img = r; prev(); } };
+    const r = await pickImage(f, sh ? { W: 400, H: 400, round: sh === "round", q: 0.8, maxLen: 45000, title: "Ajustá la imagen" } : { W: 400, H: 600, q: 0.8, maxLen: 45000, title: "Ajustá la imagen" }); if (r) { img = r.t; prev(); } };
   $("fok").onclick = closeSheet;
   $("fadd").onclick = async () => {
     const title = $("fN").value.trim(), sub = $("fD").value.trim();
@@ -1712,7 +1756,7 @@ function openCreate(old, opts = {}) {
     </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button>${canDraft ? `<button class="g" id="nDraft" type="button" style="margin-left:auto">Guardar borrador</button>` : ""}</div>`);
 
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
-  let cnt = [0], newImg = null, bgCur = pre?.bg || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
+  let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
   let bys = creatorsOf(pre).map(c => ({ name: c.name, img: c.img || "" })), byIdx = 0;
   const norm2 = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const byRows = () => { cbClose();
@@ -1758,7 +1802,7 @@ function openCreate(old, opts = {}) {
     <label style="display:grid;gap:5px;font-size:.85em">Descripción<textarea data-f="desc" rows="3" maxlength="600" style="${taStyle}">${esc(m.desc || "")}</textarea></label>
     <div class="row" style="gap:10px;flex-wrap:nowrap"><label style="display:grid;gap:5px;font-size:.85em;flex:1;min-width:0">Fecha<input data-f="date" type="date" value="${esc(m.date || "")}"></label>
       <label style="display:grid;gap:5px;font-size:.85em;width:110px">Minutos<input data-f="min" type="number" inputmode="numeric" min="1" max="1000" value="${m.min || ""}"></label></div>
-    <label style="display:grid;gap:5px;font-size:.85em">Miniatura (se sube original; se recorta solo al mostrarla)<input data-fi type="file" accept="image/*"></label>
+    <label style="display:grid;gap:5px;font-size:.85em">Miniatura (la ajustás al subirla; se guarda también el original)<input data-fi type="file" accept="image/*"></label>
     <div class="row"><img data-fp alt="Miniatura" ${m.img ? `src="${esc(m.img)}"` : ""} class="${m.img ? "" : "hide"}" style="width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g ${m.img ? "" : "hide"}" type="button" data-frm>Quitar miniatura</button></div></div>`;
   const setEpImg = (d, r) => { const im = d.querySelector("[data-fp]"), b = d.querySelector("[data-frm]"); if (r) im.src = r; else im.removeAttribute("src"); im.classList.toggle("hide", !r); b.classList.toggle("hide", !r); };
   function epDraw() {
@@ -1797,12 +1841,12 @@ function openCreate(old, opts = {}) {
     $("eList").oninput = e => { const f = e.target.dataset.f; if (!f) return; const d = e.target.closest("details"), k = d.dataset.ek, m = eps[k] = { ...(eps[k] || {}) };
       m[f] = e.target.value; if (f === "name") d.querySelector("summary .mut").textContent = e.target.value.trim() ? "· " + e.target.value.trim() : ""; };
     $("eList").onchange = async e => { const x = e.target; if (x.dataset.fi == null) return; const f = takePick(x); if (!f) return; const d = x.closest("details"), k = d.dataset.ek;
-      const r = await putImage(f, 18000); if (r) { eps[k] = { ...(eps[k] || {}), img: r }; setEpImg(d, r); } };
+      const r = await pickImage(f, EP_CROP); if (r) { eps[k] = { ...(eps[k] || {}), img: r.t, imgO: r.o }; setEpImg(d, r.t); } };
     $("eByDate").onclick = () => { const a = curSlots()[epS].map((id, i) => ({ id, i })), d = x => eps[x.id]?.date || "9999";
       a.sort((x, y) => d(x).localeCompare(d(y)) || x.i - y.i); setOrder(a.map(x => x.id)); };
     $("eList").addEventListener("pointerdown", e => { const h = e.target.closest("[data-drag]"); if (!h || e.button > 0) return; e.preventDefault(); startDrag(e, h.closest("details")); });
     $("eList").addEventListener("click", e => { if (e.target.closest("[data-drag]")) e.preventDefault(); }, true);
-    $("eList").onclick = e => { const b = e.target.closest("[data-frm]"); if (!b) return; const d = b.closest("details"), k = d.dataset.ek; eps[k] = { ...(eps[k] || {}), img: "" }; setEpImg(d, ""); };
+    $("eList").onclick = e => { const b = e.target.closest("[data-frm]"); if (!b) return; const d = b.closest("details"), k = d.dataset.ek; eps[k] = { ...(eps[k] || {}), img: "", imgO: "" }; setEpImg(d, ""); };
     $("nUnit").onchange = () => epDraw();
   }
   $("nRows").oninput = e => { const i = e.target.dataset.i; if (i == null) return; const v = parseInt(e.target.value) || 0;
@@ -1811,14 +1855,14 @@ function openCreate(old, opts = {}) {
   $("nRows").onkeydown = e => { if (e.key === "Enter" && grp() && e.target.dataset.i != null && +e.target.dataset.i === cnt.length - 1 && cnt[cnt.length - 1] > 0) { e.preventDefault(); $("nAdd").click(); } };
   $("nAdd").onclick = () => { cnt.push(cnt.at(-1) || 0); rows(true); };
   $("nImg").onchange = async () => { const x = $("nImg"), f = takePick(x); if (!f) return;
-    const r = await putImage(f, 260000);
-    if (r) { newImg = r; $("nPrev").src = r; $("nPrev").classList.remove("hide"); } };
+    const r = await pickImage(f, shape() ? { W: 800, H: 800, q: 0.9, maxLen: 260000, keep: true, title: "Ajustá la portada" } : { W: 600, H: 900, q: 0.9, maxLen: 260000, keep: true, title: "Ajustá el póster" });
+    if (r) { newImg = r.t; newImgO = r.o; $("nPrev").src = r.t; $("nPrev").classList.remove("hide"); } };
   $("nBg").onchange = async () => { const x = $("nBg"), f = takePick(x); if (!f) return;
-    const r = await putImage(f, 330000); if (r) { bgCur = r; bgPrev(); } };
-  $("nBgRm").onclick = () => { bgCur = ""; bgPrev(); };
+    const r = await pickImage(f, { W: 1600, H: 900, q: 0.85, maxLen: 330000, keep: true, title: "Ajustá el fondo" }); if (r) { bgCur = r.t; bgCurO = r.o; bgPrev(); } };
+  $("nBgRm").onclick = () => { bgCur = ""; bgCurO = ""; bgPrev(); };
   $("nByAdd").onclick = () => { if (bys.length < MAXBY) { bys.push({ name: "", img: "" }); byRows(); $("nBys").querySelector(`[data-byn="${bys.length - 1}"]`)?.focus(); } };
   $("nByFile").onchange = async () => { const x = $("nByFile"), f = takePick(x); if (!f || !bys[byIdx]) return;
-    const r = await putImage(f, 30000); if (r && bys[byIdx]) { bys[byIdx].img = r; byRows(); } };
+    const r = await pickImage(f, { W: 320, H: 320, round: true, q: 0.85, maxLen: 30000, title: "Ajustá la foto" }); if (r && bys[byIdx]) { bys[byIdx].img = r.t; byRows(); } };
   $("cx").onclick = closeSheet;
   $("nType").onchange = () => $("nParts").classList.toggle("hide", $("nType").value !== "serie");
   const shape = () => $("nShape").value === "square", shapeUI = () => { $("nPrev").style.aspectRatio = shape() ? "1/1" : "2/3"; };
@@ -1840,13 +1884,13 @@ function openCreate(old, opts = {}) {
   const cleanEps = seasons => { const out = {}, ok = seasons ? new Set(slotsFor(seasons).flat()) : null;
     Object.entries(eps).forEach(([k, m]) => { if (ok && !ok.has(k)) return;
       const v = {}, name = (m.name || "").trim(), desc = (m.desc || "").trim(), min = Math.min(1000, parseInt(m.min) || 0);
-      if (name) v.name = name; if (desc) v.desc = desc; if (m.img) v.img = m.img; if (m.date) v.date = m.date; if (min) v.min = min;
+      if (name) v.name = name; if (desc) v.desc = desc; if (m.img) { v.img = m.img; if (m.imgO) v.imgO = m.imgO; } if (m.date) v.date = m.date; if (min) v.min = min;
       if (Object.keys(v).length) out[k] = v; });
     return out; };
   if (canDraft) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", shape: $("nShape").value === "square" ? "square" : "", bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -1866,10 +1910,10 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
-      if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
+      if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", bgO: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
         if (did) { try { await setDoc(doc(db, "users", me.uid), { drafts: mine("drafts").filter(x => x.id !== did) }, { merge: true }); await load(["users"]); } catch {} }
         closeSheet(); return alert("¡Gracias! Tu recomendación quedó pendiente: el admin la revisa antes de publicarla."); }
       if (old) await setDoc(doc(db, "items", old.id), data, { mergeFields: Object.keys(data) });
@@ -1952,10 +1996,10 @@ function bind(el) {
     lop(id, (a, i) => { a.splice(i, 1); a.splice(Math.min(p, a.length + 1) - 1, 0, id); }); });
   const pend = {};
   on("#pic", "onchange", async x => { const f = takePick(x); if (!f) return;
-    const r = await putImage(f, 70000); if (r) { pend.pic = r; el.querySelector("#picPrev").src = r; } });
+    const r = await pickImage(f, { page: true, W: 480, H: 480, round: true, q: 0.88, maxLen: 70000, keep: true, title: "Ajustá tu foto" }); if (r) { pend.pic = r.t; pend.picO = r.o; el.querySelector("#picPrev").src = r.t; } });
   on("#banner", "onchange", async x => { const f = takePick(x); if (!f) return;
-    const r = await putImage(f, 220000);
-    if (r) { pend.banner = r; const v = el.querySelector("#banPrev"); v.style.backgroundImage = `url('${r}')`; v.style.backgroundSize = "cover"; v.style.backgroundPosition = "center"; } });
+    const r = await pickImage(f, { page: true, W: 1800, H: 360, q: 0.85, maxLen: 220000, keep: true, title: "Ajustá tu banner" });
+    if (r) { pend.banner = r.t; pend.bannerO = r.o; const v = el.querySelector("#banPrev"); v.style.backgroundImage = `url('${r.t}')`; v.style.backgroundSize = "cover"; v.style.backgroundPosition = "center"; } });
   on("#bProfile", "onclick", async b => {
     const nick = el.querySelector("#nick").value.trim(), bio = el.querySelector("#bio").value.trim(), pic = pend.pic, banner = pend.banner;
     if (!nick) return alert("Falta el nombre");
@@ -1965,11 +2009,11 @@ function bind(el) {
       await load(["users"]);
       if (S.users.some(x => x.uid !== me.uid && (x.handle || "").toLowerCase() === handle.toLowerCase())) { b.disabled = false; return alert(`@${handle} ya lo usa otra persona. Elegí otro.`); }
     }
-    const ok = await saveMe({ nick, bio, handle, ...(pic ? { pic } : {}), ...(banner ? { banner } : {}) }, true);
+    const ok = await saveMe({ nick, bio, handle, ...(pic ? { pic, picO: pend.picO || "" } : {}), ...(banner ? { banner, bannerO: pend.bannerO || "" } : {}) }, true);
     if (!ok) { b.disabled = false; return; }
     navRight(); go("profile", { who: me.uid });
   });
-  on("#bRmBanner", "onclick", () => saveMe({ banner: deleteField() }));
+  on("#bRmBanner", "onclick", () => saveMe({ banner: deleteField(), bannerO: deleteField() }));
   on("#bDelProfile", "onclick", async b => {
     if (!me) return;
     if (!confirm("¿Seguro que querés borrar tu perfil? Se pierden tu perfil, tus notas y tus reseñas. No se puede deshacer.")) return;
