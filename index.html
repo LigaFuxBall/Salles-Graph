@@ -1113,8 +1113,9 @@ async function putImage(file, maxLen) {
     const r = sRef(storage, `uploads/${me.uid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`);
     await track(uploadBytes(r, file, { contentType: file.type, cacheControl: "public,max-age=31536000,immutable" }));
     return await track(getDownloadURL(r));
-  } catch {
-    if (!confirm("No se pudo subir la imagen original (¿está activado Firebase Storage y permitido subir?).\n\n¿Querés guardar una versión reducida para que entre en la base de datos? Va a perder calidad y tamaño.")) return null;
+  } catch (e) {
+    console.error("Subida de imagen:", e);
+    if (!confirm(`No se pudo subir la imagen original.\nMotivo: ${e?.code || e?.message || "desconocido"}\n\n¿Querés guardar una versión reducida para que entre en la base de datos? Va a perder calidad y tamaño.`)) return null;
     return reducedCopy(file, maxLen);
   }
 }
