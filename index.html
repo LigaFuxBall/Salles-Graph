@@ -194,6 +194,14 @@ nav button.n[data-v],html.light nav button.n[data-v]{background:none;border:0;co
 nav button.n[data-v]:hover,html.light nav button.n[data-v]:hover{color:var(--txt);border:0}
 .nsrch{display:flex;align-items:center;gap:8px;background:var(--pill);border-radius:999px;padding:0 14px;width:300px;margin-right:12px;color:var(--mut)}
 .nsrch svg{flex:none}
+#navR{flex:none}
+#navR .row{flex-wrap:nowrap;white-space:nowrap}
+.nsrch{flex:0 1 300px;width:auto;min-width:140px}
+.bsi{display:none;vertical-align:-3px}
+@media(max-width:1020px){.bsl{display:none}.bsi{display:inline-block}}
+.urlbox{display:flex;gap:8px;align-items:center;margin:4px 0 2px;max-width:100%}
+.urlbox input{flex:1;min-width:0;font-size:.85em}
+.urlbox button{flex:none;padding:7px 12px;font-size:.85em;white-space:nowrap}
 .nsrch input{background:transparent;border:0;padding:9px 0;flex:1;min-width:0;font-size:.9em;color:var(--txt)}
 nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 @media(max-width:860px){.nsrch{display:none}}
@@ -428,7 +436,7 @@ $("nmenu").onclick = e => { const b = e.target.closest("button"); if (!b) return
 
 function navRight() {
   $("navR").innerHTML = me
-    ? `<span class="row" style="gap:8px">${isAdmin() ? `<button class="g" id="bReq">Solicitudes${S.sugs.length ? ` (${S.sugs.length})` : ""}</button>` : ""}<button class="g" id="bNew" title="${isAdmin() ? "Crear" : "Recomendar una obra"}">+<span class="bnl"> ${isAdmin() ? "Crear" : "Recomendar"}</span></button><span style="position:relative;display:flex"><button class="n" id="bBell" aria-label="Notificaciones" title="Notificaciones" style="display:flex;background:none;padding:7px">${icon(I.bell)}</button><span class="bdg ${notifList().un.length ? "" : "hide"}" id="bBadge">${badgeTxt()}</span></span><img class="nav-av" id="bMe" src="${esc(user(me.uid).photo || me.photoURL || "")}" title="Mi perfil"></span>`
+    ? `<span class="row" style="gap:8px">${isAdmin() ? `<button class="g" id="bReq" title="Solicitudes"><span class="bsl">Solicitudes</span><svg class="bsi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>${S.sugs.length ? ` (${S.sugs.length})` : ""}</button>` : ""}<button class="g" id="bNew" title="${isAdmin() ? "Crear" : "Recomendar una obra"}">+<span class="bnl"> ${isAdmin() ? "Crear" : "Recomendar"}</span></button><span style="position:relative;display:flex"><button class="n" id="bBell" aria-label="Notificaciones" title="Notificaciones" style="display:flex;background:none;padding:7px">${icon(I.bell)}</button><span class="bdg ${notifList().un.length ? "" : "hide"}" id="bBadge">${badgeTxt()}</span></span><img class="nav-av" id="bMe" src="${esc(user(me.uid).photo || me.photoURL || "")}" title="Mi perfil"></span>`
     : `<button id="bIn">Iniciar sesión</button>`;
   if (me) { $("bBell").onclick = toggleNMenu; if ($("bNew")) $("bNew").onclick = () => openRecommend(); if ($("bReq")) $("bReq").onclick = () => go("requests"); $("bMe").onclick = () => { closeNMenu(); drawMenu(); $("menu").classList.toggle("hide"); }; }
   else $("bIn").onclick = login;
@@ -924,13 +932,20 @@ function threadOf(k) {
   return [...real, ...old];
 }
 const composer = (itemId, k, parent) => `<div class="cmp" data-citem="${esc(itemId)}" data-ck="${esc(k)}" data-cparent="${esc(parent || "")}"><textarea rows="${parent ? 2 : 3}" maxlength="1000" placeholder="${parent ? "Escribí tu respuesta..." : "¿Qué te pareció? Podés comentar sin puntuar."}" style="width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px"></textarea><div class="row" style="margin-top:6px"><button data-cpost>${parent ? "Responder" : "Comentar"}</button>${parent ? `<button class="g" data-ccancel>Cancelar</button>` : ""}</div></div>`;
+async function adminDelReview(uid, k) {
+  if (!isAdmin()) return false;
+  if (!confirm("¿Borrar esta reseña? La nota de esa persona se mantiene.")) return false;
+  try { await setDoc(doc(db, "ratings", uid), { reviews: { [k]: deleteField() } }, { merge: true }); }
+  catch { alert("No se pudo borrar. Revisá que las reglas de Firestore dejen a los admins editar las reseñas en “ratings”."); return false; }
+  return true;
+}
 function cHTML(c, all, depth) {
   const u = user(c.uid), sc = score(c.uid, c.k), ms = cMs(c), kids = all.filter(x => x.parent === c.id).sort((a, b) => cMs(a) - cMs(b));
   const canDel = !c.legacy && !!me && ((c.uid === me.uid && ms && Date.now() - ms < DEL_MS) || isAdmin());
   return `<div class="cm"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><img class="av" style="width:32px;height:32px;flex:none" src="${esc(u.photo || "")}" alt="">
     <div style="min-width:0;flex:1"><div><b data-prof="${c.uid}" style="cursor:pointer">${esc(u.name || c.name || "Anónimo")}</b>${badges(u)}${sc != null ? ` <span class="evn" style="background:${col(sc)[0]};color:${col(sc)[1]};min-width:32px;height:20px;font-size:.75em;border-radius:6px;vertical-align:middle">${one(sc)}</span>` : ""}${ms ? ` <span class="mut" style="font-size:.8em">· ${ago(ms)}</span>` : ""}</div>
       <div class="ctext">${esc(c.text)}</div>
-      <div class="row" style="gap:14px">${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : ""}</div>
+      <div class="row" style="gap:14px">${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : c.legacy && isAdmin() ? `<a href="#" class="lk" data-ldel="${esc(c.uid)}" data-lk="${esc(c.k)}">Borrar reseña</a>` : ""}</div>
       <div class="rpl"></div>${kids.length ? `<div class="kids">${kids.map(x => cHTML(x, all, depth + 1)).join("")}</div>` : ""}</div></div></div>`;
 }
 function threadHTML(it, k) {
@@ -958,6 +973,7 @@ function bindThreads(root) {
     if (slot.innerHTML) { slot.innerHTML = ""; return; }
     slot.innerHTML = composer(t.dataset.citem, t.dataset.ck, a.dataset.creply); bindThreads(slot); slot.querySelector("textarea").focus(); });
   root.querySelectorAll("[data-ccancel]").forEach(b => b.onclick = () => { b.closest(".rpl").innerHTML = ""; });
+  root.querySelectorAll("[data-ldel]").forEach(a => a.onclick = async e => { e.preventDefault(); if (await adminDelReview(a.dataset.ldel, a.dataset.lk)) await refreshThreads(); });
   root.querySelectorAll("[data-cdel]").forEach(a => a.onclick = async e => { e.preventDefault();
     const c = S.comments.find(x => x.id === a.dataset.cdel); if (!c || !me) return;
     if (!isAdmin() && !(c.uid === me.uid && Date.now() - cMs(c) < DEL_MS)) { alert("Ya pasó el tiempo para borrar este comentario."); return refreshThreads(); }
@@ -988,8 +1004,8 @@ function menuHTML() {
   const u = user(me.uid);
   return head("Editar perfil") + `<div style="display:grid;gap:12px;max-width:420px">
     <img class="av" id="picPrev" style="width:90px;height:90px" src="${esc(u.photo)}" alt="Tu foto actual">
-    <label>Foto (después la encuadrás)<br><input id="pic" type="file" accept="image/*"></label>
-    <div>Banner (después lo encuadrás)<div class="cover" id="banPrev" style="min-height:0;border-radius:14px;margin:6px 0;${u.banner ? `background-image:url('${esc(u.banner)}');background-size:cover;background-position:center` : ""}"></div>
+    <label>Foto<br><input id="pic" type="file" accept="image/*"></label>
+    <div>Banner<div class="cover" id="banPrev" style="min-height:0;border-radius:14px;margin:6px 0;${u.banner ? `background-image:url('${esc(u.banner)}');background-size:cover;background-position:center` : ""}"></div>
       <input id="banner" type="file" accept="image/*">${u.banner ? ` <button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
     <label>Nombre<br><input id="nick" maxlength="40" style="width:100%" value="${esc(u.name)}"></label>
     <label>Usuario (@)<br><input id="handle" maxlength="20" value="${esc(u.handle)}"></label>
@@ -1034,9 +1050,9 @@ function ratedRows(uid) {
     .sort((a, b) => b.ms - a.ms || (a.it.id < b.it.id ? -1 : a.it.id > b.it.id ? 1 : 0) || b.idx - a.idx);
   return list.map(({ it, k, v, t, cs }) => {
     const p = posOf(it, k), m = p && [0, p.s + 1, p.e + 1], own = me?.uid === uid;
-    const cl = [...cs].sort((a, b) => cMs(b) - cMs(a)).map(c => `<div class="rv" style="margin-left:0">${c.parent ? `<span class="mut" style="font-size:.8em">Respuesta · </span>` : ""}${esc(c.text)}${cMs(c) ? ` <span class="mut" style="font-size:.8em">· ${ago(cMs(c))}</span>` : ""}</div>`).join("");
+    const cl = [...cs].sort((a, b) => cMs(b) - cMs(a)).map(c => `<div class="rv" style="margin-left:0">${c.parent ? `<span class="mut" style="font-size:.8em">Respuesta · </span>` : ""}${esc(c.text)}${cMs(c) ? ` <span class="mut" style="font-size:.8em">· ${ago(cMs(c))}</span>` : ""}${isAdmin() && !own ? ` <a href="#" class="lk" data-pcdel="${esc(c.id)}">Borrar</a>` : ""}</div>`).join("");
     return `<div class="pr"><div class="row"><b data-item="${it.id}">${esc(it.title)}</b><span class="mut">${m ? `${gName(it, m[1] - 1)} ${esc(U(it))} ${m[2]}` : k.endsWith("_all") ? "Nota general" : ""}</span>
-      <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${own && (v != null || t) ? `<button class="g" data-review="${k}">Editar</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${esc(t)}</div>` : ""}${cl}</div>`; }).join("");
+      <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${own && (v != null || t) ? `<button class="g" data-review="${k}">Editar</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${esc(t)}${isAdmin() && !own ? ` <a href="#" class="lk" data-rvdel="${esc(k)}" data-rvu="${esc(uid)}">Borrar reseña</a>` : ""}</div>` : ""}${cl}</div>`; }).join("");
 }
 function profileHTML() {
   const id = S.who, u = user(id), own = me && id === me.uid;
@@ -1091,6 +1107,16 @@ function encodeFit(cv, q, maxLen) {
 // Sube la imagen ORIGINAL tal cual (mismos bytes, sin recortar ni recomprimir) a Firebase Storage y devuelve su URL.
 // El recorte ya no se guarda: se hace al mostrarla (object-fit: cover en miniaturas y contain en rankings).
 const IMG_MAX = 25 * 1024 * 1024;
+const takePick = x => { const u = x._url; x._url = null; const f = u || x.files[0]; x.value = ""; return f; };
+// a cada selector de imagen se le agrega una casilla para pegar un enlace
+function addUrlBox(inp) {
+  const d = document.createElement("div"); d.className = "urlbox";
+  d.innerHTML = `<input type="url" inputmode="url" autocomplete="off" placeholder="…o pegá un enlace de imagen (también Google Drive)"><button type="button" class="g">Usar enlace</button>`;
+  const t = d.firstChild, go = () => { const v = t.value.trim(); if (!v) return; inp._url = v; t.value = ""; inp.dispatchEvent(new Event("change", { bubbles: true })); };
+  d.lastChild.onclick = go; t.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+  (inp.closest("label") || inp).after(d);
+}
+new MutationObserver(() => document.querySelectorAll('input[type=file][accept="image/*"]:not([data-ub]):not(.hide)').forEach(i => { i.dataset.ub = "1"; addUrlBox(i); })).observe(document.body, { childList: true, subtree: true });
 const canDecode = file => new Promise(res => { const u = URL.createObjectURL(file), im = new Image();
   im.onload = () => { URL.revokeObjectURL(u); res(true); }; im.onerror = () => { URL.revokeObjectURL(u); res(false); }; im.src = u; });
 // último recurso (solo si la persona lo acepta): versión reducida y entera (sin recorte) que entra en el documento
@@ -1104,8 +1130,26 @@ function reducedCopy(file, maxLen) {
     im.src = url;
   });
 }
+// Enlaces: se guarda la URL tal cual (Google Drive se convierte al enlace directo de la imagen).
+const imgLoads = src => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; });
+async function linkImage(raw) {
+  let u = String(raw).trim();
+  if (/^http:\/\//i.test(u)) u = "https://" + u.slice(7);
+  if (!/^https:\/\//i.test(u)) { alert("Pegá un enlace que empiece con https://"); return null; }
+  let cands = [u];
+  if (/^https:\/\/(drive|docs)\.google\.com\//i.test(u)) {
+    if (/\/folders\//.test(u)) { alert("Ese enlace es de una carpeta. Abrí la imagen y copiá el enlace del archivo."); return null; }
+    const id = (u.match(/\/d\/([\w-]{10,})/) || u.match(/[?&]id=([\w-]{10,})/))?.[1];
+    if (!id) { alert("No pude encontrar el archivo en ese enlace de Google Drive."); return null; }
+    cands = [`https://lh3.googleusercontent.com/d/${id}`, `https://drive.google.com/uc?export=view&id=${id}`];
+  }
+  for (const c of cands) if (await track(imgLoads(c))) return c;
+  alert("No se pudo cargar esa imagen. Si es de Google Drive, compartila como “Cualquier persona con el enlace” y probá de nuevo.");
+  return null;
+}
 async function putImage(file, maxLen) {
   if (!me) { login(); return null; }
+  if (typeof file === "string") return linkImage(file);
   if (!file.type.startsWith("image/") || !(await canDecode(file))) { alert("No se pudo abrir la imagen."); return null; }
   if (file.size > IMG_MAX) { alert(`La imagen pesa ${(file.size / 1048576).toFixed(1)} MB y el máximo es ${IMG_MAX / 1048576} MB.`); return null; }
   try {
@@ -1224,7 +1268,7 @@ function openEpisode(it, s, n) {
   prev();
   $("cx").onclick = closeSheet;
   $("eRm").onclick = () => { img = ""; prev(); };
-  $("eI").onchange = async () => { const x = $("eI"), f = x.files[0]; x.value = ""; if (!f) return;
+  $("eI").onchange = async () => { const x = $("eI"), f = takePick(x); if (!f) return;
     const r = await putImage(f, 18000); if (r) { img = r; prev(); } };
   $("ok").onclick = async () => {
     const name = $("eN").value.trim(), desc = $("eD").value.trim(), date = $("eF").value, min = Math.min(1000, parseInt($("eM").value) || 0), has = name || desc || img || date || min;
@@ -1578,7 +1622,7 @@ function openFavAdd(secId, mode = "w") {
   let img = "";
   const prev = () => { if (img) $("fP").src = img; $("fP").classList.toggle("hide", !img); $("fRm").classList.toggle("hide", !img); };
   $("fRm").onclick = () => { img = ""; prev(); };
-  $("fI").onchange = async () => { const x = $("fI"), f = x.files[0]; x.value = ""; if (!f) return;
+  $("fI").onchange = async () => { const x = $("fI"), f = takePick(x); if (!f) return;
     const r = await putImage(f, 45000); if (r) { img = r; prev(); } };
   $("fok").onclick = closeSheet;
   $("fadd").onclick = async () => {
@@ -1674,9 +1718,10 @@ function openCreate(old, opts = {}) {
   const byRows = () => { cbClose();
     $("nBys").innerHTML = bys.map((c, i) => `<div class="row" style="gap:10px;flex-wrap:nowrap"><button type="button" class="g" data-byph="${i}" title="Elegir foto" style="padding:0;border-radius:50%;width:46px;height:46px;flex:none;overflow:hidden;display:grid;place-items:center;font-size:1.1em">${c.img ? `<img src="${c.img}" alt="" style="width:100%;height:100%;object-fit:cover">` : "📷"}</button>
       <input data-byn="${i}" list="byList" maxlength="60" placeholder="Nombre del creador" value="${esc(c.name)}" style="flex:1;min-width:0">
-      ${c.img ? `<button type="button" class="g" data-byrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}<button type="button" class="g" data-bydel="${i}" title="Quitar creador" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
+      ${c.img ? `<button type="button" class="g" data-byrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}<button type="button" class="g" data-byurl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-bydel="${i}" title="Quitar creador" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
     initCombos($("nBys"));
     $("nBys").querySelectorAll("[data-byph]").forEach(b => b.onclick = () => { byIdx = +b.dataset.byph; $("nByFile").click(); });
+    $("nBys").querySelectorAll("[data-byurl]").forEach(b => b.onclick = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (!v || !v.trim()) return; byIdx = +b.dataset.byurl; $("nByFile")._url = v.trim(); $("nByFile").dispatchEvent(new Event("change")); });
     $("nBys").querySelectorAll("[data-byrm]").forEach(b => b.onclick = () => { bys[+b.dataset.byrm].img = ""; byRows(); });
     $("nBys").querySelectorAll("[data-bydel]").forEach(b => b.onclick = () => { bys.splice(+b.dataset.bydel, 1); byRows(); });
     $("nBys").querySelectorAll("[data-byn]").forEach(inp => {
@@ -1751,7 +1796,7 @@ function openCreate(old, opts = {}) {
     $("eList").addEventListener("toggle", e => { const d = e.target; if (!d.dataset?.ek || !d.open || d.dataset.b) return; d.dataset.b = "1"; d.insertAdjacentHTML("beforeend", epBody(eps[d.dataset.ek] || {})); }, true);
     $("eList").oninput = e => { const f = e.target.dataset.f; if (!f) return; const d = e.target.closest("details"), k = d.dataset.ek, m = eps[k] = { ...(eps[k] || {}) };
       m[f] = e.target.value; if (f === "name") d.querySelector("summary .mut").textContent = e.target.value.trim() ? "· " + e.target.value.trim() : ""; };
-    $("eList").onchange = async e => { const x = e.target; if (x.dataset.fi == null) return; const f = x.files[0]; x.value = ""; if (!f) return; const d = x.closest("details"), k = d.dataset.ek;
+    $("eList").onchange = async e => { const x = e.target; if (x.dataset.fi == null) return; const f = takePick(x); if (!f) return; const d = x.closest("details"), k = d.dataset.ek;
       const r = await putImage(f, 18000); if (r) { eps[k] = { ...(eps[k] || {}), img: r }; setEpImg(d, r); } };
     $("eByDate").onclick = () => { const a = curSlots()[epS].map((id, i) => ({ id, i })), d = x => eps[x.id]?.date || "9999";
       a.sort((x, y) => d(x).localeCompare(d(y)) || x.i - y.i); setOrder(a.map(x => x.id)); };
@@ -1765,14 +1810,14 @@ function openCreate(old, opts = {}) {
   $("nRows").onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return; const i = +b.dataset.rm; if (grp()) slots.splice(i, 1); cnt.splice(i, 1); rows(); };
   $("nRows").onkeydown = e => { if (e.key === "Enter" && grp() && e.target.dataset.i != null && +e.target.dataset.i === cnt.length - 1 && cnt[cnt.length - 1] > 0) { e.preventDefault(); $("nAdd").click(); } };
   $("nAdd").onclick = () => { cnt.push(cnt.at(-1) || 0); rows(true); };
-  $("nImg").onchange = async () => { const x = $("nImg"), f = x.files[0]; x.value = ""; if (!f) return;
+  $("nImg").onchange = async () => { const x = $("nImg"), f = takePick(x); if (!f) return;
     const r = await putImage(f, 260000);
     if (r) { newImg = r; $("nPrev").src = r; $("nPrev").classList.remove("hide"); } };
-  $("nBg").onchange = async () => { const x = $("nBg"), f = x.files[0]; x.value = ""; if (!f) return;
+  $("nBg").onchange = async () => { const x = $("nBg"), f = takePick(x); if (!f) return;
     const r = await putImage(f, 330000); if (r) { bgCur = r; bgPrev(); } };
   $("nBgRm").onclick = () => { bgCur = ""; bgPrev(); };
   $("nByAdd").onclick = () => { if (bys.length < MAXBY) { bys.push({ name: "", img: "" }); byRows(); $("nBys").querySelector(`[data-byn="${bys.length - 1}"]`)?.focus(); } };
-  $("nByFile").onchange = async () => { const x = $("nByFile"), f = x.files[0]; x.value = ""; if (!f || !bys[byIdx]) return;
+  $("nByFile").onchange = async () => { const x = $("nByFile"), f = takePick(x); if (!f || !bys[byIdx]) return;
     const r = await putImage(f, 30000); if (r && bys[byIdx]) { bys[byIdx].img = r; byRows(); } };
   $("cx").onclick = closeSheet;
   $("nType").onchange = () => $("nParts").classList.toggle("hide", $("nType").value !== "serie");
@@ -1875,6 +1920,9 @@ function bind(el) {
   on("#bFin", "onclick", () => saveMe({ finished: mine("finished").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
   on("#bFav", "onclick", () => saveMe({ favs: mine("favs").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }));
   el.querySelectorAll("[data-review]").forEach(b => b.onclick = () => openReview(b.dataset.review));
+  el.querySelectorAll("[data-rvdel]").forEach(a => a.onclick = async e => { e.preventDefault(); if (await adminDelReview(a.dataset.rvu, a.dataset.rvdel)) { await load(["ratings"]); render(); } });
+  el.querySelectorAll("[data-pcdel]").forEach(a => a.onclick = async e => { e.preventDefault(); if (!isAdmin() || !confirm("¿Borrar este comentario?")) return;
+    try { await deleteDoc(doc(db, "comments", a.dataset.pcdel)); } catch { return alert("No se pudo borrar."); } await load(["comments"]); render(); });
   el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { navPre(); S.tab = b.dataset.tab; render(); navPost(); });
   on("#bShare", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#u=${S.who}`).then(() => b.textContent = "Link copiado", () => alert("No se pudo copiar el link.")));
   on("#bLists", "onclick", () => me ? openPickList(S.sel) : login());
@@ -1903,9 +1951,9 @@ function bind(el) {
   el.querySelectorAll("[data-lpos]").forEach(b => b.onclick = () => { const id = b.dataset.lpos, p = parseInt(prompt("¿En qué posición querés ponerlo?")); if (!(p >= 1)) return;
     lop(id, (a, i) => { a.splice(i, 1); a.splice(Math.min(p, a.length + 1) - 1, 0, id); }); });
   const pend = {};
-  on("#pic", "onchange", async x => { const f = x.files[0]; x.value = ""; if (!f) return;
+  on("#pic", "onchange", async x => { const f = takePick(x); if (!f) return;
     const r = await putImage(f, 70000); if (r) { pend.pic = r; el.querySelector("#picPrev").src = r; } });
-  on("#banner", "onchange", async x => { const f = x.files[0]; x.value = ""; if (!f) return;
+  on("#banner", "onchange", async x => { const f = takePick(x); if (!f) return;
     const r = await putImage(f, 220000);
     if (r) { pend.banner = r; const v = el.querySelector("#banPrev"); v.style.backgroundImage = `url('${r}')`; v.style.backgroundSize = "cover"; v.style.backgroundPosition = "center"; } });
   on("#bProfile", "onclick", async b => {
