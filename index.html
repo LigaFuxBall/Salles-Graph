@@ -346,7 +346,7 @@ html.light .lg{filter:invert(1)}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs as _getDocs, addDoc as _addDoc, deleteDoc as _deleteDoc, doc, setDoc as _setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove, onSnapshot, query, where }
+import { getFirestore, collection, getDocs as _getDocs, addDoc as _addDoc, getDoc as _getDoc, deleteDoc as _deleteDoc, doc, setDoc as _setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove, onSnapshot, query, where }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -370,6 +370,7 @@ let busyN = 0, busyT = 0;
 const track = p => { busyN++; if (busyN === 1) busyT = setTimeout(() => $("busy")?.classList.add("on"), 200);
   return p.finally(() => { if (--busyN <= 0) { busyN = 0; clearTimeout(busyT); $("busy")?.classList.remove("on"); } }); };
 const getDocs = (...a) => track(_getDocs(...a)), addDoc = (...a) => track(_addDoc(...a)), deleteDoc = (...a) => track(_deleteDoc(...a)), setDoc = (...a) => track(_setDoc(...a));
+const getDoc = (...a) => track(_getDoc(...a));
 const bootMsg = t => { const e = $("bootMsg"); if (e) e.textContent = t; };
 async function hideBoot() {
   const b = $("boot"); if (!b || b.dataset.done) return; b.dataset.done = "1"; clearTimeout(window.__bootT);
@@ -385,12 +386,12 @@ let me = null;
 const ADMIN_EMAILS = ["versania2020@gmail.com"];
 // Admins "de origen" (por email, arriba) + admins a los que otro admin les dio el rol (colección "admins" en Firestore, un doc por uid).
 const isAdmin = () => !!me && (ADMIN_EMAILS.includes((me.email || "").toLowerCase()) || S.admins.has(me.uid));
-const S = { admins: new Set(), sugs: [], comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", season: 0, stars: false, invert: false, q: "", anim: true };
+const S = { bans: new Map(), modN: 50, admins: new Set(), sugs: [], comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", season: 0, stars: false, invert: false, q: "", anim: true };
 
 const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
 theme(localStorage.getItem("theme") || "dark");
 const icon = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I = { watch: "M6 3h12v18l-6-4-6 4z", charts: "M5 20v-7M10 20V4M15 20v-10M20 20V8", bell: "M18 9a6 6 0 0 0-12 0c0 7-2 8-2 8h16s-2-1-2-8M10 21h4", set: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", pen: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", share: "M12 15V4M8 8l4-4 4 4M5 13v6h14v-6", globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", check: "M5 12l5 5 9-10", dl: "M12 4v11M8 11l4 4 4-4M5 20h14", moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" };
+const I = { shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", watch: "M6 3h12v18l-6-4-6 4z", charts: "M5 20v-7M10 20V4M15 20v-10M20 20V8", bell: "M18 9a6 6 0 0 0-12 0c0 7-2 8-2 8h16s-2-1-2-8M10 21h4", set: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", pen: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", share: "M12 15V4M8 8l4-4 4 4M5 13v6h14v-6", globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", check: "M5 12l5 5 9-10", dl: "M12 4v11M8 11l4 4 4-4M5 20h14", moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" };
 const closeMenu = () => $("menu").classList.add("hide");
 document.addEventListener("click", e => { const pa = e.composedPath(); if (!pa.some(n => n.id === "menu" || n.id === "bMe")) closeMenu(); if (!pa.some(n => n.id === "nmenu" || n.id === "bBell")) closeNMenu(); });
 function drawMenu() {
@@ -398,7 +399,7 @@ function drawMenu() {
   const th = localStorage.getItem("theme");
   $("menu").innerHTML = `<button class="me" data-m="profile"><img class="av" src="${esc(u.photo)}"><span><b>${esc(u.name || me.displayName)}</b><br><span class="mut">Ver perfil</span></span></button>
     ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}<hr>
-    ${b("notif",icon(I.bell),"Notificaciones")}${b("settings",icon(I.set),"Editar perfil")}${b("blocked",icon(I.lock),"Usuarios bloqueados")}
+    ${isAdmin() ? b("mod",icon(I.shield),"Moderación") : ""}${b("notif",icon(I.bell),"Notificaciones")}${b("settings",icon(I.set),"Editar perfil")}${b("blocked",icon(I.lock),"Usuarios bloqueados")}
     ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
@@ -442,13 +443,19 @@ function navRight() {
   else $("bIn").onclick = login;
 }
 
-onAuthStateChanged(auth, async u => { try {
+onAuthStateChanged(auth, async u => {
+  // si la cuenta está sancionada se avisa y se cierra la sesión (el cierre vuelve a llamar a esta función sin usuario)
+  if (u && !ADMIN_EMAILS.includes((u.email || "").toLowerCase())) {
+    const ban = await getDoc(doc(db, "bans", u.uid)).then(d => d.data(), () => null);
+    if (banOn(ban)) return kickOut(ban);
+  }
+  try {
   bootMsg("Cargando datos…");
   me = u; navRight(); closeMenu(); if (!u && S.view !== "item" && S.view !== "list") S.view = "home";
   const pre = {}; ["items", "ratings", "comments"].forEach(c => pre[c] = fetchCol(c));
   pre.admins = u ? fetchCol("admins") : Promise.resolve({ docs: [] });
   if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {});
-  S.admins = new Set((await pre.admins).docs.map(d => d.id)); if (isAdmin()) pre.suggestions = fetchCol("suggestions");
+  S.admins = new Set((await pre.admins).docs.map(d => d.id)); if (isAdmin()) { pre.suggestions = fetchCol("suggestions"); pre.bans = fetchCol("bans"); } else S.bans = new Map();
   await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } S.anim = true; render(); startLive(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
   } finally { await hideBoot(); }
 });
@@ -476,6 +483,9 @@ function startLive() {
     });
     if (changed) { uIdx = new Map(S.users.map(u => [u.uid, u])); liveRefresh(); }
   };
+  // si te sancionan mientras estás adentro, se cierra la sesión en el momento
+  if (!isAdmin()) liveOff.push(onSnapshot(doc(db, "bans", uid), d => { const ban = d.data(); if (banOn(ban)) { stopLive(); kickOut(ban); } }, () => {}));
+  else liveOff.push(onSnapshot(collection(db, "bans"), snap => { S.bans = new Map(snap.docs.map(d => [d.id, d.data()])); if (S.view === "mod") render(); }, () => {}));
   // quienes te siguen (la lista "following" vive en el perfil de cada seguidor) y los admins (insignias)
   liveOff.push(onSnapshot(query(collection(db, "users"), where("following", "array-contains", uid)), onUsers, () => {}));
   liveOff.push(onSnapshot(query(collection(db, "users"), where("admin", "==", true)), onUsers, () => {}));
@@ -493,11 +503,12 @@ function startLive() {
 const fetchCol = c => getDocs(collection(db, c)).catch(() => ({ docs: [] }));
 let rIdx = new Map(), uIdx = new Map();
 async function load(only, pre) {
-  const want = c => (!only || only.includes(c)) && (c !== "suggestions" || isAdmin()), res = {};
-  await Promise.all(["items", "ratings", "users", "comments", "suggestions", "admins"].filter(want).map(async c => { res[c] = await (pre?.[c] || fetchCol(c)); }));
+  const want = c => (!only || only.includes(c)) && (!["suggestions", "bans"].includes(c) || isAdmin()), res = {};
+  await Promise.all(["items", "ratings", "users", "comments", "suggestions", "admins", "bans"].filter(want).map(async c => { res[c] = await (pre?.[c] || fetchCol(c)); }));
   if (res.items) S.items = res.items.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.title || "").localeCompare(b.title || ""));
   if (res.ratings) { S.ratings = res.ratings.docs.map(d => ({ uid: d.id, ...d.data() })); rIdx = new Map(S.ratings.map(r => [r.uid, r])); }
   if (res.admins) S.admins = new Set(res.admins.docs.map(d => d.id));
+  if (res.bans) S.bans = new Map(res.bans.docs.map(d => [d.id, d.data()]));
   if (res.comments) S.comments = res.comments.docs.map(d => ({ id: d.id, ...d.data() }));
   if (res.suggestions || !only) S.sugs = (res.suggestions?.docs || []).map(d => ({ id: d.id, ...d.data() })).sort((a, b) => cMs(a) - cMs(b));
   if (res.users) { S.users = res.users.docs.map(d => ({ uid: d.id, ...d.data() })).map(x => ({ ...x, name: x.nick || x.name, photo: x.pic || x.photo })); uIdx = new Map(S.users.map(u => [u.uid, u])); }
@@ -545,14 +556,26 @@ const BADGES = [
   { id: "chad", f: "chads", name: "CHAD", color: "#f43f5e", short: "Buen usuario de la comunidad", how: "La entrega el admin a los usuarios que se la merecen por ser buenos usuarios de la comunidad: aportan, puntúan con onda y hacen que la página sea mejor para todos.",
     desc: who => `${who} tiene el CHAD. Es una insignia que entrega el admin a los usuarios que se la merecen por ser buenos usuarios de la comunidad: aportan, puntúan con onda y hacen que la página sea mejor para todos.` },
   { id: "musico", f: "b_musico", name: "MÚSICO", color: "#2fb89f", short: "Ganó un Bondiolas Award a mejor álbum o canción", how: "Se obtiene ganando un Bondiolas Award al mejor álbum o a la mejor canción. La entrega el admin.",
-    desc: who => `${who} es MÚSICO. Es una insignia que entrega el admin a quienes ganaron un Bondiolas Award al mejor álbum o a la mejor canción.` }];
+    desc: who => `${who} es MÚSICO. Es una insignia que entrega el admin a quienes ganaron un Bondiolas Award al mejor álbum o a la mejor canción.` },
+  { id: "critico", f: "b_critico", name: "CRÍTICO", color: "#facc15", short: "Escribe buenas reseñas", how: "La entrega el admin a quienes escriben buenas reseñas: con fundamentos, respeto y ganas de aportar.",
+    desc: who => `${who} es CRÍTICO. Es una insignia que entrega el admin a quienes escriben buenas reseñas: con fundamentos, respeto y ganas de aportar.` }];
 const isStaffU = u => isAdminU(u) || (!!u && S.admins.has(u.uid));
 const bTs = (b, uid) => Math.max(0, ...S.users.filter(isStaffU).map(a => +(a[b.f]?.[uid]) || 0));
 const bOf = id => [...BADGES, CROWNB].find(b => b.id === id);
 const verIcon = (c, k = "#fff") => { let d = ""; for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2, r = 10 + 1.4 * Math.cos(8 * t); d += (i ? "L" : "M") + (12 + r * Math.cos(t)).toFixed(2) + " " + (12 + r * Math.sin(t)).toFixed(2); }
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}Z" fill="${c}"/><path d="M7.4 12.4l3.1 3.1 6.1-6.6" fill="none" stroke="${k}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 const VER = verIcon("#c9ced6", "#26262b");
-BADGES.forEach(b => b.icon = verIcon(b.color));
+// cada insignia tiene su dibujo
+const svgI = inner => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+const BICONS = {
+  // cara de perfil con mandíbula marcada
+  chad: c => svgI(`<path fill="${c}" d="M5.500 23V18C3 16 1.800 13 2 9.800C2.200 4.500 6.500 1 12.500 1C16.500 1 20 2.200 21.500 4.800L19 6.200L19.300 8.800L18.700 10L22.300 14L20 14.800L20.800 16L19.800 16.800L21.500 19.200L20.500 22.200L13.500 21.500L12 23Z"/><path fill="#000" opacity=".35" d="M9.200 11.500L12.500 16L17 15.800L20 14.800L20.800 16L19.800 16.800L21.500 19.200L20.500 22.200L13.500 21.500Z"/><path fill="none" stroke="#111" stroke-width="1.100" stroke-linecap="round" stroke-linejoin="round" d="M4.200 9C6 5.500 11 4 19 6.200M13.800 9L18.700 9.400M15.500 10.800H17.600M17.200 17.300L19.800 16.800"/><ellipse cx="8.200" cy="11.500" rx="1.300" ry="1.900" fill="none" stroke="#111" stroke-width="1"/>`),
+  // auriculares
+  musico: c => svgI(`<path fill="none" stroke="${c}" stroke-width="2.600" stroke-linecap="round" d="M3.800 16V12a8.200 8.200 0 0 1 16.400 0v4"/><rect x="2" y="13" width="6" height="9" rx="2.600" fill="${c}"/><rect x="16" y="13" width="6" height="9" rx="2.600" fill="${c}"/>`),
+  // globo de diálogo con estrella
+  critico: c => svgI(`<path fill="${c}" d="M5 2h14a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z"/><path fill="#111" d="M12 5l1.650 3.500 3.750 .500-2.750 2.650 .700 3.800L12 13.600l-3.350 1.850 .700-3.800L6.600 9l3.750-.500z"/>`)
+};
+BADGES.forEach(b => b.icon = BICONS[b.id](b.color));
 const ADMINB = { id: "admin", name: "Admin", color: "#c9ced6", icon: VER, short: "Cuenta oficial de la página", how: "Es exclusiva de la cuenta oficial de la página, así que no se puede conseguir." };
 // ---------- CORONA: automática. La tiene quien más notas puso en toda la página, y solo mientras siga primero ----------
 // Se recalcula sola cada vez que se recargan notas/obras/usuarios (cache por referencia, así no pesa al renderizar).
@@ -679,7 +702,7 @@ const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 // ---------- vistas ----------
 function render() {
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q) nq.value = S.q;
-  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : menuHTML());
+  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); initSelMenus(el); S.anim = false;
@@ -945,7 +968,7 @@ function cHTML(c, all, depth) {
   return `<div class="cm"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><img class="av" style="width:32px;height:32px;flex:none" src="${esc(u.photo || "")}" alt="">
     <div style="min-width:0;flex:1"><div><b data-prof="${c.uid}" style="cursor:pointer">${esc(u.name || c.name || "Anónimo")}</b>${badges(u)}${sc != null ? ` <span class="evn" style="background:${col(sc)[0]};color:${col(sc)[1]};min-width:32px;height:20px;font-size:.75em;border-radius:6px;vertical-align:middle">${one(sc)}</span>` : ""}${ms ? ` <span class="mut" style="font-size:.8em">· ${ago(ms)}</span>` : ""}</div>
       <div class="ctext">${esc(c.text)}</div>
-      <div class="row" style="gap:14px">${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : c.legacy && isAdmin() ? `<a href="#" class="lk" data-ldel="${esc(c.uid)}" data-lk="${esc(c.k)}">Borrar reseña</a>` : ""}</div>
+      <div class="row" style="gap:14px">${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : c.legacy && isAdmin() ? `<a href="#" class="lk" data-ldel="${esc(c.uid)}" data-lk="${esc(c.k)}">Borrar reseña</a>` : ""}${canSanction(c.uid) ? `<a href="#" class="lk" data-ban="${esc(c.uid)}">Sancionar</a>` : ""}</div>
       <div class="rpl"></div>${kids.length ? `<div class="kids">${kids.map(x => cHTML(x, all, depth + 1)).join("")}</div>` : ""}</div></div></div>`;
 }
 function threadHTML(it, k) {
@@ -973,6 +996,7 @@ function bindThreads(root) {
     if (slot.innerHTML) { slot.innerHTML = ""; return; }
     slot.innerHTML = composer(t.dataset.citem, t.dataset.ck, a.dataset.creply); bindThreads(slot); slot.querySelector("textarea").focus(); });
   root.querySelectorAll("[data-ccancel]").forEach(b => b.onclick = () => { b.closest(".rpl").innerHTML = ""; });
+  root.querySelectorAll("[data-ban]").forEach(a => a.onclick = e => { e.preventDefault(); openSanction(a.dataset.ban); });
   root.querySelectorAll("[data-ldel]").forEach(a => a.onclick = async e => { e.preventDefault(); if (await adminDelReview(a.dataset.ldel, a.dataset.lk)) await refreshThreads(); });
   root.querySelectorAll("[data-cdel]").forEach(a => a.onclick = async e => { e.preventDefault();
     const c = S.comments.find(x => x.id === a.dataset.cdel); if (!c || !me) return;
@@ -1072,7 +1096,7 @@ function profileHTML() {
         <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
-      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
+      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1>${esc(u.name)}${badges(u)}${badgeArrow(u)}${S.admins.has(id) && !isAdminU(u) ? `<span class="admtag">Admin</span>` : ""}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
       <p><span class="flk" data-fl="followers" data-flu="${id}"><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span></span> &nbsp; <span class="flk" data-fl="following" data-flu="${id}"><b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></span></p>
       <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Para ver"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
@@ -1090,6 +1114,75 @@ function openReview(k) {
   $("ok").onclick = () => { const raw = $("rvN").value.trim().replace(",", "."), n = raw ? Math.round(Number(raw) * 10) / 10 : null;
     if (!(n >= 1 && n <= 10)) return alert("Poné una nota de 1 a 10.");
     const text = $("rvT").value.trim(); closeSheet(); rate(k, n, text); };
+}
+
+// ---------- moderación: banear (para siempre) o suspender (kick) por un tiempo ----------
+// Cada sanción es un documento bans/{uid}: { until: milisegundos o null si es permanente, reason, name, by, at }.
+// El bloqueo real lo hacen las reglas de Firestore; acá solo se muestra y se administra.
+const banOn = b => !!b && (b.until == null || b.until > Date.now());
+const banWhen = b => b.until == null ? "para siempre" : `hasta el ${new Date(b.until).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}`;
+// ni a vos mismo ni a otros admins
+function canSanction(uid) { return isAdmin() && !!uid && uid !== me.uid && !isStaffU(user(uid)) && !S.admins.has(uid); }
+function kickOut(ban) {
+  openSheet(`<b style="font-size:1.15em">${ban.until == null ? "Tu cuenta fue baneada" : "Tu cuenta está suspendida"}</b>
+    <p style="line-height:1.5">No podés entrar ${esc(banWhen(ban))}.${ban.reason ? `<br><span class="mut">Motivo:</span> ${esc(ban.reason)}` : ""}</p>
+    <div class="row"><button id="cx">Entendido</button></div>`);
+  $("cx").onclick = closeSheet;
+  return signOut(auth);
+}
+const DURS = [["1", "1 hora"], ["24", "1 día"], ["72", "3 días"], ["168", "7 días"], ["720", "30 días"], ["x", "Otro tiempo…"], ["ban", "Para siempre (ban)"]];
+function openSanction(uid) {
+  if (!canSanction(uid)) return;
+  const cur = S.bans.get(uid), active = banOn(cur), name = user(uid).name || cur?.name || "esta persona";
+  openSheet(`<b style="font-size:1.1em">Sancionar a ${esc(name)}</b>
+    ${active ? `<p style="color:#f87171;margin:8px 0 0">Ya tiene una sanción ${esc(banWhen(cur))}. Si aplicás otra, la reemplaza.</p>` : ""}
+    <div style="display:grid;gap:12px;margin:14px 0">
+      <label style="display:grid;gap:5px;font-size:.85em">Duración<select id="bnD">${DURS.map(([v, t]) => `<option value="${v}" ${v === "24" ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <div id="bnX" class="row hide" style="flex-wrap:nowrap"><input id="bnN" type="number" inputmode="numeric" min="1" placeholder="Cantidad" style="flex:1;min-width:0"><select id="bnU"><option value="60000">minutos</option><option value="3600000" selected>horas</option><option value="86400000">días</option></select></div>
+      <label style="display:grid;gap:5px;font-size:.85em">Motivo (lo va a ver la persona)<input id="bnR" maxlength="200" value="${esc(active ? cur.reason : "")}"></label>
+      <label class="row" style="font-size:.9em;flex-wrap:nowrap"><input id="bnP" type="checkbox"> Borrar también todas sus reseñas y comentarios (no se puede deshacer)</label></div>
+    <div class="row"><button id="ok">Aplicar</button>${active ? `<button class="g" id="bnOff">Levantar sanción</button>` : ""}<button class="g" id="cx" style="margin-left:auto">Cancelar</button></div>`);
+  $("cx").onclick = closeSheet;
+  $("bnD").onchange = () => $("bnX").classList.toggle("hide", $("bnD").value !== "x");
+  if (active) $("bnOff").onclick = async () => { if (await liftSanction(uid)) closeSheet(); };
+  $("ok").onclick = async () => {
+    const d = $("bnD").value, purge = $("bnP").checked, reason = $("bnR").value.trim();
+    const ms = d === "ban" ? null : d === "x" ? Math.round(Number($("bnN").value) * Number($("bnU").value)) : Number(d) * 3600000;
+    if (ms !== null && !(ms > 0 && ms <= 3650 * 86400000)) return alert("Poné un tiempo válido (hasta 10 años).");
+    const data = { until: ms === null ? null : Date.now() + ms, reason, name, by: me.uid, at: Date.now() };
+    if (!confirm(`¿${ms === null ? "Banear" : "Suspender"} a ${name} ${banWhen(data)}?${purge ? " También se borran sus reseñas y comentarios." : ""}`)) return;
+    $("ok").disabled = true;
+    try { await setDoc(doc(db, "bans", uid), data); }
+    catch { $("ok").disabled = false; return alert("No se pudo aplicar. Revisá que hayas publicado las reglas nuevas de Firestore."); }
+    S.bans.set(uid, data);
+    if (purge) {
+      try {
+        await load(["comments", "ratings"]);
+        await Promise.all(S.comments.filter(c => c.uid === uid).map(c => deleteDoc(doc(db, "comments", c.id))));
+        if (rIdx.get(uid)?.reviews) await setDoc(doc(db, "ratings", uid), { reviews: deleteField() }, { merge: true });
+      } catch { alert("La sanción quedó aplicada, pero no se pudieron borrar todas sus reseñas."); }
+      await load(["comments", "ratings"]);
+    }
+    closeSheet(); render(); if (EV) epView();
+  };
+}
+async function liftSanction(uid) {
+  if (!isAdmin() || !confirm("¿Levantar la sanción? La persona va a poder volver a entrar.")) return false;
+  try { await deleteDoc(doc(db, "bans", uid)); } catch { alert("No se pudo levantar la sanción."); return false; }
+  S.bans.delete(uid); render(); return true;
+}
+function modHTML() {
+  if (!isAdmin()) return "";
+  const act = [...S.bans].filter(([, b]) => banOn(b)).sort((a, b) => b[1].at - a[1].at);
+  const all = [...S.comments, ...S.ratings.flatMap(r => Object.entries(r.reviews || {}).map(([k, text]) => ({ legacy: true, k, uid: r.uid, name: r.name, text })))].sort((a, b) => cMs(b) - cMs(a));
+  const row = c => { const it = S.items.find(i => i.id === c.item || i.id === c.k || String(c.k).startsWith(i.id + "_")), p = posOf(it, c.k);
+    return `<div class="pr"><div class="row" style="gap:8px"><b data-prof="${esc(c.uid)}" style="cursor:pointer">${esc(user(c.uid).name || c.name || "Anónimo")}</b>${banOn(S.bans.get(c.uid)) ? `<span class="admtag" style="font-size:.7em;margin:0">Sancionado</span>` : ""}<span class="mut" style="font-size:.85em">${it ? `en <a class="lk" data-item="${esc(it.id)}" style="font-size:1em;text-decoration:underline">${esc(it.title)}</a>${p ? ` · ${gName(it, p.s)} ${esc(U(it))} ${p.e + 1}` : ""}` : ""}${cMs(c) ? ` · ${ago(cMs(c))}` : ""}</span></div>
+      <div class="ctext">${esc(c.text)}</div>
+      <div class="row" style="gap:14px">${c.legacy ? `<a href="#" class="lk" data-ldel="${esc(c.uid)}" data-lk="${esc(c.k)}">Borrar</a>` : `<a href="#" class="lk" data-pcdel="${esc(c.id)}">Borrar</a>`}${canSanction(c.uid) ? `<a href="#" class="lk" data-ban="${esc(c.uid)}">Sancionar</a>` : ""}</div></div>`; };
+  return `<div style="padding-top:30px"><h1>Moderación</h1><p class="mut">Para sancionar a alguien que no escribió nada, entrá a su perfil.</p></div>
+    <h2>Sancionados (${act.length})</h2>${act.map(([id, b]) => `<div class="pr row" style="flex-wrap:nowrap"><span style="min-width:0;flex:1"><b data-prof="${esc(id)}" style="cursor:pointer">${esc(user(id).name || b.name || id)}</b><div class="mut" style="font-size:.85em">${b.until == null ? "Baneado" : "Suspendido"} ${esc(banWhen(b))}${b.reason ? ` · ${esc(b.reason)}` : ""}</div></span><button class="g" data-ban="${esc(id)}">Cambiar</button><button class="g" data-unban="${esc(id)}">Levantar</button></div>`).join("") || `<p class="mut">No hay nadie sancionado.</p>`}
+    <h2 style="margin-top:28px">Reseñas y comentarios (${all.length})</h2>${all.slice(0, S.modN).map(row).join("") || `<p class="mut">Todavía no hay nada escrito.</p>`}
+    ${all.length > S.modN ? `<p><button class="g" id="bModMore">Ver más</button></p>` : ""}`;
 }
 
 // ---------- popups ----------
@@ -1950,6 +2043,8 @@ function bind(el) {
   el.querySelectorAll("[data-star]").forEach(b => b.onclick = () => { const k = b.dataset.star, n = +b.dataset.n; rate(k, me && score(me.uid, k) === n ? null : n); });
   el.querySelectorAll("[data-block]").forEach(b => b.onclick = () => saveMe({ blocked: mine("blocked").includes(b.dataset.block) ? arrayRemove(b.dataset.block) : arrayUnion(b.dataset.block) }));
   const on = (id, ev, fn) => { const x = el.querySelector(id); if (x) x[ev] = () => fn(x); };
+  el.querySelectorAll("[data-unban]").forEach(b => b.onclick = () => liftSanction(b.dataset.unban));
+  on("#bModMore", "onclick", () => { S.modN += 50; render(); });
   on("#bStars", "onclick", () => { S.stars = !S.stars; render(); });
   on("#bEdit", "onclick", () => me ? go("rate", { sel: S.sel }) : login());
   el.querySelectorAll("[data-rback]").forEach(a => a.onclick = e => { e.preventDefault(); go("item", { sel: S.sel }); });
