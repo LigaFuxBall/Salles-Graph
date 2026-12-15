@@ -67,6 +67,15 @@ h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
 .it .po{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .it img{width:100%;height:100%;object-fit:cover;display:block}
 .it .t{margin:8px 2px 0;font-weight:600;font-size:.9em;line-height:1.2}
+.pu{width:150px;text-align:center;padding:4px 2px}
+.pu .pa{position:relative;display:block;width:52px;height:52px;margin:0 auto 8px;text-decoration:none}
+.pu .pa .av,.pu .pa .ph{width:52px;height:52px;border-radius:50%;object-fit:cover;display:block}
+.pu .pa .ph{display:grid;place-items:center;background:var(--pill,var(--card));color:#a99bff;font-weight:700;font-size:1.3em}
+.pu .rn{position:absolute;right:-7px;bottom:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--line);color:var(--txt);border:2px solid var(--bg);font-size:10px;font-weight:700;display:grid;place-items:center;line-height:1;box-sizing:content-box}
+.pu .pnr{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+.pu .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt);font-weight:700;text-decoration:none}
+.pu .mut{font-size:.8em;margin-top:2px}
+.it .rkn2{position:absolute;top:3px;left:9px;font-size:2.2em;font-weight:800;line-height:1;color:#fff;text-shadow:0 2px 10px #000d,0 0 3px #000a;pointer-events:none;letter-spacing:-.02em}
 .badge{position:absolute;top:8px;right:8px;min-width:36px;text-align:center;padding:3px 8px;border-radius:8px;font-weight:700;font-size:.82em;box-shadow:0 2px 8px #0009}
 .grid{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px}
 .top{display:flex;gap:28px;flex-wrap:wrap;padding-top:20px}
@@ -346,7 +355,7 @@ html.light .lg{filter:invert(1)}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs as _getDocs, addDoc as _addDoc, getDoc as _getDoc, deleteDoc as _deleteDoc, doc, setDoc as _setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove, onSnapshot, query, where }
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, CACHE_SIZE_UNLIMITED, getDocsFromCache as _getDocsFromCache, collection, getDocs as _getDocs, addDoc as _addDoc, getDoc as _getDoc, deleteDoc as _deleteDoc, doc, setDoc as _setDoc, serverTimestamp, deleteField, arrayUnion, arrayRemove, onSnapshot, query, where }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStorage, ref as sRef, uploadBytes, getDownloadURL }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -360,7 +369,9 @@ const app = initializeApp({
   appId: "1:548705291046:web:c56f4dcf80ad28a4af0fe7",
   measurementId: "G-LY6SBGYJ16"
 });
-const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
+const auth = getAuth(app), storage = getStorage(app);
+// caché local persistente: los datos (y las imágenes que viven dentro de ellos) quedan guardados en el navegador entre cargas
+let db; try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }) }); } catch { db = getFirestore(app); }
 // que la sesión no se cierre sola: guardado local estable + pedirle al navegador que no borre los datos del sitio
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 try { navigator.storage?.persist?.(); } catch {}
@@ -443,19 +454,52 @@ function navRight() {
   else $("bIn").onclick = login;
 }
 
+// ---------- arranque con caché: se pregunta al servidor qué cambió; si no cambió nada es casi instantáneo, si cambió espera y baja solo eso ----------
+async function cacheSnap() {
+  try {
+    const names = ["items", "ratings", "comments", "users", "admins", "suggestions", "bans"];
+    const r = await Promise.all(names.map(c => _getDocsFromCache(collection(db, c)).catch(() => null)));
+    const o = Object.fromEntries(names.map((c, i) => [c, r[i]]));
+    if (!o.items || o.items.empty || !o.users || o.users.empty) return null; // primera vez: se carga normal
+    return o;
+  } catch { return null; }
+}
+// primera respuesta REAL del servidor (con caché, Firestore manda solo lo que cambió desde la última vez); null si no responde a tiempo
+const serverOnce = (c, ms = 8000) => new Promise(res => {
+  let off = () => {}, done = false, t;
+  const fin = v => { if (done) return; done = true; clearTimeout(t); off(); res(v); };
+  t = setTimeout(() => fin(null), ms);
+  try { off = onSnapshot(collection(db, c), { includeMetadataChanges: true }, sn => { if (!sn.metadata.fromCache) fin(sn); }, () => fin(null)); } catch { fin(null); }
+});
+async function serverCheck(warm, u) {
+  const pre = { ...warm };
+  if (!navigator.onLine) return pre; // sin conexión: se usa lo guardado
+  bootMsg("Buscando cambios…");
+  const start = c => serverOnce(c).then(sn => { if (sn) pre[c] = sn; });
+  const base = ["items", "ratings", "comments", "users"], orig = !!u && ADMIN_EMAILS.includes((u.email || "").toLowerCase());
+  if (u) base.push("admins");
+  if (orig) base.push("suggestions", "bans");
+  await Promise.all(base.map(start));
+  if (u && !orig && pre.admins?.docs.some(d => d.id === u.uid)) await Promise.all(["suggestions", "bans"].map(start));
+  return pre;
+}
+
 onAuthStateChanged(auth, async u => {
+  const warm = !booted ? await cacheSnap() : null; let banChk = null;
   // si la cuenta está sancionada se avisa y se cierra la sesión (el cierre vuelve a llamar a esta función sin usuario)
   if (u && !ADMIN_EMAILS.includes((u.email || "").toLowerCase())) {
-    const ban = await getDoc(doc(db, "bans", u.uid)).then(d => d.data(), () => null);
-    if (banOn(ban)) return kickOut(ban);
+    const chk = getDoc(doc(db, "bans", u.uid)).then(d => d.data(), () => null);
+    if (!warm) { const ban = await chk; if (banOn(ban)) return kickOut(ban); } else banChk = chk;
   }
+  let pre0 = null;
+  if (warm) { pre0 = await serverCheck(warm, u); if (banChk) { const ban = await banChk; if (banOn(ban)) return kickOut(ban); } }
   try {
   bootMsg("Cargando datos…");
   me = u; navRight(); closeMenu(); if (!u && S.view !== "item" && S.view !== "list") S.view = "home";
-  const pre = {}; ["items", "ratings", "comments"].forEach(c => pre[c] = fetchCol(c));
-  pre.admins = u ? fetchCol("admins") : Promise.resolve({ docs: [] });
-  if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {});
-  S.admins = new Set((await pre.admins).docs.map(d => d.id)); if (isAdmin()) { pre.suggestions = fetchCol("suggestions"); pre.bans = fetchCol("bans"); } else S.bans = new Map();
+  const pre = warm ? { ...pre0 } : {}; if (!warm) ["items", "ratings", "comments"].forEach(c => pre[c] = fetchCol(c));
+  pre.admins = !u ? { docs: [] } : warm ? (pre0.admins || fetchCol("admins")) : fetchCol("admins");
+  if (u) { const wr = setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {}); if (!warm) await wr; }
+  S.admins = new Set((await pre.admins).docs.map(d => d.id)); if (isAdmin()) { if (!warm) { pre.suggestions = fetchCol("suggestions"); pre.bans = fetchCol("bans"); } else { pre.suggestions = pre.suggestions || fetchCol("suggestions"); pre.bans = pre.bans || fetchCol("bans"); } } else S.bans = new Map();
   if (location.hash) f5 = null; await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } const backY = restoreF5(); S.anim = true; render(); if (backY) scrollTo(0, backY); booted = true; saveF5(); startLive(); claimNav(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
   } finally { await hideBoot(); }
 });
@@ -759,6 +803,18 @@ const score = (uid, k) => rIdx.get(uid)?.scores?.[k];
 const avg = vals => { vals = vals.filter(v => v != null); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; };
 const cellAvg = (k, uids) => avg(uids.map(u => score(u, k)));
 const itemAvg = (it, uids) => avg(keys(it).flatMap(k => uids.map(u => score(u, k)))) ?? (it.type === "serie" ? avg(uids.map(u => score(u, `${it.id}_all`))) : null);
+// "Populares": obras con más gente distinta puntuando en los últimos 30 días (desempata por el total de votantes)
+const POP_DAYS = 30;
+function popularItems() {
+  const uids = allUids(), since = Date.now() - POP_DAYS * 864e5;
+  const rows = S.items.map(it => {
+    const ks = keys(it), serie = it.type === "serie"; let total = 0, recent = 0;
+    uids.forEach(u => { if (ks.some(k => score(u, k) != null) || (serie && score(u, `${it.id}_all`) != null)) { total++; if ((rIdx.get(u)?.times?.[it.id] || 0) >= since) recent++; } });
+    return { it, total, recent };
+  }).filter(x => x.total).sort((a, b) => b.recent - a.recent || b.total - a.total || (a.it.title || "").localeCompare(b.it.title || ""));
+  return { rows, anyRecent: rows.some(x => x.recent) };
+}
+const popSub = any => any ? `Lo que más se estuvo puntuando en los últimos ${POP_DAYS} días.` : "Lo más puntuado de la página.";
 const fmt = v => v == null ? "-" : (Math.round(v * 10) / 10).toFixed(1);
 const SCALE = [[9.45, "#1da1f2", "#fff", "Absolute Cinema"], [9, "#186a3b", "#fff", "Awesome"], [8, "#28b463", "#0d1a12", "Great"], [7, "#f4d03f", "#1c1a0c", "Good"],
   [6, "#f39c12", "#1f1503", "Average"], [5, "#e74c3c", "#fff", "Bad"], [0, "#633974", "#fff", "Garbage"]];
@@ -776,7 +832,7 @@ function render() {
   saveF5();
 }
 const sqs = it => it.shape === "square" ? ' style="aspect-ratio:1/1"' : "", sqw = it => it.shape === "square" ? ' style="width:86px"' : "";
-const posterCard = (it, v) => `<div class="it" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}">` : ""}</div>
+const posterCard = (it, v, n) => `<div class="it" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}">` : ""}</div>${n ? `<span class="rkn2">${n}</span>` : ""}
   ${v == null ? "" : `<div class="badge" ${sty(v)}>${fmt(v)}</div>`}<div class="t">${esc(it.title)}</div></div>`;
 
 function mini(it, uids) {
@@ -792,11 +848,11 @@ function contCard(it) {
     <div class="m"><b>${esc(it.title)}</b><span>${done}/${ks.length}</span></div>
     <div class="nx">Siguiente: ${m ? `${G(it) ? gName(it, m[1] - 1) + ", " : ""}${esc(U(it))} ${m[2]}` : "-"}</div>\n    <button class="g fin" data-fin="${it.id}" title="Sacar de Continuar puntuando">✓ Dar por finalizada</button></div>`;
 }
-const section = (t, sub, inner, cat) => `<section class="sec"><div class="sh"><div><h2${cat ? ` class="ch" data-cat="${esc(cat)}" role="link" tabindex="0" title="Ver todo"` : ""}>${t} ›</h2><div class="mut" style="font-size:.85em">${sub}</div></div>
+const section = (t, sub, inner, cat) => `<section class="sec"><div class="sh"><div><h2${cat ? ` class="ch" data-cat="${esc(cat)}" role="link" tabindex="0" title="Ver todo"` : ""}>${t}${cat ? " ›" : ""}</h2><div class="mut" style="font-size:.85em">${sub}</div></div>
   <div class="ar"><button class="g" data-sc="-1">‹</button><button class="g" data-sc="1">›</button></div></div><div class="rail">${inner}</div></section>`;
 
 function homeHTML() {
-  const q = S.q.trim().toLowerCase(), g = group(), label = me ? "de vos y la gente que seguís" : "de todos";
+  const q = S.q.trim().toLowerCase(), g = allUids();
   const _ia = new Map(), av = i => { if (!_ia.has(i)) _ia.set(i, itemAvg(i, g)); return _ia.get(i); };
   const search = `<div class="sb"><input id="q" placeholder="Buscar graphs o personas..." value="${esc(S.q)}"></div>`;
   if (q) {
@@ -813,18 +869,22 @@ function homeHTML() {
     .map(x => section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, av(i))).join(""), x.k)).join("");
   const cont = series.filter(isCont);
   const everyone = allUids(), _ga = new Map(), gav = i => { if (!_ga.has(i)) _ga.set(i, itemAvg(i, everyone)); return _ga.get(i); };
+  const pop = popularItems(), popSec = pop.rows.length ? section("Populares", popSub(pop.anyRecent), pop.rows.slice(0, 10).map((x, n) => posterCard(x.it, gav(x.it), n + 1)).join(""), "__pop") : "";
   const top = S.items.filter(i => gav(i) != null).sort((a, b) => gav(b) - gav(a)).slice(0, 12);
   // top de usuarios que más puntuaron (notas totales y obras distintas)
   const topUsers = everyone.map(uid => { const u = uIdx.get(uid); if (!u || !u.name) return null; let notas = 0, obras = 0;
     S.items.forEach(it => { const n = keys(it).filter(k => score(uid, k) != null).length; if (n) { notas += n; obras++; } });
     return notas ? { u, notas, obras } : null; }).filter(Boolean).sort((a, b) => b.notas - a.notas || b.obras - a.obras).slice(0, 10);
   const medal = ["🥇", "🥈", "🥉"];
-  const topUsersSec = topUsers.length ? `<section class="sec"><div class="sh"><div><h2>Top usuarios</h2><div class="mut" style="font-size:.85em">Quienes más puntuaron en toda la página.</div></div></div>${topUsers.map((x, n) =>
-    `<div class="pr row"><b style="width:30px;text-align:center;flex:none">${medal[n] || n + 1}</b><img class="av" src="${esc(x.u.photo || "")}" alt=""><span style="min-width:0"><a href="#" data-prof="${x.u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(x.u.name)}</a>${badges(x.u)}${x.u.handle ? ` <span class="mut">@${esc(x.u.handle)}</span>` : ""}<div class="mut" style="font-size:.8em">${x.notas} ${x.notas === 1 ? "nota" : "notas"} · ${x.obras} ${x.obras === 1 ? "obra" : "obras"}</div></span></div>`).join("")}</section>` : "";
+  const puCard = (x, n) => `<div class="pu"><a href="#" class="pa" data-prof="${x.u.uid}" aria-label="${esc(x.u.name)}">${x.u.photo ? `<img class="av" src="${esc(x.u.photo)}" alt="">` : `<span class="ph">${esc((x.u.name || "?").trim().charAt(0).toUpperCase())}</span>`}<span class="rn">${n + 1}</span></a>
+    <div class="pnr"><a href="#" class="pn" data-prof="${x.u.uid}">${esc(x.u.name)}</a>${badges(x.u)}</div>${x.u.handle ? `<div class="mut">@${esc(x.u.handle)}</div>` : ""}
+    <div class="mut">${x.notas} ${x.notas === 1 ? "nota" : "notas"}</div><div class="mut">${x.obras} ${x.obras === 1 ? "obra" : "obras"}</div></div>`;
+  const topUsersSec = topUsers.length ? section("Top usuarios", "Quienes más puntuaron en toda la página.", topUsers.map(puCard).join("")) : "";
   const tryIt = S.items.slice(0, 3).map(i => `<a data-item="${i.id}">${esc(i.title)}</a>`).join(",");
   return `<div class="hero"><h1>Explorá episodios con gráficos de notas</h1>
     <p>Mirá los altos y bajos, descubrí joyitas ocultas y armá tus propios gráficos con tus amigos, todo de un vistazo.</p>
     ${search}${tryIt ? `<div class="try">Probá con: ${tryIt}</div>` : ""}</div>
+    ${popSec}
     ${cont.length ? section("Continuar puntuando", "Lo que te falta terminar de puntuar.", cont.map(contCard).join(""), "__cont") : ""}
     ${top.length ? section("Mejor puntuadas", "Promedio de todos los usuarios de la página.", top.map(i => posterCard(i, gav(i))).join(""), "__top") : ""}
     ${catSecs}
@@ -833,19 +893,20 @@ function homeHTML() {
 }
 
 function catHTML() {
-  const k = S.cat || "", g = group(), everyone = allUids();
+  const k = S.cat || "", g = allUids(), everyone = g;
   const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const lab = i => (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim();
   let title, sub, its, val = i => itemAvg(i, g), cards, sortSel = "";
   if (k === "__top") { title = "Mejor puntuadas"; sub = "Promedio de todos los usuarios de la página."; val = i => itemAvg(i, everyone);
     its = S.items.filter(i => val(i) != null).sort((a, b) => val(b) - val(a)); }
+  else if (k === "__pop") { const p = popularItems(); title = "Populares"; sub = popSub(p.anyRecent); val = i => itemAvg(i, everyone); its = p.rows.map(x => x.it); }
   else if (k === "__cont") { title = "Continuar puntuando"; sub = "Lo que te falta terminar de puntuar.";
     its = S.items.filter(isCont); }
   else { its = S.items.filter(i => nz(lab(i)) === k); title = its.length ? plural(lab(its[0])) : "Categoría"; sub = "";
     const m = new Map(its.map(i => [i.id, val(i)]));
     if (S.catSort === "top") its = [...its].sort((a, b) => (m.get(b.id) ?? -1) - (m.get(a.id) ?? -1));
     sortSel = `<div class="bar"><select id="sCat"><option value="az" ${S.catSort !== "top" ? "selected" : ""}>Orden A–Z</option><option value="top" ${S.catSort === "top" ? "selected" : ""}>Mejor puntuadas primero</option></select></div>`; }
-  cards = k === "__cont" ? its.map(contCard).join("") : its.map(i => posterCard(i, val(i))).join("");
+  cards = k === "__cont" ? its.map(contCard).join("") : its.map((i, n) => posterCard(i, val(i), k === "__pop" ? n + 1 : 0)).join("");
   return `<div style="padding-top:30px"><a href="#" data-catback class="mut" style="text-decoration:none">← Inicio</a>
     <h1 style="margin:10px 0 4px">${esc(title)}</h1><div class="mut">${its.length} ${its.length === 1 ? "obra" : "obras"}${sub ? ` · ${sub}` : ""}</div>${sortSel}</div>
     <div class="grid">${cards || `<p class="mut">Todavía no hay nada acá.</p>`}</div>`;
@@ -855,14 +916,14 @@ function catHTML() {
 const rkPlu = w => /s$/i.test(w) ? w : /ón$/i.test(w) ? w.slice(0, -2) + "ones" : plural(w);
 function rankData(uids) {
   const nk = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-  const parts = new Map(), works = new Map();
+  const groups = new Map(); // un solo mapa: si una categoría de obras y una de partes se llaman igual (ej. "Canciones"), se juntan en un solo ranking
   const put = (m, key, label, row) => { let x = m.get(key); if (!x) m.set(key, x = { key, label, rows: [] }); x.rows.push(row); };
   S.items.forEach(it => {
     const serie = it.type === "serie", ks = keys(it), v = itemAvg(it, uids);
     if (v != null) {
       const votes = uids.filter(u => ks.some(k => score(u, k) != null) || (serie && score(u, `${it.id}_all`) != null)).length;
       const c = (it.cat || (serie ? "Serie" : "Otro")).trim();
-      put(works, "w:" + nk(c), rkPlu(c), { v, votes, title: it.title, sub: creatorsOf(it).map(x => x.name).join(", "), img: it.imgO || it.img || "", sq: it.shape === "square", item: it.id });
+      put(groups, "k:" + nk(rkPlu(c)), rkPlu(c), { v, votes, title: it.title, sub: creatorsOf(it).map(x => x.name).join(", "), img: it.imgO || it.img || "", sq: it.shape === "square", item: it.id });
     }
     if (!serie) return;
     const un = U(it).trim();
@@ -870,17 +931,17 @@ function rankData(uids) {
       const k = ek(it, s, e), vals = uids.map(u => score(u, k)).filter(x => x != null);
       if (!vals.length) continue;
       const m = epMeta(it, s, e);
-      put(parts, "p:" + nk(un), rkPlu(un), { v: avg(vals), votes: vals.length, title: m.name || `${un} ${e + 1}`,
+      put(groups, "k:" + nk(rkPlu(un)), rkPlu(un), { v: avg(vals), votes: vals.length, title: m.name || `${un} ${e + 1}`,
         sub: `${it.title}${G(it) && (it.seasons || []).length > 1 ? ` · ${G(it)} ${s + 1}` : ""}`, img: m.imgO || m.img || it.imgO || it.img || "", sq: true, ep: `${it.id}|${s}|${e + 1}` });
     } });
   });
   const fin = m => [...m.values()].map(x => ({ ...x, rows: x.rows.sort((a, b) => b.v - a.v || b.votes - a.votes || a.title.localeCompare(b.title)) }))
     .sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label));
-  return { parts: fin(parts), works: fin(works) };
+  return fin(groups);
 }
 function rankingsHTML() {
   const scope = me && S.rkScope === "me" ? "me" : "all", uids = scope === "me" ? [me.uid] : allUids();
-  const { parts, works } = rankData(uids), all = [...parts, ...works], medal = ["🥇", "🥈", "🥉"];
+  const all = rankData(uids), medal = ["🥇", "🥈", "🥉"];
   const rkRow = (r, n) => `<div class="rkrow" ${r.ep ? `data-rkep="${esc(r.ep)}"` : `data-item="${esc(r.item)}"`}><b class="rkn">${medal[n] || n + 1}</b>
     <span class="rkth">${r.img ? `<img class="rkimg${r.sq ? " sq" : ""}" src="${esc(r.img)}" alt="">` : `<span class="rkimg${r.sq ? " sq" : ""}">${esc((r.title || "?").charAt(0).toUpperCase())}</span>`}</span>
     <span class="rkx"><b>${esc(r.title)}</b>${r.sub ? `<span class="mut">${esc(r.sub)}</span>` : ""}</span>
@@ -1422,6 +1483,8 @@ async function rate(k, v, text) {
   if (!me) return login();
   try { await setDoc(doc(db, "ratings", me.uid), { name: me.displayName || me.email, scores: { [k]: v == null ? deleteField() : v }, ...(v == null || text != null ? { reviews: { [k]: rv } } : {}) }, { merge: true }); }
   catch { return alert("No se pudo guardar la nota."); }
+  // para "Populares": se anota cuándo se puntuó cada obra (aparte y sin esperar; si falla, la nota igual quedó guardada)
+  { const it = v == null ? null : S.items.find(i => k === i.id || k.startsWith(i.id + "_")); if (it) _setDoc(doc(db, "ratings", me.uid), { times: { [it.id]: Date.now() } }, { merge: true }).catch(() => {}); }
   await load(["ratings", "comments"]);
   const f = document.activeElement?.dataset?.in; render(); if (f) document.querySelector(`[data-in="${f}"]`)?.focus();
   if (EV) epView();
