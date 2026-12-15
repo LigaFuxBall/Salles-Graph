@@ -213,6 +213,9 @@ nav button.n[data-v]:hover,html.light nav button.n[data-v]:hover{color:var(--txt
 .urlbox button{flex:none;padding:7px 12px;font-size:.85em;white-space:nowrap}
 .nsrch input{background:transparent;border:0;padding:9px 0;flex:1;min-width:0;font-size:.9em;color:var(--txt)}
 nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
+.nsrch,.sb{transition:outline-color .15s,box-shadow .15s;outline:2px solid transparent;outline-offset:-1px}
+.nsrch:focus-within,.sb:focus-within{outline-color:var(--txt);box-shadow:0 0 0 3px color-mix(in srgb,var(--txt) 14%,transparent)}
+.nsrch input:focus,.sb input:focus{outline:none;box-shadow:none}
 @media(max-width:860px){.nsrch{display:none}}
 @media(min-width:861px){.hero .sb{display:none}}
 .banner{height:390px;width:var(--bw);margin:12px 0 0 calc(50% - var(--bw) / 2);border-radius:20px 20px 0 0;background:linear-gradient(180deg,transparent 35%,var(--bg) 100%),var(--bi) center 22%/cover no-repeat,var(--card)}
@@ -323,6 +326,15 @@ html.light .lg{filter:invert(1)}
 .rkr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none;font-size:.75em}
 .rkv{min-width:46px;text-align:center;padding:4px 10px;border-radius:8px;font-weight:800;font-size:1.05rem}
 .rkmore{margin-top:10px}
+.rkbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rkchips{display:flex;gap:8px;overflow-x:auto;margin:14px 0 4px;padding-bottom:6px;scrollbar-width:none}
+.rkchips::-webkit-scrollbar{display:none}
+.rkchips button{flex:none;display:inline-flex;gap:6px;align-items:center;background:var(--pill,var(--card));color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.85em;white-space:nowrap}
+.rkchips button span{color:var(--mut);font-weight:500}
+.rkchips button.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.rkchips button.on span{color:var(--bg);opacity:.6}
+.rkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:28px 22px;margin-top:18px;align-items:start}
+.rkc{min-width:0}.rkc .sh{margin-bottom:10px}
 .admtag{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:.38em;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:600px){.rkrow{gap:9px;padding:9px 10px}.rkn{width:24px}}
 </style>
@@ -560,7 +572,7 @@ async function load(only, pre) {
   updateBadge();
 }
 // ---------- historial: el botón "atrás" del navegador vuelve a la pantalla anterior en vez de salir de la página ----------
-const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort", "rk", "rkScope", "modItem"];
+const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort", "rk", "rkScope", "rkMin", "modItem"];
 const snap = () => Object.fromEntries(NAV_KEYS.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const anyOpen = () => !!($("ov")?.classList.contains("open") || $("evo")?.classList.contains("open"));
 let navMarker = false, navBusy = false; const navQ = [];
@@ -851,6 +863,15 @@ function contCard(it) {
 const section = (t, sub, inner, cat) => `<section class="sec"><div class="sh"><div><h2${cat ? ` class="ch" data-cat="${esc(cat)}" role="link" tabindex="0" title="Ver todo"` : ""}>${t}${cat ? " ›" : ""}</h2><div class="mut" style="font-size:.85em">${sub}</div></div>
   <div class="ar"><button class="g" data-sc="-1">‹</button><button class="g" data-sc="1">›</button></div></div><div class="rail">${inner}</div></section>`;
 
+// top de usuarios que más puntuaron (notas totales y obras distintas)
+function topUsersAll() {
+  return allUids().map(uid => { const u = uIdx.get(uid); if (!u || !u.name) return null; let notas = 0, obras = 0;
+    S.items.forEach(it => { const n = keys(it).filter(k => score(uid, k) != null).length; if (n) { notas += n; obras++; } });
+    return notas ? { u, notas, obras } : null; }).filter(Boolean).sort((a, b) => b.notas - a.notas || b.obras - a.obras);
+}
+const puCard = (x, n) => `<div class="pu"><a href="#" class="pa" data-prof="${x.u.uid}" aria-label="${esc(x.u.name)}">${x.u.photo ? `<img class="av" src="${esc(x.u.photo)}" alt="">` : `<span class="ph">${esc((x.u.name || "?").trim().charAt(0).toUpperCase())}</span>`}<span class="rn">${n + 1}</span></a>
+    <div class="pnr"><a href="#" class="pn" data-prof="${x.u.uid}">${esc(x.u.name)}</a>${badges(x.u)}</div>${x.u.handle ? `<div class="mut">@${esc(x.u.handle)}</div>` : ""}
+    <div class="mut">${x.notas} ${x.notas === 1 ? "nota" : "notas"}</div><div class="mut">${x.obras} ${x.obras === 1 ? "obra" : "obras"}</div></div>`;
 function homeHTML() {
   const q = S.q.trim().toLowerCase(), g = allUids();
   const _ia = new Map(), av = i => { if (!_ia.has(i)) _ia.set(i, itemAvg(i, g)); return _ia.get(i); };
@@ -871,15 +892,8 @@ function homeHTML() {
   const everyone = allUids(), _ga = new Map(), gav = i => { if (!_ga.has(i)) _ga.set(i, itemAvg(i, everyone)); return _ga.get(i); };
   const pop = popularItems(), popSec = pop.rows.length ? section("Populares", popSub(pop.anyRecent), pop.rows.slice(0, 10).map((x, n) => posterCard(x.it, gav(x.it), n + 1)).join(""), "__pop") : "";
   const top = S.items.filter(i => gav(i) != null).sort((a, b) => gav(b) - gav(a)).slice(0, 12);
-  // top de usuarios que más puntuaron (notas totales y obras distintas)
-  const topUsers = everyone.map(uid => { const u = uIdx.get(uid); if (!u || !u.name) return null; let notas = 0, obras = 0;
-    S.items.forEach(it => { const n = keys(it).filter(k => score(uid, k) != null).length; if (n) { notas += n; obras++; } });
-    return notas ? { u, notas, obras } : null; }).filter(Boolean).sort((a, b) => b.notas - a.notas || b.obras - a.obras).slice(0, 10);
-  const medal = ["🥇", "🥈", "🥉"];
-  const puCard = (x, n) => `<div class="pu"><a href="#" class="pa" data-prof="${x.u.uid}" aria-label="${esc(x.u.name)}">${x.u.photo ? `<img class="av" src="${esc(x.u.photo)}" alt="">` : `<span class="ph">${esc((x.u.name || "?").trim().charAt(0).toUpperCase())}</span>`}<span class="rn">${n + 1}</span></a>
-    <div class="pnr"><a href="#" class="pn" data-prof="${x.u.uid}">${esc(x.u.name)}</a>${badges(x.u)}</div>${x.u.handle ? `<div class="mut">@${esc(x.u.handle)}</div>` : ""}
-    <div class="mut">${x.notas} ${x.notas === 1 ? "nota" : "notas"}</div><div class="mut">${x.obras} ${x.obras === 1 ? "obra" : "obras"}</div></div>`;
-  const topUsersSec = topUsers.length ? section("Top usuarios", "Quienes más puntuaron en toda la página.", topUsers.map(puCard).join("")) : "";
+  const topUsers = topUsersAll().slice(0, 10);
+  const topUsersSec = topUsers.length ? section("Top usuarios", "Quienes más puntuaron en toda la página.", topUsers.map(puCard).join(""), "__users") : "";
   const tryIt = S.items.slice(0, 3).map(i => `<a data-item="${i.id}">${esc(i.title)}</a>`).join(",");
   return `<div class="hero"><h1>Explorá episodios con gráficos de notas</h1>
     <p>Mirá los altos y bajos, descubrí joyitas ocultas y armá tus propios gráficos con tus amigos, todo de un vistazo.</p>
@@ -894,6 +908,10 @@ function homeHTML() {
 
 function catHTML() {
   const k = S.cat || "", g = allUids(), everyone = g;
+  if (k === "__users") { const tu = topUsersAll();
+    return `<div style="padding-top:30px"><a href="#" data-catback class="mut" style="text-decoration:none">← Inicio</a>
+      <h1 style="margin:10px 0 4px">Top usuarios</h1><div class="mut">${tu.length} ${tu.length === 1 ? "usuario" : "usuarios"} · Quienes más puntuaron en toda la página.</div></div>
+      <div class="grid" style="gap:18px 10px">${tu.map(puCard).join("") || `<p class="mut">Todavía no hay nada acá.</p>`}</div>`; }
   const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const lab = i => (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim();
   let title, sub, its, val = i => itemAvg(i, g), cards, sortSel = "";
@@ -914,7 +932,7 @@ function catHTML() {
 
 // ---------- rankings: canciones, episodios, álbumes, series... (se arman solos con lo que haya cargado) ----------
 const rkPlu = w => /s$/i.test(w) ? w : /ón$/i.test(w) ? w.slice(0, -2) + "ones" : plural(w);
-function rankData(uids) {
+function rankData(uids, min = 1) {
   const nk = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const groups = new Map(); // un solo mapa: si una categoría de obras y una de partes se llaman igual (ej. "Canciones"), se juntan en un solo ranking
   const put = (m, key, label, row) => { let x = m.get(key); if (!x) m.set(key, x = { key, label, rows: [] }); x.rows.push(row); };
@@ -935,36 +953,38 @@ function rankData(uids) {
         sub: `${it.title}${G(it) && (it.seasons || []).length > 1 ? ` · ${G(it)} ${s + 1}` : ""}`, img: m.imgO || m.img || it.imgO || it.img || "", sq: true, ep: `${it.id}|${s}|${e + 1}` });
     } });
   });
-  const fin = m => [...m.values()].map(x => ({ ...x, rows: x.rows.sort((a, b) => b.v - a.v || b.votes - a.votes || a.title.localeCompare(b.title)) }))
+  const fin = m => [...m.values()].map(x => ({ ...x, rows: x.rows.filter(r => r.votes >= min).sort((a, b) => b.v - a.v || b.votes - a.votes || a.title.localeCompare(b.title)) })).filter(x => x.rows.length)
     .sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label));
   return fin(groups);
 }
 function rankingsHTML() {
-  const scope = me && S.rkScope === "me" ? "me" : "all", uids = scope === "me" ? [me.uid] : allUids();
-  const all = rankData(uids), medal = ["🥇", "🥈", "🥉"];
-  const rkRow = (r, n) => `<div class="rkrow" ${r.ep ? `data-rkep="${esc(r.ep)}"` : `data-item="${esc(r.item)}"`}><b class="rkn">${medal[n] || n + 1}</b>
+  const scope = me && S.rkScope === "me" ? "me" : "all", uids = scope === "me" ? [me.uid] : allUids(), min = scope === "all" ? (S.rkMin || 1) : 1;
+  const all = rankData(uids, min);
+  const rkRow = (r, n) => `<div class="rkrow" ${r.ep ? `data-rkep="${esc(r.ep)}"` : `data-item="${esc(r.item)}"`}><b class="rkn">${n + 1}</b>
     <span class="rkth">${r.img ? `<img class="rkimg${r.sq ? " sq" : ""}" src="${esc(r.img)}" alt="">` : `<span class="rkimg${r.sq ? " sq" : ""}">${esc((r.title || "?").charAt(0).toUpperCase())}</span>`}</span>
     <span class="rkx"><b>${esc(r.title)}</b>${r.sub ? `<span class="mut">${esc(r.sub)}</span>` : ""}</span>
     <span class="rkr"><span class="rkv" ${sty(r.v)}>${fmt(r.v)}</span><span class="mut">${r.votes} ${r.votes === 1 ? "voto" : "votos"}</span></span></div>`;
-  const toggle = me ? `<div class="bar"><button class="g${scope === "all" ? " on" : ""}" data-rkscope="all">Todos</button><button class="g${scope === "me" ? " on" : ""}" data-rkscope="me">Mis notas</button></div>` : "";
-  const subOf = x => scope === "me" ? "Según tus notas." : "Promedio de todos los usuarios de la página.";
+  const scopeBtns = me ? `<span class="row" style="gap:6px"><button class="g${scope === "all" ? " on" : ""}" data-rkscope="all">Todos</button><button class="g${scope === "me" ? " on" : ""}" data-rkscope="me">Mis notas</button></span>` : "";
+  const minSel = scope === "all" ? `<span class="sel"><select id="rkMin" aria-label="Mínimo de votos">${[1, 2, 3, 5].map(n => `<option value="${n}"${n === (S.rkMin || 1) ? " selected" : ""}>${n === 1 ? "Todos los votos" : `Mínimo ${n} votos`}</option>`).join("")}</select></span>` : "";
+  const bar = scopeBtns || minSel ? `<div class="rkbar">${scopeBtns}${minSel}</div>` : "";
+  const subTxt = (scope === "me" ? "Según tus notas." : "Promedio de todos los usuarios de la página.") + (min > 1 ? ` Solo obras con al menos ${min} votos.` : "");
   const cnt = x => `${x.rows.length} ${x.rows.length === 1 ? "puntuado" : "puntuados"}`;
   const cur = S.rk ? all.find(x => x.key === S.rk) : null;
+  const chips = all.length ? `<div class="rkchips"><button class="${cur ? "" : "on"}" data-rk="">Todos</button>${all.map(x => `<button class="${cur?.key === x.key ? "on" : ""}" data-rk="${esc(x.key)}">${esc(x.label)} <span>${x.rows.length}</span></button>`).join("")}</div>` : "";
   if (cur) {
     const MAX = 200, list = cur.rows.slice(0, MAX);
     return `<div style="padding-top:30px"><a href="#" data-rkback class="mut" style="text-decoration:none">← Rankings</a>
-      <h1 style="margin:10px 0 4px">${esc(cur.label)}</h1><div class="mut">${cnt(cur)} · ${subOf(cur)}</div>${toggle}
-      <div class="tabs" style="margin-top:${me ? 6 : 18}px">${all.map(x => `<button class="${x.key === cur.key ? "on" : ""}" data-rk="${esc(x.key)}">${esc(x.label)}</button>`).join("")}</div></div>
-      <div class="rklist" style="margin-top:18px">${list.map(rkRow).join("")}</div>
+      <h1 style="margin:10px 0 4px">${esc(cur.label)}</h1><div class="mut">${cnt(cur)} · ${subTxt}</div>${bar}${chips}</div>
+      <div class="rklist" style="margin-top:14px">${list.map(rkRow).join("")}</div>
       ${cur.rows.length > MAX ? `<p class="mut" style="text-align:center">Mostrando los primeros ${MAX} de ${cur.rows.length}.</p>` : ""}`;
   }
-  const sec = x => `<section class="sec"><div class="sh"><div><h2 class="ch" data-rk="${esc(x.key)}" role="link" tabindex="0" title="Ver ranking completo">${esc(x.label)} ›</h2>
-    <div class="mut" style="font-size:.85em">${cnt(x)} · ${subOf(x)}</div></div></div>
-    <div class="rklist">${x.rows.slice(0, 10).map(rkRow).join("")}</div>
-    ${x.rows.length > 10 ? `<button class="g rkmore" data-rk="${esc(x.key)}">Ver ranking completo (${x.rows.length})</button>` : ""}</section>`;
+  const sec = x => `<section class="rkc"><div class="sh"><div><h2 class="ch" data-rk="${esc(x.key)}" role="link" tabindex="0" title="Ver ranking completo">${esc(x.label)} ›</h2>
+    <div class="mut" style="font-size:.85em">${cnt(x)}</div></div></div>
+    <div class="rklist">${x.rows.slice(0, 5).map(rkRow).join("")}</div></section>`;
+  const empty = scope === "me" ? "Todavía no puntuaste nada, así que no hay rankings para mostrar." : min > 1 ? `Ninguna obra llegó a ${min} votos todavía. Probá con un mínimo menor.` : "Todavía no hay notas suficientes para armar rankings.";
   return `<div style="padding-top:30px"><h1 style="margin:0 0 4px">Rankings</h1>
-    <div class="mut">Lo mejor puntuado, ordenado de mayor a menor nota: canciones, episodios, álbumes y más.</div>${toggle}</div>
-    ${all.length ? all.map(sec).join("") : `<p class="mut" style="margin-top:30px">${scope === "me" ? "Todavía no puntuaste nada, así que no hay rankings para mostrar." : "Todavía no hay notas suficientes para armar rankings."}</p>`}`;
+    <div class="mut">Lo mejor puntuado, ordenado de mayor a menor nota: canciones, episodios, álbumes y más. ${subTxt}</div>${bar}</div>
+    ${all.length ? `<div class="rkgrid">${all.map(sec).join("")}</div>` : `<p class="mut" style="margin-top:30px">${empty}</p>`}`;
 }
 
 function chartHTML(it, uids) {
@@ -2285,9 +2305,16 @@ function bind(el) {
   el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openCreate(S.items.find(i => i.id === b.dataset.edit)));
   el.querySelectorAll("[data-cat]").forEach(h => { h.onclick = () => go("cat", { cat: h.dataset.cat }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
   el.querySelectorAll("[data-catback]").forEach(a => a.onclick = e => { e.preventDefault(); go("home"); });
-  el.querySelectorAll("[data-rk]").forEach(h => { h.onclick = () => go("rankings", { rk: h.dataset.rk }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
+  el.querySelectorAll("[data-rk]").forEach(h => { h.onclick = () => {
+    // cambiar de categoría con la barra de arriba: sin animación, sin saltar al inicio y sin que la barra vuelva al principio
+    if (S.view === "rankings" && h.closest(".rkchips")) { const bx = h.closest(".rkchips").scrollLeft, y = scrollY;
+      navPre(); S.rk = h.dataset.rk; S.anim = false; render(); scrollTo(0, y);
+      const nb = document.querySelector("#view .rkchips"); if (nb) { nb.scrollLeft = bx; nb.querySelector("button.on")?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+      navPost(); }
+    else go("rankings", { rk: h.dataset.rk }); }; h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
   el.querySelectorAll("[data-rkback]").forEach(a => a.onclick = e => { e.preventDefault(); go("rankings", { rk: "" }); });
   el.querySelectorAll("[data-rkscope]").forEach(b => b.onclick = () => { S.rkScope = b.dataset.rkscope; render(); });
+  el.querySelectorAll("#rkMin").forEach(x => x.onchange = () => { S.rkMin = +x.value; render(); });
   el.querySelectorAll("[data-rkep]").forEach(c => c.onclick = () => { const [id, si, n] = c.dataset.rkep.split("|");
     S.viewUid = null; S.mode = me && S.rkScope === "me" ? "me" : "all"; go("item", { sel: id, season: +si }); openEpView(id, +si, +n); });
   on("#sCat", "onchange", x => { S.catSort = x.value; render(); });
