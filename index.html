@@ -456,7 +456,7 @@ onAuthStateChanged(auth, async u => {
   pre.admins = u ? fetchCol("admins") : Promise.resolve({ docs: [] });
   if (u) await setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {});
   S.admins = new Set((await pre.admins).docs.map(d => d.id)); if (isAdmin()) { pre.suggestions = fetchCol("suggestions"); pre.bans = fetchCol("bans"); } else S.bans = new Map();
-  await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } S.anim = true; render(); startLive(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
+  if (location.hash) f5 = null; await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } const backY = restoreF5(); S.anim = true; render(); if (backY) scrollTo(0, backY); booted = true; saveF5(); startLive(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
   } finally { await hideBoot(); }
 });
 
@@ -541,6 +541,24 @@ addEventListener("popstate", e => {
   else if (st?.ov) { navBusy = true; history.back(); }
 });
 function go(v, extra) { navPre(); S.view = v; S.moreOpen = false; if (v === "profile") S.tab = "profile"; S.anim = true; if (extra) Object.assign(S, extra); render(); scrollTo(0, 0); navPost(); }
+
+// ---------- F5: volver a la misma pantalla ----------
+// Se guarda por pestaña; solo se usa al recargar (si entrás de nuevo a la página, arranca en el inicio).
+const F5_KEYS = [...NAV_KEYS, "invert", "stars", "lmode", "llay", "fsOpen", "moreOpen", "bdgOpen"];
+let f5 = null, booted = false;
+try { if (performance.getEntriesByType("navigation")[0]?.type === "reload") f5 = JSON.parse(sessionStorage.getItem("f5")); } catch {}
+const saveF5 = () => { if (!booted) return; try { sessionStorage.setItem("f5", JSON.stringify({ s: Object.fromEntries(F5_KEYS.map(k => [k, S[k]])), y: scrollY })); } catch {} };
+addEventListener("pagehide", saveF5);
+function restoreF5() {
+  const st = f5?.s, y = f5?.y || 0; f5 = null;
+  if (!st) return 0;
+  const v = st.view;
+  if (!me && ["rate", "watch", "charts", "notif", "blocked", "settings", "mod", "requests"].includes(v)) return 0;
+  if (["mod", "requests"].includes(v) && !isAdmin()) return 0;
+  if (["item", "rate"].includes(v) && !S.items.some(i => i.id === st.sel)) return 0;
+  Object.entries(st).forEach(([k, x]) => { if (x !== undefined && x !== null) S[k] = x; });
+  return y;
+}
 
 // ---------- datos ----------
 const user = uid => uIdx.get(uid) || {};
@@ -732,6 +750,7 @@ function render() {
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); initSelMenus(el); S.anim = false;
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
+  saveF5();
 }
 const sqs = it => it.shape === "square" ? ' style="aspect-ratio:1/1"' : "", sqw = it => it.shape === "square" ? ' style="width:86px"' : "";
 const posterCard = (it, v) => `<div class="it" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}">` : ""}</div>
