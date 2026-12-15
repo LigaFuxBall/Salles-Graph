@@ -386,7 +386,7 @@ let me = null;
 const ADMIN_EMAILS = ["versania2020@gmail.com"];
 // Admins "de origen" (por email, arriba) + admins a los que otro admin les dio el rol (colección "admins" en Firestore, un doc por uid).
 const isAdmin = () => !!me && (ADMIN_EMAILS.includes((me.email || "").toLowerCase()) || S.admins.has(me.uid));
-const S = { bans: new Map(), modN: 50, admins: new Set(), sugs: [], comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", season: 0, stars: false, invert: false, q: "", anim: true };
+const S = { bans: new Map(), admins: new Set(), sugs: [], comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", season: 0, stars: false, invert: false, q: "", anim: true };
 
 const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
 theme(localStorage.getItem("theme") || "dark");
@@ -403,7 +403,7 @@ function drawMenu() {
     ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
-  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid }); });
+  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid, modItem: "" }); });
 }
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 // Solo se cierra si el clic EMPEZÓ y TERMINÓ en el fondo oscuro. Antes, al seleccionar texto dentro de la ventana y soltar
@@ -512,10 +512,11 @@ async function load(only, pre) {
   if (res.comments) S.comments = res.comments.docs.map(d => ({ id: d.id, ...d.data() }));
   if (res.suggestions || !only) S.sugs = (res.suggestions?.docs || []).map(d => ({ id: d.id, ...d.data() })).sort((a, b) => cMs(a) - cMs(b));
   if (res.users) { S.users = res.users.docs.map(d => ({ uid: d.id, ...d.data() })).map(x => ({ ...x, name: x.nick || x.name, photo: x.pic || x.photo })); uIdx = new Map(S.users.map(u => [u.uid, u])); }
+  recordCrown();
   updateBadge();
 }
 // ---------- historial: el botón "atrás" del navegador vuelve a la pantalla anterior en vez de salir de la página ----------
-const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort", "rk", "rkScope"];
+const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort", "rk", "rkScope", "modItem"];
 const snap = () => Object.fromEntries(NAV_KEYS.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const anyOpen = () => !!($("ov")?.classList.contains("open") || $("evo")?.classList.contains("open"));
 let navMarker = false, navBusy = false; const navQ = [];
@@ -601,6 +602,18 @@ function crownInfo() {
   return (_crown = c);
 }
 const hasCrown = uid => !!uid && crownInfo().uids.has(uid);
+// Historial: quién tuvo la corona alguna vez. Se guarda en el perfil del admin (crownLog: uid → fecha), igual que las insignias.
+const hadCrown = uid => !!uid && S.users.some(a => isStaffU(a) && a.crownLog?.[uid]);
+const lostCrown = uid => hadCrown(uid) && !hasCrown(uid);
+// se anota solo cuando entra un admin
+function recordCrown() {
+  if (!isAdmin() || !S.items.length || !S.ratings.length) return;
+  const nuevos = [...crownInfo().uids].filter(id => !hadCrown(id)), mu = uIdx.get(me.uid);
+  if (!nuevos.length || !mu) return;
+  const log = Object.fromEntries(nuevos.map(id => [id, Date.now()])), prev = mu.crownLog;
+  mu.crownLog = { ...prev, ...log };
+  setDoc(doc(db, "users", me.uid), { crownLog: log }, { merge: true }).catch(() => { mu.crownLog = prev; });
+}
 const badgeSpan = (b, uid) => `<span class="vb" data-bdg="${b.id}" data-buid="${esc(uid)}" title="${b.name}">${b.icon}</span>`;
 // insignias de una persona (admin primero) y la que muestra al lado del nombre (la que eligió, o la primera)
 const badgeList = u => !u ? [] : [...(isAdminU(u) ? [ADMINB] : []), ...(u.uid ? BADGES.filter(b => bTs(b, u.uid)) : []), ...(hasCrown(u.uid) ? [CROWNB] : [])];
@@ -617,15 +630,18 @@ function badgesHTML() {
   const has = b => !mu ? false : b.id === "admin" ? isAdminU(mu) : b.id === "crown" ? hasCrown(mu.uid) : !!bTs(b, mu.uid);
   const cnt = b => b.id === "admin" ? S.users.filter(isAdminU).length : b.id === "crown" ? crownInfo().uids.size : S.users.filter(x => x.uid && bTs(b, x.uid)).length;
   const holders = () => { const l = [...crownInfo().uids].map(id => user(id).name).filter(Boolean).map(esc); return l.length ? `Ahora la ${l.length === 1 ? "tiene" : "tienen"} <b>${l.join(", ")}</b> (${crownInfo().notas} notas)` : "Nadie la tiene todavía"; };
+  const antes = () => { const l = S.users.filter(x => lostCrown(x.uid) && x.name).map(x => esc(x.name)); return l.length ? `<br>Antes la ${l.length === 1 ? "tuvo" : "tuvieron"}: ${l.join(", ")}` : ""; };
   const got = all.filter(has).length, main = mu ? mainBadge(mu) : null;
   return `<div style="padding-top:30px;text-align:center"><h1>Insignias</h1><p class="mut">Todas las insignias que existen y cómo se consiguen.${me ? ` Tenés <b>${got}</b> de ${all.length}.` : " Iniciá sesión para ver cuáles tenés."}</p></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;max-width:960px;margin:22px auto 0">${all.map(b => { const h = has(b);
+      const lost = b.id === "crown" && !!mu && lostCrown(mu.uid);
       return `<div class="pr" style="margin:0;padding:26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px">
-        <span style="display:inline-flex;width:104px;height:104px;${me && !h ? "filter:grayscale(1);opacity:.4" : ""}">${b.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
+        <span style="display:inline-flex;width:104px;height:104px;${lost ? "opacity:.45" : me && !h ? "filter:grayscale(1);opacity:.4" : ""}">${b.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
         <b style="font-size:1.25em;color:${b.color}">${b.name}</b>
         ${me && h ? `<span style="color:#4ade80;font-size:.85em;font-weight:600">✓ La tenés${main && main.id === b.id && got > 1 ? " · principal" : ""}</span>` : ""}
+        ${lost ? `<span style="color:${b.color};font-size:.85em;font-weight:600">La tuviste, pero ya no la tenés</span>` : ""}
         <div style="line-height:1.5;font-size:.92em">${b.how}</div>
-        <div class="mut" style="font-size:.78em">${b.id === "crown" ? holders() : `${cnt(b)} ${cnt(b) === 1 ? "persona la tiene" : "personas la tienen"}`}</div></div>`; }).join("")}</div>`;
+        <div class="mut" style="font-size:.78em">${b.id === "crown" ? holders() + antes() : `${cnt(b)} ${cnt(b) === 1 ? "persona la tiene" : "personas la tienen"}`}</div></div>`; }).join("")}</div>`;
 }
 function openBadges(uid) {
   const u = user(uid);
@@ -634,9 +650,18 @@ function openBadges(uid) {
     <div style="margin:14px 0;display:grid;gap:8px">${BADGES.map(b => { const has = bTs(b, uid);
       return `<div class="pr row" style="margin:0;flex-wrap:nowrap;gap:12px"><span style="display:inline-flex;width:30px;height:30px;flex:none">${b.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
         <span style="min-width:0;flex:1"><b>${b.name}</b><div class="mut" style="font-size:.8em">${b.short}</div></span>
-        <button class="${has ? "g" : ""}" data-bg="${b.id}" style="flex:none;padding:7px 14px">${has ? "Quitar" : "Dar"}</button></div>`; }).join("")}</div>
+        <button class="${has ? "g" : ""}" data-bg="${b.id}" style="flex:none;padding:7px 14px">${has ? "Quitar" : "Dar"}</button></div>`; }).join("")}
+    ${hasCrown(uid) ? "" : `<div class="pr row" style="margin:0;flex-wrap:nowrap;gap:12px"><span style="display:inline-flex;width:30px;height:30px;flex:none;opacity:.45">${CROWNB.icon.replace("<svg ", `<svg style="width:100%;height:100%" `)}</span>
+      <span style="min-width:0;flex:1"><b>Tuvo la CORONA</b><div class="mut" style="font-size:.8em">Para quienes la tuvieron antes</div></span>
+      <button class="${hadCrown(uid) ? "g" : ""}" id="bCrownH" style="flex:none;padding:7px 14px">${hadCrown(uid) ? "Quitar" : "Marcar"}</button></div>`}</div>
     <div class="row"><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
   $("cx").onclick = closeSheet;
+  if ($("bCrownH")) $("bCrownH").onclick = async () => {
+    const had = hadCrown(uid);
+    if (had && !user(me.uid).crownLog?.[uid]) return alert("Esa marca la anotó otro admin: la tiene que quitar esa persona.");
+    $("bCrownH").disabled = true;
+    if (await saveMe({ crownLog: { [uid]: had ? deleteField() : Date.now() } }, true)) { openBadges(uid); render(); } else $("bCrownH").disabled = false;
+  };
   $("sheet").querySelectorAll("[data-bg]").forEach(btn => btn.onclick = async () => { const b = bOf(btn.dataset.bg), has = bTs(b, uid);
     if (has && !confirm(`¿Quitarle la insignia ${b.name} a esta persona?`)) return; btn.disabled = true;
     const ok = await saveMe({ [b.f]: { [uid]: has ? deleteField() : Date.now() } }, true);
@@ -1171,18 +1196,35 @@ async function liftSanction(uid) {
   try { await deleteDoc(doc(db, "bans", uid)); } catch { alert("No se pudo levantar la sanción."); return false; }
   S.bans.delete(uid); render(); return true;
 }
+const modKeys = it => [...keys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])];
+const modRaters = it => { const ks = modKeys(it); return S.ratings.map(r => ({ r, ks: ks.filter(k => r.scores?.[k] != null) })).filter(x => x.ks.length); };
+const modName = r => user(r.uid).name || r.name || "Anónimo";
+// borra notas puntuales de una persona (las reseñas escritas no se tocan)
+async function adminDelScores(uid, ks, what) {
+  if (!isAdmin() || !ks.length || !confirm(`¿Borrar ${what}? No se puede deshacer.`)) return;
+  try { await setDoc(doc(db, "ratings", uid), { scores: Object.fromEntries(ks.map(k => [k, deleteField()])) }, { merge: true }); }
+  catch { return alert("No se pudo borrar. Revisá que hayas publicado las reglas nuevas de Firestore."); }
+  await load(["ratings"]); render();
+}
+function modItemHTML(it) {
+  const lab = k => { if (k === `${it.id}_all`) return "Nota general"; const p = posOf(it, k); return p ? `${G(it) ? `${(G(it)[0] || "")}${p.s + 1} ` : ""}${U(it)[0] || ""}${p.e + 1}` : "Nota"; };
+  const list = modRaters(it).sort((a, b) => modName(a.r).localeCompare(modName(b.r)));
+  return `<div style="padding-top:30px"><a href="#" data-modback class="mut" style="text-decoration:none">← Moderación</a>
+    <h1 style="margin:10px 0 4px">${esc(it.title)}</h1><p class="mut" style="margin:0 0 18px">Tocá una nota para borrarla.</p></div>
+    ${list.map(({ r, ks }) => `<div class="pr"><div class="row" style="gap:10px"><img class="av" style="width:32px;height:32px" src="${esc(user(r.uid).photo || "")}" alt=""><b data-prof="${esc(r.uid)}" style="cursor:pointer">${esc(modName(r))}</b>${banOn(S.bans.get(r.uid)) ? `<span class="admtag" style="font-size:.7em;margin:0">Sancionado</span>` : ""}<span class="mut" style="font-size:.85em">${ks.length} ${ks.length === 1 ? "nota" : "notas"}</span>
+        <span class="row" style="margin-left:auto;gap:6px">${ks.length > 1 ? `<button class="g hd" data-sdelall="${esc(r.uid)}" style="padding:6px 12px">Borrar todas</button>` : ""}${canSanction(r.uid) ? `<button class="g" data-ban="${esc(r.uid)}" style="padding:6px 12px">Sancionar</button>` : ""}</span></div>
+      <div class="row" style="gap:6px;margin-top:10px">${ks.map(k => { const v = r.scores[k]; return `<button data-sdel="${esc(r.uid)}" data-k="${esc(k)}" title="Borrar esta nota" style="background:${col(v)[0]};color:${col(v)[1]};border-radius:8px;padding:6px 10px">${esc(lab(k))} · <b>${fmt(v)}</b> ✕</button>`; }).join("")}</div></div>`).join("") || `<p class="mut">Nadie puntuó esta obra.</p>`}`;
+}
 function modHTML() {
   if (!isAdmin()) return "";
+  const cur = S.items.find(i => i.id === S.modItem);
+  if (cur) return modItemHTML(cur);
   const act = [...S.bans].filter(([, b]) => banOn(b)).sort((a, b) => b[1].at - a[1].at);
-  const all = [...S.comments, ...S.ratings.flatMap(r => Object.entries(r.reviews || {}).map(([k, text]) => ({ legacy: true, k, uid: r.uid, name: r.name, text })))].sort((a, b) => cMs(b) - cMs(a));
-  const row = c => { const it = S.items.find(i => i.id === c.item || i.id === c.k || String(c.k).startsWith(i.id + "_")), p = posOf(it, c.k);
-    return `<div class="pr"><div class="row" style="gap:8px"><b data-prof="${esc(c.uid)}" style="cursor:pointer">${esc(user(c.uid).name || c.name || "Anónimo")}</b>${banOn(S.bans.get(c.uid)) ? `<span class="admtag" style="font-size:.7em;margin:0">Sancionado</span>` : ""}<span class="mut" style="font-size:.85em">${it ? `en <a class="lk" data-item="${esc(it.id)}" style="font-size:1em;text-decoration:underline">${esc(it.title)}</a>${p ? ` · ${gName(it, p.s)} ${esc(U(it))} ${p.e + 1}` : ""}` : ""}${cMs(c) ? ` · ${ago(cMs(c))}` : ""}</span></div>
-      <div class="ctext">${esc(c.text)}</div>
-      <div class="row" style="gap:14px">${c.legacy ? `<a href="#" class="lk" data-ldel="${esc(c.uid)}" data-lk="${esc(c.k)}">Borrar</a>` : `<a href="#" class="lk" data-pcdel="${esc(c.id)}">Borrar</a>`}${canSanction(c.uid) ? `<a href="#" class="lk" data-ban="${esc(c.uid)}">Sancionar</a>` : ""}</div></div>`; };
-  return `<div style="padding-top:30px"><h1>Moderación</h1><p class="mut">Para sancionar a alguien que no escribió nada, entrá a su perfil.</p></div>
+  const works = S.items.map(it => ({ it, n: modRaters(it).length })).filter(x => x.n);
+  return `<div style="padding-top:30px"><h1>Moderación</h1><p class="mut">Entrá a una obra para ver las notas de la gente y borrar las que estén mal.</p></div>
     <h2>Sancionados (${act.length})</h2>${act.map(([id, b]) => `<div class="pr row" style="flex-wrap:nowrap"><span style="min-width:0;flex:1"><b data-prof="${esc(id)}" style="cursor:pointer">${esc(user(id).name || b.name || id)}</b><div class="mut" style="font-size:.85em">${b.until == null ? "Baneado" : "Suspendido"} ${esc(banWhen(b))}${b.reason ? ` · ${esc(b.reason)}` : ""}</div></span><button class="g" data-ban="${esc(id)}">Cambiar</button><button class="g" data-unban="${esc(id)}">Levantar</button></div>`).join("") || `<p class="mut">No hay nadie sancionado.</p>`}
-    <h2 style="margin-top:28px">Reseñas y comentarios (${all.length})</h2>${all.slice(0, S.modN).map(row).join("") || `<p class="mut">Todavía no hay nada escrito.</p>`}
-    ${all.length > S.modN ? `<p><button class="g" id="bModMore">Ver más</button></p>` : ""}`;
+    <h2 style="margin-top:28px">Obras (${works.length})</h2>
+    <div class="grid">${works.map(({ it, n }) => `<div class="it" data-mitem="${esc(it.id)}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}" alt="">` : ""}</div><div class="t">${esc(it.title)}</div><div class="mut" style="font-size:.8em;margin:2px">${n} ${n === 1 ? "persona puntuó" : "personas puntuaron"}</div></div>`).join("") || `<p class="mut">Todavía no hay notas.</p>`}</div>`;
 }
 
 // ---------- popups ----------
@@ -2044,7 +2086,11 @@ function bind(el) {
   el.querySelectorAll("[data-block]").forEach(b => b.onclick = () => saveMe({ blocked: mine("blocked").includes(b.dataset.block) ? arrayRemove(b.dataset.block) : arrayUnion(b.dataset.block) }));
   const on = (id, ev, fn) => { const x = el.querySelector(id); if (x) x[ev] = () => fn(x); };
   el.querySelectorAll("[data-unban]").forEach(b => b.onclick = () => liftSanction(b.dataset.unban));
-  on("#bModMore", "onclick", () => { S.modN += 50; render(); });
+  el.querySelectorAll("[data-mitem]").forEach(c => c.onclick = () => go("mod", { modItem: c.dataset.mitem }));
+  el.querySelectorAll("[data-modback]").forEach(a => a.onclick = e => { e.preventDefault(); go("mod", { modItem: "" }); });
+  el.querySelectorAll("[data-sdel]").forEach(b => b.onclick = () => adminDelScores(b.dataset.sdel, [b.dataset.k], `esta nota de ${user(b.dataset.sdel).name || "esta persona"}`));
+  el.querySelectorAll("[data-sdelall]").forEach(b => b.onclick = () => { const it = S.items.find(i => i.id === S.modItem), x = it && modRaters(it).find(x => x.r.uid === b.dataset.sdelall);
+    if (x) adminDelScores(x.r.uid, x.ks, `las ${x.ks.length} notas de ${modName(x.r)} en ${it.title}`); });
   on("#bStars", "onclick", () => { S.stars = !S.stars; render(); });
   on("#bEdit", "onclick", () => me ? go("rate", { sel: S.sel }) : login());
   el.querySelectorAll("[data-rback]").forEach(a => a.onclick = e => { e.preventDefault(); go("item", { sel: S.sel }); });
