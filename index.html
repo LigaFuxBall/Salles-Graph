@@ -1835,18 +1835,22 @@ function openArena(it) {
   };
   draw();
 }
+const castOf = it => { const m = new Map(); [{ name: "Narrador" }, ...arenaOf(it).ts, ...(it.cast || [])].forEach(c => m.set(c.name.toLowerCase(), c)); return [...m.values()]; };
 // guion con fotos: "Nombre: diálogo", o el nombre solo en una línea y el diálogo abajo (hasta una línea vacía)
 function scriptHTML(it, text) {
-  const nz = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), ts = arenaOf(it).ts, who = new Map(), first = new Map();
+  const nz = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), ts = castOf(it), who = new Map(), first = new Map();
   ts.forEach(t => { const f = nz(t.name).split(/\s+/)[0]; first.set(f, first.has(f) ? null : t); });
   first.forEach((t, f) => { if (t) who.set(f, t); });
   ts.forEach(t => who.set(nz(t.name), t));
   const find = n => who.get(nz(n.replace(/\(.*?\)/g, "")));
   const out = []; let cur = null;
   const flush = () => { if (!cur) return; const t = cur.t;
-    out.push(`<div style="display:flex;gap:12px;margin:10px 0">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">` : `<span style="width:42px;height:42px;border-radius:50%;background:var(--hov);display:grid;place-items:center;flex:none;font-weight:700">${esc(t.name.charAt(0).toUpperCase())}</span>`}<div style="min-width:0"><b>${esc(cur.name)}</b><div>${esc(cur.lines.join("\n").trim())}</div></div></div>`); cur = null; };
+    out.push(`<div style="display:flex;gap:12px;margin:10px 0">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">` : `<span style="width:42px;height:42px;border-radius:50%;background:var(--hov);display:grid;place-items:center;flex:none;font-weight:700">${t.name === "Narrador" ? "🎙" : esc(t.name.charAt(0).toUpperCase())}</span>`}<div style="min-width:0"><b>${esc(cur.name)}</b><div>${esc(cur.lines.join("\n").trim())}</div></div></div>`); cur = null; };
   text.split(/\r?\n/).forEach(line => {
     const h = /^#\s+(.+)$/.exec(line), im = /^\s*\[img:(https:\/\/[^\]\s]+)\]\s*$/.exec(line), x = /^\s*\[muerte:(.+)\]\s*$/.exec(line);
+    const bk = /^\s*[\[(]?\s*(?:pantalla (?:en )?negr[oa]|fundido a negro)(?![a-záéíóúñ])[\s:.,-]*(.*?)[\])]?\s*$/i.exec(line), ac = !(cur && cur.block) && /^\s*\((.+)\)\s*$/.exec(line);
+    if (bk) { flush(); out.push(`<div style="background:#000;color:#eee;border:1px solid #333;border-radius:12px;padding:30px 14px;margin:14px 0;text-align:center"><small style="letter-spacing:.2em;color:#888">PANTALLA NEGRA</small>${bk[1] ? `<div style="margin-top:8px">${esc(bk[1])}</div>` : ""}</div>`); return; }
+    if (ac) { flush(); out.push(`<div style="margin:10px 0;padding:4px 14px;border-left:3px solid var(--acc);color:var(--mut);font-style:italic">${esc(ac[1])}</div>`); return; }
     if (h || im || x) { flush();
       if (h) out.push(`<h3 style="margin:14px 0 6px;text-align:center">${esc(h[1])}</h3>`);
       else if (im) out.push(`<img src="${esc(im[1])}" alt="" style="display:block;max-width:100%;border-radius:12px;margin:10px auto">`);
@@ -1872,9 +1876,10 @@ function openScript(it, s, n) {
   const opt = v => `<option value="${esc(v)}">${esc(v)}</option>`, box = "max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65";
   openSheet(`<b style="font-size:1.1em">${esc(m.name || `${U(it)} ${n}`)}</b><div class="mut" style="font-size:.85em">Guion completo</div>
     ${adm ? `<div class="row" style="gap:8px;margin-top:12px"><button class="g" id="gT">+ Título</button>
-      <select id="gD" aria-label="Agregar diálogo"><option value="">+ Diálogo de…</option>${ts.map(t => opt(t.name)).join("")}</select>
-      <button class="g" id="gI">+ Imagen</button><input id="gF" type="file" accept="image/*" class="hide">
+      <select id="gD" aria-label="Agregar diálogo"><option value="">+ Diálogo de…</option>${castOf(it).map(t => opt(t.name)).join("")}</select><button class="g" id="gP">+ Personaje</button>
+      <button class="g" id="gA">+ Acción</button><button class="g" id="gN">+ Pantalla negra</button><button class="g" id="gI">+ Imagen</button><input id="gF" type="file" accept="image/*" class="hide">
       <select id="gM" aria-label="Agregar muerte"><option value="">+ Muerte…</option>${ts.map(t => opt(t.name)).join("")}${[...new Set(ts.map(t => +t.d))].sort((a, b) => a - b).map(d => opt(`Distrito ${d}`)).join("")}</select></div>` : ""}
+    ${adm ? `<div id="gPf" class="hide" style="margin-top:10px"><div class="row" style="gap:8px"><input id="gPn" maxlength="40" placeholder="Nombre del personaje"><label class="mut" style="font-size:.85em">Foto (opcional)<input id="gPi" type="file" accept="image/*"></label><img id="gPp" class="hide" alt="" style="width:42px;height:42px;border-radius:50%"><button id="gPok" type="button">Agregar personaje</button></div></div>` : ""}
     <div style="display:flex;flex-wrap:wrap;gap:16px;margin:14px 0">
       ${adm ? `<textarea id="gX" maxlength="60000" placeholder="# Título de la escena&#10;&#10;Nombre: lo que dice" style="flex:1 1 320px;height:60vh;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">${esc(old)}</textarea>` : ""}
       <div id="gV" style="flex:1 1 320px;min-width:0;${box}">${scriptHTML(it, old)}</div></div>
@@ -1887,7 +1892,28 @@ function openScript(it, s, n) {
   // inserta en una línea propia, donde está el cursor
   const add = t => { const a = x.selectionStart, pre = a && x.value[a - 1] !== "\n" ? "\n" : ""; x.setRangeText(pre + t, a, x.selectionEnd, "end"); x.focus(); draw(); };
   x.oninput = draw;
+  let pic = "";
+  $("gP").onclick = () => $("gPf").classList.toggle("hide");
+  $("gPi").onchange = async () => { const f = takePick($("gPi")); if (!f) return;
+    const r = await pickImage(f, { W: 280, H: 280, round: true, q: 0.82, maxLen: 24000, title: "Ajustá la foto" }); wide(); if (!r) return;
+    pic = r.t; $("gPp").src = pic; $("gPp").classList.remove("hide"); };
+  $("gPok").onclick = async () => {
+    const name = $("gPn").value.replace(/[:\[\]()]/g, "").trim(); if (!name) return alert("Poné el nombre del personaje.");
+    $("gPok").disabled = true;
+    const url = pic ? await uploadThumb(pic) : "", cur = S.itemsAll.find(i => i.id === it.id) || it;
+    if (url === null) { $("gPok").disabled = false; return; }
+    const prev = (cur.cast || []).find(c => c.name.toLowerCase() === name.toLowerCase()), img = url || prev?.img || "";
+    const cast = [...(cur.cast || []).filter(c => c !== prev), { name, ...(img ? { img } : {}) }];
+    try { await setDoc(doc(db, "items", it.id), { cast }, { merge: true }); }
+    catch { $("gPok").disabled = false; return alert("No se pudo guardar el personaje."); }
+    it.cast = cur.cast = cast;
+    $("gD").innerHTML = `<option value="">+ Diálogo de…</option>${castOf(it).map(t => opt(t.name)).join("")}`;
+    pic = ""; $("gPn").value = ""; $("gPp").classList.add("hide"); $("gPf").classList.add("hide"); $("gPok").disabled = false;
+    add(`${name}: `);
+  };
   $("gT").onclick = () => add("# ");
+  $("gA").onclick = () => { add("()"); x.selectionStart = x.selectionEnd = x.selectionStart - 1; };
+  $("gN").onclick = () => add("[pantalla negra]\n");
   $("gD").onchange = e => { if (e.target.value) add(`${e.target.value}: `); e.target.value = ""; };
   $("gM").onchange = e => { if (e.target.value) add(`[muerte:${e.target.value}]\n`); e.target.value = ""; };
   $("gI").onclick = () => $("gF").click();
