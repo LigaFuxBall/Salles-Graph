@@ -340,7 +340,27 @@ html.light .lg{filter:invert(1)}
 
 .arena{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ah .mut{font-size:.85em}.ah button{margin-left:auto;padding:6px 12px;font-size:.8em}
-.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
+.dp{container-type:inline-size;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:#fff}.dp.out{opacity:.6}
+.dpi{padding:16px 18px 20px;padding:4cqw 5cqw 6cqw}
+.dpt{text-align:center;font-weight:800;text-transform:uppercase;font-size:20px;font-size:clamp(15px,8cqw,36px);letter-spacing:.01em;line-height:1.1}
+.dpr{display:flex;justify-content:space-around;align-items:flex-start;gap:8px;gap:3cqw;margin-top:16px;margin-top:6cqw}
+.dt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;gap:3.4cqw;text-align:center;color:#fff}
+button.dt{background:none;border:0;padding:0;border-radius:12px;font:inherit;cursor:pointer}
+.dtp{position:relative;display:grid;place-items:center;width:96px;width:min(34cqw,160px);aspect-ratio:1;border-radius:50%;border:4px solid #999;border:max(3px,1.3cqw) solid #999;background:#fff;overflow:hidden;transition:transform .15s,border-color .2s}
+button.dt:hover .dtp{transform:scale(1.05)}
+.dtp img{width:100%;height:100%;object-fit:cover;display:block}
+.dq{font-weight:800;color:#999;font-size:2.2em;font-size:clamp(24px,12cqw,56px);line-height:1}
+.dtn{display:flex;align-items:center;justify-content:center;gap:6px;gap:2cqw;max-width:100%;font-weight:800;font-size:17px;font-size:clamp(14px,7cqw,32px);line-height:1.15}
+.dtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtn svg{flex:none;height:1.15em;width:auto}
+.dts{font-size:12px;font-size:clamp(11px,4.6cqw,17px);font-weight:700;color:#f87171;margin-top:-4px}
+.dt.empty{opacity:.55}.dt.empty .dtn{color:#999}
+.dt.dead .dtp img,.dt.dead .dq{filter:grayscale(1) brightness(.5)}
+.dt.dead .dtp{border-color:#555}
+.dt.dead .dtp::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#f87171;font-size:3.2em;font-weight:800;text-shadow:0 0 8px #000}
+.dt.dead .dtn span{text-decoration:line-through;color:#999}
+.dt.now .dtp{border-color:#ef4444;box-shadow:0 0 14px #ef4444}
 .ad{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}.ad.out{opacity:.55}
 .adi{height:64px;background:var(--hov) center/cover no-repeat}
 .adh{display:flex;justify-content:space-between;padding:7px 10px 4px;font-size:.78em;font-weight:700}
@@ -377,6 +397,7 @@ body[data-theme=hungergames] .rt b{color:#f5c542}
 body[data-theme=hungergames] .legend i{box-shadow:0 0 8px currentColor}
 body[data-theme=hungergames] .cg .c{box-shadow:0 0 0 1px #ffffff1f,0 6px 14px -8px #000}
 body[data-theme=hungergames] .cg .c:hover,body[data-theme=hungergames] .tiles .c:hover{box-shadow:0 0 0 1px #f5c542,0 0 20px 2px #f5c54299;filter:brightness(1.12)}
+body[data-theme=hungergames] .dp{border-color:#4a2a17;box-shadow:inset 0 0 40px -28px #e8590c}
 body[data-theme=hungergames] .rc,body[data-theme=hungergames] .pr{border-color:#4a2a17;box-shadow:inset 0 0 30px -22px #e8590c}
 body[data-theme=hungergames] .sel select{background-color:#2a1b12}
 body[data-theme=hungergames] .sw.on{background:#e8590c;border-color:#f5c542}
@@ -392,13 +413,13 @@ body[data-theme=hungergames] nav{background:#0b0706;border-bottom:1px solid #3a2
 @keyframes hgflick{0%{opacity:.75;transform:scale(1) translateY(0)}35%{opacity:1;transform:scale(1.015) translateY(-1px)}70%{opacity:.85;transform:scale(1.005) translateY(1px)}100%{opacity:1;transform:scale(1.02) translateY(-2px)}}
 @keyframes hgglow{0%{box-shadow:0 0 14px #e8590c88,0 -3px 20px #ffb00044}100%{box-shadow:0 0 30px #ff6a00cc,0 -10px 34px #ffb000aa}}
 @keyframes hgglowr{0%{box-shadow:0 0 8px #ef4444}100%{box-shadow:0 0 18px #ff5a1f,0 -4px 22px #ffb00088}}
-body[data-theme=hungergames] .top .main h1[data-t]::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;pointer-events:none;color:#ff9d2e;text-shadow:0 -4px 10px #ff6a00,0 -12px 22px #ff3d00cc,0 -24px 38px #ffb000aa;filter:url(#hgflame);animation:hgflick 1.7s ease-in-out infinite alternate}
+.hgc{position:absolute;pointer-events:none;z-index:0;filter:blur(.8px)}
+body[data-theme=hungergames] .top .main h1 .hgc{z-index:-1;filter:blur(.6px)}
 body[data-theme=hungergames] .side{position:relative}
 body[data-theme=hungergames] .side>img,body[data-theme=hungergames] .side>.po{position:relative;z-index:1}
-.hgf{position:absolute;z-index:0;pointer-events:none;border-radius:20px;box-shadow:0 0 12px 3px #ffb000,0 0 30px 10px #ff5a00cc,0 -14px 44px 8px #ff3d0088;filter:url(#hgflame2);animation:hgflick 1.9s ease-in-out infinite alternate}
 body[data-theme=hungergames] .side .rate{animation:hgglow 1.6s ease-in-out infinite alternate}
-body[data-theme=hungergames] .at.now .atav{animation:hgglowr 1.2s ease-in-out infinite alternate}
-@media(prefers-reduced-motion:reduce){body[data-theme=hungergames] .top .main h1,body[data-theme=hungergames] .top .main h1[data-t]::before,.hgf,body[data-theme=hungergames] .side .rate,body[data-theme=hungergames] .at.now .atav{animation:none}body[data-theme=hungergames] .top .main h1[data-t]::before,.hgf{filter:none}}
+body[data-theme=hungergames] .dt.now .dtp{animation:hgglowr 1.2s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){body[data-theme=hungergames] .top .main h1,body[data-theme=hungergames] .side .rate,body[data-theme=hungergames] .dt.now .dtp{animation:none}}
 /* ---------- Navidad 2026 (solo cuando está activa; The Hunger Games no se toca) ---------- */
 body[data-xmas]:not([data-theme]){--acc:#c8383b;--bg:#150e0d;--card:#1b1312;--line:#31221f;--hov:#251a18;--empty:#33241f}
 html.light body[data-xmas]:not([data-theme]){--bg:#fdf6f1;--card:#fff;--line:#ecdcd2;--hov:#f7ebe3;--empty:#e6d5ca}
@@ -1014,21 +1035,83 @@ const themeOf = it => THEMES[it?.theme] ? it.theme : (it && (it.title || "").toL
 function ensureThFont() { if (document.getElementById("thFont")) return; const l = document.createElement("link"); l.id = "thFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap"; document.head.appendChild(l); }
 // brasas flotando sobre el fondo ceniza (sin pantalla de título)
 const THEMBERS = `<div class="th-embers">${Array.from({ length: 28 }, () => { const z = 2 + Math.random() * 4; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 14).toFixed(1)}s;--dx:${(Math.random() * 140 - 70).toFixed(0)}px"></i>`; }).join("")}</div>`;
-// fuego del tema Hunger Games: filtros SVG (bordes que se agitan), llamas del título y del póster
-function hgFire() {
-  if (!document.getElementById("hgsvg")) {
-    const d = document.createElement("div"); d.id = "hgsvg"; d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
-    d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs>
-      <filter id="hgflame" x="-30%" y="-90%" width="160%" height="280%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.07" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="4s" values="0.015 0.07;0.022 0.11;0.012 0.08;0.015 0.07" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter>
-      <filter id="hgflame2" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.05" numOctaves="2" seed="9" result="n"><animate attributeName="baseFrequency" dur="5s" values="0.02 0.05;0.03 0.08;0.018 0.06;0.02 0.05" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="30" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>`;
-    document.body.appendChild(d);
+// fuego del tema Hunger Games: lenguas de llama que salen del borde (como las del sol), con movimiento lento y suave, sin temblor
+const HGF = { list: [], raf: 0 }, hgRM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hgRnd = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const HG_COLS = [["rgba(255,115,20,.55)", "rgba(225,55,5,.34)", "rgba(150,15,0,0)"], ["rgba(255,185,45,.85)", "rgba(255,110,20,.58)", "rgba(225,45,0,0)"], ["rgba(255,250,205,.95)", "rgba(255,210,85,.7)", "rgba(255,150,30,0)"]];
+function hgTongue(ctx, x, y, ang, len, w, curl, cols) {
+  const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx, tx = x + dx * len + px * curl, ty = y + dy * len + py * curl;
+  const mx = x + dx * len * .55 + px * curl * .3, my = y + dy * len * .55 + py * curl * .3, g = ctx.createLinearGradient(x, y, tx, ty);
+  g.addColorStop(0, cols[0]); g.addColorStop(.45, cols[1]); g.addColorStop(1, cols[2]);
+  ctx.beginPath(); ctx.moveTo(x + px * w / 2, y + py * w / 2);
+  ctx.quadraticCurveTo(mx + px * w * .62, my + py * w * .62, tx, ty);
+  ctx.quadraticCurveTo(mx - px * w * .62, my - py * w * .62, x - px * w / 2, y - py * w / 2);
+  ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+}
+function hgDraw(ctx, tl, t) {
+  for (const k of tl) {
+    const wave = 1 + .22 * Math.sin(t * 1.15 + k.s * .035), grow = (.74 + .26 * Math.sin(t * k.sp1 + k.p1)) * (.9 + .1 * Math.sin(t * k.sp2 + k.p2)) * wave;
+    const ang = k.ang + .2 * Math.sin(t * k.sw + k.p3), curl = k.curl * Math.sin(t * k.sw * .8 + k.p1), len = k.L * grow;
+    hgTongue(ctx, k.x, k.y, ang, len * 1.22, k.w * 1.1, curl * 1.3, HG_COLS[0]);
+    hgTongue(ctx, k.x, k.y, ang, len * .76, k.w * .72, curl * .8, HG_COLS[1]);
+    hgTongue(ctx, k.x, k.y, ang, len * .48, k.w * .45, curl * .5, HG_COLS[2]);
   }
-  const h = document.querySelector("#view .top .main h1"); if (h) h.dataset.t = h.textContent;
-  document.querySelectorAll(".hgf").forEach(x => x.remove());
-  const p = document.querySelector("#view .side>img, #view .side>.po"); if (!p) return;
-  const f = document.createElement("div"); f.className = "hgf"; f.setAttribute("aria-hidden", "true"); p.parentNode.insertBefore(f, p);
-  const fit = () => { f.style.left = p.offsetLeft + "px"; f.style.top = p.offsetTop + "px"; f.style.width = p.offsetWidth + "px"; f.style.height = p.offsetHeight + "px"; };
-  fit(); p.addEventListener("load", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(p);
+}
+function hgMk(rnd, x, y, nx, ny, s, L, w) {
+  let dx = nx, dy = ny - .38; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+  const Lk = L * (ny > .5 ? .6 : 1) * (.72 + rnd() * .56);
+  return { x, y, s, ang: Math.atan2(dy, dx), L: Lk, w: w * (.8 + rnd() * .5), p1: rnd() * 6.28, p2: rnd() * 6.28, p3: rnd() * 6.28, sp1: 1.1 + rnd() * 1.3, sp2: .7 + rnd() * .9, sw: .6 + rnd(), curl: (rnd() - .5) * Lk * .9 };
+}
+function hgRectPts(w, h, r, step) {
+  const P = []; let s = 0, H = Math.PI / 2;
+  const seg = (x1, y1, x2, y2, nx, ny) => { const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(L / step)); for (let i = 0; i < n; i++) { const u = (i + .5) / n; P.push({ x: x1 + (x2 - x1) * u, y: y1 + (y2 - y1) * u, nx, ny, s: s + L * u }); } s += L; };
+  const arc = (cx, cy, a1, a2) => { const L = r * Math.abs(a2 - a1), n = Math.max(1, Math.round(L / step)); for (let i = 0; i < n; i++) { const a = a1 + (a2 - a1) * (i + .5) / n; P.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a), s: s + L * (i + .5) / n }); } s += L; };
+  seg(r, 0, w - r, 0, 0, -1); arc(w - r, r, -H, 0); seg(w, r, w, h - r, 1, 0); arc(w - r, h - r, 0, H); seg(w - r, h, r, h, 0, 1); arc(r, h - r, H, 2 * H); seg(0, h - r, 0, r, -1, 0); arc(r, r, 2 * H, 3 * H);
+  return P;
+}
+function hgStart() {
+  if (HGF.raf || hgRM()) return;
+  const f = ms => { HGF.list = HGF.list.filter(o => o.cv.isConnected); if (!HGF.list.length) { HGF.raf = 0; return; } for (const o of HGF.list) o.draw(ms / 1000); HGF.raf = requestAnimationFrame(f); };
+  HGF.raf = requestAnimationFrame(f);
+}
+// crea el lienzo, lo agrega a la lista animada y lo vuelve a armar cuando cambia el tamaño
+function hgCanvas(cv, build, watch) {
+  const o = { cv, draw: () => {} }, run = () => { build(o); if (hgRM()) o.draw(2.5); };
+  HGF.list.push(o); run(); hgStart();
+  watch.forEach(([el, ev]) => ev ? el.addEventListener(ev, run) : window.ResizeObserver && new ResizeObserver(run).observe(el));
+  document.fonts?.ready.then(run);
+}
+function hgPoster(p) {
+  const M = 150, cv = document.createElement("canvas"); cv.className = "hgc"; cv.setAttribute("aria-hidden", "true"); p.parentNode.insertBefore(cv, p);
+  hgCanvas(cv, o => {
+    const W = p.offsetWidth, H = p.offsetHeight; if (!W || !H) { o.draw = () => {}; return; }
+    const dpr = Math.min(2, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M, r = Math.min(16, W / 4), rnd = hgRnd(7);
+    cv.style.cssText = `left:${p.offsetLeft - M}px;top:${p.offsetTop - M}px;width:${CW}px;height:${CH}px`; cv.width = CW * dpr; cv.height = CH * dpr;
+    const tl = hgRectPts(W, H, r, 22).map(q => hgMk(rnd, q.x + M, q.y + M, q.nx, q.ny, q.s, 92, 36));
+    o.draw = t => { const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, CW, CH); c.globalCompositeOperation = "lighter";
+      c.save(); c.shadowColor = "rgba(255,110,20,.95)"; c.shadowBlur = 26 * dpr; c.strokeStyle = "rgba(255,140,30,.5)"; c.lineWidth = 7;
+      const x = M, y = M; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + W, y, x + W, y + H, r); c.arcTo(x + W, y + H, x, y + H, r); c.arcTo(x, y + H, x, y, r); c.arcTo(x, y, x + W, y, r); c.closePath(); c.stroke(); c.restore();
+      hgDraw(c, tl, t); };
+  }, [[p], [p, "load"]]);
+}
+function hgTitle(h) {
+  const M = 100, cv = document.createElement("canvas"); cv.className = "hgc"; cv.setAttribute("aria-hidden", "true"); h.appendChild(cv);
+  hgCanvas(cv, o => {
+    const tn = [...h.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (!tn) { o.draw = () => {}; return; }
+    const rg = document.createRange(); rg.selectNodeContents(tn);
+    const hb = h.getBoundingClientRect(), rects = [...rg.getClientRects()].filter(r => r.width > 2), W = hb.width, H = hb.height;
+    if (!W || !H || !rects.length) { o.draw = () => {}; return; }
+    const dpr = Math.min(2, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M, rnd = hgRnd(11), tl = [];
+    cv.style.cssText = `left:${-M}px;top:${-M}px;width:${CW}px;height:${CH}px`; cv.width = CW * dpr; cv.height = CH * dpr;
+    rects.forEach(rr => { const x = rr.left - hb.left + M, y = rr.top - hb.top + M, w = rr.width, hh = rr.height, step = Math.max(12, hh * .55);
+      for (let u = step / 2; u < w; u += step) tl.push(hgMk(rnd, x + u, y + hh * .2, 0, -1, x + u, hh * 1.5, hh * .5));
+      for (let k = 0; k < 2; k++) { tl.push(hgMk(rnd, x + hh * .06, y + hh * (.45 + .3 * k), -1, -.2, k * 9, hh * .9, hh * .42)); tl.push(hgMk(rnd, x + w - hh * .06, y + hh * (.45 + .3 * k), 1, -.2, w + k * 9, hh * .9, hh * .42)); } });
+    o.draw = t => { const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, CW, CH); c.globalCompositeOperation = "lighter"; hgDraw(c, tl, t); };
+  }, [[h]]);
+}
+function hgFire() {
+  const h = document.querySelector("#view .top .main h1"); if (h && !h.querySelector(".hgc")) hgTitle(h);
+  const p = document.querySelector("#view .side>img, #view .side>.po"); if (p && !p.parentNode.querySelector(".hgc")) hgPoster(p);
 }
 function themeFx() {
   const it = S.view === "item" ? S.items.find(i => i.id === S.sel) : null, th = themeOf(it), old = document.getElementById("thfx");
@@ -1771,22 +1854,24 @@ const arenaOf = it => { const a = it?.arena || {}; return { ds: a.ds || {}, ts: 
 function arenaDeaths(it, idx) { const f = evFlat(it), m = new Map();
   for (let j = 0; j <= idx && j < f.length; j++) (it.eps?.[slotAt(it, f[j][0], f[j][1] - 1)]?.dead || []).forEach(id => { if (!m.has(id)) m.set(id, j); });
   return m; }
+const GICON = g => g === "f" ? `<svg viewBox="0 0 14 24" fill="#ff6fb5" aria-label="Mujer" role="img"><circle cx="7" cy="3.2" r="3"/><path d="M5.2 8h3.6l4.7 10h-3.3v5H8.2v-5H5.8v5H3.8v-5H.5z"/></svg>` : g === "m" ? `<svg viewBox="0 0 14 24" fill="#00b4ff" aria-label="Hombre" role="img"><circle cx="7" cy="3.2" r="3"/><path d="M3.6 8h6.8c1 0 1.7.8 1.7 1.7V16h-2v7.5H7.8V17H6.2v6.5H3.9V16h-2V9.7C1.9 8.8 2.6 8 3.6 8z"/></svg>` : "";
 function arenaHTML(it, s, n) {
   const a = arenaOf(it), adm = isAdmin();
   if (themeOf(it) !== "hungergames" && !a.ts.length) return "";
-  if (!a.ts.length) return adm ? `<div class="arena"><div class="ah"><b>Distritos y tributos</b><button class="g" data-earena>Configurar arena</button></div><p class="mut" style="font-size:.85em;margin:8px 0 0">Cargá los distritos y los tributos para marcar quién sigue con vida en cada episodio.</p></div>` : "";
+  if (!a.ts.length && !adm) return "";
   const f = evFlat(it), idx = f.findIndex(([x, y]) => x === s && y === n), dm = arenaDeaths(it, idx), prev = arenaDeaths(it, idx - 1);
   const alive = a.ts.filter(t => !dm.has(t.id)).length;
-  const ds = [...new Set([...a.ts.map(t => +t.d), ...Object.keys(a.ds).map(Number)])].filter(x => x >= 1 && x <= DIST_N).sort((x, y) => x - y);
   const lab = j => `${G(it) ? (G(it)[0] || "") + (f[j][0] + 1) + "·" : ""}${U(it)[0] || ""}${f[j][1]}`;
+  const tribute = t => {
+    const j = dm.get(t.id), dead = j != null, now = dead && !prev.has(t.id), cls = `dt${dead ? " dead" : ""}${now ? " now" : ""}`, can = adm && (!dead || now);
+    const inner = `<span class="dtp">${t.img ? `<img src="${esc(t.img)}" alt="">` : `<span class="dq">${esc(t.name.charAt(0).toUpperCase())}</span>`}</span><span class="dtn">${GICON(t.g)}<span>${esc(t.name)}</span></span>${dead ? `<span class="dts">${now ? "Cae aquí" : lab(j)}</span>` : ""}`;
+    return can ? `<button class="${cls}" data-tdie="${esc(t.id)}" title="${now ? "Quitar que cae en este episodio" : "Marcar que cae en este episodio"}">${inner}</button>` : `<div class="${cls}">${inner}</div>`; };
+  const empty = `<div class="dt empty"><span class="dtp"><span class="dq">?</span></span><span class="dtn"><span>???</span></span></div>`;
   const card = d => { const tr = a.ts.filter(t => +t.d === d), al = tr.filter(t => !dm.has(t.id)).length;
-    return `<div class="ad${al || !tr.length ? "" : " out"}"><div class="adi" ${a.ds[d] ? `style="background-image:url('${esc(a.ds[d])}')"` : ""}></div><div class="adh"><span>Distrito ${d}</span><span class="mut">${al}/${tr.length}</span></div><div class="adt">${tr.map(t => {
-      const j = dm.get(t.id), dead = j != null, now = dead && !prev.has(t.id), cls = `at${dead ? " dead" : ""}${now ? " now" : ""}`, can = adm && (!dead || now);
-      const inner = `<span class="atw">${t.img ? `<img class="atav" src="${esc(t.img)}" alt="">` : `<span class="atav">${esc(t.name.charAt(0).toUpperCase())}</span>`}</span><span class="atn">${esc(t.name)}</span>${dead ? `<span class="atx">${now ? "Cae aquí" : lab(j)}</span>` : ""}`;
-      return can ? `<button class="${cls}" data-tdie="${esc(t.id)}" title="${now ? "Quitar que cae en este episodio" : "Marcar que cae en este episodio"}">${inner}</button>` : `<div class="${cls}">${inner}</div>`; }).join("")}</div></div>`; };
-  return `<div class="arena"><div class="ah"><b>Distritos y tributos</b><span class="mut">${alive}/${a.ts.length} con vida</span>${adm ? `<button class="g" data-earena>Editar arena</button>` : ""}</div>
-    ${adm ? `<p class="mut" style="font-size:.8em;margin:8px 0 0">Admin: tocá un tributo para marcar que cae en este episodio. Desde el siguiente aparece como eliminado.</p>` : ""}
-    <div class="agrid">${ds.map(card).join("")}</div></div>`;
+    return `<div class="dp${tr.length && !al ? " out" : ""}"><div class="dpi"><div class="dpt">District ${d}</div><div class="dpr">${tr.map(tribute).join("")}${tr.length < 2 ? empty.repeat(2 - tr.length) : ""}</div></div></div>`; };
+  return `<div class="arena"><div class="ah"><b>Distritos y tributos</b>${a.ts.length ? `<span class="mut">${alive}/${a.ts.length} con vida</span>` : ""}${adm ? `<button class="g" data-earena>${a.ts.length ? "Editar arena" : "Configurar arena"}</button>` : ""}</div>
+    ${adm ? `<p class="mut" style="font-size:.8em;margin:8px 0 0">${a.ts.length ? "Admin: tocá un tributo para marcar que cae en este episodio. Desde el siguiente aparece como eliminado." : "Admin: con «Configurar arena» cargás género, nombre y foto de cada tributo."}</p>` : ""}
+    <div class="agrid">${Array.from({ length: DIST_N }, (_, i) => card(i + 1)).join("")}</div></div>`;
 }
 async function toggleDeath(itm, s, n, tid) {
   if (!isAdmin()) return;
@@ -1804,37 +1889,33 @@ async function uploadThumb(dataUrl) {
 }
 function openArena(it) {
   if (!isAdmin()) return;
-  const a = arenaOf(it); let ds = { ...a.ds }, ts = a.ts.map(t => ({ ...t })), tgt = null;
+  const a = arenaOf(it); let tgt = null;
+  const ts = a.ts.map(t => ({ ...t, d: Math.min(DIST_N, Math.max(1, +t.d || 1)) }));
+  for (let d = 1; d <= DIST_N; d++) for (let k = ts.filter(t => t.d === d).length; k < 2; k++) ts.push({ id: newId() + d + k, name: "", d, g: "", img: "" });
   openSheet(`<b style="font-size:1.1em">Arena de ${esc(it.title)}</b>
-    <p class="mut" style="font-size:.85em;margin:6px 0 0">Una foto por distrito y los tributos de cada uno. Después, dentro de cada episodio, tocás un tributo para marcar que cae ahí.</p>
-    <div data-scroll style="display:grid;gap:18px;margin:14px 0;max-height:62vh;overflow:auto">
-      <div><b>Distritos</b><div id="aDs" style="display:grid;gap:8px;margin-top:8px"></div></div>
-      <div><div class="row" style="justify-content:space-between"><b>Tributos</b><button class="g" id="aAdd" type="button" style="padding:6px 12px">+ Agregar tributo</button></div><div id="aTs" style="display:grid;gap:10px;margin-top:8px"></div></div></div>
+    <p class="mut" style="font-size:.85em;margin:6px 0 0">Los 12 distritos ya están armados. Cargá género, nombre y foto de cada tributo. Después, dentro de cada episodio, tocás un tributo para marcar que cae ahí.</p>
+    <div data-scroll id="aTs" style="display:grid;gap:12px;margin:14px 0;max-height:62vh;overflow:auto"></div>
     <input id="aF" type="file" accept="image/*" class="hide">
     <div class="row"><button id="ok">Guardar</button><button class="g" id="cx">Cancelar</button></div>`);
-  const th = (src, round) => src ? `<img src="${esc(src)}" alt="" style="width:46px;height:46px;border-radius:${round ? "50%" : "8px"};object-fit:cover;flex:none">` : `<span style="width:46px;height:46px;border-radius:${round ? "50%" : "8px"};background:var(--hov);display:grid;place-items:center;flex:none;color:var(--mut)">📷</span>`;
-  const sm = "padding:6px 10px;font-size:.8em";
-  const draw = () => {
-    $("aDs").innerHTML = Array.from({ length: DIST_N }, (_, i) => i + 1).map(d => `<div class="row" style="gap:8px;flex-wrap:nowrap">${th(ds[d], false)}<span style="flex:1;min-width:0">Distrito ${d}</span><button class="g" type="button" data-dph="${d}" style="${sm}">Foto</button><button class="g" type="button" data-dlk="${d}" style="${sm}">Enlace</button>${ds[d] ? `<button class="g" type="button" data-drm="${d}" style="${sm}">✕</button>` : ""}</div>`).join("");
-    $("aTs").innerHTML = ts.map(t => `<div class="row" style="gap:8px">${th(t.img, true)}<input data-tn="${esc(t.id)}" maxlength="40" placeholder="Nombre del tributo" value="${esc(t.name || "")}" style="flex:1;min-width:130px"><select data-td="${esc(t.id)}" style="width:92px;padding:10px 30px 10px 10px">${Array.from({ length: DIST_N }, (_, i) => i + 1).map(d => `<option value="${d}"${+t.d === d ? " selected" : ""}>D${d}</option>`).join("")}</select><button class="g" type="button" data-tph="${esc(t.id)}" style="${sm}">Foto</button><button class="g" type="button" data-tlk="${esc(t.id)}" style="${sm}">Enlace</button><button class="g" type="button" data-tdel="${esc(t.id)}" style="${sm}" aria-label="Quitar tributo">✕</button></div>`).join("") || `<p class="mut" style="margin:0">Todavía no hay tributos.</p>`;
-  };
-  const apply = async r => { if (!r || !tgt) return; const [kind, key] = tgt, url = await uploadThumb(r.t); if (!url) return;
-    if (kind === "d") ds[key] = url; else { const t = ts.find(x => x.id === key); if (t) t.img = url; } draw(); };
-  const pick = async f => { if (!f || !tgt) return; apply(await pickImage(f, tgt[0] === "d" ? { W: 640, H: 360, q: 0.85, maxLen: 140000, title: "Ajustá la foto del distrito" } : { W: 400, H: 400, round: true, q: 0.85, maxLen: 90000, title: "Ajustá la foto del tributo" })); };
+  const th = src => src ? `<img src="${esc(src)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none">` : `<span style="width:46px;height:46px;border-radius:50%;background:var(--hov);display:grid;place-items:center;flex:none;color:var(--mut)">📷</span>`;
+  const sm = "padding:6px 10px;font-size:.8em", gs = (t, v, c) => `style="${sm};${t.g === v ? `background:${c}33;border-color:${c};color:${c}` : ""}"`;
+  const rowH = t => `<div class="row" style="gap:8px">${th(t.img)}<button class="g" type="button" data-tg="${esc(t.id)}" data-gv="m" aria-label="Hombre" title="Hombre" ${gs(t, "m", "#00b4ff")}>♂</button><button class="g" type="button" data-tg="${esc(t.id)}" data-gv="f" aria-label="Mujer" title="Mujer" ${gs(t, "f", "#ff6fb5")}>♀</button><input data-tn="${esc(t.id)}" maxlength="40" placeholder="Nombre" value="${esc(t.name || "")}" style="flex:1;min-width:120px"><button class="g" type="button" data-tph="${esc(t.id)}" style="${sm}">Foto</button><button class="g" type="button" data-tlk="${esc(t.id)}" style="${sm}">Enlace</button>${t.name || t.img ? `<button class="g" type="button" data-tclr="${esc(t.id)}" style="${sm}" aria-label="Vaciar lugar">✕</button>` : ""}</div>`;
+  const draw = () => { $("aTs").innerHTML = Array.from({ length: DIST_N }, (_, i) => i + 1).map(d => `<div style="border:1px solid var(--line);border-radius:14px;padding:10px 12px"><b>District ${d}</b><div style="display:grid;gap:8px;margin-top:8px">${ts.filter(t => t.d === d).map(rowH).join("")}</div></div>`).join(""); };
+  const apply = async r => { if (!r || !tgt) return; const url = await uploadThumb(r.t); if (!url) return; const t = ts.find(x => x.id === tgt); if (t) t.img = url; draw(); };
+  const pick = async f => { if (!f || !tgt) return; apply(await pickImage(f, { W: 400, H: 400, round: true, q: 0.85, maxLen: 90000, title: "Ajustá la foto del tributo" })); };
   const link = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (v && v.trim()) pick(v.trim()); };
   $("aF").onchange = () => pick(takePick($("aF")));
-  $("aDs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.dph) { tgt = ["d", b.dataset.dph]; $("aF").click(); } else if (b.dataset.dlk) { tgt = ["d", b.dataset.dlk]; link(); } else if (b.dataset.drm) { delete ds[b.dataset.drm]; draw(); } };
   $("aTs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.tph) { tgt = ["t", b.dataset.tph]; $("aF").click(); } else if (b.dataset.tlk) { tgt = ["t", b.dataset.tlk]; link(); } else if (b.dataset.tdel) { ts = ts.filter(x => x.id !== b.dataset.tdel); draw(); } };
+    if (b.dataset.tg) { const t = ts.find(x => x.id === b.dataset.tg); if (t) { t.g = b.dataset.gv; draw(); } }
+    else if (b.dataset.tph) { tgt = b.dataset.tph; $("aF").click(); } else if (b.dataset.tlk) { tgt = b.dataset.tlk; link(); }
+    else if (b.dataset.tclr) { const t = ts.find(x => x.id === b.dataset.tclr); if (t) { t.name = ""; t.img = ""; t.g = ""; draw(); } } };
   $("aTs").oninput = e => { const id = e.target.dataset.tn; if (id) { const t = ts.find(x => x.id === id); if (t) t.name = e.target.value; } };
-  $("aTs").onchange = e => { const id = e.target.dataset.td; if (id) { const t = ts.find(x => x.id === id); if (t) t.d = +e.target.value; } };
-  $("aAdd").onclick = () => { if (ts.length >= 48) return alert("Hasta 48 tributos."); const last = ts.at(-1); ts.push({ id: newId(), name: "", d: last ? +last.d : 1, img: "" }); draw(); const i = $("aTs").querySelectorAll("[data-tn]"); i[i.length - 1]?.focus(); };
   $("cx").onclick = closeSheet;
   $("ok").onclick = async () => {
-    const nts = ts.map(t => ({ id: t.id, name: (t.name || "").trim(), d: +t.d || 1, ...(t.img ? { img: t.img } : {}) })).filter(t => t.name), nds = Object.fromEntries(Object.entries(ds).filter(([, v]) => v));
+    const nts = ts.filter(t => (t.name || "").trim()).map(t => ({ id: t.id, name: t.name.trim(), d: t.d, ...(t.g ? { g: t.g } : {}), ...(t.img ? { img: t.img } : {}) }));
+    const miss = nts.find(t => !t.g); if (miss) return alert(`Elegí el género de ${miss.name} (♂ o ♀).`);
     $("ok").disabled = true;
-    try { await setDoc(doc(db, "items", it.id), { arena: { ds: nds, ts: nts } }, { mergeFields: ["arena"] }); }
+    try { await setDoc(doc(db, "items", it.id), { arena: { ds: a.ds, ts: nts } }, { mergeFields: ["arena"] }); }
     catch { $("ok").disabled = false; return alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
     closeSheet(); await load(["items"]); render(); if (EV) epView();
   };
