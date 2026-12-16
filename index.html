@@ -364,9 +364,13 @@ body[data-theme=hungergames]{--bg:#0b0706;--card:#15100d;--line:#3a2417;--txt:#f
   background:radial-gradient(ellipse 80% 45% at 50% 108%,#8a310c66,transparent 70%),radial-gradient(ellipse 60% 30% at 15% 0%,#f5c54214,transparent 70%),#0b0706 fixed;color-scheme:dark}
 body[data-theme=hungergames] main{position:relative;z-index:1}
 body[data-theme=hungergames] ::selection{background:#e8590caa;color:#fff}
-body[data-theme=hungergames] .top .main h1{font-family:Cinzel,Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:#f5c542;text-shadow:0 0 2px #fff4,0 0 22px #e8590caa,0 0 46px #e8590c55}
+body[data-theme=hungergames] .top .main h1{font-family:Cinzel,Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:#f5c542;text-shadow:0 0 2px #fff4,0 -2px 12px #ff8a1ecc,0 0 26px #e8590caa;position:relative;isolation:isolate;animation:hgtxt 2.2s ease-in-out infinite alternate}
 body[data-theme=hungergames] h2{font-family:Cinzel,Georgia,serif;letter-spacing:.05em;color:#f1d9a8}
-body[data-theme=hungergames] .banner{filter:saturate(1.15) contrast(1.08) sepia(.18);box-shadow:0 0 60px -10px #e8590c55}
+/* el filtro y el brillo ahora van solo sobre la imagen; así el degradé final a --bg queda limpio como en los demás charts */
+body[data-theme=hungergames] .banner{position:relative;isolation:isolate;background:var(--card);box-shadow:0 -14px 60px -24px #e8590c66}
+body[data-theme=hungergames] .banner::before,body[data-theme=hungergames] .banner::after{content:"";position:absolute;inset:0;border-radius:inherit}
+body[data-theme=hungergames] .banner::before{background:var(--bi) center 22%/cover no-repeat;filter:saturate(1.15) contrast(1.08) sepia(.18)}
+body[data-theme=hungergames] .banner::after{background:linear-gradient(180deg,transparent 35%,var(--bg) 100%)}
 body[data-theme=hungergames] .side>img,body[data-theme=hungergames] .side>.po{border-color:#f5c54255;box-shadow:0 0 0 1px #f5c54233,0 0 46px #e8590c66,0 14px 36px #000}
 body[data-theme=hungergames] .side .rate{background:linear-gradient(135deg,#f5c542,#e8590c);color:#1a0b04;box-shadow:0 0 22px #e8590c66}
 body[data-theme=hungergames] .rt b{color:#f5c542}
@@ -383,6 +387,18 @@ body[data-theme=hungergames] nav{background:#0b0706;border-bottom:1px solid #3a2
 @keyframes thup{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}70%{opacity:.5}100%{transform:translate(var(--dx),-105vh) scale(.3);opacity:0}}
 @media(prefers-reduced-motion:reduce){#thfx .th-embers{display:none}}
 
+/* ---------- Hunger Games: fuego que se mueve (llamas que salen de los costados, como las del sol) ---------- */
+@keyframes hgtxt{0%{text-shadow:0 0 2px #fff4,0 -2px 10px #ff8a1ecc,0 -6px 22px #e8590caa}100%{text-shadow:0 0 2px #fff6,0 -5px 16px #ffb02ee6,0 -12px 32px #ff5a00bb}}
+@keyframes hgflick{0%{opacity:.75;transform:scale(1) translateY(0)}35%{opacity:1;transform:scale(1.015) translateY(-1px)}70%{opacity:.85;transform:scale(1.005) translateY(1px)}100%{opacity:1;transform:scale(1.02) translateY(-2px)}}
+@keyframes hgglow{0%{box-shadow:0 0 14px #e8590c88,0 -3px 20px #ffb00044}100%{box-shadow:0 0 30px #ff6a00cc,0 -10px 34px #ffb000aa}}
+@keyframes hgglowr{0%{box-shadow:0 0 8px #ef4444}100%{box-shadow:0 0 18px #ff5a1f,0 -4px 22px #ffb00088}}
+body[data-theme=hungergames] .top .main h1[data-t]::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;pointer-events:none;color:#ff9d2e;text-shadow:0 -4px 10px #ff6a00,0 -12px 22px #ff3d00cc,0 -24px 38px #ffb000aa;filter:url(#hgflame);animation:hgflick 1.7s ease-in-out infinite alternate}
+body[data-theme=hungergames] .side{position:relative}
+body[data-theme=hungergames] .side>img,body[data-theme=hungergames] .side>.po{position:relative;z-index:1}
+.hgf{position:absolute;z-index:0;pointer-events:none;border-radius:20px;box-shadow:0 0 12px 3px #ffb000,0 0 30px 10px #ff5a00cc,0 -14px 44px 8px #ff3d0088;filter:url(#hgflame2);animation:hgflick 1.9s ease-in-out infinite alternate}
+body[data-theme=hungergames] .side .rate{animation:hgglow 1.6s ease-in-out infinite alternate}
+body[data-theme=hungergames] .at.now .atav{animation:hgglowr 1.2s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){body[data-theme=hungergames] .top .main h1,body[data-theme=hungergames] .top .main h1[data-t]::before,.hgf,body[data-theme=hungergames] .side .rate,body[data-theme=hungergames] .at.now .atav{animation:none}body[data-theme=hungergames] .top .main h1[data-t]::before,.hgf{filter:none}}
 /* ---------- Navidad 2026 (solo cuando está activa; The Hunger Games no se toca) ---------- */
 body[data-xmas]:not([data-theme]){--acc:#c8383b;--bg:#150e0d;--card:#1b1312;--line:#31221f;--hov:#251a18;--empty:#33241f}
 html.light body[data-xmas]:not([data-theme]){--bg:#fdf6f1;--card:#fff;--line:#ecdcd2;--hov:#f7ebe3;--empty:#e6d5ca}
@@ -998,10 +1014,26 @@ const themeOf = it => THEMES[it?.theme] ? it.theme : (it && (it.title || "").toL
 function ensureThFont() { if (document.getElementById("thFont")) return; const l = document.createElement("link"); l.id = "thFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap"; document.head.appendChild(l); }
 // brasas flotando sobre el fondo ceniza (sin pantalla de título)
 const THEMBERS = `<div class="th-embers">${Array.from({ length: 28 }, () => { const z = 2 + Math.random() * 4; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 14).toFixed(1)}s;--dx:${(Math.random() * 140 - 70).toFixed(0)}px"></i>`; }).join("")}</div>`;
+// fuego del tema Hunger Games: filtros SVG (bordes que se agitan), llamas del título y del póster
+function hgFire() {
+  if (!document.getElementById("hgsvg")) {
+    const d = document.createElement("div"); d.id = "hgsvg"; d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+    d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs>
+      <filter id="hgflame" x="-30%" y="-90%" width="160%" height="280%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.07" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="4s" values="0.015 0.07;0.022 0.11;0.012 0.08;0.015 0.07" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="hgflame2" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.05" numOctaves="2" seed="9" result="n"><animate attributeName="baseFrequency" dur="5s" values="0.02 0.05;0.03 0.08;0.018 0.06;0.02 0.05" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="30" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>`;
+    document.body.appendChild(d);
+  }
+  const h = document.querySelector("#view .top .main h1"); if (h) h.dataset.t = h.textContent;
+  document.querySelectorAll(".hgf").forEach(x => x.remove());
+  const p = document.querySelector("#view .side>img, #view .side>.po"); if (!p) return;
+  const f = document.createElement("div"); f.className = "hgf"; f.setAttribute("aria-hidden", "true"); p.parentNode.insertBefore(f, p);
+  const fit = () => { f.style.left = p.offsetLeft + "px"; f.style.top = p.offsetTop + "px"; f.style.width = p.offsetWidth + "px"; f.style.height = p.offsetHeight + "px"; };
+  fit(); p.addEventListener("load", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(p);
+}
 function themeFx() {
   const it = S.view === "item" ? S.items.find(i => i.id === S.sel) : null, th = themeOf(it), old = document.getElementById("thfx");
   if (!th) { old?.remove(); delete document.body.dataset.theme; return; }
-  document.body.dataset.theme = th; ensureThFont();
+  document.body.dataset.theme = th; ensureThFont(); hgFire();
   if (old && old.dataset.th === th) return;
   old?.remove();
   const d = document.createElement("div"); d.id = "thfx"; d.dataset.th = th; d.innerHTML = THEMBERS; document.body.appendChild(d);
