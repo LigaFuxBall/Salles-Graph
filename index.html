@@ -413,8 +413,8 @@ body[data-theme=hungergames] nav{background:#0b0706;border-bottom:1px solid #3a2
 @keyframes hgflick{0%{opacity:.75;transform:scale(1) translateY(0)}35%{opacity:1;transform:scale(1.015) translateY(-1px)}70%{opacity:.85;transform:scale(1.005) translateY(1px)}100%{opacity:1;transform:scale(1.02) translateY(-2px)}}
 @keyframes hgglow{0%{box-shadow:0 0 14px #e8590c88,0 -3px 20px #ffb00044}100%{box-shadow:0 0 30px #ff6a00cc,0 -10px 34px #ffb000aa}}
 @keyframes hgglowr{0%{box-shadow:0 0 8px #ef4444}100%{box-shadow:0 0 18px #ff5a1f,0 -4px 22px #ffb00088}}
-.hgc{position:absolute;pointer-events:none;z-index:0;filter:blur(.8px)}
-body[data-theme=hungergames] .top .main h1 .hgc{z-index:-1;filter:blur(.6px)}
+.hgc{position:absolute;pointer-events:none;z-index:0;filter:blur(1.4px);opacity:.9}
+body[data-theme=hungergames] .top .main h1 .hgc{z-index:-1;filter:blur(1px)}
 body[data-theme=hungergames] .side{position:relative}
 body[data-theme=hungergames] .side>img,body[data-theme=hungergames] .side>.po{position:relative;z-index:1}
 body[data-theme=hungergames] .side .rate{animation:hgglow 1.6s ease-in-out infinite alternate}
@@ -1038,7 +1038,7 @@ const THEMBERS = `<div class="th-embers">${Array.from({ length: 28 }, () => { co
 // fuego del tema Hunger Games: lenguas de llama que salen del borde (como las del sol), con movimiento lento y suave, sin temblor
 const HGF = { list: [], raf: 0 }, hgRM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hgRnd = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const HG_COLS = [["rgba(255,115,20,.55)", "rgba(225,55,5,.34)", "rgba(150,15,0,0)"], ["rgba(255,185,45,.85)", "rgba(255,110,20,.58)", "rgba(225,45,0,0)"], ["rgba(255,250,205,.95)", "rgba(255,210,85,.7)", "rgba(255,150,30,0)"]];
+const HG_COLS = [["rgba(255,105,25,.26)", "rgba(190,45,8,.15)", "rgba(120,15,0,0)"], ["rgba(255,160,55,.4)", "rgba(250,95,25,.24)", "rgba(190,40,0,0)"], ["rgba(255,215,140,.38)", "rgba(255,165,60,.26)", "rgba(255,120,30,0)"]];
 function hgTongue(ctx, x, y, ang, len, w, curl, cols) {
   const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx, tx = x + dx * len + px * curl, ty = y + dy * len + py * curl;
   const mx = x + dx * len * .55 + px * curl * .3, my = y + dy * len * .55 + py * curl * .3, g = ctx.createLinearGradient(x, y, tx, ty);
@@ -1058,9 +1058,9 @@ function hgDraw(ctx, tl, t) {
   }
 }
 function hgMk(rnd, x, y, nx, ny, s, L, w) {
-  let dx = nx, dy = ny - .38; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
-  const Lk = L * (ny > .5 ? .6 : 1) * (.72 + rnd() * .56);
-  return { x, y, s, ang: Math.atan2(dy, dx), L: Lk, w: w * (.8 + rnd() * .5), p1: rnd() * 6.28, p2: rnd() * 6.28, p3: rnd() * 6.28, sp1: 1.1 + rnd() * 1.3, sp2: .7 + rnd() * .9, sw: .6 + rnd(), curl: (rnd() - .5) * Lk * .9 };
+  let dx = nx, dy = ny - .6; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+  const Lk = L * (ny < -.3 ? 1 : ny > .3 ? .35 : .65) * (.6 + rnd() * .8);
+  return { x, y, s, ang: Math.atan2(dy, dx), L: Lk, w: w * (.8 + rnd() * .5), p1: rnd() * 6.28, p2: rnd() * 6.28, p3: rnd() * 6.28, sp1: 1.1 + rnd() * 1.3, sp2: .7 + rnd() * .9, sw: .6 + rnd(), curl: (rnd() - .5) * Lk * .5 };
 }
 function hgRectPts(w, h, r, step) {
   const P = []; let s = 0, H = Math.PI / 2;
@@ -1082,20 +1082,20 @@ function hgCanvas(cv, build, watch) {
   document.fonts?.ready.then(run);
 }
 function hgPoster(p) {
-  const M = 150, cv = document.createElement("canvas"); cv.className = "hgc"; cv.setAttribute("aria-hidden", "true"); p.parentNode.insertBefore(cv, p);
+  const M = 70, cv = document.createElement("canvas"); cv.className = "hgc"; cv.setAttribute("aria-hidden", "true"); p.parentNode.insertBefore(cv, p);
   hgCanvas(cv, o => {
     const W = p.offsetWidth, H = p.offsetHeight; if (!W || !H) { o.draw = () => {}; return; }
     const dpr = Math.min(2, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M, r = Math.min(16, W / 4), rnd = hgRnd(7);
     cv.style.cssText = `left:${p.offsetLeft - M}px;top:${p.offsetTop - M}px;width:${CW}px;height:${CH}px`; cv.width = CW * dpr; cv.height = CH * dpr;
-    const tl = hgRectPts(W, H, r, 22).map(q => hgMk(rnd, q.x + M, q.y + M, q.nx, q.ny, q.s, 92, 36));
+    const tl = hgRectPts(W, H, r, 17).map(q => hgMk(rnd, q.x + M, q.y + M, q.nx, q.ny, q.s, 40, 20));
     o.draw = t => { const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, CW, CH); c.globalCompositeOperation = "lighter";
-      c.save(); c.shadowColor = "rgba(255,110,20,.95)"; c.shadowBlur = 26 * dpr; c.strokeStyle = "rgba(255,140,30,.5)"; c.lineWidth = 7;
+      c.save(); c.shadowColor = "rgba(255,110,20,.95)"; c.shadowBlur = 14 * dpr; c.strokeStyle = "rgba(255,130,30,.14)"; c.lineWidth = 3;
       const x = M, y = M; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + W, y, x + W, y + H, r); c.arcTo(x + W, y + H, x, y + H, r); c.arcTo(x, y + H, x, y, r); c.arcTo(x, y, x + W, y, r); c.closePath(); c.stroke(); c.restore();
       hgDraw(c, tl, t); };
   }, [[p], [p, "load"]]);
 }
 function hgTitle(h) {
-  const M = 100, cv = document.createElement("canvas"); cv.className = "hgc"; cv.setAttribute("aria-hidden", "true"); h.appendChild(cv);
+  const M = 60, cv = document.createElement("canvas"); cv.className = "hgc"; cv.setAttribute("aria-hidden", "true"); h.appendChild(cv);
   hgCanvas(cv, o => {
     const tn = [...h.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (!tn) { o.draw = () => {}; return; }
     const rg = document.createRange(); rg.selectNodeContents(tn);
@@ -1103,9 +1103,9 @@ function hgTitle(h) {
     if (!W || !H || !rects.length) { o.draw = () => {}; return; }
     const dpr = Math.min(2, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M, rnd = hgRnd(11), tl = [];
     cv.style.cssText = `left:${-M}px;top:${-M}px;width:${CW}px;height:${CH}px`; cv.width = CW * dpr; cv.height = CH * dpr;
-    rects.forEach(rr => { const x = rr.left - hb.left + M, y = rr.top - hb.top + M, w = rr.width, hh = rr.height, step = Math.max(12, hh * .55);
-      for (let u = step / 2; u < w; u += step) tl.push(hgMk(rnd, x + u, y + hh * .2, 0, -1, x + u, hh * 1.5, hh * .5));
-      for (let k = 0; k < 2; k++) { tl.push(hgMk(rnd, x + hh * .06, y + hh * (.45 + .3 * k), -1, -.2, k * 9, hh * .9, hh * .42)); tl.push(hgMk(rnd, x + w - hh * .06, y + hh * (.45 + .3 * k), 1, -.2, w + k * 9, hh * .9, hh * .42)); } });
+    rects.forEach(rr => { const x = rr.left - hb.left + M, y = rr.top - hb.top + M, w = rr.width, hh = rr.height, step = Math.max(13, hh * .7);
+      for (let u = step / 2; u < w; u += step) tl.push(hgMk(rnd, x + u, y + hh * .2, 0, -1, x + u, hh * .75, hh * .38));
+      for (let k = 0; k < 2; k++) { tl.push(hgMk(rnd, x + hh * .06, y + hh * (.45 + .3 * k), -1, -.2, k * 9, hh * .4, hh * .3)); tl.push(hgMk(rnd, x + w - hh * .06, y + hh * (.45 + .3 * k), 1, -.2, w + k * 9, hh * .4, hh * .3)); } });
     o.draw = t => { const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, CW, CH); c.globalCompositeOperation = "lighter"; hgDraw(c, tl, t); };
   }, [[h]]);
 }
@@ -1901,8 +1901,8 @@ function openArena(it) {
   const sm = "padding:6px 10px;font-size:.8em", gs = (t, v, c) => `style="${sm};${t.g === v ? `background:${c}33;border-color:${c};color:${c}` : ""}"`;
   const rowH = t => `<div class="row" style="gap:8px">${th(t.img)}<button class="g" type="button" data-tg="${esc(t.id)}" data-gv="m" aria-label="Hombre" title="Hombre" ${gs(t, "m", "#00b4ff")}>♂</button><button class="g" type="button" data-tg="${esc(t.id)}" data-gv="f" aria-label="Mujer" title="Mujer" ${gs(t, "f", "#ff6fb5")}>♀</button><input data-tn="${esc(t.id)}" maxlength="40" placeholder="Nombre" value="${esc(t.name || "")}" style="flex:1;min-width:120px"><button class="g" type="button" data-tph="${esc(t.id)}" style="${sm}">Foto</button><button class="g" type="button" data-tlk="${esc(t.id)}" style="${sm}">Enlace</button>${t.name || t.img ? `<button class="g" type="button" data-tclr="${esc(t.id)}" style="${sm}" aria-label="Vaciar lugar">✕</button>` : ""}</div>`;
   const draw = () => { $("aTs").innerHTML = Array.from({ length: DIST_N }, (_, i) => i + 1).map(d => `<div style="border:1px solid var(--line);border-radius:14px;padding:10px 12px"><b>District ${d}</b><div style="display:grid;gap:8px;margin-top:8px">${ts.filter(t => t.d === d).map(rowH).join("")}</div></div>`).join(""); };
-  const apply = async r => { if (!r || !tgt) return; const url = await uploadThumb(r.t); if (!url) return; const t = ts.find(x => x.id === tgt); if (t) t.img = url; draw(); };
-  const pick = async f => { if (!f || !tgt) return; apply(await pickImage(f, { W: 400, H: 400, round: true, q: 0.85, maxLen: 90000, title: "Ajustá la foto del tributo" })); };
+  const apply = r => { if (!r || !tgt) return; const t = ts.find(x => x.id === tgt); if (t) t.img = r.t; draw(); };
+  const pick = async f => { if (!f || !tgt) return; apply(await pickImage(f, { W: 280, H: 280, round: true, q: 0.82, maxLen: 24000, title: "Ajustá la foto del tributo" })); };
   const link = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (v && v.trim()) pick(v.trim()); };
   $("aF").onchange = () => pick(takePick($("aF")));
   $("aTs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
@@ -1914,6 +1914,7 @@ function openArena(it) {
   $("ok").onclick = async () => {
     const nts = ts.filter(t => (t.name || "").trim()).map(t => ({ id: t.id, name: t.name.trim(), d: t.d, ...(t.g ? { g: t.g } : {}), ...(t.img ? { img: t.img } : {}) }));
     const miss = nts.find(t => !t.g); if (miss) return alert(`Elegí el género de ${miss.name} (♂ o ♀).`);
+    if (JSON.stringify(nts).length > 650000) return alert("Las fotos ocupan demasiado espacio. Sacá alguna o usá imágenes más simples.");
     $("ok").disabled = true;
     try { await setDoc(doc(db, "items", it.id), { arena: { ds: a.ds, ts: nts } }, { mergeFields: ["arena"] }); }
     catch { $("ok").disabled = false; return alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
