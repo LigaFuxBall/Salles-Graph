@@ -1731,6 +1731,7 @@ function openEpView(id, s, n) {
       else if (b.dataset.evn) evNav(+b.dataset.evn);
       else if (b.dataset.eva != null) me ? openReview(ek(it, EV.s, EV.n - 1)) : login();
       else if (b.dataset.eve != null) openEpisode(it, EV.s, EV.n);
+      else if (b.dataset.guion != null) openScript(it, EV.s, EV.n);
       else if (b.dataset.tdie) toggleDeath(it, EV.s, EV.n, b.dataset.tdie);
       else if (b.dataset.earena != null) openArena(it); };
     document.addEventListener("keydown", e => { if (!EV || $("ov").classList.contains("open") || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
@@ -1749,7 +1750,7 @@ function epView() {
     <div class="evb"><h2>${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
         <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
-      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${arenaHTML(it, s, n)}</div></div>
+      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && m.script ? `<button class="g" data-guion style="margin:0 0 6px">📜 Leer episodio</button>` : ""}${arenaHTML(it, s, n)}</div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
@@ -1834,6 +1835,13 @@ function openArena(it) {
   };
   draw();
 }
+function openScript(it, s, n) {
+  const m = epMeta(it, s, n - 1);
+  openSheet(`<b style="font-size:1.1em">${esc(m.name || `${U(it)} ${n}`)}</b><div class="mut" style="font-size:.85em">Guion completo</div>
+    <div style="margin:14px 0;max-height:65vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65">${esc(m.script || "")}</div>
+    <div class="row"><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  $("cx").onclick = closeSheet;
+}
 function openEpisode(it, s, n) {
   const key = slotAt(it, s, n - 1), m = it.eps?.[key] || {}, def = `${U(it)} ${n}`;
   let img = m.img || "", imgO = m.imgO || "";
@@ -1841,6 +1849,7 @@ function openEpisode(it, s, n) {
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       <label style="display:grid;gap:5px;font-size:.85em">Nombre<input id="eN" maxlength="80" placeholder="${esc(def)}" value="${esc(m.name || "")}"></label>
       <label style="display:grid;gap:5px;font-size:.85em">${themeOf(it) === "hungergames" ? "Resumen" : "Descripción"}<textarea id="eD" rows="4" maxlength="600" style="width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(m.desc || "")}</textarea></label>
+      ${themeOf(it) === "hungergames" ? `<label style="display:grid;gap:5px;font-size:.85em">Guion completo<textarea id="eG" rows="10" maxlength="60000" placeholder="Escribí o pegá acá el guion del episodio" style="width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(m.script || "")}</textarea></label>` : ""}
       <div class="row" style="gap:10px;flex-wrap:nowrap"><label style="display:grid;gap:5px;font-size:.85em;flex:1;min-width:0">Fecha<input id="eF" type="date" value="${esc(m.date || "")}"></label>
         <label style="display:grid;gap:5px;font-size:.85em;width:110px">Minutos<input id="eM" type="number" inputmode="numeric" min="1" max="1000" value="${m.min || ""}"></label></div>
       <label style="display:grid;gap:5px;font-size:.85em">Miniatura (la ajustás al subirla; se guarda también el original)<input id="eI" type="file" accept="image/*"></label>
@@ -1853,12 +1862,12 @@ function openEpisode(it, s, n) {
   $("eI").onchange = async () => { const x = $("eI"), f = takePick(x); if (!f) return;
     const r = await pickImage(f, EP_CROP); if (r) { img = r.t; imgO = r.o; prev(); } };
   $("ok").onclick = async () => {
-    const name = $("eN").value.trim(), desc = $("eD").value.trim(), date = $("eF").value, min = Math.min(1000, parseInt($("eM").value) || 0), has = name || desc || img || date || min || (m.dead || []).length;
-    const eps = { ...(it.eps || {}) }; if (has) eps[key] = { name, desc, img, ...(img && imgO ? { imgO } : {}), date, min }; else delete eps[key];
+    const name = $("eN").value.trim(), desc = $("eD").value.trim(), date = $("eF").value, min = Math.min(1000, parseInt($("eM").value) || 0), script = $("eG") ? $("eG").value.trim() : m.script || "", has = name || desc || script || img || date || min || (m.dead || []).length;
+    const eps = { ...(it.eps || {}) }; if (has) eps[key] = { name, desc, script, img, ...(img && imgO ? { imgO } : {}), date, min }; else delete eps[key];
     if (JSON.stringify({ ...it, eps }).length > 900000) return alert("Esta serie ya casi llena el espacio que tiene un documento. Probá con una miniatura más chica o sacale miniaturas a otros episodios.");
     $("ok").disabled = true;
     const f = (v, k) => v ? v : deleteField();
-    try { await setDoc(doc(db, "items", it.id), { eps: { [key]: has ? { name: f(name), desc: f(desc), img: f(img), imgO: f(img ? imgO : ""), date: f(date), min: f(min) } : deleteField() } }, { merge: true });
+    try { await setDoc(doc(db, "items", it.id), { eps: { [key]: has ? { name: f(name), desc: f(desc), script: f(script), img: f(img), imgO: f(img ? imgO : ""), date: f(date), min: f(min) } : deleteField() } }, { merge: true });
       closeSheet(); await load(["items"]); render(); if (EV) epView(); }
     catch { $("ok").disabled = false; alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
   };
@@ -2424,7 +2433,7 @@ function openCreate(old, opts = {}) {
   const cleanEps = seasons => { const out = {}, ok = seasons ? new Set(slotsFor(seasons).flat()) : null;
     Object.entries(eps).forEach(([k, m]) => { if (ok && !ok.has(k)) return;
       const v = {}, name = (m.name || "").trim(), desc = (m.desc || "").trim(), min = Math.min(1000, parseInt(m.min) || 0);
-      if (name) v.name = name; if (desc) v.desc = desc; if (Array.isArray(m.dead) && m.dead.length) v.dead = m.dead; if (m.img) { v.img = m.img; if (m.imgO) v.imgO = m.imgO; } if (m.date) v.date = m.date; if (min) v.min = min;
+      if (name) v.name = name; if (desc) v.desc = desc; if (m.script) v.script = m.script; if (Array.isArray(m.dead) && m.dead.length) v.dead = m.dead; if (m.img) { v.img = m.img; if (m.imgO) v.imgO = m.imgO; } if (m.date) v.date = m.date; if (min) v.min = min;
       if (Object.keys(v).length) out[k] = v; });
     return out; };
   if (canDraft) $("nDraft").onclick = async () => {
