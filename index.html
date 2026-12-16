@@ -537,7 +537,7 @@ const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => a
 // el mouse afuera, el navegador mandaba el "click" al fondo y la ventana se cerraba, perdiendo lo escrito.
 let ovDown = false;
 $("ov").addEventListener("pointerdown", e => { ovDown = e.target.id === "ov"; });
-$("ov").onclick = e => { if (e.target.id === "ov" && ovDown) closeSheet(); ovDown = false; };
+$("ov").onclick = e => { if (e.target.id === "ov" && ovDown && !$("sheet").dataset.wide) closeSheet(); ovDown = false; };
 const topLoad = () => { const t = $("topbar"); t.classList.remove("go"); void t.offsetWidth; t.classList.add("go"); };
 document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v, b.dataset.v === "rankings" ? { rk: "" } : undefined); });
 { const nq = $("nq"); let nqT; nq.oninput = () => { S.q = nq.value; clearTimeout(nqT); nqT = setTimeout(() => { if (S.view === "home") { S.anim = false; render(); } else go("home"); }, 140); }; }
@@ -1665,7 +1665,7 @@ async function cropKeep(src, W, H, round, q, title, maxLen, note) {
   const saved = [...$("sheet").childNodes], r = await openCrop(src, W, H, round, q, title, maxLen, note);
   $("sheet").replaceChildren(...saved); $("ov").classList.add("open"); return r;
 }
-function openSheet(html) { closeSelMenu(); $("sheet").innerHTML = html; $("ov").classList.add("open"); initCombos($("sheet")); initSelMenus($("sheet")); }
+function openSheet(html) { closeSelMenu(); $("sheet").style.maxWidth = ""; delete $("sheet").dataset.wide; $("sheet").innerHTML = html; $("ov").classList.add("open"); initCombos($("sheet")); initSelMenus($("sheet")); }
 // campos con <datalist> → desplegable que se abre al tocar, con filtro al escribir
 let cbIn = null, cbAll = true;
 function cbClose() { const m = $("cbm"); if (m) m.style.display = "none"; cbIn = null; }
@@ -1750,7 +1750,7 @@ function epView() {
     <div class="evb"><h2>${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
         <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
-      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && m.script ? `<button class="g" data-guion style="margin:0 0 6px">📜 Leer episodio</button>` : ""}${arenaHTML(it, s, n)}</div></div>
+      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
@@ -1835,12 +1835,75 @@ function openArena(it) {
   };
   draw();
 }
+// guion con fotos: "Nombre: diálogo", o el nombre solo en una línea y el diálogo abajo (hasta una línea vacía)
+function scriptHTML(it, text) {
+  const nz = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), ts = arenaOf(it).ts, who = new Map(), first = new Map();
+  ts.forEach(t => { const f = nz(t.name).split(/\s+/)[0]; first.set(f, first.has(f) ? null : t); });
+  first.forEach((t, f) => { if (t) who.set(f, t); });
+  ts.forEach(t => who.set(nz(t.name), t));
+  const find = n => who.get(nz(n.replace(/\(.*?\)/g, "")));
+  const out = []; let cur = null;
+  const flush = () => { if (!cur) return; const t = cur.t;
+    out.push(`<div style="display:flex;gap:12px;margin:10px 0">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">` : `<span style="width:42px;height:42px;border-radius:50%;background:var(--hov);display:grid;place-items:center;flex:none;font-weight:700">${esc(t.name.charAt(0).toUpperCase())}</span>`}<div style="min-width:0"><b>${esc(cur.name)}</b><div>${esc(cur.lines.join("\n").trim())}</div></div></div>`); cur = null; };
+  text.split(/\r?\n/).forEach(line => {
+    const h = /^#\s+(.+)$/.exec(line), im = /^\s*\[img:(https:\/\/[^\]\s]+)\]\s*$/.exec(line), x = /^\s*\[muerte:(.+)\]\s*$/.exec(line);
+    if (h || im || x) { flush();
+      if (h) out.push(`<h3 style="margin:14px 0 6px;text-align:center">${esc(h[1])}</h3>`);
+      else if (im) out.push(`<img src="${esc(im[1])}" alt="" style="display:block;max-width:100%;border-radius:12px;margin:10px auto">`);
+      else { const dead = fallen(it, x[1]);
+        out.push(`<div style="margin:12px 0;padding:12px;border:1px solid #e8590c66;border-radius:12px;text-align:center"><b>💥 Cañonazo: ${esc(x[1])}</b><div style="display:flex;gap:14px;justify-content:center;margin-top:8px">${dead.map(t => `<div>${t.img ? `<img src="${esc(t.img)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;filter:grayscale(1)">` : ""}<div>${esc(t.name)}</div></div>`).join("")}</div></div>`); }
+      return; }
+    const m = /^\s*([^:]{1,60}):\s*(.*)$/.exec(line), t = find(m ? m[1] : line);
+    if (t) { flush(); cur = { t, name: (m ? m[1] : line).trim(), lines: m && m[2] ? [m[2]] : [], block: !m || !m[2] }; }
+    else if (cur && cur.block && line.trim()) cur.lines.push(line);
+    else { flush(); out.push(`<div style="min-height:1.65em">${esc(line)}</div>`); }
+  });
+  flush();
+  return out.join("");
+}
+// [muerte:Nombre] o [muerte:Distrito N] dentro del guion
+function fallen(it, what) {
+  const nz = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), ts = arenaOf(it).ts, d = /^distrito\s+(\d+)$/.exec(nz(what));
+  return ts.filter(t => d ? +t.d === +d[1] : nz(t.name) === nz(what));
+}
+const wide = () => { $("sheet").style.maxWidth = "1100px"; $("sheet").dataset.wide = "1"; };
 function openScript(it, s, n) {
-  const m = epMeta(it, s, n - 1);
+  const m = epMeta(it, s, n - 1), adm = isAdmin(), key = slotAt(it, s, n - 1), old = m.script || "", ts = arenaOf(it).ts;
+  const opt = v => `<option value="${esc(v)}">${esc(v)}</option>`, box = "max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65";
   openSheet(`<b style="font-size:1.1em">${esc(m.name || `${U(it)} ${n}`)}</b><div class="mut" style="font-size:.85em">Guion completo</div>
-    <div style="margin:14px 0;max-height:65vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65">${esc(m.script || "")}</div>
-    <div class="row"><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
-  $("cx").onclick = closeSheet;
+    ${adm ? `<div class="row" style="gap:8px;margin-top:12px"><button class="g" id="gT">+ Título</button>
+      <select id="gD" aria-label="Agregar diálogo"><option value="">+ Diálogo de…</option>${ts.map(t => opt(t.name)).join("")}</select>
+      <button class="g" id="gI">+ Imagen</button><input id="gF" type="file" accept="image/*" class="hide">
+      <select id="gM" aria-label="Agregar muerte"><option value="">+ Muerte…</option>${ts.map(t => opt(t.name)).join("")}${[...new Set(ts.map(t => +t.d))].sort((a, b) => a - b).map(d => opt(`Distrito ${d}`)).join("")}</select></div>` : ""}
+    <div style="display:flex;flex-wrap:wrap;gap:16px;margin:14px 0">
+      ${adm ? `<textarea id="gX" maxlength="60000" placeholder="# Título de la escena&#10;&#10;Nombre: lo que dice" style="flex:1 1 320px;height:60vh;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">${esc(old)}</textarea>` : ""}
+      <div id="gV" style="flex:1 1 320px;min-width:0;${box}">${scriptHTML(it, old)}</div></div>
+    <div class="row">${adm ? `<button id="ok">Guardar</button>` : ""}<button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  wide();
+  const x = $("gX");
+  $("cx").onclick = () => { if (!x || x.value.trim() === old || confirm("¿Cerrar sin guardar los cambios?")) closeSheet(); };
+  if (!adm) return;
+  const draw = () => { $("gV").innerHTML = scriptHTML(it, x.value); };
+  // inserta en una línea propia, donde está el cursor
+  const add = t => { const a = x.selectionStart, pre = a && x.value[a - 1] !== "\n" ? "\n" : ""; x.setRangeText(pre + t, a, x.selectionEnd, "end"); x.focus(); draw(); };
+  x.oninput = draw;
+  $("gT").onclick = () => add("# ");
+  $("gD").onchange = e => { if (e.target.value) add(`${e.target.value}: `); e.target.value = ""; };
+  $("gM").onchange = e => { if (e.target.value) add(`[muerte:${e.target.value}]\n`); e.target.value = ""; };
+  $("gI").onclick = () => $("gF").click();
+  $("gF").onchange = async () => { const f = takePick($("gF")); if (!f) return;
+    const r = await pickImage(f, { W: 1200, H: 675, q: 0.82, maxLen: 200000, title: "Ajustá la imagen" }); wide(); if (!r) return;
+    const url = await uploadThumb(r.t); if (url) add(`[img:${url}]\n`); };
+  $("ok").onclick = async () => {
+    const cur = S.itemsAll.find(i => i.id === it.id) || it, text = x.value.trim();
+    const ids = str => [...str.matchAll(/^\s*\[muerte:(.+)\]\s*$/gm)].flatMap(q => fallen(cur, q[1]).map(t => t.id));
+    const before = ids(old), dead = [...new Set([...(cur.eps?.[key]?.dead || []).filter(id => !before.includes(id)), ...ids(text)])];
+    if (JSON.stringify(cur).length + text.length - old.length > 900000) return alert("Esta serie ya casi llena el espacio que tiene un documento. Acortá el guion.");
+    $("ok").disabled = true;
+    try { await setDoc(doc(db, "items", it.id), { eps: { [key]: { script: text || deleteField(), dead } } }, { merge: true }); }
+    catch { $("ok").disabled = false; return alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
+    closeSheet(); await load(["items"]); render(); if (EV) epView();
+  };
 }
 function openEpisode(it, s, n) {
   const key = slotAt(it, s, n - 1), m = it.eps?.[key] || {}, def = `${U(it)} ${n}`;
@@ -1849,7 +1912,6 @@ function openEpisode(it, s, n) {
     <div style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
       <label style="display:grid;gap:5px;font-size:.85em">Nombre<input id="eN" maxlength="80" placeholder="${esc(def)}" value="${esc(m.name || "")}"></label>
       <label style="display:grid;gap:5px;font-size:.85em">${themeOf(it) === "hungergames" ? "Resumen" : "Descripción"}<textarea id="eD" rows="4" maxlength="600" style="width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(m.desc || "")}</textarea></label>
-      ${themeOf(it) === "hungergames" ? `<label style="display:grid;gap:5px;font-size:.85em">Guion completo<textarea id="eG" rows="10" maxlength="60000" placeholder="Escribí o pegá acá el guion del episodio" style="width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(m.script || "")}</textarea></label>` : ""}
       <div class="row" style="gap:10px;flex-wrap:nowrap"><label style="display:grid;gap:5px;font-size:.85em;flex:1;min-width:0">Fecha<input id="eF" type="date" value="${esc(m.date || "")}"></label>
         <label style="display:grid;gap:5px;font-size:.85em;width:110px">Minutos<input id="eM" type="number" inputmode="numeric" min="1" max="1000" value="${m.min || ""}"></label></div>
       <label style="display:grid;gap:5px;font-size:.85em">Miniatura (la ajustás al subirla; se guarda también el original)<input id="eI" type="file" accept="image/*"></label>
