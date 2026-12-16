@@ -338,6 +338,24 @@ html.light .lg{filter:invert(1)}
 .admtag{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:.38em;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:600px){.rkrow{gap:9px;padding:9px 10px}.rkn{width:24px}}
 
+.arena{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ah .mut{font-size:.85em}.ah button{margin-left:auto;padding:6px 12px;font-size:.8em}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.ad{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}.ad.out{opacity:.55}
+.adi{height:64px;background:var(--hov) center/cover no-repeat}
+.adh{display:flex;justify-content:space-between;padding:7px 10px 4px;font-size:.78em;font-weight:700}
+.adt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 6px 10px}
+.at{width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:.72em;line-height:1.2}
+button.at{background:none;border:0;padding:0;border-radius:10px;color:inherit;font-weight:500;cursor:pointer}button.at:hover .atav{transform:scale(1.06)}
+.atw{position:relative;display:block}
+.atav{width:54px;height:54px;border-radius:50%;object-fit:cover;background:var(--hov);display:grid;place-items:center;font-weight:800;color:var(--mut);border:2px solid #4ade80;transition:transform .15s}
+.at.dead .atav{filter:grayscale(1) brightness(.55);border-color:#555}
+.at.dead .atw::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#f87171;font-size:1.9em;font-weight:800;text-shadow:0 0 6px #000}
+.at.dead .atn{text-decoration:line-through;color:var(--mut)}
+.at.now .atav{border-color:#ef4444;box-shadow:0 0 12px #ef4444}
+.atx{font-size:.9em;font-weight:700;color:#f87171}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+body[data-snow] main{position:relative;z-index:1}
 .it .po{position:relative}
 .privtag{position:absolute;left:6px;bottom:6px;padding:3px 8px;border-radius:999px;background:#000c;color:#fff;font-size:.7em;font-weight:700;letter-spacing:.02em;backdrop-filter:blur(4px)}
 .privtag2{display:inline-block;margin:0 0 8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--pill);color:var(--txt);font-size:.82em;font-weight:600}
@@ -359,17 +377,11 @@ body[data-theme=hungergames] .rc,body[data-theme=hungergames] .pr{border-color:#
 body[data-theme=hungergames] .sel select{background-color:#2a1b12}
 body[data-theme=hungergames] .sw.on{background:#e8590c;border-color:#f5c542}
 body[data-theme=hungergames] nav{background:#0b0706;border-bottom:1px solid #3a2417}
-#thfx{position:fixed;inset:0;pointer-events:none;z-index:0}
+#thfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 #thfx .th-embers{position:absolute;inset:0;overflow:hidden}
 #thfx .th-embers i{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(circle,#ffe29a,#f5842c 55%,#e8590c00 72%);box-shadow:0 0 10px 2px #f5842c99;opacity:0;animation:thup linear infinite}
 @keyframes thup{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}70%{opacity:.5}100%{transform:translate(var(--dx),-105vh) scale(.3);opacity:0}}
-.th-intro{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;pointer-events:auto;cursor:pointer;background:radial-gradient(ellipse at 50% 65%,#6a2208,#0b0706 70%);animation:thout .7s ease 2.5s forwards}
-.th-intro b{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:clamp(1.9rem,7vw,4.2rem);letter-spacing:.14em;text-transform:uppercase;color:#f5c542;text-shadow:0 0 24px #e8590c,0 0 60px #e8590c88;animation:thin 1.5s ease both}
-.th-intro span{color:#d9b48a;letter-spacing:.35em;text-transform:uppercase;font-size:.8em;animation:thin 1.5s .6s ease both}
-.th-intro::after{content:"";width:min(220px,50vw);height:2px;background:linear-gradient(90deg,transparent,#f5c542,transparent);animation:thin 1.5s 1s ease both}
-@keyframes thout{to{opacity:0;visibility:hidden;pointer-events:none}}
-@keyframes thin{from{opacity:0;transform:scale(.94);filter:blur(6px)}}
-@media(prefers-reduced-motion:reduce){#thfx .th-embers{display:none}.th-intro{animation-duration:.3s;animation-delay:1.2s}.th-intro b,.th-intro span,.th-intro::after{animation:none}}
+@media(prefers-reduced-motion:reduce){#thfx .th-embers{display:none}}
 </style>
 </head>
 <body>
@@ -456,10 +468,10 @@ function drawMenu() {
   $("menu").innerHTML = `<button class="me" data-m="profile"><img class="av" src="${esc(u.photo)}"><span><b>${esc(u.name || me.displayName)}</b><br><span class="mut">Ver perfil</span></span></button>
     ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}<hr>
     ${isAdmin() ? b("mod",icon(I.shield),"Moderación") : ""}${b("notif",icon(I.bell),"Notificaciones")}${b("settings",icon(I.set),"Editar perfil")}${b("blocked",icon(I.lock),"Usuarios bloqueados")}
-    ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
+    ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}${(inNav(Date.now()) || isAdmin()) ? b("snow", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Nieve: ${snowWanted() ? "activada" : "desactivada"}`) : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
-  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid, modItem: "" }); });
+  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "snow" ? toggleSnow() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid, modItem: "" }); });
 }
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 // Solo se cierra si el clic EMPEZÓ y TERMINÓ en el fondo oscuro. Antes, al seleccionar texto dentro de la ventana y soltar
@@ -742,6 +754,40 @@ async function claimNav() {
 // por si la página quedó abierta desde antes del 17
 document.addEventListener("visibilitychange", () => { if (!document.hidden) claimNav(); });
 setInterval(claimNav, 5 * 60 * 1000);
+
+// ---------- nieve de fondo (del 17 al 25 de diciembre; cada persona puede apagarla; el admin puede verla antes desde el menú) ----------
+const snowWanted = () => { let p = null; try { p = localStorage.getItem("snow"); } catch {}
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  return p === "on" ? (inNav(Date.now()) || isAdmin()) : p === "off" ? false : inNav(Date.now()); };
+const snowActive = () => snowWanted() && !document.body.dataset.theme;
+let snowRaf = 0, flakes = [], snowW = 0, snowH = 0;
+function snowSize(c) { const k = Math.min(2, devicePixelRatio || 1); snowW = innerWidth; snowH = innerHeight; c.width = snowW * k; c.height = snowH * k; c.getContext("2d").setTransform(k, 0, 0, k, 0, 0);
+  const n = Math.min(150, Math.round(snowW * snowH / 13000));
+  while (flakes.length < n) flakes.push(newFlake(true)); flakes.length = n; }
+function newFlake(anyY) { const r = 1 + Math.random() * 2.6; return { x: Math.random() * innerWidth, y: anyY ? Math.random() * innerHeight : -8, r, vy: .35 + r * .32 + Math.random() * .3, ph: Math.random() * 6.28, sw: .4 + Math.random() * .9, a: .45 + Math.random() * .5 }; }
+function snowLoop() {
+  const c = $("snow"); if (!c) { snowRaf = 0; return; }
+  const x = c.getContext("2d"), light = document.documentElement.classList.contains("light"), t = performance.now() / 1000;
+  x.clearRect(0, 0, snowW, snowH);
+  for (const f of flakes) {
+    f.y += f.vy; f.x += Math.sin(t * f.sw + f.ph) * .35;
+    if (f.y > snowH + 8) Object.assign(f, newFlake(false), { x: Math.random() * snowW });
+    x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.2832); x.fillStyle = light ? `rgba(110,140,185,${f.a})` : `rgba(255,255,255,${f.a})`; x.fill();
+  }
+  snowRaf = requestAnimationFrame(snowLoop);
+}
+function updateSnow() {
+  let c = $("snow");
+  if (!snowActive()) { if (c) { cancelAnimationFrame(snowRaf); snowRaf = 0; c.remove(); } delete document.body.dataset.snow; return; }
+  if (c) return;
+  c = document.createElement("canvas"); c.id = "snow"; c.setAttribute("aria-hidden", "true"); document.body.prepend(c); document.body.dataset.snow = "1";
+  flakes = []; snowSize(c); snowRaf = requestAnimationFrame(snowLoop);
+}
+function toggleSnow() { try { localStorage.setItem("snow", snowWanted() ? "off" : "on"); } catch {} updateSnow(); }
+addEventListener("resize", () => { const c = $("snow"); if (c) snowSize(c); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updateSnow(); });
+setInterval(updateSnow, 5 * 60 * 1000);
+
 const badgeSpan = (b, uid) => `<span class="vb" data-bdg="${b.id}" data-buid="${esc(uid)}" title="${b.name}">${b.icon}</span>`;
 // insignias de una persona (admin primero) y la que muestra al lado del nombre (la que eligió, o la primera)
 const badgeList = u => !u ? [] : [...(isAdminU(u) ? [ADMINB] : []), ...(u.uid ? BADGES.filter(b => bTs(b, u.uid)) : []), ...(u.uid && hasNav(u.uid) ? [NAVB] : []), ...(hasCrown(u.uid) ? [CROWNB] : [])];
@@ -872,23 +918,23 @@ const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 // ---------- estilos especiales por obra ----------
 const THEMES = { hungergames: "The Hunger Games" };
 const themeOf = it => THEMES[it?.theme] ? it.theme : (it && (it.title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() === "the hunger games" ? "hungergames" : "");
-const THEMBERS = `<div class="th-embers">${Array.from({ length: 28 }, () => { const z = 2 + Math.random() * 4; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 14).toFixed(1)}s;--dx:${(Math.random() * 140 - 70).toFixed(0)}px"></i>`; }).join("")}</div>`;
 function ensureThFont() { if (document.getElementById("thFont")) return; const l = document.createElement("link"); l.id = "thFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap"; document.head.appendChild(l); }
+// brasas flotando sobre el fondo ceniza (sin pantalla de título)
+const THEMBERS = `<div class="th-embers">${Array.from({ length: 28 }, () => { const z = 2 + Math.random() * 4; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 14).toFixed(1)}s;--dx:${(Math.random() * 140 - 70).toFixed(0)}px"></i>`; }).join("")}</div>`;
 function themeFx() {
-  const it = S.view === "item" ? S.items.find(i => i.id === S.sel) : null, th = themeOf(it);
-  document.getElementById("thfx")?.remove();
-  if (!th) { delete document.body.dataset.theme; S.thSeen = null; return; }
+  const it = S.view === "item" ? S.items.find(i => i.id === S.sel) : null, th = themeOf(it), old = document.getElementById("thfx");
+  if (!th) { old?.remove(); delete document.body.dataset.theme; return; }
   document.body.dataset.theme = th; ensureThFont();
-  const d = document.createElement("div"); d.id = "thfx";
-  d.innerHTML = THEMBERS + (S.thSeen !== it.id ? `<div class="th-intro" onclick="this.remove()"><b>${esc(it.title)}</b><span>Entrá a la arena</span></div>` : "");
-  S.thSeen = it.id; document.body.appendChild(d);
+  if (old && old.dataset.th === th) return;
+  old?.remove();
+  const d = document.createElement("div"); d.id = "thfx"; d.dataset.th = th; d.innerHTML = THEMBERS; document.body.appendChild(d);
 }
 function render() {
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q) nq.value = S.q;
   el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
-  bind(el); initSelMenus(el); S.anim = false; themeFx();
+  bind(el); initSelMenus(el); S.anim = false; themeFx(); updateSnow();
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
   saveF5();
 }
@@ -1579,7 +1625,9 @@ function openEpView(id, s, n) {
       if (b.dataset.evx != null) closeEpView();
       else if (b.dataset.evn) evNav(+b.dataset.evn);
       else if (b.dataset.eva != null) me ? openReview(ek(it, EV.s, EV.n - 1)) : login();
-      else if (b.dataset.eve != null) openEpisode(it, EV.s, EV.n); };
+      else if (b.dataset.eve != null) openEpisode(it, EV.s, EV.n);
+      else if (b.dataset.tdie) toggleDeath(it, EV.s, EV.n, b.dataset.tdie);
+      else if (b.dataset.earena != null) openArena(it); };
     document.addEventListener("keydown", e => { if (!EV || $("ov").classList.contains("open") || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
       if (e.key === "Escape") closeEpView(); else if (e.key === "ArrowLeft") evNav(-1); else if (e.key === "ArrowRight") evNav(1); }); }
   o.classList.add("open"); document.body.style.overflow = "hidden"; epView();
@@ -1596,7 +1644,7 @@ function epView() {
     <div class="evb"><h2>${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
         <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
-      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin descripción todavía.</span>`}</p></div></div>
+      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin descripción todavía.</span>`}</p>${arenaHTML(it, s, n)}</div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
@@ -1605,6 +1653,83 @@ function epView() {
   bindThreads($("evo"));
 }
 
+// ---------- arena (The Hunger Games): distritos, tributos y quién sigue con vida en cada episodio ----------
+// it.arena = { ds: { "1": urlFotoDistrito, ... }, ts: [ { id, name, d: nº de distrito, img } ] }
+// it.eps[slot].dead = [ids de tributos que caen EN ESE episodio]; en los siguientes ya figuran como eliminados.
+const DIST_N = 12;
+const arenaOf = it => { const a = it?.arena || {}; return { ds: a.ds || {}, ts: (Array.isArray(a.ts) ? a.ts : []).filter(t => t && t.name) }; };
+function arenaDeaths(it, idx) { const f = evFlat(it), m = new Map();
+  for (let j = 0; j <= idx && j < f.length; j++) (it.eps?.[slotAt(it, f[j][0], f[j][1] - 1)]?.dead || []).forEach(id => { if (!m.has(id)) m.set(id, j); });
+  return m; }
+function arenaHTML(it, s, n) {
+  const a = arenaOf(it), adm = isAdmin();
+  if (themeOf(it) !== "hungergames" && !a.ts.length) return "";
+  if (!a.ts.length) return adm ? `<div class="arena"><div class="ah"><b>Distritos y tributos</b><button class="g" data-earena>Configurar arena</button></div><p class="mut" style="font-size:.85em;margin:8px 0 0">Cargá los distritos y los tributos para marcar quién sigue con vida en cada episodio.</p></div>` : "";
+  const f = evFlat(it), idx = f.findIndex(([x, y]) => x === s && y === n), dm = arenaDeaths(it, idx), prev = arenaDeaths(it, idx - 1);
+  const alive = a.ts.filter(t => !dm.has(t.id)).length;
+  const ds = [...new Set([...a.ts.map(t => +t.d), ...Object.keys(a.ds).map(Number)])].filter(x => x >= 1 && x <= DIST_N).sort((x, y) => x - y);
+  const lab = j => `${G(it) ? (G(it)[0] || "") + (f[j][0] + 1) + "·" : ""}${U(it)[0] || ""}${f[j][1]}`;
+  const card = d => { const tr = a.ts.filter(t => +t.d === d), al = tr.filter(t => !dm.has(t.id)).length;
+    return `<div class="ad${al || !tr.length ? "" : " out"}"><div class="adi" ${a.ds[d] ? `style="background-image:url('${esc(a.ds[d])}')"` : ""}></div><div class="adh"><span>Distrito ${d}</span><span class="mut">${al}/${tr.length}</span></div><div class="adt">${tr.map(t => {
+      const j = dm.get(t.id), dead = j != null, now = dead && !prev.has(t.id), cls = `at${dead ? " dead" : ""}${now ? " now" : ""}`, can = adm && (!dead || now);
+      const inner = `<span class="atw">${t.img ? `<img class="atav" src="${esc(t.img)}" alt="">` : `<span class="atav">${esc(t.name.charAt(0).toUpperCase())}</span>`}</span><span class="atn">${esc(t.name)}</span>${dead ? `<span class="atx">${now ? "Cae aquí" : lab(j)}</span>` : ""}`;
+      return can ? `<button class="${cls}" data-tdie="${esc(t.id)}" title="${now ? "Quitar que cae en este episodio" : "Marcar que cae en este episodio"}">${inner}</button>` : `<div class="${cls}">${inner}</div>`; }).join("")}</div></div>`; };
+  return `<div class="arena"><div class="ah"><b>Distritos y tributos</b><span class="mut">${alive}/${a.ts.length} con vida</span>${adm ? `<button class="g" data-earena>Editar arena</button>` : ""}</div>
+    ${adm ? `<p class="mut" style="font-size:.8em;margin:8px 0 0">Admin: tocá un tributo para marcar que cae en este episodio. Desde el siguiente aparece como eliminado.</p>` : ""}
+    <div class="agrid">${ds.map(card).join("")}</div></div>`;
+}
+async function toggleDeath(itm, s, n, tid) {
+  if (!isAdmin()) return;
+  const it = S.itemsAll.find(i => i.id === itm.id) || itm, slot = slotAt(it, s, n - 1), cur = (it.eps?.[slot]?.dead || []).includes(tid), sc = document.querySelector(".evl")?.scrollTop || 0;
+  try { await setDoc(doc(db, "items", it.id), { eps: { [slot]: { dead: cur ? arrayRemove(tid) : arrayUnion(tid) } } }, { merge: true }); }
+  catch { return alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
+  await load(["items"]); render(); if (EV) { epView(); const l = document.querySelector(".evl"); if (l) l.scrollTop = sc; }
+}
+// sube la miniatura ya ajustada (data:) a Storage y devuelve su URL; así el documento de la obra no se llena de imágenes
+async function uploadThumb(dataUrl) {
+  if (!String(dataUrl).startsWith("data:")) return dataUrl;
+  try { const blob = await (await fetch(dataUrl)).blob(), r = sRef(storage, `uploads/${me.uid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`);
+    await track(uploadBytes(r, blob, { contentType: "image/jpeg", cacheControl: "public,max-age=31536000,immutable" })); return await track(getDownloadURL(r)); }
+  catch (e) { console.error("Subida:", e); alert(`No se pudo subir la imagen (${e?.code || e?.message || "error"}).`); return null; }
+}
+function openArena(it) {
+  if (!isAdmin()) return;
+  const a = arenaOf(it); let ds = { ...a.ds }, ts = a.ts.map(t => ({ ...t })), tgt = null;
+  openSheet(`<b style="font-size:1.1em">Arena de ${esc(it.title)}</b>
+    <p class="mut" style="font-size:.85em;margin:6px 0 0">Una foto por distrito y los tributos de cada uno. Después, dentro de cada episodio, tocás un tributo para marcar que cae ahí.</p>
+    <div data-scroll style="display:grid;gap:18px;margin:14px 0;max-height:62vh;overflow:auto">
+      <div><b>Distritos</b><div id="aDs" style="display:grid;gap:8px;margin-top:8px"></div></div>
+      <div><div class="row" style="justify-content:space-between"><b>Tributos</b><button class="g" id="aAdd" type="button" style="padding:6px 12px">+ Agregar tributo</button></div><div id="aTs" style="display:grid;gap:10px;margin-top:8px"></div></div></div>
+    <input id="aF" type="file" accept="image/*" class="hide">
+    <div class="row"><button id="ok">Guardar</button><button class="g" id="cx">Cancelar</button></div>`);
+  const th = (src, round) => src ? `<img src="${esc(src)}" alt="" style="width:46px;height:46px;border-radius:${round ? "50%" : "8px"};object-fit:cover;flex:none">` : `<span style="width:46px;height:46px;border-radius:${round ? "50%" : "8px"};background:var(--hov);display:grid;place-items:center;flex:none;color:var(--mut)">📷</span>`;
+  const sm = "padding:6px 10px;font-size:.8em";
+  const draw = () => {
+    $("aDs").innerHTML = Array.from({ length: DIST_N }, (_, i) => i + 1).map(d => `<div class="row" style="gap:8px;flex-wrap:nowrap">${th(ds[d], false)}<span style="flex:1;min-width:0">Distrito ${d}</span><button class="g" type="button" data-dph="${d}" style="${sm}">Foto</button><button class="g" type="button" data-dlk="${d}" style="${sm}">Enlace</button>${ds[d] ? `<button class="g" type="button" data-drm="${d}" style="${sm}">✕</button>` : ""}</div>`).join("");
+    $("aTs").innerHTML = ts.map(t => `<div class="row" style="gap:8px">${th(t.img, true)}<input data-tn="${esc(t.id)}" maxlength="40" placeholder="Nombre del tributo" value="${esc(t.name || "")}" style="flex:1;min-width:130px"><select data-td="${esc(t.id)}" style="width:92px;padding:10px 30px 10px 10px">${Array.from({ length: DIST_N }, (_, i) => i + 1).map(d => `<option value="${d}"${+t.d === d ? " selected" : ""}>D${d}</option>`).join("")}</select><button class="g" type="button" data-tph="${esc(t.id)}" style="${sm}">Foto</button><button class="g" type="button" data-tlk="${esc(t.id)}" style="${sm}">Enlace</button><button class="g" type="button" data-tdel="${esc(t.id)}" style="${sm}" aria-label="Quitar tributo">✕</button></div>`).join("") || `<p class="mut" style="margin:0">Todavía no hay tributos.</p>`;
+  };
+  const apply = async r => { if (!r || !tgt) return; const [kind, key] = tgt, url = await uploadThumb(r.t); if (!url) return;
+    if (kind === "d") ds[key] = url; else { const t = ts.find(x => x.id === key); if (t) t.img = url; } draw(); };
+  const pick = async f => { if (!f || !tgt) return; apply(await pickImage(f, tgt[0] === "d" ? { W: 640, H: 360, q: 0.85, maxLen: 140000, title: "Ajustá la foto del distrito" } : { W: 400, H: 400, round: true, q: 0.85, maxLen: 90000, title: "Ajustá la foto del tributo" })); };
+  const link = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (v && v.trim()) pick(v.trim()); };
+  $("aF").onchange = () => pick(takePick($("aF")));
+  $("aDs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.dph) { tgt = ["d", b.dataset.dph]; $("aF").click(); } else if (b.dataset.dlk) { tgt = ["d", b.dataset.dlk]; link(); } else if (b.dataset.drm) { delete ds[b.dataset.drm]; draw(); } };
+  $("aTs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.tph) { tgt = ["t", b.dataset.tph]; $("aF").click(); } else if (b.dataset.tlk) { tgt = ["t", b.dataset.tlk]; link(); } else if (b.dataset.tdel) { ts = ts.filter(x => x.id !== b.dataset.tdel); draw(); } };
+  $("aTs").oninput = e => { const id = e.target.dataset.tn; if (id) { const t = ts.find(x => x.id === id); if (t) t.name = e.target.value; } };
+  $("aTs").onchange = e => { const id = e.target.dataset.td; if (id) { const t = ts.find(x => x.id === id); if (t) t.d = +e.target.value; } };
+  $("aAdd").onclick = () => { if (ts.length >= 48) return alert("Hasta 48 tributos."); const last = ts.at(-1); ts.push({ id: newId(), name: "", d: last ? +last.d : 1, img: "" }); draw(); const i = $("aTs").querySelectorAll("[data-tn]"); i[i.length - 1]?.focus(); };
+  $("cx").onclick = closeSheet;
+  $("ok").onclick = async () => {
+    const nts = ts.map(t => ({ id: t.id, name: (t.name || "").trim(), d: +t.d || 1, ...(t.img ? { img: t.img } : {}) })).filter(t => t.name), nds = Object.fromEntries(Object.entries(ds).filter(([, v]) => v));
+    $("ok").disabled = true;
+    try { await setDoc(doc(db, "items", it.id), { arena: { ds: nds, ts: nts } }, { mergeFields: ["arena"] }); }
+    catch { $("ok").disabled = false; return alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
+    closeSheet(); await load(["items"]); render(); if (EV) epView();
+  };
+  draw();
+}
 function openEpisode(it, s, n) {
   const key = slotAt(it, s, n - 1), m = it.eps?.[key] || {}, def = `${U(it)} ${n}`;
   let img = m.img || "", imgO = m.imgO || "";
@@ -1624,7 +1749,7 @@ function openEpisode(it, s, n) {
   $("eI").onchange = async () => { const x = $("eI"), f = takePick(x); if (!f) return;
     const r = await pickImage(f, EP_CROP); if (r) { img = r.t; imgO = r.o; prev(); } };
   $("ok").onclick = async () => {
-    const name = $("eN").value.trim(), desc = $("eD").value.trim(), date = $("eF").value, min = Math.min(1000, parseInt($("eM").value) || 0), has = name || desc || img || date || min;
+    const name = $("eN").value.trim(), desc = $("eD").value.trim(), date = $("eF").value, min = Math.min(1000, parseInt($("eM").value) || 0), has = name || desc || img || date || min || (m.dead || []).length;
     const eps = { ...(it.eps || {}) }; if (has) eps[key] = { name, desc, img, ...(img && imgO ? { imgO } : {}), date, min }; else delete eps[key];
     if (JSON.stringify({ ...it, eps }).length > 900000) return alert("Esta serie ya casi llena el espacio que tiene un documento. Probá con una miniatura más chica o sacale miniaturas a otros episodios.");
     $("ok").disabled = true;
@@ -2195,7 +2320,7 @@ function openCreate(old, opts = {}) {
   const cleanEps = seasons => { const out = {}, ok = seasons ? new Set(slotsFor(seasons).flat()) : null;
     Object.entries(eps).forEach(([k, m]) => { if (ok && !ok.has(k)) return;
       const v = {}, name = (m.name || "").trim(), desc = (m.desc || "").trim(), min = Math.min(1000, parseInt(m.min) || 0);
-      if (name) v.name = name; if (desc) v.desc = desc; if (m.img) { v.img = m.img; if (m.imgO) v.imgO = m.imgO; } if (m.date) v.date = m.date; if (min) v.min = min;
+      if (name) v.name = name; if (desc) v.desc = desc; if (Array.isArray(m.dead) && m.dead.length) v.dead = m.dead; if (m.img) { v.img = m.img; if (m.imgO) v.imgO = m.imgO; } if (m.date) v.date = m.date; if (min) v.min = min;
       if (Object.keys(v).length) out[k] = v; });
     return out; };
   if (canDraft) $("nDraft").onclick = async () => {
