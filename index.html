@@ -1883,7 +1883,7 @@ function openScript(it, s, n) {
     <div style="display:flex;flex-wrap:wrap;gap:16px;margin:14px 0">
       ${adm ? `<textarea id="gX" maxlength="60000" placeholder="# Título de la escena&#10;&#10;Nombre: lo que dice" style="flex:1 1 320px;height:60vh;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">${esc(old)}</textarea>` : ""}
       <div id="gV" style="flex:1 1 320px;min-width:0;${box}">${scriptHTML(it, old)}</div></div>
-    <div class="row">${adm ? `<button id="ok">Guardar</button>` : ""}<button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+    <div class="row">${adm ? `<button id="ok">Guardar</button><button class="g" id="gVer" type="button">👁 Ver como público</button>` : ""}<button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
   wide();
   const x = $("gX");
   $("cx").onclick = () => { if (!x || x.value.trim() === old || confirm("¿Cerrar sin guardar los cambios?")) closeSheet(); };
@@ -1896,6 +1896,12 @@ function openScript(it, s, n) {
   // inserta en una línea propia, donde está el cursor
   const add = t => { const a = x.selectionStart, pre = a && x.value[a - 1] !== "\n" ? "\n" : ""; x.setRangeText(pre + t, a, x.selectionEnd, "end"); x.focus(); draw(); };
   x.oninput = draw;
+  // vista de lectura: se esconde todo lo de admin sin perder lo que está sin guardar
+  const tools = $("gT").parentElement; let asPublic = false;
+  $("gVer").onclick = () => { asPublic = !asPublic;
+    [tools, x, $("ok"), ...$("gV").querySelectorAll("input[type=range]")].forEach(el => { el.style.display = asPublic ? "none" : el.type === "range" ? "block" : ""; });
+    if (asPublic) $("gPf").classList.add("hide");
+    $("gVer").textContent = asPublic ? "✎ Volver a editar" : "👁 Ver como público"; };
   let pic = "";
   $("gP").onclick = () => $("gPf").classList.toggle("hide");
   $("gPi").onchange = async () => { const f = takePick($("gPi")); if (!f) return;
