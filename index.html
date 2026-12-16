@@ -337,6 +337,39 @@ html.light .lg{filter:invert(1)}
 .rkc{min-width:0}.rkc .sh{margin-bottom:10px}
 .admtag{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:.38em;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:600px){.rkrow{gap:9px;padding:9px 10px}.rkn{width:24px}}
+
+.it .po{position:relative}
+.privtag{position:absolute;left:6px;bottom:6px;padding:3px 8px;border-radius:999px;background:#000c;color:#fff;font-size:.7em;font-weight:700;letter-spacing:.02em;backdrop-filter:blur(4px)}
+.privtag2{display:inline-block;margin:0 0 8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--pill);color:var(--txt);font-size:.82em;font-weight:600}
+/* ---------- estilo especial: The Hunger Games ---------- */
+body[data-theme=hungergames]{--bg:#0b0706;--card:#15100d;--line:#3a2417;--txt:#f6ead8;--mut:#b09878;--acc:#e8590c;--hov:#241811;--pill:#2a1b12;--empty:#2a1b12;
+  background:radial-gradient(ellipse 80% 45% at 50% 108%,#8a310c66,transparent 70%),radial-gradient(ellipse 60% 30% at 15% 0%,#f5c54214,transparent 70%),#0b0706 fixed;color-scheme:dark}
+body[data-theme=hungergames] main{position:relative;z-index:1}
+body[data-theme=hungergames] ::selection{background:#e8590caa;color:#fff}
+body[data-theme=hungergames] .top .main h1{font-family:Cinzel,Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:#f5c542;text-shadow:0 0 2px #fff4,0 0 22px #e8590caa,0 0 46px #e8590c55}
+body[data-theme=hungergames] h2{font-family:Cinzel,Georgia,serif;letter-spacing:.05em;color:#f1d9a8}
+body[data-theme=hungergames] .banner{filter:saturate(1.15) contrast(1.08) sepia(.18);box-shadow:0 0 60px -10px #e8590c55}
+body[data-theme=hungergames] .side>img,body[data-theme=hungergames] .side>.po{border-color:#f5c54255;box-shadow:0 0 0 1px #f5c54233,0 0 46px #e8590c66,0 14px 36px #000}
+body[data-theme=hungergames] .side .rate{background:linear-gradient(135deg,#f5c542,#e8590c);color:#1a0b04;box-shadow:0 0 22px #e8590c66}
+body[data-theme=hungergames] .rt b{color:#f5c542}
+body[data-theme=hungergames] .legend i{box-shadow:0 0 8px currentColor}
+body[data-theme=hungergames] .cg .c{box-shadow:0 0 0 1px #ffffff1f,0 6px 14px -8px #000}
+body[data-theme=hungergames] .cg .c:hover,body[data-theme=hungergames] .tiles .c:hover{box-shadow:0 0 0 1px #f5c542,0 0 20px 2px #f5c54299;filter:brightness(1.12)}
+body[data-theme=hungergames] .rc,body[data-theme=hungergames] .pr{border-color:#4a2a17;box-shadow:inset 0 0 30px -22px #e8590c}
+body[data-theme=hungergames] .sel select{background-color:#2a1b12}
+body[data-theme=hungergames] .sw.on{background:#e8590c;border-color:#f5c542}
+body[data-theme=hungergames] nav{background:#0b0706;border-bottom:1px solid #3a2417}
+#thfx{position:fixed;inset:0;pointer-events:none;z-index:0}
+#thfx .th-embers{position:absolute;inset:0;overflow:hidden}
+#thfx .th-embers i{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(circle,#ffe29a,#f5842c 55%,#e8590c00 72%);box-shadow:0 0 10px 2px #f5842c99;opacity:0;animation:thup linear infinite}
+@keyframes thup{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}70%{opacity:.5}100%{transform:translate(var(--dx),-105vh) scale(.3);opacity:0}}
+.th-intro{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;pointer-events:auto;cursor:pointer;background:radial-gradient(ellipse at 50% 65%,#6a2208,#0b0706 70%);animation:thout .7s ease 2.5s forwards}
+.th-intro b{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:clamp(1.9rem,7vw,4.2rem);letter-spacing:.14em;text-transform:uppercase;color:#f5c542;text-shadow:0 0 24px #e8590c,0 0 60px #e8590c88;animation:thin 1.5s ease both}
+.th-intro span{color:#d9b48a;letter-spacing:.35em;text-transform:uppercase;font-size:.8em;animation:thin 1.5s .6s ease both}
+.th-intro::after{content:"";width:min(220px,50vw);height:2px;background:linear-gradient(90deg,transparent,#f5c542,transparent);animation:thin 1.5s 1s ease both}
+@keyframes thout{to{opacity:0;visibility:hidden;pointer-events:none}}
+@keyframes thin{from{opacity:0;transform:scale(.94);filter:blur(6px)}}
+@media(prefers-reduced-motion:reduce){#thfx .th-embers{display:none}.th-intro{animation-duration:.3s;animation-delay:1.2s}.th-intro b,.th-intro span,.th-intro::after{animation:none}}
 </style>
 </head>
 <body>
@@ -409,7 +442,7 @@ let me = null;
 const ADMIN_EMAILS = ["versania2020@gmail.com"];
 // Admins "de origen" (por email, arriba) + admins a los que otro admin les dio el rol (colección "admins" en Firestore, un doc por uid).
 const isAdmin = () => !!me && (ADMIN_EMAILS.includes((me.email || "").toLowerCase()) || S.admins.has(me.uid));
-const S = { bans: new Map(), admins: new Set(), sugs: [], comments: [], viewUid: null, tab: "profile", items: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", season: 0, stars: false, invert: false, q: "", anim: true };
+const S = { bans: new Map(), admins: new Set(), sugs: [], comments: [], viewUid: null, tab: "profile", items: [], itemsAll: [], ratings: [], users: [], view: "home", sel: null, who: null, mode: "me", layout: "grid", season: 0, stars: false, invert: false, q: "", anim: true };
 
 const theme = t => { document.documentElement.classList.toggle("light", t === "light"); localStorage.setItem("theme", t); };
 theme(localStorage.getItem("theme") || "dark");
@@ -549,7 +582,7 @@ function startLive() {
     const next = new Set(snap.docs.map(d => d.id)), was = isAdmin();
     if (next.size === S.admins.size && [...next].every(x => S.admins.has(x))) return;
     S.admins = next;
-    if (isAdmin() !== was) { startLive(); navRight(); render(); } else if (S.view === "profile") render();
+    if (isAdmin() !== was) { S.items = visItems(); startLive(); navRight(); render(); } else if (S.view === "profile") render();
   }, () => {}));
   if (isAdmin()) liveOff.push(onSnapshot(collection(db, "suggestions"), snap => {
     S.sugs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => cMs(a) - cMs(b));
@@ -557,11 +590,13 @@ function startLive() {
   }, () => {}));
 }
 const fetchCol = c => getDocs(collection(db, c)).catch(() => ({ docs: [] }));
+// obras privadas: solo las ven los admins
+const visItems = () => S.itemsAll.filter(i => !i.private || isAdmin());
 let rIdx = new Map(), uIdx = new Map();
 async function load(only, pre) {
   const want = c => (!only || only.includes(c)) && (!["suggestions", "bans"].includes(c) || isAdmin()), res = {};
   await Promise.all(["items", "ratings", "users", "comments", "suggestions", "admins", "bans"].filter(want).map(async c => { res[c] = await (pre?.[c] || fetchCol(c)); }));
-  if (res.items) S.items = res.items.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+  if (res.items) { S.itemsAll = res.items.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.title || "").localeCompare(b.title || "")); S.items = visItems(); }
   if (res.ratings) { S.ratings = res.ratings.docs.map(d => ({ uid: d.id, ...d.data() })); rIdx = new Map(S.ratings.map(r => [r.uid, r])); }
   if (res.admins) S.admins = new Set(res.admins.docs.map(d => d.id));
   if (res.bans) S.bans = new Map(res.bans.docs.map(d => [d.id, d.data()]));
@@ -693,7 +728,7 @@ const NAV_FROM = Date.parse("2026-12-17T00:00:00-03:00"), NAV_TO = Date.parse("2
 const inNav = t => t >= NAV_FROM && t < NAV_TO;
 // se guarda la hora del servidor, así cambiar el reloj del dispositivo no alcanza para conseguirla
 const hasNav = uid => { const t = user(uid).navidad2026; return !!t && inNav(t.toMillis ? t.toMillis() : t); };
-const giftIcon = `<svg viewBox="1.5 1.5 21 21" aria-hidden="true"><polygon points="4,9 12,13 12,22 4,18" fill="#991b1b"/><polygon points="12,13 20,9 20,18 12,22" fill="#c62828"/><polygon points="12,5 20,9 12,13 4,9" fill="#ef4444"/><polygon points="7.04,10.52 8.96,11.48 8.96,20.48 7.04,19.52" fill="#166534"/><polygon points="16.96,10.52 15.04,11.48 15.04,20.48 16.96,19.52" fill="#15803d"/><polygon points="15.04,6.52 16.96,7.48 8.96,11.48 7.04,10.52" fill="#22c55e"/><polygon points="8.96,6.52 7.04,7.48 15.04,11.48 16.96,10.52" fill="#4ade80"/><path d="M12 8.8C9 8.8 6.2 6.8 7 4.3C7.6 2.7 9.8 3.3 11 5.5C11.6 6.5 12 7.7 12 8.8Z" fill="#22c55e" stroke="#166534" stroke-width="0.5" stroke-linejoin="round"/><path d="M12 8.8C15 8.8 17.8 6.8 17 4.3C16.4 2.7 14.2 3.3 13 5.5C12.4 6.5 12 7.7 12 8.8Z" fill="#22c55e" stroke="#166534" stroke-width="0.5" stroke-linejoin="round"/><path d="M12 9.2C10.6 9.6 9.4 10.8 9.2 12C10.6 11.8 11.8 10.8 12 9.2Z" fill="#14532d"/><path d="M12 9.2C13.4 9.6 14.6 10.8 14.8 12C13.4 11.8 12.2 10.8 12 9.2Z" fill="#14532d"/><circle cx="11.2" cy="9" r="0.85" fill="#dc2626" stroke="#fecaca" stroke-width="0.25"/><circle cx="12.8" cy="9" r="0.85" fill="#dc2626" stroke="#fecaca" stroke-width="0.25"/><circle cx="12" cy="8" r="0.85" fill="#ef4444" stroke="#fecaca" stroke-width="0.25"/></svg>`;
+const giftIcon = `<svg viewBox="1.5 1.5 21 21" aria-hidden="true"><polygon points="4,9 12,13 12,22 4,18" fill="#991b1b"/><polygon points="12,13 20,9 20,18 12,22" fill="#c62828"/><polygon points="12,5 20,9 12,13 4,9" fill="#ef4444"/><polygon points="7.04,10.52 8.96,11.48 8.96,20.48 7.04,19.52" fill="#166534"/><polygon points="16.96,10.52 15.04,11.48 15.04,20.48 16.96,19.52" fill="#15803d"/><polygon points="15.04,6.52 16.96,7.48 8.96,11.48 7.04,10.52" fill="#22c55e"/><polygon points="8.96,6.52 7.04,7.48 15.04,11.48 16.96,10.52" fill="#4ade80"/><polygon points="11.2,9 12.2,9.4 10.7,12 10.1,11.2 8.9,11.6" fill="#16a34a" stroke="#14532d" stroke-width="0.4" stroke-linejoin="round"/><polygon points="12.8,9 11.8,9.4 13.3,12 13.9,11.2 15.1,11.6" fill="#16a34a" stroke="#14532d" stroke-width="0.4" stroke-linejoin="round"/><path d="M12 8.6C10 9.2 6.2 8.6 5.6 6.2C5.2 4.4 7 3.2 8.6 3.9C10.4 4.7 11.6 6.8 12 8.6Z" fill="#22c55e" stroke="#14532d" stroke-width="0.5" stroke-linejoin="round"/><path d="M12 8.6C14 9.2 17.8 8.6 18.4 6.2C18.8 4.4 17 3.2 15.4 3.9C13.6 4.7 12.4 6.8 12 8.6Z" fill="#22c55e" stroke="#14532d" stroke-width="0.5" stroke-linejoin="round"/><path d="M11 8C9.6 8.2 7.4 7.6 7.1 6.2C6.9 5.4 7.7 4.9 8.5 5.3C9.6 5.8 10.6 6.8 11 8Z" fill="#15803d"/><path d="M13 8C14.4 8.2 16.6 7.6 16.9 6.2C17.1 5.4 16.3 4.9 15.5 5.3C14.4 5.8 13.4 6.8 13 8Z" fill="#15803d"/><ellipse cx="12" cy="8.7" rx="1.5" ry="1.2" fill="#16a34a" stroke="#14532d" stroke-width="0.45"/></svg>`;
 const NAVB = { id: "navidad2026", name: "Navidad 2026", color: "#f87171", icon: giftIcon, short: "Entró a la página en Navidad de 2026",
   get how() { return Date.now() < NAV_TO ? "Se entrega sola: entrá a la página con tu cuenta hasta el 25 de diciembre y es tuya." : "Se entregó automáticamente a quienes entraron a la página con su cuenta entre el 17 y el 25 de diciembre de 2026."; },
   desc: who => `${who} tiene la insignia Navidad 2026 porque entró a la página entre el 17 y el 25 de diciembre de 2026.` };
@@ -834,17 +869,31 @@ const col = v => { if (v == null) return ["#262626", "#666"]; const s = SCALE.fi
 const sty = v => `style="background:${col(v)[0]};color:${col(v)[1]}"`;
 
 // ---------- vistas ----------
+// ---------- estilos especiales por obra ----------
+const THEMES = { hungergames: "The Hunger Games" };
+const themeOf = it => THEMES[it?.theme] ? it.theme : (it && (it.title || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() === "the hunger games" ? "hungergames" : "");
+const THEMBERS = `<div class="th-embers">${Array.from({ length: 28 }, () => { const z = 2 + Math.random() * 4; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 14).toFixed(1)}s;--dx:${(Math.random() * 140 - 70).toFixed(0)}px"></i>`; }).join("")}</div>`;
+function ensureThFont() { if (document.getElementById("thFont")) return; const l = document.createElement("link"); l.id = "thFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap"; document.head.appendChild(l); }
+function themeFx() {
+  const it = S.view === "item" ? S.items.find(i => i.id === S.sel) : null, th = themeOf(it);
+  document.getElementById("thfx")?.remove();
+  if (!th) { delete document.body.dataset.theme; S.thSeen = null; return; }
+  document.body.dataset.theme = th; ensureThFont();
+  const d = document.createElement("div"); d.id = "thfx";
+  d.innerHTML = THEMBERS + (S.thSeen !== it.id ? `<div class="th-intro" onclick="this.remove()"><b>${esc(it.title)}</b><span>Entrá a la arena</span></div>` : "");
+  S.thSeen = it.id; document.body.appendChild(d);
+}
 function render() {
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q) nq.value = S.q;
   el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
-  bind(el); initSelMenus(el); S.anim = false;
+  bind(el); initSelMenus(el); S.anim = false; themeFx();
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
   saveF5();
 }
 const sqs = it => it.shape === "square" ? ' style="aspect-ratio:1/1"' : "", sqw = it => it.shape === "square" ? ' style="width:86px"' : "";
-const posterCard = (it, v, n) => `<div class="it" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}">` : ""}</div>${n ? `<span class="rkn2">${n}</span>` : ""}
+const posterCard = (it, v, n) => `<div class="it" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}">` : ""}${it.private ? `<span class="privtag">🔒 Privada</span>` : ""}</div>${n ? `<span class="rkn2">${n}</span>` : ""}
   ${v == null ? "" : `<div class="badge" ${sty(v)}>${fmt(v)}</div>`}<div class="t">${esc(it.title)}</div></div>`;
 
 function mini(it, uids) {
@@ -1060,7 +1109,7 @@ function itemHTML() {
         <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
       <button class="mo" id="bMore" aria-expanded="${!!S.moreOpen}">··· Más</button>
       ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>${canFin ? `<button class="g mo2" id="bFin">${isFin ? "Volver a “Continuar puntuando”" : "Dar por finalizada"}</button>` : ""}` : ""}</div>
-    <div class="main"><h1>${esc(it.title)}</h1>
+    <div class="main"><h1>${esc(it.title)}</h1>${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
@@ -1072,7 +1121,7 @@ function itemHTML() {
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
   ${reviewsBlock}
-  ${isAdmin() ? `<p><button class="g" data-edit="${it.id}">Editar graph (admin)</button> <button class="g" data-del="${it.id}">Borrar (admin)</button></p>` : ""}`;
+  ${isAdmin() ? `<p><button class="g" data-edit="${it.id}">Editar graph (admin)</button> <button class="g" data-priv="${it.id}">${it.private ? "Publicar (hacerla pública)" : "Hacer privada"}</button> <button class="g" data-del="${it.id}">Borrar (admin)</button></p>` : ""}`;
 }
 
 function rateHTML() {
@@ -2008,6 +2057,8 @@ function openCreate(old, opts = {}) {
         <span class="mut" id="nSum" style="font-size:.85em"></span>
         ${epsOn ? `<div id="nEps" class="hide" style="display:grid;gap:8px"><b id="eTit" style="font-size:.9em"></b><span class="mut" style="font-size:.8em">Podés ponerle nombre, descripción, fecha, duración y miniatura a cada parte. Todo es opcional. Arrastrá desde ⠿ para cambiar el orden: las notas se mueven con cada episodio.</span><div class="row" style="gap:8px"><select id="eSel" class="hide"></select><button class="g hide" type="button" id="eByDate" style="padding:7px 12px">Ordenar por fecha</button></div><div id="eList"></div></div>` : ""}
       </div>
+      <div class="${asSug ? "hide" : ""}">${field("Estilo especial de la página (solo admin)", `<select id="nTheme"><option value="">Normal</option><option value="hungergames">The Hunger Games</option></select>`)}</div>
+      <div class="${asSug ? "hide" : ""}">${field("Visibilidad (solo admin)", `<select id="nPriv"><option value="">Pública: la ve todo el mundo</option><option value="1">Privada: solo la ven los admins (para revisarla antes)</option></select>`)}</div>
       ${field("Formato de la portada", `<select id="nShape"><option value="">Rectángulo (vertical, lo normal)</option><option value="square">Cuadrado (álbumes, canciones)</option></select>`)}
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
       <img id="nPrev" class="hide" alt="Póster" style="width:90px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
@@ -2137,7 +2188,7 @@ function openCreate(old, opts = {}) {
     $("nUnit").value = u;
     $("nGroup").value = parts ? pre.group ?? "Temporada" : "Temporada";
     if ((pre.seasons || []).length) cnt = [...pre.seasons];
-    $("nShape").value = pre.shape === "square" ? "square" : ""; shapeUI();
+    $("nShape").value = pre.shape === "square" ? "square" : ""; shapeUI(); $("nTheme").value = THEMES[pre.theme] ? pre.theme : ""; $("nPriv").value = pre.private ? "1" : "";
     if (pre.img) { $("nPrev").src = pre.img; $("nPrev").classList.remove("hide"); }
   }
   rows(); bgPrev(); byRows();
@@ -2170,7 +2221,7 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", ...(asSug ? {} : { theme: $("nTheme").value, private: $("nPriv").value === "1" }), bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", bgO: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
@@ -2302,6 +2353,13 @@ function bind(el) {
     if (has) S.admins.delete(id); else S.admins.add(id);
     render();
   });
+  el.querySelectorAll("[data-priv]").forEach(b => b.onclick = async () => {
+    const it = S.itemsAll.find(i => i.id === b.dataset.priv); if (!it || !isAdmin()) return;
+    const mk = !it.private;
+    if (!confirm(mk ? "¿Hacer privada esta obra? La gente deja de verla y solo la ven los admins." : "¿Publicar esta obra? Todos van a poder verla.")) return;
+    b.disabled = true;
+    try { await setDoc(doc(db, "items", it.id), { private: mk }, { merge: true }); await load(["items"]); render(); }
+    catch { b.disabled = false; alert("No se pudo cambiar. Revisá que sea la cuenta admin."); } });
   el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openCreate(S.items.find(i => i.id === b.dataset.edit)));
   el.querySelectorAll("[data-cat]").forEach(h => { h.onclick = () => go("cat", { cat: h.dataset.cat }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
   el.querySelectorAll("[data-catback]").forEach(a => a.onclick = e => { e.preventDefault(); go("home"); });
