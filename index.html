@@ -417,7 +417,7 @@ body[data-xmas]:not([data-theme]) .logo.lg{position:relative;overflow:visible}
 body[data-xmas]:not([data-theme]) .logo.lg::after{content:"";position:absolute;left:-10px;top:-14px;width:25px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M7 32C9 14 20 5 36 5c-2 9 2 19 7 27z' fill='%23d62f2f'/%3E%3Crect x='3' y='29' width='42' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='37' cy='6' r='5' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-14deg);pointer-events:none}
 html.light body[data-xmas]:not([data-theme]) .logo.lg::after{filter:invert(1)}
 @media(max-width:560px){body[data-xmas]:not([data-theme]) .logo.lg::after{left:-7px;top:-10px;width:18px;height:15px}}
-#xlights{position:absolute;left:-4px;right:-4px;top:100%;height:30px;display:flex;overflow:hidden;pointer-events:none;z-index:1}
+#xlights{position:absolute;left:0;right:0;top:100%;height:30px;display:flex;overflow:hidden;pointer-events:none;z-index:1}
 #xlights b{flex:0 0 38px;height:7px;margin-top:-1px;position:relative;border-bottom:1.5px solid #6b5a55;border-radius:0 0 50% 50%}
 #xlights i{position:absolute;left:calc(50% - 4px);bottom:-13px;width:8px;height:12px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--lc);box-shadow:0 0 8px 2px var(--lc);animation:xblink 1.9s ease-in-out infinite}
 #xlights i::before{content:"";position:absolute;left:2px;top:-3px;width:4px;height:4px;border-radius:1px;background:#4a403d}
@@ -437,6 +437,10 @@ button.xc:hover{border-color:#c8383b;opacity:1}
 .xc .mut{font-size:.85em;margin-top:2px}
 .xc .xp{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#facc1533;color:#facc15;font-size:.72em;font-weight:700;vertical-align:middle}
 html.light .xc .xp{color:#a16207}
+/* barra de desplazamiento de la página: fina y con el color de cada estilo */
+html{scrollbar-width:thin;scrollbar-color:#8886 transparent}
+html:has(body[data-xmas]:not([data-theme])){scrollbar-color:#c8383b99 transparent}
+html:has(body[data-theme=hungergames]){scrollbar-color:#e8590c80 #0b0706}
 </style>
 </head>
 <body>
