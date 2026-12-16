@@ -382,6 +382,38 @@ body[data-theme=hungergames] nav{background:#0b0706;border-bottom:1px solid #3a2
 #thfx .th-embers i{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(circle,#ffe29a,#f5842c 55%,#e8590c00 72%);box-shadow:0 0 10px 2px #f5842c99;opacity:0;animation:thup linear infinite}
 @keyframes thup{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}70%{opacity:.5}100%{transform:translate(var(--dx),-105vh) scale(.3);opacity:0}}
 @media(prefers-reduced-motion:reduce){#thfx .th-embers{display:none}}
+
+/* ---------- Navidad 2026 (solo cuando está activa; The Hunger Games no se toca) ---------- */
+body[data-xmas]:not([data-theme]){--acc:#c8383b;--bg:#150e0d;--card:#1b1312;--line:#31221f;--hov:#251a18;--empty:#33241f}
+html.light body[data-xmas]:not([data-theme]){--bg:#fdf6f1;--card:#fff;--line:#ecdcd2;--hov:#f7ebe3;--empty:#e6d5ca}
+body[data-xmas]:not([data-theme]) ::selection{background:#2f9e5a88;color:inherit}
+body[data-xmas]:not([data-theme]) input:focus{border-color:#2f9e5a}
+body[data-xmas]:not([data-theme]) .sw.on{background:#2f9e5a;border-color:#2f9e5a}
+body[data-xmas]:not([data-theme]) .lk:hover{color:#4ade80}
+body[data-xmas]:not([data-theme]) .logo.lg{position:relative;overflow:visible}
+body[data-xmas]:not([data-theme]) .logo.lg::after{content:"";position:absolute;left:-10px;top:-14px;width:25px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M7 32C9 14 20 5 36 5c-2 9 2 19 7 27z' fill='%23d62f2f'/%3E%3Crect x='3' y='29' width='42' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='37' cy='6' r='5' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-14deg);pointer-events:none}
+html.light body[data-xmas]:not([data-theme]) .logo.lg::after{filter:invert(1)}
+@media(max-width:560px){body[data-xmas]:not([data-theme]) .logo.lg::after{left:-7px;top:-10px;width:18px;height:15px}}
+#xlights{position:absolute;left:-4px;right:-4px;top:100%;height:30px;display:flex;overflow:hidden;pointer-events:none;z-index:1}
+#xlights b{flex:0 0 38px;height:7px;margin-top:-1px;position:relative;border-bottom:1.5px solid #6b5a55;border-radius:0 0 50% 50%}
+#xlights i{position:absolute;left:calc(50% - 4px);bottom:-13px;width:8px;height:12px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--lc);box-shadow:0 0 8px 2px var(--lc);animation:xblink 1.9s ease-in-out infinite}
+#xlights i::before{content:"";position:absolute;left:2px;top:-3px;width:4px;height:4px;border-radius:1px;background:#4a403d}
+#xlights .c0{--lc:#ef4444}#xlights .c1{--lc:#22c55e}#xlights .c2{--lc:#facc15}
+#xlights b:nth-child(3n+2) i{animation-delay:.63s}#xlights b:nth-child(3n) i{animation-delay:1.26s}
+@keyframes xblink{0%,100%{opacity:1}50%{opacity:.3;box-shadow:0 0 3px 0 var(--lc)}}
+@media(prefers-reduced-motion:reduce){#xlights i{animation:none}}
+#xfxbtn{position:fixed;right:14px;bottom:14px;z-index:20;width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px;line-height:1;opacity:.9;box-shadow:0 4px 14px #0005}
+#xfxbtn.off{opacity:.6}#xfxbtn.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;border-top:2px solid #ef4444;transform:rotate(-45deg)}
+body[data-theme] #xfxbtn{display:none}
+.xhome{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 28px}
+.xc{display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:16px 18px;border-radius:16px;border:1px solid #c8383b55;background:linear-gradient(135deg,#c8383b26,#2f9e5a1f);color:var(--txt);text-align:left;font:inherit}
+button.xc:hover{border-color:#c8383b;opacity:1}
+.xc .xi{flex:none;width:46px;height:46px;display:grid;place-items:center;font-size:2.1em}
+.xc .xi svg{width:100%;height:100%}
+.xc b{display:block;font-size:1.08em;line-height:1.3}
+.xc .mut{font-size:.85em;margin-top:2px}
+.xc .xp{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#facc1533;color:#facc15;font-size:.72em;font-weight:700;vertical-align:middle}
+html.light .xc .xp{color:#a16207}
 </style>
 </head>
 <body>
@@ -468,10 +500,10 @@ function drawMenu() {
   $("menu").innerHTML = `<button class="me" data-m="profile"><img class="av" src="${esc(u.photo)}"><span><b>${esc(u.name || me.displayName)}</b><br><span class="mut">Ver perfil</span></span></button>
     ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}<hr>
     ${isAdmin() ? b("mod",icon(I.shield),"Moderación") : ""}${b("notif",icon(I.bell),"Notificaciones")}${b("settings",icon(I.set),"Editar perfil")}${b("blocked",icon(I.lock),"Usuarios bloqueados")}
-    ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}${(inNav(Date.now()) || isAdmin()) ? b("snow", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Nieve: ${snowWanted() ? "activada" : "desactivada"}`) : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
+    ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}${xmasLive() ? b("xfx", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Efectos navideños: ${xmasFx() ? "activados" : "desactivados"}`) : ""}${isAdmin() && !inNav(Date.now()) ? b("xprev", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Vista previa de Navidad: ${xmasPrev() ? "activada" : "desactivada"}`) : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
-  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "snow" ? toggleSnow() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid, modItem: "" }); });
+  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "xfx" ? toggleXmasFx() : v === "xprev" ? toggleXmasPrev() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid, modItem: "" }); });
 }
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 // Solo se cierra si el clic EMPEZÓ y TERMINÓ en el fondo oscuro. Antes, al seleccionar texto dentro de la ventana y soltar
@@ -748,19 +780,23 @@ let navBusyB = false;
 async function claimNav() {
   if (!me || navBusyB || !inNav(Date.now()) || !uIdx.has(me.uid) || hasNav(me.uid)) return;
   navBusyB = true;
-  try { await setDoc(doc(db, "users", me.uid), { navidad2026: serverTimestamp() }, { merge: true }); await load(["users"]); if (S.view === "badges" || S.view === "profile") render(); }
+  try { await setDoc(doc(db, "users", me.uid), { navidad2026: serverTimestamp() }, { merge: true }); await load(["users"]); if (S.view === "badges" || S.view === "profile" || S.view === "home") render(); }
   catch {} finally { navBusyB = false; }
 }
 // por si la página quedó abierta desde antes del 17
 document.addEventListener("visibilitychange", () => { if (!document.hidden) claimNav(); });
 setInterval(claimNav, 5 * 60 * 1000);
 
-// ---------- nieve de fondo (del 17 al 25 de diciembre; cada persona puede apagarla; el admin puede verla antes desde el menú) ----------
-const snowWanted = () => { let p = null; try { p = localStorage.getItem("snow"); } catch {}
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  return p === "on" ? (inNav(Date.now()) || isAdmin()) : p === "off" ? false : inNav(Date.now()); };
+// ---------- Navidad 2026: ambiente (nieve, luces, gorro, paleta, cuenta regresiva, tarjeta de la insignia) ----------
+// "Activa" = del 17 al 25 de diciembre (hora argentina), o con la vista previa de admin. Cada persona puede apagar los efectos.
+// La nieve y el titileo se respetan con "reducir movimiento"; la paleta, las luces fijas y el gorro quedan. The Hunger Games no lleva nada de esto.
+const xmasPrev = () => { try { return localStorage.getItem("xmasPrev") === "1"; } catch { return false; } };
+const xmasLive = () => inNav(Date.now()) || (isAdmin() && xmasPrev());
+const xmasOff = () => { try { return localStorage.getItem("xmas") === "off" || localStorage.getItem("snow") === "off"; } catch { return false; } };
+const xmasFx = () => xmasLive() && !xmasOff();
+const snowWanted = () => xmasFx() && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const snowActive = () => snowWanted() && !document.body.dataset.theme;
-let snowRaf = 0, flakes = [], snowW = 0, snowH = 0;
+let snowRaf = 0, flakes = [], snowW = 0, snowH = 0, xLive = null;
 function snowSize(c) { const k = Math.min(2, devicePixelRatio || 1); snowW = innerWidth; snowH = innerHeight; c.width = snowW * k; c.height = snowH * k; c.getContext("2d").setTransform(k, 0, 0, k, 0, 0);
   const n = Math.min(150, Math.round(snowW * snowH / 13000));
   while (flakes.length < n) flakes.push(newFlake(true)); flakes.length = n; }
@@ -776,17 +812,58 @@ function snowLoop() {
   }
   snowRaf = requestAnimationFrame(snowLoop);
 }
-function updateSnow() {
-  let c = $("snow");
-  if (!snowActive()) { if (c) { cancelAnimationFrame(snowRaf); snowRaf = 0; c.remove(); } delete document.body.dataset.snow; return; }
-  if (c) return;
-  c = document.createElement("canvas"); c.id = "snow"; c.setAttribute("aria-hidden", "true"); document.body.prepend(c); document.body.dataset.snow = "1";
-  flakes = []; snowSize(c); snowRaf = requestAnimationFrame(snowLoop);
+// luces colgando del borde de la barra de arriba
+function xmasLights(on) {
+  let l = $("xlights");
+  if (!on) { l?.remove(); return; }
+  const nav = document.querySelector("nav"); if (!nav) return;
+  if (!l) { l = document.createElement("div"); l.id = "xlights"; l.setAttribute("aria-hidden", "true"); nav.appendChild(l); }
+  const n = Math.ceil(innerWidth / 38) + 1;
+  if (l.childElementCount !== n) l.innerHTML = Array.from({ length: n }, (_, i) => `<b><i class="c${i % 3}"></i></b>`).join("");
 }
-function toggleSnow() { try { localStorage.setItem("snow", snowWanted() ? "off" : "on"); } catch {} updateSnow(); }
-addEventListener("resize", () => { const c = $("snow"); if (c) snowSize(c); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) updateSnow(); });
-setInterval(updateSnow, 5 * 60 * 1000);
+// botón flotante para apagar/prender los efectos (también lo ven quienes no iniciaron sesión)
+function xmasBtn(on) {
+  let f = $("xfxbtn");
+  if (!on) { f?.remove(); return; }
+  if (!f) { f = document.createElement("button"); f.id = "xfxbtn"; f.type = "button"; f.textContent = "❄"; f.onclick = toggleXmasFx; document.body.appendChild(f); }
+  const off = xmasOff(), t = off ? "Activar efectos navideños" : "Apagar efectos navideños";
+  f.className = off ? "off" : ""; f.title = t; f.setAttribute("aria-label", t); f.setAttribute("aria-pressed", String(!off));
+}
+// cuenta regresiva a Nochebuena (día calendario en hora argentina)
+function xmasCount() {
+  const a = new Date(Date.now() - 3 * 3600e3), d = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate()), left = Math.round((Date.UTC(2026, 11, 24) - d) / 864e5);
+  return left > 0 ? { big: left === 1 ? "Falta 1 día" : `Faltan ${left} días`, sub: "para Nochebuena" }
+    : left === 0 ? { big: "¡Es Nochebuena!", sub: "Que sea una noche hermosa." }
+    : { big: "¡Feliz Navidad!", sub: "Que la pasen lindo con los suyos." };
+}
+function xmasHomeHTML() {
+  if (!xmasLive()) return "";
+  const c = xmasCount(), prev = !inNav(Date.now()), mine = !!me && hasNav(me.uid);
+  const tt = mine ? "¡Ya tenés la insignia de Navidad 2026!" : "Entrá hoy y llevate la insignia de Navidad 2026";
+  const ss = mine ? "Mirala en Insignias y en tu perfil." : me ? "Se entrega sola con tu cuenta, hasta el 25 de diciembre." : "Iniciá sesión y se te entrega sola, hasta el 25 de diciembre.";
+  return `<div class="xhome"><div class="xc" id="xcd"><span class="xi" aria-hidden="true">🎄</span><div><b>${c.big}</b><div class="mut">${c.sub}</div></div></div>
+    <button class="xc" data-v="badges" type="button"><span class="xi" aria-hidden="true">${giftIcon}</span><div><b>${tt}${prev ? `<span class="xp">Vista previa</span>` : ""}</b><div class="mut">${ss}</div></div></button></div>`;
+}
+function updateXmas() {
+  const live = xmasLive(), changed = xLive !== null && xLive !== live; xLive = live;
+  const fx = xmasFx(), th = !!document.body.dataset.theme;
+  if (fx) document.body.dataset.xmas = "1"; else delete document.body.dataset.xmas;
+  xmasLights(fx && !th); xmasBtn(live && !th);
+  let c = $("snow");
+  if (!snowActive()) { if (c) { cancelAnimationFrame(snowRaf); snowRaf = 0; c.remove(); } delete document.body.dataset.snow; }
+  else if (!c) {
+    c = document.createElement("canvas"); c.id = "snow"; c.setAttribute("aria-hidden", "true"); document.body.prepend(c); document.body.dataset.snow = "1";
+    flakes = []; snowSize(c); snowRaf = requestAnimationFrame(snowLoop);
+  }
+  const cd = $("xcd"); if (cd && live) { const k = xmasCount(); cd.querySelector("b").textContent = k.big; cd.querySelector(".mut").textContent = k.sub; }
+  if (changed && S.view === "home" && !S.q) render();
+}
+function toggleXmasFx() { try { localStorage.setItem("xmas", xmasFx() ? "off" : "on"); localStorage.removeItem("snow"); } catch {} updateXmas(); }
+function toggleXmasPrev() { try { localStorage.setItem("xmasPrev", xmasPrev() ? "0" : "1"); } catch {} updateXmas(); }
+let xRz = 0;
+addEventListener("resize", () => { const c = $("snow"); if (c) snowSize(c); clearTimeout(xRz); xRz = setTimeout(() => xmasLights(xmasFx() && !document.body.dataset.theme), 150); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updateXmas(); });
+setInterval(updateXmas, 5 * 60 * 1000);
 
 const badgeSpan = (b, uid) => `<span class="vb" data-bdg="${b.id}" data-buid="${esc(uid)}" title="${b.name}">${b.icon}</span>`;
 // insignias de una persona (admin primero) y la que muestra al lado del nombre (la que eligió, o la primera)
@@ -934,7 +1011,7 @@ function render() {
   el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
-  bind(el); initSelMenus(el); S.anim = false; themeFx(); updateSnow();
+  bind(el); initSelMenus(el); S.anim = false; themeFx(); updateXmas();
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
   saveF5();
 }
@@ -993,6 +1070,7 @@ function homeHTML() {
   return `<div class="hero"><h1>Explorá episodios con gráficos de notas</h1>
     <p>Mirá los altos y bajos, descubrí joyitas ocultas y armá tus propios gráficos con tus amigos, todo de un vistazo.</p>
     ${search}${tryIt ? `<div class="try">Probá con: ${tryIt}</div>` : ""}</div>
+    ${xmasHomeHTML()}
     ${popSec}
     ${cont.length ? section("Continuar puntuando", "Lo que te falta terminar de puntuar.", cont.map(contCard).join(""), "__cont") : ""}
     ${top.length ? section("Mejor puntuadas", "Promedio de todos los usuarios de la página.", top.map(i => posterCard(i, gav(i))).join(""), "__top") : ""}
