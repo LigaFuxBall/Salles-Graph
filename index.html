@@ -262,7 +262,7 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .exb{display:inline-flex;align-items:center;gap:8px;background:var(--pill);color:var(--txt);font-weight:600;margin-left:auto}
 .exp{max-height:46vh;overflow:auto;border-radius:12px;border:1px solid var(--line)}
 .exp canvas{display:block;width:100%;height:auto}
-button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}button.cpr:hover{border-color:var(--acc);opacity:1}.cpr b{font-weight:600}.cpcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;--cw:34px;--lw:28px}.cpcols .cg{gap:4px}.cpcols .cg .c{height:34px;font-size:.85em;border-radius:7px}.cpcols .h{font-size:.7em}.cpcols .chart{padding:4px 0 14px}
+button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}button.cpr:hover{border-color:var(--acc);opacity:1}.cpr b{font-weight:600}.cpcols{display:grid;grid-template-columns:1fr 1fr;gap:0;--cw:46px;--lw:34px}.cpcols>div{min-width:0;padding:0 6px}.cpcols>div+div{border-left:1px solid var(--line)}.cpcols .cg{gap:5px}.cpcols .cg .c{height:46px;font-size:1em;border-radius:9px}.cpcols .h{font-size:.78em}.cpcols .chart{padding:4px 0 14px}@media(max-width:600px){.cpcols{--cw:40px;--lw:30px}.cpcols .cg .c{height:40px;font-size:.92em}}
 
 .rail{padding-top:10px}
 .cg .c.q{background:#bdbdbd;color:#2b2b2b}
@@ -1275,7 +1275,7 @@ function itemHTML() {
         <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
       <button class="mo" id="bMore" aria-expanded="${!!S.moreOpen}">··· Más</button>
       ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>${canFin ? `<button class="g mo2" id="bFin">${isFin ? "Volver a “Continuar puntuando”" : "Dar por finalizada"}</button>` : ""}` : ""}</div>
-    <div class="main">${it.logo ? `<h1 class="tlogo"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>${isAdmin() ? `<button class="g" data-logoadj="${it.id}" style="margin:-4px 0 12px;padding:5px 12px;font-size:.8em">Ajustar logo (admin)</button>` : ""}` : `<h1>${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
+    <div class="main">${it.logo ? `<h1 class="tlogo"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>` : `<h1>${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
@@ -1440,28 +1440,6 @@ function peopleHTML() {
     : `<p class="mut">Todavía no hay gente nueva con gustos parecidos para sugerirte.</p>`;
   return `<div style="padding-top:30px"><h1>Amigos</h1></div><h2 style="margin-top:22px">Sugerencias para vos</h2>${sugBody}<h2 style="margin-top:28px">Todos</h2>` +
     (S.users.filter(u => !me || u.uid !== me.uid).map(u => pRow(u)).join("") || "<p class='mut'>Todavía no entró nadie más.</p>");
-}
-
-// ---------- Ajustar el logo del título (solo admin): tamaño y posición, con vista previa ----------
-function openLogoAdj(id) {
-  const it = S.items.find(i => i.id === id); if (!it || !it.logo || !isAdmin()) return;
-  let h = Math.min(320, Math.max(40, +it.logoH || 150)), al = ["center", "right"].includes(it.logoA) ? it.logoA : "left";
-  openSheet(`<div class="row"><b style="font-size:1.1em">Ajustar logo del título</b><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>
-    <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;overflow:hidden"><img id="lgP" src="${esc(it.logo)}" alt="" style="display:block;object-fit:contain"></div>
-    <label style="display:block">Tamaño: <b id="lgV"></b> px de alto<br><input id="lgH" type="range" min="40" max="320" step="5" style="width:100%;padding:0"></label>
-    <div class="row" style="gap:8px;margin:14px 0">${[["left", "Izquierda"], ["center", "Centro"], ["right", "Derecha"]].map(([v, t]) => `<button type="button" data-lga="${v}">${t}</button>`).join("")}</div>
-    <div class="row" style="gap:8px"><button class="g" id="lgR">Restablecer</button><button id="lgS" style="margin-left:auto">Guardar</button></div>`);
-  $("cx").onclick = closeSheet;
-  const paint = () => { const im = $("lgP"); im.style.maxHeight = h + "px"; im.style.maxWidth = "100%"; im.style.margin = al === "center" ? "0 auto" : al === "right" ? "0 0 0 auto" : "0"; $("lgV").textContent = h; $("lgH").value = h;
-    $("sheet").querySelectorAll("[data-lga]").forEach(b => b.classList.toggle("g", b.dataset.lga !== al)); };
-  $("lgH").oninput = () => { h = +$("lgH").value; paint(); };
-  $("sheet").querySelectorAll("[data-lga]").forEach(b => b.onclick = () => { al = b.dataset.lga; paint(); });
-  $("lgR").onclick = () => { h = 150; al = "left"; paint(); };
-  $("lgS").onclick = async () => { $("lgS").disabled = true;
-    const def = h === 150 && al === "left";
-    try { await setDoc(doc(db, "items", id), { logoH: def ? 0 : h, logoA: def ? "" : al }, { merge: true }); closeSheet(); await load(["items"]); render(); }
-    catch { $("lgS").disabled = false; alert("No se pudo guardar. Revisá que sea la cuenta admin."); } };
-  paint();
 }
 
 // ---------- Comparar con un amigo ----------
@@ -2756,13 +2734,17 @@ function openCreate(old, opts = {}) {
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
       <img id="nPrev" class="hide" alt="Póster" style="width:90px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
       <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Logo del título (opcional; reemplaza al texto del nombre en la página. Mejor PNG con fondo transparente)", `<input id="nLogo" type="file" accept="image/*">`)}
-      <div class="row"><img id="nLogoPrev" class="hide" alt="Logo" style="max-width:240px;max-height:80px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#222;padding:8px"><button class="g hide" type="button" id="nLogoRm">Usar solo el texto</button></div></div>
+      <div id="nLogoBox" class="hide"><div class="mut" style="font-size:.8em;margin-bottom:6px">Vista previa (así se ve arriba del gráfico)</div>
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:hidden"><img id="nLogoPrev" alt="Logo" style="display:block;object-fit:contain"></div>
+        <label style="display:block;margin-top:12px">Tamaño: <b id="nLgV"></b> px de alto<br><input id="nLgH" type="range" min="40" max="320" step="5" style="width:100%;padding:0"></label>
+        <div class="row" style="gap:8px;margin:10px 0">${[["left", "Izquierda"], ["center", "Centro"], ["right", "Derecha"]].map(([v, t]) => `<button type="button" data-nlga="${v}">${t}</button>`).join("")}<button type="button" class="g" id="nLgR" style="margin-left:auto">Restablecer</button></div>
+        <button class="g" type="button" id="nLogoRm">Usar solo el texto</button></div></div>
       <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
       <div class="row"><img id="nBgPrev" class="hide" alt="Fondo" style="width:100%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g hide" type="button" id="nBgRm">Usar el póster</button></div></div>
     </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button>${canDraft ? `<button class="g" id="nDraft" type="button" style="margin-left:auto">Guardar borrador</button>` : ""}</div>`);
 
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
-  let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
+  let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", logoH = +pre?.logoH || 0, logoA = pre?.logoA || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
   let bys = creatorsOf(pre).map(c => ({ name: c.name, img: c.img || "" })), byIdx = 0;
   const norm2 = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const byRows = () => { cbClose();
@@ -2780,7 +2762,13 @@ function openCreate(old, opts = {}) {
       inp.onchange = () => { const i = +inp.dataset.byn, c = creators().get(norm2(inp.value)); bys[i].name = inp.value; if (c?.img && !bys[i].img) { bys[i].img = c.img; byRows(); } }; });
     $("nByAdd").textContent = bys.length ? "+ Agregar otro creador" : "+ Agregar creador"; $("nByAdd").classList.toggle("hide", bys.length >= MAXBY); };
   const byClean = () => { const seen = new Set(); return bys.map(c => ({ name: c.name.trim(), img: c.img || "" })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXBY); };
-  const logoPrev = () => { $("nLogoPrev").src = logoCur; $("nLogoPrev").classList.toggle("hide", !logoCur); $("nLogoRm").classList.toggle("hide", !logoCur); };
+  const logoPrev = () => { const im = $("nLogoPrev"), h = Math.min(320, Math.max(40, logoH || 150)), al = ["center", "right"].includes(logoA) ? logoA : "left";
+    im.src = logoCur; $("nLogoBox").classList.toggle("hide", !logoCur);
+    im.style.maxHeight = h + "px"; im.style.maxWidth = "100%"; im.style.margin = al === "center" ? "0 auto" : al === "right" ? "0 0 0 auto" : "0";
+    $("nLgV").textContent = h; $("nLgH").value = h; $("nLogoBox").querySelectorAll("[data-nlga]").forEach(b => b.classList.toggle("g", b.dataset.nlga !== al)); };
+  $("nLgH").oninput = () => { logoH = +$("nLgH").value; if (logoH === 150 && !logoA) logoH = 0; logoPrev(); };
+  $("nLogoBox").querySelectorAll("[data-nlga]").forEach(b => b.onclick = () => { logoA = b.dataset.nlga === "left" ? "" : b.dataset.nlga; logoPrev(); });
+  $("nLgR").onclick = () => { logoH = 0; logoA = ""; logoPrev(); };
   // el logo se guarda como PNG (conserva la transparencia) y se achica solo hasta que entre
   $("nLogo").onchange = async () => { const f = $("nLogo").files[0]; $("nLogo").value = ""; if (!f) return;
     if (!f.type.startsWith("image/")) return alert("Elegí una imagen.");
@@ -2789,7 +2777,7 @@ function openCreate(old, opts = {}) {
     for (const w of [800, 600, 440, 320]) { const k = Math.min(1, w / im.width), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL("image/png"); if (d.length <= 220000) { logoCur = d; return logoPrev(); } }
     alert("El logo pesa demasiado. Probá con uno más simple o más chico."); };
-  $("nLogoRm").onclick = () => { logoCur = ""; logoPrev(); };
+  $("nLogoRm").onclick = () => { logoCur = ""; logoH = 0; logoA = ""; logoPrev(); };
   const bgPrev = () => { $("nBgPrev").src = bgCur; $("nBgPrev").classList.toggle("hide", !bgCur); $("nBgRm").classList.toggle("hide", !bgCur); };
   const counts = () => cnt.filter(x => x > 0 && x <= 2000);
   const grp = () => cap($("nGroup").value);
@@ -2906,7 +2894,7 @@ function openCreate(old, opts = {}) {
   if (canDraft) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, logoH: logoCur ? logoH : 0, logoA: logoCur ? logoA : "", bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -2926,7 +2914,7 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, ...(asSug ? {} : { theme: $("nTheme").value, private: $("nPriv").value === "1" }), bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, logoH: asSug || !logoCur ? 0 : logoH, logoA: asSug || !logoCur ? "" : logoA, ...(asSug ? {} : { theme: $("nTheme").value, private: $("nPriv").value === "1" }), bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", bgO: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
@@ -3068,7 +3056,6 @@ function bind(el) {
     try { await setDoc(doc(db, "items", it.id), { private: mk }, { merge: true }); await load(["items"]); render(); }
     catch { b.disabled = false; alert("No se pudo cambiar. Revisá que sea la cuenta admin."); } });
   el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openCreate(S.items.find(i => i.id === b.dataset.edit)));
-  el.querySelectorAll("[data-logoadj]").forEach(b => b.onclick = () => openLogoAdj(b.dataset.logoadj));
   el.querySelectorAll("[data-cat]").forEach(h => { h.onclick = () => go("cat", { cat: h.dataset.cat }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
   el.querySelectorAll("[data-catback]").forEach(a => a.onclick = e => { e.preventDefault(); go("home"); });
   el.querySelectorAll("[data-rk]").forEach(h => { h.onclick = () => {
