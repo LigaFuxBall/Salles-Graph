@@ -262,7 +262,7 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .exb{display:inline-flex;align-items:center;gap:8px;background:var(--pill);color:var(--txt);font-weight:600;margin-left:auto}
 .exp{max-height:46vh;overflow:auto;border-radius:12px;border:1px solid var(--line)}
 .exp canvas{display:block;width:100%;height:auto}
-button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}button.cpr:hover{border-color:var(--acc);opacity:1}.cpr b{font-weight:600}
+button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}button.cpr:hover{border-color:var(--acc);opacity:1}.cpr b{font-weight:600}.cpcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;--cw:34px;--lw:28px}.cpcols .cg{gap:4px}.cpcols .cg .c{height:34px;font-size:.85em;border-radius:7px}.cpcols .h{font-size:.7em}.cpcols .chart{padding:4px 0 14px}
 
 .rail{padding-top:10px}
 .cg .c.q{background:#bdbdbd;color:#2b2b2b}
@@ -543,7 +543,7 @@ function drawMenu() {
     ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}${xmasLive() ? b("xfx", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Efectos navideños: ${xmasFx() ? "activados" : "desactivados"}`) : ""}${isAdmin() && !inNav(Date.now()) ? b("xprev", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Vista previa de Navidad: ${xmasPrev() ? "activada" : "desactivada"}`) : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
-  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "wrapped" ? openWrapped() : v === "xfx" ? toggleXmasFx() : v === "xprev" ? toggleXmasPrev() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : v === "compare" ? go("compare", { cmpUid: null, cmpItem: null, cpq: "" }) : go(v, { who: me.uid, modItem: "" }); });
+  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "wrapped" ? openWrapped() : v === "xfx" ? toggleXmasFx() : v === "xprev" ? toggleXmasPrev() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : v === "compare" ? go("compare", { cmpUid: null, cmpItem: null, cpq: "", cpw: "" }) : go(v, { who: me.uid, modItem: "" }); });
 }
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 // Solo se cierra si el clic EMPEZÓ y TERMINÓ en el fondo oscuro. Antes, al seleccionar texto dentro de la ventana y soltar
@@ -1240,6 +1240,8 @@ function epListHTML(it, uids) {
     const d = m.date ? new Date(m.date + "T12:00:00") : null;
     return `<div class="el" data-rate="${k}">${m.img || it.img ? `<img src="${esc(m.img || it.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div>${bst ? `<div class="bst">★ <b>${esc(user(bst.c.uid).name || bst.c.name || "Anónimo")}</b> · ♥ ${bst.n}<span>${esc(bst.c.text.slice(0, 120))}${bst.c.text.length > 120 ? "…" : ""}</span></div>` : ""}</div></div>`; }).join("")).join("");
 }
+const logoSty = it => { const h = Math.min(320, Math.max(40, +it.logoH || 0)), al = ["center", "right"].includes(it.logoA) ? it.logoA : "left";
+  return `${h ? `max-height:${h}px;max-width:100%;` : ""}${al === "center" ? "margin:0 auto;" : al === "right" ? "margin-left:auto;" : ""}object-position:${al} center`; };
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
   if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
@@ -1273,7 +1275,7 @@ function itemHTML() {
         <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
       <button class="mo" id="bMore" aria-expanded="${!!S.moreOpen}">··· Más</button>
       ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>${canFin ? `<button class="g mo2" id="bFin">${isFin ? "Volver a “Continuar puntuando”" : "Dar por finalizada"}</button>` : ""}` : ""}</div>
-    <div class="main">${it.logo ? `<h1 class="tlogo"><img src="${esc(it.logo)}" alt="${esc(it.title)}"></h1>` : `<h1>${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
+    <div class="main">${it.logo ? `<h1 class="tlogo"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>${isAdmin() ? `<button class="g" data-logoadj="${it.id}" style="margin:-4px 0 12px;padding:5px 12px;font-size:.8em">Ajustar logo (admin)</button>` : ""}` : `<h1>${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
@@ -1440,6 +1442,28 @@ function peopleHTML() {
     (S.users.filter(u => !me || u.uid !== me.uid).map(u => pRow(u)).join("") || "<p class='mut'>Todavía no entró nadie más.</p>");
 }
 
+// ---------- Ajustar el logo del título (solo admin): tamaño y posición, con vista previa ----------
+function openLogoAdj(id) {
+  const it = S.items.find(i => i.id === id); if (!it || !it.logo || !isAdmin()) return;
+  let h = Math.min(320, Math.max(40, +it.logoH || 150)), al = ["center", "right"].includes(it.logoA) ? it.logoA : "left";
+  openSheet(`<div class="row"><b style="font-size:1.1em">Ajustar logo del título</b><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>
+    <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;overflow:hidden"><img id="lgP" src="${esc(it.logo)}" alt="" style="display:block;object-fit:contain"></div>
+    <label style="display:block">Tamaño: <b id="lgV"></b> px de alto<br><input id="lgH" type="range" min="40" max="320" step="5" style="width:100%;padding:0"></label>
+    <div class="row" style="gap:8px;margin:14px 0">${[["left", "Izquierda"], ["center", "Centro"], ["right", "Derecha"]].map(([v, t]) => `<button type="button" data-lga="${v}">${t}</button>`).join("")}</div>
+    <div class="row" style="gap:8px"><button class="g" id="lgR">Restablecer</button><button id="lgS" style="margin-left:auto">Guardar</button></div>`);
+  $("cx").onclick = closeSheet;
+  const paint = () => { const im = $("lgP"); im.style.maxHeight = h + "px"; im.style.maxWidth = "100%"; im.style.margin = al === "center" ? "0 auto" : al === "right" ? "0 0 0 auto" : "0"; $("lgV").textContent = h; $("lgH").value = h;
+    $("sheet").querySelectorAll("[data-lga]").forEach(b => b.classList.toggle("g", b.dataset.lga !== al)); };
+  $("lgH").oninput = () => { h = +$("lgH").value; paint(); };
+  $("sheet").querySelectorAll("[data-lga]").forEach(b => b.onclick = () => { al = b.dataset.lga; paint(); });
+  $("lgR").onclick = () => { h = 150; al = "left"; paint(); };
+  $("lgS").onclick = async () => { $("lgS").disabled = true;
+    const def = h === 150 && al === "left";
+    try { await setDoc(doc(db, "items", id), { logoH: def ? 0 : h, logoA: def ? "" : al }, { merge: true }); closeSheet(); await load(["items"]); render(); }
+    catch { $("lgS").disabled = false; alert("No se pudo guardar. Revisá que sea la cuenta admin."); } };
+  paint();
+}
+
 // ---------- Comparar con un amigo ----------
 // Afinidad: 100% menos la diferencia promedio entre las notas que los dos pusieron (misma cuenta que las sugerencias).
 function affinity(a, b) {
@@ -1466,15 +1490,21 @@ function cmpDetail(it, a, b) {
   const A = user(a), B = user(b), nb = esc(B.name || "esa persona"), serie = it.type === "serie", ks = keys(it), both = ks.filter(k => score(a, k) != null && score(b, k) != null);
   const ma = itemAvg(it, [a]), mb = itemAvg(it, [b]), sim = both.length ? Math.round(Math.max(0, 1 - both.reduce((t, k) => t + Math.abs(score(a, k) - score(b, k)), 0) / both.length / 9) * 100) : null;
   const fights = both.map(k => ({ k, x: score(a, k), y: score(b, k), e: lEnt(k) })).map(r => ({ ...r, d: Math.abs(r.x - r.y) })).filter(r => r.e && r.d >= 2).sort((p, q) => q.d - p.d).slice(0, 5);
-  const side = (u, uid, v) => `<div class="row" style="gap:10px;margin:22px 0 4px;flex-wrap:nowrap"><img class="av" style="width:34px;height:34px;flex:none" src="${esc(u.photo || "")}" alt=""><b data-prof="${uid}" style="cursor:pointer">${uid === me.uid ? "Tus notas" : `Notas de ${esc(u.name || "esa persona")}`}</b><span style="margin-left:auto">${cpTile(v)}</span></div>`;
-  const chart = uid => serie ? `<div class="chart cpchart">${chartHTML(it, [uid])}</div>` : "";
+  const col2 = (u, uid, v) => `<div style="min-width:0"><div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:22px 0 8px;text-align:center"><img class="av" style="width:56px;height:56px" src="${esc(u.photo || "")}" alt=""><b data-prof="${uid}" style="cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${uid === me.uid ? "Vos" : esc(u.name || "esa persona")}</b>${cpTile(v)}</div>${serie ? `<div class="chart cpchart">${chartHTML(it, [uid])}</div>` : ""}</div>`;
   const hasB = !!(it.bg || it.img);
   return `<div style="padding-top:26px"><button class="g" data-cmpback="1">← Volver a la comparación</button></div>
     <div class="row" style="gap:14px;margin:16px 0 0;flex-wrap:nowrap">${it.img ? `<img src="${esc(it.img)}" alt="" style="width:64px;border-radius:10px;flex:none"${sqs(it)}>` : ""}<div style="min-width:0"><h1 style="margin:0;font-size:1.6em">${esc(it.title)}</h1><div class="mut">${serie ? `${esc(it.cat || "Serie")} · ${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div></div><button class="g" data-cmpopen="${it.id}" style="margin-left:auto;flex:none">Abrir obra</button></div>
     <p class="mut" style="margin:12px 0 0">${both.length ? `Coinciden en <b>${both.length}</b> ${both.length === 1 ? "nota" : "notas"}${sim != null ? ` · <b>${sim}%</b> de afinidad en esta obra` : ""}.` : `Todavía no puntuaron nada en común acá.`}</p>
     <div class="legend" style="margin-top:12px">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
-    ${side(A, a, ma)}${chart(a)}${side(B, b, mb)}${chart(b)}
+    <div class="cpcols">${col2(A, a, ma)}${col2(B, b, mb)}</div>
     ${fights.length ? `<h2 style="margin:26px 0 4px;font-size:1.1em">Donde más se pelean</h2>${fights.map(r => `<div class="row" style="gap:10px;flex-wrap:nowrap;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0"><b>${esc(r.e.title)}</b>${r.e.kind === "ep" ? `<div class="mut" style="font-size:.8em">${esc(r.e.sub)}</div>` : ""}</span>${cpTile(r.x)}<span class="mut">vs</span>${cpTile(r.y)}<b style="min-width:44px;text-align:right">Δ ${one(r.d)}</b></div>`).join("")}` : ""}`;
+}
+function cmpRowsHTML(a, b) {
+  const nb = esc(user(b).name || "esa persona"), F = S.cmpF || "common", qw = cmpNorm(S.cpw || ""), all = cmpWorks(a, b);
+  const shown = (qw ? all.filter(x => cmpNorm(x.it.title).includes(qw)) : all.filter(x => F === "common" ? x.ma != null && x.mb != null : F === "theirs" ? x.mb != null : x.ma != null && x.mb == null))
+    .sort((p, q) => qw || F !== "common" ? (p.it.title || "").localeCompare(q.it.title || "") : q.both - p.both || (q.d ?? 0) - (p.d ?? 0));
+  return shown.map(x => `<button type="button" class="pr row cpr" data-cmpwork="${x.it.id}" style="width:100%;text-align:left;gap:12px;flex-wrap:nowrap">${x.it.img ? `<img src="${esc(x.it.img)}" alt="" style="width:40px;height:56px;object-fit:cover;border-radius:6px;flex:none"${sqw(x.it)}>` : `<span style="width:40px;height:56px;flex:none"></span>`}<span style="min-width:0;flex:1"><b>${esc(x.it.title)}</b><div class="mut" style="font-size:.8em">${x.both ? `${x.both} ${x.both === 1 ? "nota" : "notas"} en común` : x.ma == null ? `Solo la puntuó ${nb}` : x.mb == null ? "Solo la puntuaste vos" : "Sin notas por episodio en común"}</div></span>${cpTile(x.ma)}<span class="mut">vs</span>${cpTile(x.mb)}<span class="mut" aria-hidden="true">›</span></button>`).join("")
+    || `<p class="mut">${qw ? "No encontré esa obra entre las que puntuaron." : F === "common" ? "No hay obras que los dos hayan puntuado." : F === "theirs" ? `${nb} todavía no puntuó nada.` : "No hay obras que solo hayas puntuado vos."}</p>`;
 }
 function compareHTML() {
   if (!me) return `<div style="padding-top:30px"><h1>Comparar</h1><p class="mut">Iniciá sesión para comparar tus notas con las de otra persona.</p></div>`;
@@ -1489,26 +1519,25 @@ function compareHTML() {
   const A = user(a), B = user(b), f = affinity(a, b), nb = esc(B.name || "esa persona"), av = u => `<img class="av" src="${esc(u.photo || "")}" alt="" style="width:52px;height:52px">`;
   const all = cmpWorks(a, b), F = S.cmpF || "common";
   const cnt = { common: all.filter(x => x.ma != null && x.mb != null).length, theirs: all.filter(x => x.mb != null).length, mine: all.filter(x => x.ma != null && x.mb == null).length };
-  const shown = all.filter(x => F === "common" ? x.ma != null && x.mb != null : F === "theirs" ? x.mb != null : x.ma != null && x.mb == null)
-    .sort((p, q) => F === "common" ? q.both - p.both || (q.d ?? 0) - (p.d ?? 0) : (p.it.title || "").localeCompare(q.it.title || ""));
   const chip = (v, t, n) => `<button type="button" class="${F === v ? "" : "g"}" data-cmpf="${v}" style="border-radius:999px;padding:7px 14px">${t} <span style="opacity:.7">${n}</span></button>`;
   const fights = f ? f.sh.map(k => ({ k, x: score(a, k), y: score(b, k), e: lEnt(k) })).map(r => ({ ...r, d: Math.abs(r.x - r.y) })).filter(r => r.e && r.d >= 2).sort((p, q) => q.d - p.d).slice(0, 6) : [];
   const head = `<div class="row" style="justify-content:center;gap:16px;flex-wrap:nowrap;margin:18px 0 6px">${av(A)}<div style="text-align:center">${f ? `<div style="font-size:2.6em;font-weight:800;line-height:1;color:${col(f.pct / 10)[0]}">${f.pct}%</div><div class="mut">de afinidad · ${cpLab(f.pct)}</div>` : `<div class="mut">Sin notas en común todavía</div>`}</div>${av(B)}</div>
     <p class="mut" style="text-align:center;font-size:.85em;margin:8px 0 0">${f ? `${f.sh.length} ${f.sh.length === 1 ? "nota" : "notas"} en común en ${f.common} ${f.common === 1 ? "obra" : "obras"}. En lo que ambos puntuaron: <b>${one(avg(f.sh.map(k => score(a, k))))}</b> vos, <b>${one(avg(f.sh.map(k => score(b, k))))}</b> ${nb}.${f.sh.length < 5 ? " Con tan pocas notas en común el porcentaje no es muy confiable." : ""}` : `Puntuá obras que ${nb} también haya puntuado para ver la afinidad.`}</p>
     <div class="row" style="justify-content:center;margin-top:10px"><button class="g" data-prof="${b}">Ver perfil de ${nb}</button></div>`;
-  const rows = shown.map(x => `<button type="button" class="pr row cpr" data-cmpwork="${x.it.id}" style="width:100%;text-align:left;gap:12px;flex-wrap:nowrap">${x.it.img ? `<img src="${esc(x.it.img)}" alt="" style="width:40px;height:56px;object-fit:cover;border-radius:6px;flex:none"${sqw(x.it)}>` : `<span style="width:40px;height:56px;flex:none"></span>`}<span style="min-width:0;flex:1"><b>${esc(x.it.title)}</b><div class="mut" style="font-size:.8em">${x.both ? `${x.both} ${x.both === 1 ? "nota" : "notas"} en común` : x.ma == null ? `Solo la puntuó ${nb}` : x.mb == null ? "Solo la puntuaste vos" : "Sin notas por episodio en común"}</div></span>${cpTile(x.ma)}<span class="mut">vs</span>${cpTile(x.mb)}<span class="mut" aria-hidden="true">›</span></button>`).join("")
-    || `<p class="mut">${F === "common" ? "No hay obras que los dos hayan puntuado." : F === "theirs" ? `${nb} todavía no puntuó nada.` : "No hay obras que solo hayas puntuado vos."}</p>`;
   return search + head + (fights.length ? `<h2 style="margin:24px 0 4px;font-size:1.1em">Las peleas</h2>${fights.map(r => `<div class="row" style="gap:10px;flex-wrap:nowrap;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0"><b>${esc(r.e.title)}</b>${r.e.kind === "ep" ? `<div class="mut" style="font-size:.8em">${esc(r.e.sub)}</div>` : ""}</span>${cpTile(r.x)}<span class="mut">vs</span>${cpTile(r.y)}<b style="min-width:44px;text-align:right">Δ ${one(r.d)}</b></div>`).join("")}` : "")
-    + `<h2 style="margin:26px 0 8px;font-size:1.1em">Sus gráficos</h2><p class="mut" style="font-size:.85em;margin:0 0 10px">Tocá una obra para ver tu gráfico y el de ${nb} uno debajo del otro.</p>
-    <div class="row" style="gap:8px;margin-bottom:8px">${chip("common", "En común", cnt.common)}${chip("theirs", `Todo lo de ${nb}`, cnt.theirs)}${chip("mine", "Solo mías", cnt.mine)}</div>${rows}`;
+    + `<h2 style="margin:26px 0 8px;font-size:1.1em">Sus gráficos</h2><p class="mut" style="font-size:.85em;margin:0 0 10px">Tocá una obra para ver tu gráfico y el de ${nb} uno al lado del otro.</p>
+    <div class="row" style="gap:8px;margin-bottom:8px">${chip("common", "En común", cnt.common)}${chip("theirs", `Todo lo de ${nb}`, cnt.theirs)}${chip("mine", "Solo mías", cnt.mine)}</div>
+    <input id="cpw" type="search" autocomplete="off" placeholder="Buscar una obra…" value="${esc(S.cpw || "")}" style="width:100%;box-sizing:border-box;margin:4px 0 6px"><div id="cpRows">${cmpRowsHTML(a, b)}</div>`;
 }
 function bindCompare(el) {
   const q = $("cpq"), res = $("cpRes"); let t;
-  const pick = uid => { S.cpq = ""; go("compare", { cmpUid: uid, cmpItem: null, cmpF: "common" }); };
+  const pick = uid => { S.cpq = ""; go("compare", { cmpUid: uid, cmpItem: null, cmpF: "common", cpw: "" }); };
   if (q) q.oninput = () => { S.cpq = q.value; clearTimeout(t); t = setTimeout(() => { res.style.display = ""; res.innerHTML = cmpResults(S.cpq); }, 100); };
   if (res) res.onclick = e => { const b = e.target.closest("[data-cmpset]"); if (b) pick(b.dataset.cmpset); };
-  el.querySelectorAll("[data-cmpwork]").forEach(b => b.onclick = () => go("compare", { cmpItem: b.dataset.cmpwork }));
-  el.querySelectorAll("[data-cmpf]").forEach(b => b.onclick = () => { S.cmpF = b.dataset.cmpf; S.anim = false; render(); });
+  const rows = $("cpRows"), w = $("cpw"); let t2;
+  if (w && rows) { w.oninput = () => { S.cpw = w.value; clearTimeout(t2); t2 = setTimeout(() => { rows.innerHTML = cmpRowsHTML(me.uid, S.cmpUid); }, 100); };
+    rows.onclick = e => { const b = e.target.closest("[data-cmpwork]"); if (b) go("compare", { cmpItem: b.dataset.cmpwork }); }; }
+  el.querySelectorAll("[data-cmpf]").forEach(b => b.onclick = () => { S.cmpF = b.dataset.cmpf; S.cpw = ""; S.anim = false; render(); });
   el.querySelectorAll("[data-cmpback]").forEach(b => b.onclick = () => go("compare", { cmpItem: null }));
   el.querySelectorAll("[data-cmpopen]").forEach(b => b.onclick = () => { S.viewUid = S.cmpUid; S.mode = "user"; go("item", { sel: b.dataset.cmpopen, season: 0 }); });
   // En esta pantalla las casillas de los gráficos son solo para mirar (no abren la edición de tu nota).
@@ -1517,7 +1546,7 @@ function bindCompare(el) {
 function openCompare(uid) {
   if (!me) return login();
   if (!cmpCands().some(u => u.uid === uid)) return alert("Todavía no hay nadie con quien comparar.");
-  closeSheet(); go("compare", { cmpUid: uid, cmpItem: null, cpq: "", cmpF: "common" });
+  closeSheet(); go("compare", { cmpUid: uid, cmpItem: null, cpq: "", cmpF: "common", cpw: "" });
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-cmp]"); if (b) { e.preventDefault(); openCompare(b.dataset.cmp); } });
 
@@ -3039,6 +3068,7 @@ function bind(el) {
     try { await setDoc(doc(db, "items", it.id), { private: mk }, { merge: true }); await load(["items"]); render(); }
     catch { b.disabled = false; alert("No se pudo cambiar. Revisá que sea la cuenta admin."); } });
   el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openCreate(S.items.find(i => i.id === b.dataset.edit)));
+  el.querySelectorAll("[data-logoadj]").forEach(b => b.onclick = () => openLogoAdj(b.dataset.logoadj));
   el.querySelectorAll("[data-cat]").forEach(h => { h.onclick = () => go("cat", { cat: h.dataset.cat }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
   el.querySelectorAll("[data-catback]").forEach(a => a.onclick = e => { e.preventDefault(); go("home"); });
   el.querySelectorAll("[data-rk]").forEach(h => { h.onclick = () => {
