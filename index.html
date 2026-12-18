@@ -160,7 +160,9 @@ html.light nav button.n[data-v]:hover{border-color:var(--txt)}
 .rc details summary{cursor:pointer;color:var(--mut);font-size:.85em;margin-top:10px}
 .cm{margin:14px 0}.kids{margin-top:10px;padding-left:12px;border-left:2px solid var(--line)}
 .ctext{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 6px;line-height:1.4}
-.lk{color:var(--mut);font-size:.82em;text-decoration:none;cursor:pointer}.lk:hover{color:var(--txt)}
+.lk{color:var(--mut);font-size:.82em;text-decoration:none;cursor:pointer}.lk:hover{color:var(--txt)}.lk.liked{color:#f43f5e}
+.cbest{border:1px solid var(--line);border-left:3px solid #f59e0b;border-radius:12px;padding:10px 12px;margin-bottom:14px;background:var(--card)}
+.el .bst{font-size:.82em;color:var(--mut);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bst span{margin-left:6px;color:var(--txt)}
 /* desplegable propio para campos con opciones */
 input[data-cb]{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 #cbm{position:fixed;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px #0007;overflow:auto;display:none;animation:cbin .14s ease-out}
@@ -230,6 +232,7 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .side .mo{background:none;color:var(--mut);font-weight:500;margin-top:8px}.side .mo:hover{color:var(--txt)}
 .side .mo2{margin-top:2px}
 .top .main h1{font-size:2.3em;letter-spacing:-.03em;line-height:1.1;margin:0 0 8px}
+.top .main h1.tlogo{margin:0 0 12px;line-height:0}.tlogo img{display:block;max-width:min(100%,440px);max-height:150px;object-fit:contain;object-position:left center}
 .rt{display:flex;align-items:center;gap:6px;margin:14px 0 6px}
 .bar{align-items:center;gap:10px;margin:16px 0 14px}
 .sel{position:relative;display:inline-flex;align-items:center}
@@ -257,6 +260,8 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .exb{display:inline-flex;align-items:center;gap:8px;background:var(--pill);color:var(--txt);font-weight:600;margin-left:auto}
 .exp{max-height:46vh;overflow:auto;border-radius:12px;border:1px solid var(--line)}
 .exp canvas{display:block;width:100%;height:auto}
+.cph{display:flex;flex-wrap:wrap;gap:4px}.cpc{width:36px;display:grid;gap:2px;text-align:center}.cpc small{font-size:.62em;color:var(--mut)}
+.cpc i{display:block;height:20px;line-height:20px;border-radius:5px;font-style:normal;font-weight:700;font-size:.68em;background:var(--empty)}
 
 .rail{padding-top:10px}
 .cg .c.q{background:#bdbdbd;color:#2b2b2b}
@@ -374,6 +379,13 @@ button.at{background:none;border:0;padding:0;border-radius:10px;color:inherit;fo
 .at.dead .atn{text-decoration:line-through;color:var(--mut)}
 .at.now .atav{border-color:#ef4444;box-shadow:0 0 12px #ef4444}
 .atx{font-size:.9em;font-weight:700;color:#f87171}
+.gfig{margin:12px auto;display:block}
+.gfig img{display:block;width:100%;border-radius:12px}
+.gfig figcaption{margin-top:6px;text-align:center;font-size:.85em;color:var(--mut);font-style:italic}
+.gfl{float:left;margin:6px 18px 10px 0}
+.gfr{float:right;margin:6px 0 10px 18px}
+.gclr{clear:both}
+@media(max-width:600px){.gfl,.gfr{float:none;margin:12px auto;width:100%!important}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 body[data-snow] main{position:relative;z-index:1}
 .it .po{position:relative}
@@ -525,12 +537,12 @@ function drawMenu() {
   const u = user(me.uid), b = (v, i, t) => `<button data-m="${v}"><span>${i}</span>${t}</button>`;
   const th = localStorage.getItem("theme");
   $("menu").innerHTML = `<button class="me" data-m="profile"><img class="av" src="${esc(u.photo)}"><span><b>${esc(u.name || me.displayName)}</b><br><span class="mut">Ver perfil</span></span></button>
-    ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}<hr>
+    ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}${b("wrapped",icon("M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"),"Mi Wrapped")}<hr>
     ${isAdmin() ? b("mod",icon(I.shield),"Moderación") : ""}${b("notif",icon(I.bell),"Notificaciones")}${b("settings",icon(I.set),"Editar perfil")}${b("blocked",icon(I.lock),"Usuarios bloqueados")}
     ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}${xmasLive() ? b("xfx", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Efectos navideños: ${xmasFx() ? "activados" : "desactivados"}`) : ""}${isAdmin() && !inNav(Date.now()) ? b("xprev", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Vista previa de Navidad: ${xmasPrev() ? "activada" : "desactivada"}`) : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
-  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "xfx" ? toggleXmasFx() : v === "xprev" ? toggleXmasPrev() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid, modItem: "" }); });
+  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "wrapped" ? openWrapped() : v === "xfx" ? toggleXmasFx() : v === "xprev" ? toggleXmasPrev() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid, modItem: "" }); });
 }
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 // Solo se cierra si el clic EMPEZÓ y TERMINÓ en el fondo oscuro. Antes, al seleccionar texto dentro de la ventana y soltar
@@ -1223,9 +1235,9 @@ function timelineHTML(it, uids) {
 }
 function epListHTML(it, uids) {
   return (it.seasons || []).map((n, s) => `<h3 class="sn">${gName(it, s)} <span>prom. ${one(avg(Array.from({ length: n }, (_, e) => cellAvg(ek(it, s, e), uids))))}</span></h3>` + Array.from({ length: n }, (_, e) => {
-    const k = ek(it, s, e), m = epMeta(it, s, e), v = cellAvg(k, uids), votes = uids.filter(u => score(u, k) != null).length, my = me ? score(me.uid, k) : null;
+    const k = ek(it, s, e), m = epMeta(it, s, e), v = cellAvg(k, uids), votes = uids.filter(u => score(u, k) != null).length, my = me ? score(me.uid, k) : null, bst = bestOf(k);
     const d = m.date ? new Date(m.date + "T12:00:00") : null;
-    return `<div class="el" data-rate="${k}">${m.img || it.img ? `<img src="${esc(m.img || it.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div></div></div>`; }).join("")).join("");
+    return `<div class="el" data-rate="${k}">${m.img || it.img ? `<img src="${esc(m.img || it.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div>${bst ? `<div class="bst">★ <b>${esc(user(bst.c.uid).name || bst.c.name || "Anónimo")}</b> · ♥ ${bst.n}<span>${esc(bst.c.text.slice(0, 120))}${bst.c.text.length > 120 ? "…" : ""}</span></div>` : ""}</div></div>`; }).join("")).join("");
 }
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
@@ -1260,7 +1272,7 @@ function itemHTML() {
         <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
       <button class="mo" id="bMore" aria-expanded="${!!S.moreOpen}">··· Más</button>
       ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>${canFin ? `<button class="g mo2" id="bFin">${isFin ? "Volver a “Continuar puntuando”" : "Dar por finalizada"}</button>` : ""}` : ""}</div>
-    <div class="main"><h1>${esc(it.title)}</h1>${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
+    <div class="main">${it.logo ? `<h1 class="tlogo"><img src="${esc(it.logo)}" alt="${esc(it.title)}"></h1>` : `<h1>${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
@@ -1310,19 +1322,33 @@ async function adminDelReview(uid, k) {
   catch { alert("No se pudo borrar. Revisá que las reglas de Firestore dejen a los admins editar las reseñas en “ratings”."); return false; }
   return true;
 }
+// Me gusta: cada persona guarda en su perfil (users/{uid}.likes) los comentarios que votó; la cuenta sale de los perfiles.
+// Las reseñas viejas (ratings.reviews) no tienen id propio: se identifican por autor + clave.
+const lkKey = c => c.legacy ? `L_${c.uid}_${c.k}` : c.id;
+const likeCount = key => S.users.reduce((n, u) => n + ((u.likes || []).includes(key) ? 1 : 0), 0);
+// la reseña más votada de un episodio u obra: comentario principal con más me gusta (empate: la más antigua); sin votos no hay
+function bestOf(k) {
+  const all = threadOf(k), ids = new Set(all.map(c => c.id));
+  return all.filter(c => !c.parent || !ids.has(c.parent)).map(c => ({ c, n: likeCount(lkKey(c)) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n || cMs(a.c) - cMs(b.c))[0] || null;
+}
+function likeBtn(c) {
+  const key = lkKey(c), n = likeCount(key), on = !!me && mine("likes").includes(key);
+  if (me && c.uid === me.uid) return n ? `<span class="lk" title="Me gusta">♥ ${n}</span>` : "";
+  return `<a href="#" class="lk${on ? " liked" : ""}" data-clike="${esc(key)}" title="${on ? "Quitar me gusta" : "Me gusta"}">${on ? "♥" : "♡"}${n ? ` ${n}` : ""}</a>`;
+}
 function cHTML(c, all, depth) {
   const u = user(c.uid), sc = score(c.uid, c.k), ms = cMs(c), kids = all.filter(x => x.parent === c.id).sort((a, b) => cMs(a) - cMs(b));
   const canDel = !c.legacy && !!me && ((c.uid === me.uid && ms && Date.now() - ms < DEL_MS) || isAdmin());
   return `<div class="cm"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><img class="av" style="width:32px;height:32px;flex:none" src="${esc(u.photo || "")}" alt="">
     <div style="min-width:0;flex:1"><div><b data-prof="${c.uid}" style="cursor:pointer">${esc(u.name || c.name || "Anónimo")}</b>${badges(u)}${sc != null ? ` <span class="evn" style="background:${col(sc)[0]};color:${col(sc)[1]};min-width:32px;height:20px;font-size:.75em;border-radius:6px;vertical-align:middle">${one(sc)}</span>` : ""}${ms ? ` <span class="mut" style="font-size:.8em">· ${ago(ms)}</span>` : ""}</div>
       <div class="ctext">${esc(c.text)}</div>
-      <div class="row" style="gap:14px">${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : c.legacy && isAdmin() ? `<a href="#" class="lk" data-ldel="${esc(c.uid)}" data-lk="${esc(c.k)}">Borrar reseña</a>` : ""}${canSanction(c.uid) ? `<a href="#" class="lk" data-ban="${esc(c.uid)}">Sancionar</a>` : ""}</div>
+      <div class="row" style="gap:14px">${likeBtn(c)}${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : c.legacy && isAdmin() ? `<a href="#" class="lk" data-ldel="${esc(c.uid)}" data-lk="${esc(c.k)}">Borrar reseña</a>` : ""}${canSanction(c.uid) ? `<a href="#" class="lk" data-ban="${esc(c.uid)}">Sancionar</a>` : ""}</div>
       <div class="rpl"></div>${kids.length ? `<div class="kids">${kids.map(x => cHTML(x, all, depth + 1)).join("")}</div>` : ""}</div></div></div>`;
 }
 function threadHTML(it, k) {
-  const all = threadOf(k), ids = new Set(all.map(c => c.id)), tops = all.filter(c => !c.parent || !ids.has(c.parent)).sort((a, b) => cMs(b) - cMs(a));
+  const all = threadOf(k), ids = new Set(all.map(c => c.id)), tops = all.filter(c => !c.parent || !ids.has(c.parent)).sort((a, b) => cMs(b) - cMs(a)), best = bestOf(k)?.c;
   return `<div class="thr" data-citem="${esc(it.id)}" data-ck="${esc(k)}"><div class="mut" style="font-size:.85em;margin:0 0 10px">${all.length} ${all.length === 1 ? "comentario" : "comentarios"}</div>${composer(it.id, k)}
-    <div style="margin-top:14px">${tops.map(c => cHTML(c, all, 0)).join("") || `<p class="mut">Todavía no hay comentarios. ¡Sé el primero!</p>`}</div></div>`;
+    <div style="margin-top:14px">${(best ? `<div class="cbest"><div class="mut" style="font-size:.8em;font-weight:600;margin-bottom:6px">★ Reseña más votada</div>${cHTML(best, all, 0)}</div>` : "") + tops.filter(c => c.id !== best?.id).map(c => cHTML(c, all, 0)).join("") || `<p class="mut">Todavía no hay comentarios. ¡Sé el primero!</p>`}</div></div>`;
 }
 async function refreshThreads() {
   const sc = document.querySelector(".evc")?.scrollTop;
@@ -1343,6 +1369,10 @@ function bindThreads(root) {
     const slot = a.closest(".cm").querySelector(".rpl"), t = a.closest(".thr");
     if (slot.innerHTML) { slot.innerHTML = ""; return; }
     slot.innerHTML = composer(t.dataset.citem, t.dataset.ck, a.dataset.creply); bindThreads(slot); slot.querySelector("textarea").focus(); });
+  root.querySelectorAll("[data-clike]").forEach(a => a.onclick = async e => { e.preventDefault(); if (!me) return login(); if (a.dataset.busy) return; a.dataset.busy = "1";
+    const id = a.dataset.clike, on = mine("likes").includes(id);
+    if (!(await saveMe({ likes: on ? arrayRemove(id) : arrayUnion(id) }, true))) { delete a.dataset.busy; return; }
+    await refreshThreads(); });
   root.querySelectorAll("[data-ccancel]").forEach(b => b.onclick = () => { b.closest(".rpl").innerHTML = ""; });
   root.querySelectorAll("[data-ban]").forEach(a => a.onclick = e => { e.preventDefault(); openSanction(a.dataset.ban); });
   root.querySelectorAll("[data-ldel]").forEach(a => a.onclick = async e => { e.preventDefault(); if (await adminDelReview(a.dataset.ldel, a.dataset.lk)) await refreshThreads(); });
@@ -1389,16 +1419,14 @@ function menuHTML() {
 }
 
 const pRow = (u, sub) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><span><a href="#" data-prof="${u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(u.name)}</a>${badges(u)}${u.handle ? ` <span class="mut">@${esc(u.handle)}</span>` : ""}${sub ? `<div class="mut" style="font-size:.8em">${sub}</div>` : ""}</span>
-  <button class="${following().includes(u.uid) ? "g" : ""}" data-follow="${u.uid}" style="margin-left:auto">${following().includes(u.uid) ? "Siguiendo" : "Seguir"}</button></div>`;
+  <button class="g" data-cmp="${u.uid}" style="margin-left:auto">Comparar</button><button class="${following().includes(u.uid) ? "g" : ""}" data-follow="${u.uid}">${following().includes(u.uid) ? "Siguiendo" : "Seguir"}</button></div>`;
 const myKeys = () => me ? S.items.flatMap(keys).filter(k => score(me.uid, k) != null) : [];
 function suggestions() {
   const mk = myKeys(); if (!mk.length) return [];
   const blocked = mine("blocked"), fol = following();
   return S.users.filter(u => u.uid !== me.uid && !blocked.includes(u.uid) && !fol.includes(u.uid)).map(u => {
-    const sh = mk.filter(k => score(u.uid, k) != null); if (!sh.length) return null;
-    const d = sh.reduce((a, k) => a + Math.abs(score(me.uid, k) - score(u.uid, k)), 0) / sh.length, sim = Math.max(0, 1 - d / 9);
-    const common = S.items.filter(it => itemAvg(it, [me.uid]) != null && itemAvg(it, [u.uid]) != null).length;
-    return { u, common, pct: Math.round(sim * 100), rank: sim * Math.log2(1 + sh.length) };
+    const f = affinity(me.uid, u.uid); if (!f) return null;
+    return { u, common: f.common, pct: f.pct, rank: f.sim * Math.log2(1 + f.sh.length) };
   }).filter(Boolean).sort((a, b) => b.rank - a.rank).slice(0, 6);
 }
 function peopleHTML() {
@@ -1410,6 +1438,46 @@ function peopleHTML() {
   return `<div style="padding-top:30px"><h1>Amigos</h1></div><h2 style="margin-top:22px">Sugerencias para vos</h2>${sugBody}<h2 style="margin-top:28px">Todos</h2>` +
     (S.users.filter(u => !me || u.uid !== me.uid).map(u => pRow(u)).join("") || "<p class='mut'>Todavía no entró nadie más.</p>");
 }
+
+// ---------- Comparar con un amigo ----------
+// Afinidad: 100% menos la diferencia promedio entre las notas que los dos pusieron (misma cuenta que las sugerencias).
+function affinity(a, b) {
+  const sh = S.items.flatMap(keys).filter(k => score(a, k) != null && score(b, k) != null); if (!sh.length) return null;
+  const d = sh.reduce((t, k) => t + Math.abs(score(a, k) - score(b, k)), 0) / sh.length, sim = Math.max(0, 1 - d / 9);
+  return { sh, sim, pct: Math.round(sim * 100), common: S.items.filter(it => itemAvg(it, [a]) != null && itemAvg(it, [b]) != null).length };
+}
+const cpTile = v => `<span class="evn" style="background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:28px;font-size:.85em">${one(v)}</span>`;
+const cpHalf = v => v == null ? "<i></i>" : `<i ${sty(v)}>${one(v)}</i>`;
+const cpLab = p => p >= 90 ? "misma cabeza" : p >= 80 ? "muy parecidos" : p >= 70 ? "bastante parecidos" : p >= 60 ? "gustos distintos" : "se pelean seguido";
+function cpWork(it, a, b) {
+  const se = it.type === "serie" ? it.seasons || [] : [];
+  const grid = se.map((n, s) => `${G(it) ? `<div class="mut" style="font-size:.78em;margin:8px 0 4px">${gName(it, s)}</div>` : ""}<div class="cph">${Array.from({ length: n }, (_, e) => { const k = ek(it, s, e);
+    return `<div class="cpc" title="${esc(epMeta(it, s, e).name || `${U(it)} ${e + 1}`)}"><small>${e + 1}</small>${cpHalf(score(a, k))}${cpHalf(score(b, k))}</div>`; }).join("")}</div>`).join("");
+  return `<div style="margin-top:18px"><div class="row" style="gap:10px;flex-wrap:nowrap"><b style="flex:1;min-width:0">${esc(it.title)}</b>${cpTile(itemAvg(it, [a]))}<span class="mut">vs</span>${cpTile(itemAvg(it, [b]))}</div>${grid}</div>`;
+}
+function openCompare(uid) {
+  if (!me) return login();
+  const cands = S.users.filter(u => u.uid !== me.uid && u.name && (u.uid === uid || !mine("blocked").includes(u.uid)));
+  let other = cands.some(u => u.uid === uid) ? uid : cands[0]?.uid; if (!other) return alert("Todavía no hay nadie con quien comparar.");
+  openSheet(`<div class="row"><b style="font-size:1.1em">Comparar notas</b><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>
+    <div class="row" style="gap:8px;margin:12px 0"><span class="mut">Vos vs</span><select id="cpU">${cands.map(u => `<option value="${esc(u.uid)}" ${u.uid === other ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select></div>
+    <div id="cpB" style="max-height:62vh;overflow:auto;padding-right:4px"></div>`);
+  $("sheet").style.maxWidth = "760px"; $("cx").onclick = closeSheet;
+  const draw = () => {
+    const a = me.uid, b = other, A = user(a), B = user(b), f = affinity(a, b), box = $("cpB"), nb = esc(B.name || "tu amigo");
+    if (!f) { box.innerHTML = `<p class="mut">Todavía no puntuaron nada en común.</p>`; return; }
+    const av = u => `<img class="av" src="${esc(u.photo || "")}" alt="" style="width:52px;height:52px">`;
+    const fights = f.sh.map(k => ({ k, x: score(a, k), y: score(b, k), e: lEnt(k) })).map(r => ({ ...r, d: Math.abs(r.x - r.y) })).filter(r => r.e && r.d >= 2).sort((p, q) => q.d - p.d).slice(0, 6);
+    const works = S.items.map(it => ({ it, n: keys(it).filter(k => score(a, k) != null && score(b, k) != null).length })).filter(x => x.n).sort((p, q) => q.n - p.n || (p.it.title || "").localeCompare(q.it.title || "")).map(x => x.it);
+    box.innerHTML = `<div class="row" style="justify-content:center;gap:16px;flex-wrap:nowrap;margin:6px 0">${av(A)}<div style="text-align:center"><div style="font-size:2.6em;font-weight:800;line-height:1;color:${col(f.pct / 10)[0]}">${f.pct}%</div><div class="mut">de afinidad · ${cpLab(f.pct)}</div></div>${av(B)}</div>
+      <p class="mut" style="text-align:center;font-size:.85em;margin:8px 0 0">${f.sh.length} ${f.sh.length === 1 ? "nota" : "notas"} en común en ${f.common} ${f.common === 1 ? "obra" : "obras"}. En lo que ambos puntuaron: <b>${one(avg(f.sh.map(k => score(a, k))))}</b> vos, <b>${one(avg(f.sh.map(k => score(b, k))))}</b> ${nb}.${f.sh.length < 5 ? " Con tan pocas notas en común el porcentaje no es muy confiable." : ""}</p>
+      <h2 style="margin:22px 0 4px;font-size:1.1em">Las peleas</h2>${fights.length ? fights.map(r => `<div class="row" style="gap:10px;flex-wrap:nowrap;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0"><b>${esc(r.e.title)}</b>${r.e.kind === "ep" ? `<div class="mut" style="font-size:.8em">${esc(r.e.sub)}</div>` : ""}</span>${cpTile(r.x)}<span class="mut">vs</span>${cpTile(r.y)}<b style="min-width:44px;text-align:right">Δ ${one(r.d)}</b></div>`).join("") : `<p class="mut">Sin peleas: no hay ningún episodio donde se separen por 2 puntos o más.</p>`}
+      <h2 style="margin:24px 0 2px;font-size:1.1em">Lado a lado</h2><p class="mut" style="font-size:.8em;margin:0">En cada casillero, arriba tu nota y abajo la de ${nb}.</p>${works.map(it => cpWork(it, a, b)).join("")}`;
+  };
+  $("cpU").onchange = () => { other = $("cpU").value; draw(); };
+  draw();
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-cmp]"); if (b) { e.preventDefault(); openCompare(b.dataset.cmp); } });
 
 const review = (uid, k) => rIdx.get(uid)?.reviews?.[k];
 function ratedRows(uid) {
@@ -1444,7 +1512,7 @@ function profileHTML() {
         <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
-      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
+      <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button><button class="g" id="bWrap">Wrapped</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button><button class="g" data-cmp="${id}">Comparar</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1>${esc(u.name)}${badges(u)}${badgeArrow(u)}${S.admins.has(id) && !isAdminU(u) ? `<span class="admtag">Admin</span>` : ""}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
       <p><span class="flk" data-fl="followers" data-flu="${id}"><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span></span> &nbsp; <span class="flk" data-fl="following" data-flu="${id}"><b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></span></p>
       <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Para ver"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
@@ -1665,7 +1733,7 @@ async function cropKeep(src, W, H, round, q, title, maxLen, note) {
   const saved = [...$("sheet").childNodes], r = await openCrop(src, W, H, round, q, title, maxLen, note);
   $("sheet").replaceChildren(...saved); $("ov").classList.add("open"); return r;
 }
-function openSheet(html) { closeSelMenu(); $("sheet").style.maxWidth = ""; delete $("sheet").dataset.wide; $("sheet").innerHTML = html; $("ov").classList.add("open"); initCombos($("sheet")); initSelMenus($("sheet")); }
+function openSheet(html) { closeSelMenu(); $("sheet").style.maxWidth = ""; $("sheet").style.maxHeight = ""; $("sheet").style.overflow = ""; delete $("sheet").dataset.wide; $("sheet").innerHTML = html; $("ov").classList.add("open"); initCombos($("sheet")); initSelMenus($("sheet")); }
 // campos con <datalist> → desplegable que se abre al tocar, con filtro al escribir
 let cbIn = null, cbAll = true;
 function cbClose() { const m = $("cbm"); if (m) m.style.display = "none"; cbIn = null; }
@@ -1700,11 +1768,14 @@ function closeSheet() { cbClose(); $("ov").classList.remove("open"); const c = c
 
 async function rate(k, v, text) {
   const rv = v == null || text === "" ? deleteField() : text;
+  const was = me ? score(me.uid, k) : undefined;
   if (!me) return login();
   try { await setDoc(doc(db, "ratings", me.uid), { name: me.displayName || me.email, scores: { [k]: v == null ? deleteField() : v }, ...(v == null || text != null ? { reviews: { [k]: rv } } : {}) }, { merge: true }); }
   catch { return alert("No se pudo guardar la nota."); }
   // para "Populares": se anota cuándo se puntuó cada obra (aparte y sin esperar; si falla, la nota igual quedó guardada)
   { const it = v == null ? null : S.items.find(i => k === i.id || k.startsWith(i.id + "_")); if (it) _setDoc(doc(db, "ratings", me.uid), { times: { [it.id]: Date.now() } }, { merge: true }).catch(() => {}); }
+  // para el Wrapped: día exacto de cada nota (aparte, igual que "times"; solo si la nota es nueva o cambió)
+  if (v == null || v !== was || !rIdx.get(me.uid)?.ts?.[k]) _setDoc(doc(db, "ratings", me.uid), { ts: { [k]: v == null ? deleteField() : Date.now() } }, { merge: true }).catch(() => {});
   await load(["ratings", "comments"]);
   const f = document.activeElement?.dataset?.in; render(); if (f) document.querySelector(`[data-in="${f}"]`)?.focus();
   if (EV) epView();
@@ -1836,7 +1907,16 @@ function openArena(it) {
   draw();
 }
 const castOf = it => { const m = new Map(); [{ name: "Narrador" }, ...arenaOf(it).ts, ...(it.cast || [])].forEach(c => m.set(c.name.toLowerCase(), c)); return [...m.values()]; };
-// guion con fotos: "Nombre: diálogo", o el nombre solo en una línea y el diálogo abajo (hasta una línea vacía)
+// ---- guion: cada cosa va en su propia línea ----
+// # Título · ## Subtítulo · > cita · -> centrado <- · --- separador · [escena:texto] · [espacio:40] · (acción) · Nombre: diálogo · **negrita** *cursiva* __subrayado__
+// [img:url|tamaño|izq/der/centro|pie] · [galeria:url|url|url|pie] · [banner:url|texto] · [tributo:Nombre] · [distrito:N] · [muerte:Nombre]
+const inl = s => esc(s).replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/__([^_]+?)__/g, "<u>$1</u>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<i>$2</i>");
+const AL = { izq: "izq", izquierda: "izq", left: "izq", der: "der", derecha: "der", right: "der", centro: "centro", centrado: "centro", center: "centro" };
+function imgParams(raw) { const o = { size: 0, al: "centro", cap: "", urls: [] }, caps = [];
+  (raw || "").split("|").map(p => p.trim()).filter(Boolean).forEach(p => { if (/^\d{1,3}$/.test(p)) o.size = +p; else if (AL[p.toLowerCase()]) o.al = AL[p.toLowerCase()]; else if (/^https:\/\/\S+$/.test(p)) o.urls.push(p); else caps.push(p); });
+  o.cap = caps.join(" | "); return o; }
+const imgOf = line => { const mm = /^\s*\[img:(https:\/\/[^\]\s|]+)((?:\|[^\]]*)?)\]\s*$/.exec(line || ""); return mm ? { url: mm[1], ...imgParams(mm[2]) } : null; };
+const imgLine = o => `[img:${o.url}|${o.size || (o.al !== "centro" ? 40 : 100)}${o.al !== "centro" ? "|" + o.al : ""}${o.cap ? "|" + o.cap.replace(/\]/g, ")") : ""}]`;
 function scriptHTML(it, text) {
   const nz = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), ts = castOf(it), who = new Map(), first = new Map();
   ts.forEach(t => { const f = nz(t.name).split(/\s+/)[0]; first.set(f, first.has(f) ? null : t); });
@@ -1845,67 +1925,117 @@ function scriptHTML(it, text) {
   const find = n => who.get(nz(n.replace(/\(.*?\)/g, "")));
   const out = []; let cur = null;
   const flush = () => { if (!cur) return; const t = cur.t;
-    out.push(`<div style="display:flex;gap:12px;margin:10px 0">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">` : `<span style="width:42px;height:42px;border-radius:50%;background:var(--hov);display:grid;place-items:center;flex:none;font-weight:700">${t.name === "Narrador" ? "🎙" : esc(t.name.charAt(0).toUpperCase())}</span>`}<div style="min-width:0"><b>${esc(cur.name)}</b><div>${esc(cur.lines.join("\n").trim())}</div></div></div>`); cur = null; };
-  text.split(/\r?\n/).forEach(line => {
-    const h = /^#\s+(.+)$/.exec(line), im = /^\s*\[img:(https:\/\/[^\]\s|]+)(?:\|(\d{1,3}))?\]\s*$/.exec(line), x = /^\s*\[muerte:(.+)\]\s*$/.exec(line);
+    out.push(`<div style="display:flex;gap:12px;margin:10px 0">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">` : `<span style="width:42px;height:42px;border-radius:50%;background:var(--hov);display:grid;place-items:center;flex:none;font-weight:700">${t.name === "Narrador" ? "🎙" : esc(t.name.charAt(0).toUpperCase())}</span>`}<div style="min-width:0"><b>${esc(cur.name)}</b><div>${inl(cur.lines.join("\n").trim())}</div></div></div>`); cur = null; };
+  const tcard = (t, big) => `<div style="text-align:center;flex:none;width:${big ? 140 : 96}px">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:${big ? 120 : 72}px;height:${big ? 120 : 72}px;border-radius:50%;object-fit:cover;border:3px solid #999">` : `<span style="width:${big ? 120 : 72}px;height:${big ? 120 : 72}px;border-radius:50%;background:var(--hov);display:inline-grid;place-items:center;font-weight:800;font-size:1.6em">${esc((t.name || "?").charAt(0).toUpperCase())}</span>`}<div style="font-weight:700;margin-top:6px">${esc(t.name)}</div>${t.d ? `<div class="mut" style="font-size:.8em">Distrito ${t.d}</div>` : ""}</div>`;
+  const tribs = (list, big, ln, extra) => `<div class="gclr" data-gblk="${extra}" data-ln="${ln}" style="margin:14px 0"><div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">${list.map(t => tcard(t, big)).join("")}</div></div>`;
+  text.split(/\r?\n/).forEach((line, ln) => {
+    const h = /^#\s+(.+)$/.exec(line), h2 = /^##\s+(.+)$/.exec(line), im = imgOf(line), x = /^\s*\[muerte:(.+)\]\s*$/.exec(line);
+    const gal = /^\s*\[galeria:(.+)\]\s*$/.exec(line), ban = /^\s*\[banner:(https:\/\/[^\]\s|]+)(?:\|([^\]]*))?\]\s*$/.exec(line);
+    const tr = /^\s*\[tributo:(.+)\]\s*$/.exec(line), di = /^\s*\[distrito:(\d{1,2})\]\s*$/.exec(line), es = /^\s*\[escena:([^\]]*)\]\s*$/.exec(line), sp = /^\s*\[espacio(?::(\d{1,3}))?\]\s*$/.exec(line);
+    const hr = /^\s*(-{3,}|\*{3,})\s*$/.test(line), qt = /^>\s?(.+)$/.exec(line), ce = /^\s*->\s*(.+?)\s*<-\s*$/.exec(line);
     const bk = /^\s*[\[(]?\s*(?:pantalla (?:en )?negr[oa]|fundido a negro)(?![a-záéíóúñ])[\s:.,-]*(.*?)[\])]?\s*$/i.exec(line), ac = !(cur && cur.block) && /^\s*\((.+)\)\s*$/.exec(line);
-    if (bk) { flush(); out.push(`<div style="background:#000;color:#eee;border:1px solid #333;border-radius:12px;padding:30px 14px;margin:14px 0;text-align:center"><small style="letter-spacing:.2em;color:#888">PANTALLA NEGRA</small>${bk[1] ? `<div style="margin-top:8px">${esc(bk[1])}</div>` : ""}</div>`); return; }
-    if (ac) { flush(); out.push(`<div style="margin:10px 0;padding:4px 14px;border-left:3px solid var(--acc);color:var(--mut);font-style:italic">${esc(ac[1])}</div>`); return; }
-    if (h || im || x) { flush();
-      if (h) out.push(`<h3 style="margin:14px 0 6px;text-align:center">${esc(h[1])}</h3>`);
-      else if (im) out.push(`<img src="${esc(im[1])}" alt="" data-gimg style="display:block;width:${Math.min(100, Math.max(10, +im[2] || 100))}%;border-radius:12px;margin:10px auto">`);
+    if (bk) { flush(); out.push(`<div class="gclr" style="background:#000;color:#eee;border:1px solid #333;border-radius:12px;padding:30px 14px;margin:14px 0;text-align:center"><small style="letter-spacing:.2em;color:#888">PANTALLA NEGRA</small>${bk[1] ? `<div style="margin-top:8px">${inl(bk[1])}</div>` : ""}</div>`); return; }
+    if (ac) { flush(); out.push(`<div style="margin:10px 0;padding:4px 14px;border-left:3px solid var(--acc);color:var(--mut);font-style:italic">${inl(ac[1])}</div>`); return; }
+    if (h || h2 || im || x || gal || ban || tr || di || es || sp || hr || qt || ce) { flush();
+      const fam = "font-family:'Marcellus SC',Georgia,serif;";
+      if (h) out.push(`<h3 class="gclr" style="${fam}margin:18px 0 8px;text-align:center;font-size:1.35em;letter-spacing:.04em">${inl(h[1])}</h3>`);
+      else if (h2) out.push(`<h4 class="gclr" style="${fam}margin:14px 0 6px;font-size:1.1em;color:var(--mut);letter-spacing:.05em">${inl(h2[1])}</h4>`);
+      else if (im) { const side = im.al !== "centro", w = Math.min(100, Math.max(10, im.size || (side ? 40 : 100)));
+        out.push(`<figure class="gfig${side ? (im.al === "izq" ? " gfl" : " gfr") : ""}" data-gblk="img" data-ln="${ln}" style="width:${w}%"><a href="${esc(im.url)}" target="_blank" rel="noopener" style="display:block"><img src="${esc(im.url)}" alt="" data-gimg></a>${im.cap ? `<figcaption>${inl(im.cap)}</figcaption>` : ""}</figure>`); }
+      else if (gal) { const o = imgParams(gal[1]);
+        out.push(`<div class="gclr" data-gblk="gal" data-ln="${ln}" style="margin:14px 0"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">${o.urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" style="display:block"><img src="${esc(u)}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</div>${o.cap ? `<div class="mut" style="text-align:center;font-style:italic;font-size:.85em;margin-top:6px">${inl(o.cap)}</div>` : ""}</div>`); }
+      else if (ban) out.push(`<div class="gclr" data-gblk="ban" data-ln="${ln}" style="margin:14px 0"><div style="position:relative;aspect-ratio:21/9;border-radius:14px;overflow:hidden;background:#000"><img src="${esc(ban[1])}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">${ban[2] && ban[2].trim() ? `<div style="position:absolute;inset:auto 0 0;padding:34px 18px 16px;background:linear-gradient(#0000,#000d);color:#fff;text-align:center;font-family:'Marcellus SC',Georgia,serif;font-size:1.4em;letter-spacing:.05em">${inl(ban[2].trim())}</div>` : ""}</div></div>`);
+      else if (tr) { const l = fallen(it, tr[1]); out.push(l.length ? tribs(l, l.length === 1, ln, "trib") : `<div class="mut gclr" data-gblk="trib" data-ln="${ln}">No encontré al tributo «${esc(tr[1])}» en la arena.</div>`); }
+      else if (di) { const l = fallen(it, `Distrito ${+di[1]}`); out.push(`<div class="gclr" data-gblk="dist" data-ln="${ln}" style="margin:16px 0 0;text-align:center;font-family:'Marcellus SC',Georgia,serif;letter-spacing:.12em;text-transform:uppercase;font-size:1.15em">Distrito ${+di[1]}</div>${l.length ? tribs(l, false, ln, "dist2") : ""}`); }
+      else if (es) out.push(`<div class="gclr" style="text-align:center;margin:24px 0;color:var(--mut);letter-spacing:.35em">${es[1].trim() ? `<div style="letter-spacing:.15em;text-transform:uppercase;font-size:.85em;margin-bottom:4px">${inl(es[1].trim())}</div>` : ""}✦ ✦ ✦</div>`);
+      else if (sp) out.push(`<div class="gclr" style="height:${Math.max(4, +sp[1] || 40)}px"></div>`);
+      else if (hr) out.push(`<hr class="gclr" style="border:0;border-top:1px solid var(--line);margin:18px 0">`);
+      else if (qt) out.push(`<blockquote style="margin:12px 0;padding:6px 16px;border-left:3px solid var(--mut);color:var(--mut);font-style:italic">${inl(qt[1])}</blockquote>`);
+      else if (ce) out.push(`<div style="text-align:center;margin:10px 0">${inl(ce[1])}</div>`);
       else { const dead = fallen(it, x[1]);
-        out.push(`<div style="margin:12px 0;padding:12px;border:1px solid #e8590c66;border-radius:12px;text-align:center"><b>Cañonazo</b><div style="display:flex;gap:14px;justify-content:center;margin-top:8px">${(dead.length ? dead : [{ name: x[1] }]).map(t => `<div>${t.img ? `<img src="${esc(t.img)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;filter:grayscale(1)">` : ""}<div>${esc(t.name)}</div></div>`).join("")}</div></div>`); }
+        out.push(`<div class="gclr" style="margin:12px 0;padding:12px;border:1px solid #e8590c66;border-radius:12px;text-align:center"><b>Cañonazo</b><div style="display:flex;gap:14px;justify-content:center;margin-top:8px">${(dead.length ? dead : [{ name: x[1] }]).map(t => `<div>${t.img ? `<img src="${esc(t.img)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;filter:grayscale(1)">` : ""}<div>${esc(t.name)}</div></div>`).join("")}</div></div>`); }
       return; }
     const m = /^\s*([^:]{1,60}):\s*(.*)$/.exec(line), t = find(m ? m[1] : line);
     if (t) { flush(); cur = { t, name: (m ? m[1] : line).trim(), lines: m && m[2] ? [m[2]] : [], block: !m || !m[2] }; }
     else if (cur && cur.block && line.trim()) cur.lines.push(line);
-    else { flush(); out.push(`<div style="min-height:1.65em">${esc(line)}</div>`); }
+    else { flush(); out.push(`<div style="min-height:1.65em">${inl(line)}</div>`); }
   });
   flush();
-  return out.join("");
+  return `<div style="display:flow-root">${out.join("")}</div>`;
 }
 // [muerte:Nombre] o [muerte:Distrito N] dentro del guion
 function fallen(it, what) {
   const nz = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), ts = arenaOf(it).ts, d = /^distrito\s+(\d+)$/.exec(nz(what));
   return ts.filter(t => d ? +t.d === +d[1] : nz(t.name) === nz(what));
 }
-const wide = () => { $("sheet").style.maxWidth = "1100px"; $("sheet").dataset.wide = "1"; };
+const wide = () => { const sh = $("sheet"); sh.style.maxWidth = "1100px"; sh.style.maxHeight = "94vh"; sh.style.overflow = "auto"; sh.dataset.wide = "1"; };
 function openScript(it, s, n) {
-  const m = epMeta(it, s, n - 1), adm = isAdmin(), key = slotAt(it, s, n - 1), old = m.script || "", ts = arenaOf(it).ts;
-  const opt = v => `<option value="${esc(v)}">${esc(v)}</option>`, box = "max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65";
-  openSheet(`<b style="font-size:1.1em">${esc(m.name || `${U(it)} ${n}`)}</b><div class="mut" style="font-size:.85em">Guion completo</div>
-    ${adm ? `<div class="row" style="gap:8px;margin-top:12px"><button class="g" id="gT">+ Título</button>
-      <select id="gD" aria-label="Agregar diálogo"><option value="">+ Diálogo de…</option>${castOf(it).map(t => opt(t.name)).join("")}</select><button class="g" id="gP">+ Personaje</button>
-      <button class="g" id="gA">+ Acción</button><button class="g" id="gN">+ Pantalla negra</button><button class="g" id="gI">+ Imagen</button><input id="gF" type="file" accept="image/*" class="hide">
-      <select id="gM" aria-label="Agregar muerte"><option value="">+ Muerte…</option>${ts.map(t => opt(t.name)).join("")}${[...new Set(ts.map(t => +t.d))].sort((a, b) => a - b).map(d => opt(`Distrito ${d}`)).join("")}</select></div>` : ""}
-    ${adm ? `<div id="gPf" class="hide" style="margin-top:10px"><div class="row" style="gap:8px"><input id="gPn" maxlength="40" placeholder="Nombre del personaje"><label class="mut" style="font-size:.85em">Foto (opcional)<input id="gPi" type="file" accept="image/*"></label><img id="gPp" class="hide" alt="" style="width:42px;height:42px;border-radius:50%"><button id="gPok" type="button">Agregar personaje</button></div></div>` : ""}
+  const m = epMeta(it, s, n - 1), adm = isAdmin(), key = slotAt(it, s, n - 1), old = m.script || "", ts = arenaOf(it).ts, dk = `guion:${it.id}:${key}`;
+  const opt = v => `<option value="${esc(v)}">${esc(v)}</option>`, bx = "overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65";
+  const bt = (id, t, ti) => `<button class="g" type="button" id="${id}" title="${ti}" style="padding:6px 11px;font-size:.82em">${t}</button>`;
+  const grp = (t, inner) => `<div class="row" style="gap:6px"><span class="mut" style="font-size:.7em;text-transform:uppercase;letter-spacing:.08em;min-width:70px">${t}</span>${inner}</div>`;
+  const dists = [...new Set(ts.map(t => +t.d))].sort((a, b) => a - b);
+  openSheet(`<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b style="font-size:1.1em">${esc(m.name || `${U(it)} ${n}`)}</b><div class="mut" style="font-size:.85em">Guion completo</div></div>${adm ? `<button class="g" id="gBig" type="button" style="padding:6px 12px;font-size:.82em">⤢ Ampliar</button>` : ""}</div>
+    ${adm ? `<div id="gTools" style="display:grid;gap:8px;margin-top:12px">
+      ${grp("Texto", `${bt("gT", "Título", "Título grande y centrado (# )")}${bt("gT2", "Subtítulo", "Subtítulo (## )")}${bt("gBo", "<b>N</b>", "Negrita: **texto**")}${bt("gIt", "<i>C</i>", "Cursiva: *texto*")}${bt("gA", "(Acción)", "Descripción de lo que pasa, entre paréntesis")}${bt("gQ", "❝ Cita", "Cita o recuerdo (> )")}${bt("gC", "Centrado", "Texto centrado (-> texto <-)")}${bt("gSep", "― Línea", "Línea separadora (---)")}${bt("gEs", "✦ Escena", "Corte de escena con adorno")}${bt("gSp", "↕ Espacio", "Espacio en blanco")}`)}
+      ${grp("Personajes", `<select id="gD" aria-label="Agregar diálogo"><option value="">+ Diálogo de…</option>${castOf(it).map(t => opt(t.name)).join("")}</select>${bt("gP", "+ Personaje", "Crear un personaje nuevo con foto")}
+        <select id="gTr" aria-label="Mostrar tributo"><option value="">+ Tributo con foto…</option>${ts.map(t => opt(t.name)).join("")}</select>
+        <select id="gDi" aria-label="Mostrar distrito"><option value="">+ Distrito…</option>${dists.map(d => `<option value="${d}">Distrito ${d}</option>`).join("")}</select>
+        <select id="gM" aria-label="Agregar muerte"><option value="">+ Muerte (cañonazo)…</option>${ts.map(t => opt(t.name)).join("")}${dists.map(d => opt(`Distrito ${d}`)).join("")}</select>${bt("gN", "▮ Pantalla negra", "Pantalla negra")}`)}
+      ${grp("Imágenes", `${bt("gI", "+ Imagen", "Subir una o varias imágenes (también podés pegarlas con Ctrl+V o arrastrarlas al texto)")}${bt("gGal", "+ Galería", "Varias imágenes lado a lado")}${bt("gBan", "+ Banner", "Imagen ancha a pantalla completa, con título opcional")}${bt("gLk", "+ Enlace", "Usar una imagen desde un enlace (sirve Google Drive)")}<span class="mut" style="font-size:.78em">También: pegá o arrastrá imágenes dentro del texto</span>`)}
+      <input id="gF" type="file" accept="image/*" multiple class="hide"></div>` : ""}
+    ${adm ? `<div id="gPf" class="hide" style="margin-top:10px"><div class="row" style="gap:8px"><input id="gPn" maxlength="40" placeholder="Nombre del personaje"><label class="mut" style="font-size:.85em">Foto (opcional)<input id="gPi" type="file" accept="image/*"></label><img id="gPp" class="hide" alt="" style="width:42px;height:42px;border-radius:50%"><button id="gPok" type="button">Agregar personaje</button></div></div>
+      <details id="gHelp" style="margin-top:10px;font-size:.82em"><summary class="mut" style="cursor:pointer">Guía rápida de escritura</summary><div class="mut" style="line-height:1.7;margin-top:6px">
+        <b>Texto:</b> <code># Título</code> · <code>## Subtítulo</code> · <code>(acción)</code> · <code>&gt; cita</code> · <code>-&gt; centrado &lt;-</code> · <code>**negrita**</code> <code>*cursiva*</code> <code>__subrayado__</code> · <code>---</code> línea · <code>[escena:Más tarde]</code> · <code>[espacio:60]</code><br>
+        <b>Diálogo:</b> <code>Katniss: lo que dice</code> (o el nombre solo y abajo lo que dice)<br>
+        <b>Imagen:</b> <code>[img:URL|60|izq|Pie de foto]</code> → tamaño en %, <code>izq</code>/<code>der</code> hacen que el texto la rodee, <code>centro</code> la centra; el orden no importa y todo es opcional. En la vista previa tenés controles debajo de cada imagen.<br>
+        <b>Galería:</b> <code>[galeria:URL1|URL2|URL3|Pie opcional]</code> · <b>Banner:</b> <code>[banner:URL|Título opcional]</code><br>
+        <b>Arena:</b> <code>[tributo:Nombre]</code> · <code>[distrito:5]</code> · <code>[muerte:Nombre]</code> o <code>[muerte:Distrito 5]</code> · <code>[pantalla negra]</code></div></details>` : ""}
     <div style="display:flex;flex-wrap:wrap;gap:16px;margin:14px 0">
-      ${adm ? `<textarea id="gX" maxlength="60000" placeholder="# Título de la escena&#10;&#10;Nombre: lo que dice" style="flex:1 1 320px;height:60vh;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">${esc(old)}</textarea>` : ""}
-      <div id="gV" style="flex:1 1 320px;min-width:0;${box}">${scriptHTML(it, old)}</div></div>
-    <div class="row">${adm ? `<button id="ok">Guardar</button><button class="g" id="gVer" type="button">👁 Ver como público</button>` : ""}<button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
-  wide();
-  const x = $("gX");
-  $("cx").onclick = () => { if (!x || x.value.trim() === old || confirm("¿Cerrar sin guardar los cambios?")) closeSheet(); };
-  if (!adm) return;
-  const draw = () => { $("gV").innerHTML = scriptHTML(it, x.value);
-    $("gV").querySelectorAll("[data-gimg]").forEach((im, i) => { const r = document.createElement("input"); r.type = "range"; r.min = 10; r.max = 100; r.value = parseInt(im.style.width); r.title = "Tamaño de la imagen"; r.setAttribute("aria-label", r.title); r.style.cssText = "display:block;width:60%;margin:0 auto 10px;padding:0";
-      r.oninput = () => { im.style.width = `${r.value}%`; let k = 0; x.value = x.value.replace(/^(\s*\[img:https:\/\/[^\]\s|]+)(?:\|\d{1,3})?\]/gm, (all, head) => k++ === i ? `${head}|${r.value}]` : all); };
-      im.after(r); }); };
-  draw();
+      ${adm ? `<textarea id="gX" maxlength="120000" spellcheck="true" placeholder="# Título de la escena&#10;&#10;(Describí lo que pasa)&#10;&#10;Nombre: lo que dice&#10;&#10;Pegá imágenes acá con Ctrl+V o arrastralas." style="flex:1 1 320px;height:60vh;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">${esc(old)}</textarea>` : ""}
+      <div id="gV" style="flex:1 1 320px;min-width:0;max-height:60vh;${bx}"></div></div>
+    <div class="row">${adm ? `<button id="ok">Guardar</button><button class="g" id="gVer" type="button">👁 Ver como público</button><span id="gSt" class="mut" style="font-size:.85em"></span>` : ""}<button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  let big = false;
+  const applyBig = () => { wide(); $("sheet").style.maxWidth = big ? "min(1500px,96vw)" : "1100px"; const h = big ? "74vh" : "60vh"; $("gV").style.maxHeight = h; if ($("gX")) $("gX").style.height = h; };
+  applyBig();
+  const x = $("gX"), g = $("gV");
+  if (adm) { try { const sv = localStorage.getItem(dk); if (sv && sv.trim() !== old.trim() && confirm("Encontré cambios sin guardar de este guion en este dispositivo. ¿Querés recuperarlos?")) x.value = sv; else if (sv !== null) localStorage.removeItem(dk); } catch {} }
+  $("cx").onclick = () => { if (!x || x.value.trim() === old.trim() || confirm("¿Cerrar sin guardar los cambios? (Quedan guardados en este dispositivo para retomarlos.)")) closeSheet(); };
+  if (!adm) { g.innerHTML = scriptHTML(it, old); return; }
+  const persist = () => { try { x.value.trim() === old.trim() ? localStorage.removeItem(dk) : localStorage.setItem(dk, x.value); } catch {} };
+  const lns = () => x.value.split(/\r?\n/), st = t => { const e = $("gSt"); if (e) e.textContent = t; };
+  const decorate = () => g.querySelectorAll("[data-gblk]").forEach(b => { const ln = +b.dataset.ln, o = b.dataset.gblk === "img" ? imgOf(lns()[ln]) : null, bar = document.createElement("div"), bs = "padding:3px 9px;font-size:1em";
+    bar.dataset.gctl = "1"; bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font:500 .78rem Inter,system-ui,sans-serif;font-style:normal;white-space:normal;text-align:left";
+    bar.innerHTML = `${o ? `<input type="range" data-gsz min="10" max="100" value="${o.size || (o.al !== "centro" ? 40 : 100)}" title="Tamaño" aria-label="Tamaño de la imagen" style="width:110px;padding:0">${[["izq", "◧", "A la izquierda (el texto la rodea)"], ["centro", "▣", "Centrada"], ["der", "◨", "A la derecha (el texto la rodea)"]].map(([v, t, ti]) => `<button type="button" class="${o.al === v ? "" : "g"}" data-gm="${v}" title="${ti}" aria-label="${ti}" style="${bs}">${t}</button>`).join("")}<input data-gcap placeholder="Pie de foto" maxlength="160" value="${esc(o.cap)}" style="flex:1;min-width:110px;padding:4px 8px;font-size:1em">` : ""}<button type="button" class="g" data-gm="up" title="Subir" aria-label="Subir" style="${bs}">↑</button><button type="button" class="g" data-gm="down" title="Bajar" aria-label="Bajar" style="${bs}">↓</button><button type="button" class="g" data-gm="del" title="Quitar" aria-label="Quitar" style="${bs}">✕</button>`;
+    b.appendChild(bar); });
+  const draw = () => { const st0 = g.scrollTop; g.innerHTML = scriptHTML(it, x.value); decorate(); g.scrollTop = st0; persist(); };
+  const setLines = a => { x.value = a.join("\n"); draw(); };
+  g.addEventListener("click", e => { const b = e.target.closest("[data-gm]"); if (!b) return; e.preventDefault();
+    const ln = +b.closest("[data-gblk]").dataset.ln, a = lns(), act = b.dataset.gm;
+    if (act === "del") a.splice(ln, 1);
+    else if (act === "up") { let p = ln - 1; while (p >= 0 && !a[p].trim()) p--; if (p < 0) return; a.splice(p, 0, a.splice(ln, 1)[0]); }
+    else if (act === "down") { let q = ln + 1; while (q < a.length && !a[q].trim()) q++; if (q >= a.length) return; a.splice(q, 0, a.splice(ln, 1)[0]); }
+    else { const o = imgOf(a[ln]); if (!o) return; o.al = act; if (act !== "centro" && (!o.size || o.size > 60)) o.size = 40; a[ln] = imgLine(o); }
+    setLines(a); });
+  g.addEventListener("input", e => { const r = e.target.closest("[data-gsz]"); if (!r) return; const blk = r.closest("[data-gblk]"), a = lns(), o = imgOf(a[+blk.dataset.ln]); if (!o) return;
+    o.size = +r.value; a[+blk.dataset.ln] = imgLine(o); x.value = a.join("\n"); blk.style.width = r.value + "%"; persist(); });
+  g.addEventListener("change", e => { const c = e.target.closest("[data-gcap]"); if (!c) return; const a = lns(), ln = +c.closest("[data-gblk]").dataset.ln, o = imgOf(a[ln]); if (!o) return; o.cap = c.value.trim(); a[ln] = imgLine(o); setLines(a); });
   // inserta en una línea propia, donde está el cursor
   const add = t => { const a = x.selectionStart, pre = a && x.value[a - 1] !== "\n" ? "\n" : ""; x.setRangeText(pre + t, a, x.selectionEnd, "end"); x.focus(); draw(); };
-  x.oninput = draw;
+  const back = k => { x.selectionStart = x.selectionEnd = x.selectionStart - k; x.focus(); };
+  const wrap = (a, b) => { const s0 = x.selectionStart, e0 = x.selectionEnd, sel = x.value.slice(s0, e0) || "texto"; x.setRangeText(a + sel + b, s0, e0, "end"); x.focus(); draw(); };
+  x.oninput = draw; draw();
+  $("gBig").onclick = () => { big = !big; $("gBig").textContent = big ? "⤡ Reducir" : "⤢ Ampliar"; applyBig(); };
   // vista de lectura: se esconde todo lo de admin sin perder lo que está sin guardar
-  const tools = $("gT").parentElement; let asPublic = false;
+  let asPublic = false;
   $("gVer").onclick = () => { asPublic = !asPublic;
-    [tools, x, $("ok"), ...$("gV").querySelectorAll("input[type=range]")].forEach(el => { el.style.display = asPublic ? "none" : el.type === "range" ? "block" : ""; });
+    [$("gTools"), x, $("ok"), $("gHelp"), $("gBig"), ...g.querySelectorAll("[data-gctl]")].forEach(el => el.classList.toggle("hide", asPublic));
     if (asPublic) $("gPf").classList.add("hide");
     $("gVer").textContent = asPublic ? "✎ Volver a editar" : "👁 Ver como público"; };
   let pic = "";
   $("gP").onclick = () => $("gPf").classList.toggle("hide");
   $("gPi").onchange = async () => { const f = takePick($("gPi")); if (!f) return;
-    const r = await pickImage(f, { W: 280, H: 280, round: true, q: 0.82, maxLen: 24000, title: "Ajustá la foto" }); wide(); if (!r) return;
+    const r = await pickImage(f, { W: 280, H: 280, round: true, q: 0.82, maxLen: 24000, title: "Ajustá la foto" }); applyBig(); if (!r) return;
     pic = r.t; $("gPp").src = pic; $("gPp").classList.remove("hide"); };
   $("gPok").onclick = async () => {
     const name = $("gPn").value.replace(/[:\[\]()]/g, "").trim(); if (!name) return alert("Poné el nombre del personaje.");
@@ -1921,15 +2051,40 @@ function openScript(it, s, n) {
     pic = ""; $("gPn").value = ""; $("gPp").classList.add("hide"); $("gPf").classList.add("hide"); $("gPok").disabled = false;
     add(`${name}: `);
   };
-  $("gT").onclick = () => add("# ");
-  $("gA").onclick = () => { add("()"); x.selectionStart = x.selectionEnd = x.selectionStart - 1; };
+  // texto
+  $("gT").onclick = () => add("# "); $("gT2").onclick = () => add("## "); $("gQ").onclick = () => add("> ");
+  $("gBo").onclick = () => wrap("**", "**"); $("gIt").onclick = () => wrap("*", "*");
+  $("gA").onclick = () => { add("()"); back(1); };
+  $("gC").onclick = () => { add("->  <-"); back(3); };
+  $("gSep").onclick = () => add("---\n");
+  $("gEs").onclick = () => { add("[escena:]\n"); back(2); };
+  $("gSp").onclick = () => add("[espacio:60]\n");
   $("gN").onclick = () => add("[pantalla negra]\n");
+  // personajes y arena
   $("gD").onchange = e => { if (e.target.value) add(`${e.target.value}: `); e.target.value = ""; };
+  $("gTr").onchange = e => { if (e.target.value) add(`[tributo:${e.target.value}]\n`); e.target.value = ""; };
+  $("gDi").onchange = e => { if (e.target.value) add(`[distrito:${e.target.value}]\n`); e.target.value = ""; };
   $("gM").onchange = e => { if (e.target.value) add(`[muerte:${e.target.value}]\n`); e.target.value = ""; };
-  $("gI").onclick = () => $("gF").click();
-  $("gF").onchange = async () => { const f = takePick($("gF")); if (!f) return;
-    if (!f.type.startsWith("image/") || f.size > IMG_MAX) return alert("Elegí una imagen de hasta 25 MB.");
-    const url = await uploadOriginal(f); if (url) add(`[img:${url}|60]\n`); };
+  // imágenes: subir (una o varias), galería, banner, enlace, pegar y arrastrar
+  const upMany = async files => { const out = [];
+    for (const [i, f] of files.entries()) {
+      if (!f.type.startsWith("image/") || f.size > IMG_MAX) { alert(`“${f.name || "imagen"}” no es una imagen o pesa más de 25 MB.`); continue; }
+      st(`Subiendo imagen ${i + 1} de ${files.length}…`); const u = await uploadOriginal(f); if (u === null) break; if (u) out.push(u); }
+    st(""); return out; };
+  const place = (urls, mode) => { if (!urls.length) return;
+    if (mode === "ban") urls.forEach(u => add(`[banner:${u}]\n`));
+    else if (mode === "gal" || (urls.length > 1 && confirm(`Subiste ${urls.length} imágenes. ¿Las juntás en una galería?\n\nAceptar = galería lado a lado\nCancelar = una debajo de otra`))) add(`[galeria:${urls.join("|")}]\n`);
+    else urls.forEach(u => add(`[img:${u}|60]\n`)); };
+  let imode = "img";
+  const pickFiles = mode => { imode = mode; $("gF").multiple = mode !== "ban"; $("gF").click(); };
+  $("gI").onclick = () => pickFiles("img"); $("gGal").onclick = () => pickFiles("gal"); $("gBan").onclick = () => pickFiles("ban");
+  $("gF").onchange = async () => { const fs = [...$("gF").files]; $("gF").value = ""; if (fs.length) place(await upMany(fs), imode); };
+  $("gLk").onclick = async () => { const v = prompt("Pegá el enlace de la imagen (sirve Google Drive). Si pegás varios, separalos con un espacio:"); if (!v || !v.trim()) return;
+    const urls = []; for (const l of v.trim().split(/\s+/)) { st("Comprobando enlace…"); const u = await linkImage(l); if (u) urls.push(u); } st(""); place(urls, "img"); };
+  const dropFiles = e => [...(e.clipboardData || e.dataTransfer)?.files || []].filter(f => f.type.startsWith("image/"));
+  x.addEventListener("paste", async e => { const fs = dropFiles(e); if (!fs.length) return; e.preventDefault(); place(await upMany(fs), "img"); });
+  x.addEventListener("dragover", e => { if ([...e.dataTransfer?.types || []].includes("Files")) e.preventDefault(); });
+  x.addEventListener("drop", async e => { const fs = dropFiles(e); if (!fs.length) return; e.preventDefault(); place(await upMany(fs), "img"); });
   $("ok").onclick = async () => {
     const cur = S.itemsAll.find(i => i.id === it.id) || it, text = x.value.trim();
     const ids = str => [...str.matchAll(/^\s*\[muerte:(.+)\]\s*$/gm)].flatMap(q => fallen(cur, q[1]).map(t => t.id));
@@ -1938,6 +2093,7 @@ function openScript(it, s, n) {
     $("ok").disabled = true;
     try { await setDoc(doc(db, "items", it.id), { eps: { [key]: { script: text || deleteField(), dead } } }, { merge: true }); }
     catch { $("ok").disabled = false; return alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
+    try { localStorage.removeItem(dk); } catch {}
     closeSheet(); await load(["items"]); render(); if (EV) epView();
   };
 }
@@ -2029,7 +2185,8 @@ function drawExport(cv, it, uids, o, poster, logo) {
   if (poster) { c.save(); rrect(c, P, P, pw, ph, 14); c.clip(); const r = Math.max(pw / poster.width, ph / poster.height), dw = poster.width * r, dh = poster.height * r; c.drawImage(poster, P + (pw - dw) / 2, P + (ph - dh) / 2, dw, dh); c.restore(); }
   const x0 = P + pw + 30, avail = W - x0 - P; let fs = 44; c.font = `800 ${fs}px ${F}`;
   while (c.measureText(it.title).width > avail && fs > 22) { fs -= 2; c.font = `800 ${fs}px ${F}`; }
-  c.fillStyle = tx; c.textAlign = "left"; c.fillText(it.title, x0, P + 46);
+  c.fillStyle = tx; c.textAlign = "left";
+  if (o.tl && dark) { const q = Math.min(avail / o.tl.width, 56 / o.tl.height); c.drawImage(o.tl, x0, P + 4, o.tl.width * q, o.tl.height * q); } else c.fillText(it.title, x0, P + 46);
   c.font = `500 18px ${F}`; c.fillStyle = mu;
   c.fillText(`${it.cat || "Serie"}, ${G(it) ? `${se.length} ${plural(G(it).toLowerCase())}, ` : ""}${keys(it).length} ${plural(U(it).toLowerCase())}`, x0, P + 80);
   c.font = `800 30px ${F}`; c.fillStyle = "#f59e0b"; c.fillText("★", x0, P + 130); c.fillStyle = tx; c.fillText(one(itemAvg(it, uids)), x0 + 40, P + 130);
@@ -2072,7 +2229,7 @@ function openExport(id) {
       <span class="sel">${icon(I.moon)}<select id="exT"><option value="dark" ${o.theme === "dark" ? "selected" : ""}>Fondo oscuro</option><option value="light" ${o.theme === "light" ? "selected" : ""}>Fondo claro</option></select></span>
       <label class="tg${S.layout === "wrapped" ? " hide" : ""}" style="margin:0"><span>Invertido</span><button type="button" class="sw${o.inv ? " on" : ""}" id="exI" role="switch" aria-checked="${o.inv}" aria-label="Invertido"></button></label></div>
     <div class="row"><button id="exD">${icon(I.dl)} Descargar PNG</button><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
-  const draw = async () => { const cv = $("exC"); if (!cv) return; const [poster, logo] = await Promise.all([loadImg(it.img), loadImg(LOGO_SRC())]); await Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 20px Inter`))).catch(() => {}); if ($("exC") === cv) drawExport(cv, it, uids, o, poster, logo); };
+  const draw = async () => { const cv = $("exC"); if (!cv) return; const [poster, logo, tl] = await Promise.all([loadImg(it.img), loadImg(LOGO_SRC()), loadImg(it.logo)]); o.tl = tl; await Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 20px Inter`))).catch(() => {}); if ($("exC") === cv) drawExport(cv, it, uids, o, poster, logo); };
   $("cx").onclick = closeSheet;
   $("exT").onchange = () => { o.theme = $("exT").value; draw(); };
   $("exI").onclick = () => { o.inv = !o.inv; $("exI").classList.toggle("on", o.inv); $("exI").setAttribute("aria-checked", o.inv); draw(); };
@@ -2080,6 +2237,115 @@ function openExport(id) {
       const a = document.createElement("a"), nm = (it.title || "graph").replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "graph";
       a.href = URL.createObjectURL(b); a.download = `${nm}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png"); }
     catch { alert("No se pudo generar la imagen."); } };
+  draw();
+}
+
+// ---------- Wrapped: resumen del mes y del año ----------
+// Cada nota guarda su día exacto en ratings/{uid}.ts (desde que existe esta función). Las notas viejas no lo tienen:
+// se fechan con times[obra] (la última vez que se puntuó esa obra) y el panel lo avisa.
+const WMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+function wrappedData(uid, y, m) {
+  const r = rIdx.get(uid), rows = [], yrs = new Set(); let approx = 0;
+  S.items.forEach(it => keys(it).forEach(k => {
+    const v = score(uid, k); if (v == null) return;
+    const t = +r?.ts?.[k] || +r?.times?.[it.id] || 0; if (!t) return;
+    const d = new Date(t); yrs.add(d.getFullYear());
+    if (d.getFullYear() !== y || (m && d.getMonth() + 1 !== m)) return;
+    if (!r?.ts?.[k]) approx++;
+    rows.push({ it, k, v, t });
+  }));
+  const by = new Map(); rows.forEach(x => { const a = by.get(x.it.id) || { it: x.it, vs: [] }; a.vs.push(x.v); by.set(x.it.id, a); });
+  const work = [...by.values()].map(a => ({ it: a.it, v: avg(a.vs), n: a.vs.length })).sort((a, b) => b.v - a.v || b.n - a.n)[0];
+  const best = rows.filter(x => x.it.type === "serie").sort((a, b) => b.v - a.v || b.t - a.t)[0];
+  return { rows, n: rows.length, avg: avg(rows.map(x => x.v)), work, ep: best && lEnt(best.k), epV: best?.v, approx, yrs };
+}
+function drawWrapped(cv, d, o) {
+  const W = 1080, H = 1350, P = 72, IW = W - P * 2, F = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+  cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#161616"); g.addColorStop(1, "#0c0c0c"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const tx = "#f5f5f5", mu = "#8c8c8c"; c.textAlign = "left";
+  const fit = (t, x, y, w, px, wt) => { let z = px; c.font = `${wt} ${z}px ${F}`; while (c.measureText(t).width > w && z > 16) { z -= 2; c.font = `${wt} ${z}px ${F}`; } c.fillText(t, x, y); };
+  const cover = (im, x, y, w, h, r) => { rrect(c, x, y, w, h, r); c.fillStyle = "#262626"; c.fill(); if (!im) return; c.save(); rrect(c, x, y, w, h, r); c.clip();
+    const q = Math.max(w / im.width, h / im.height), dw = im.width * q, dh = im.height * q; c.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); c.restore(); };
+  const tile = (x, y, w, h, r, v) => { rrect(c, x, y, w, h, r); c.fillStyle = col(v)[0]; c.fill(); };
+  // cabecera: foto, nombre, período e insignia
+  cover(o.ava, P, P, 88, 88, 44);
+  let bw = 0;
+  if (o.badge) { c.font = `700 22px ${F}`; bw = 18 + (o.bi ? 42 : 0) + c.measureText(o.badge.name).width + 22; const bx = W - P - bw, by = P + 18;
+    c.globalAlpha = .18; rrect(c, bx, by, bw, 52, 26); c.fillStyle = o.badge.color; c.fill(); c.globalAlpha = 1;
+    if (o.bi) c.drawImage(o.bi, bx + 18, by + 10, 32, 32);
+    c.fillStyle = o.badge.color; c.textBaseline = "middle"; c.fillText(o.badge.name, bx + 18 + (o.bi ? 42 : 0), by + 27); c.textBaseline = "alphabetic"; }
+  c.fillStyle = tx; fit(o.name, P + 112, P + 42, IW - 112 - (bw ? bw + 20 : 0), 40, 800);
+  c.fillStyle = mu; c.font = `500 26px ${F}`; c.fillText(`Wrapped ${o.label}`, P + 112, P + 80);
+  // mosaico: una baldosa por nota, con los colores de la escala, de la mejor a la peor
+  const vs = d.rows.map(x => x.v).sort((a, b) => b - a), gp = 4, MH = 320, y0 = 204; let t = 96;
+  const per = z => Math.floor((IW + gp) / (z + gp)), cap = z => per(z) * Math.floor((MH + gp) / (z + gp));
+  while (t > 10 && cap(t) < vs.length) t -= 2;
+  const nn = cap(t), pr = per(t), show = vs.length > nn ? Array.from({ length: nn }, (_, i) => vs[Math.floor(i * vs.length / nn)]) : vs;
+  show.forEach((v, i) => { const x = P + (i % pr) * (t + gp), y = y0 + Math.floor(i / pr) * (t + gp); tile(x, y, t, t, Math.max(3, t / 9), v);
+    if (t >= 56) { c.fillStyle = col(v)[1]; c.font = `700 ${Math.round(t * .34)}px ${F}`; c.textAlign = "center"; c.fillText(fmt(v), x + t / 2, y + t / 2 + t * .12); c.textAlign = "left"; } });
+  // cantidad y promedio
+  const sy = 570;
+  c.fillStyle = tx; c.font = `800 176px ${F}`; c.fillText(String(d.n), P - 6, sy + 150);
+  c.fillStyle = mu; c.font = `500 30px ${F}`; c.fillText(d.n === 1 ? "nota puesta" : "notas puestas", P, sy + 200);
+  const ax = W - P - 360, at = col(d.avg)[1]; tile(ax, sy + 6, 360, 214, 30, d.avg);
+  c.fillStyle = at; c.textAlign = "center"; c.globalAlpha = .8; c.font = `600 24px ${F}`; c.fillText("Nota promedio", ax + 180, sy + 52); c.globalAlpha = 1;
+  c.font = `800 112px ${F}`; c.fillText(fmt(d.avg), ax + 180, sy + 148); c.font = `700 26px ${F}`; c.fillText(SCALE.find(x => d.avg >= x[0])[3], ax + 180, sy + 195); c.textAlign = "left";
+  // favoritos
+  const fav = (y, label, title, sub, v, im) => {
+    rrect(c, P, y, IW, 190, 26); c.fillStyle = "#1b1b1b"; c.fill(); cover(im, P + 20, y + 20, 112, 150, 14);
+    const x = P + 156, w = IW - 156 - 20 - 108 - 24; c.fillStyle = mu; c.font = `500 24px ${F}`; c.fillText(label, x, y + 56);
+    c.fillStyle = tx; fit(title, x, y + 106, w, 40, 800); c.fillStyle = mu; fit(sub, x, y + 148, w, 26, 500);
+    tile(P + IW - 128, y + 41, 108, 108, 22, v); c.fillStyle = col(v)[1]; c.textAlign = "center"; c.font = `800 44px ${F}`; c.fillText(fmt(v), P + IW - 74, y + 108); c.textAlign = "left"; };
+  const wk = d.work; fav(820, "Obra favorita", wk.it.title, `${wk.n} ${wk.n === 1 ? "nota" : "notas"}${wk.it.cat ? ` · ${wk.it.cat}` : ""}`, wk.v, o.p1);
+  if (d.ep) fav(1030, "Episodio favorito", d.ep.title, d.ep.sub, d.epV, o.p2);
+  // pie
+  if (o.logo) { const lh = 22, lw = o.logo.width * lh / o.logo.height, t2 = document.createElement("canvas"); t2.width = o.logo.width; t2.height = o.logo.height; const tc = t2.getContext("2d");
+    tc.drawImage(o.logo, 0, 0); tc.globalCompositeOperation = "source-in"; tc.fillStyle = mu; tc.fillRect(0, 0, t2.width, t2.height); c.drawImage(t2, P, 1262, lw, lh); }
+  else { c.fillStyle = mu; c.font = `800 22px ${F}`; try { c.letterSpacing = "4px"; } catch {} c.fillText("SALLES GRAPH", P, 1282); try { c.letterSpacing = "0px"; } catch {} }
+}
+function openWrapped() {
+  if (!me) return login();
+  // Año: se desbloquea el 31/12 y se ve hasta el 15/01 (inclusive). Mes: se ve durante el mes siguiente (el 1 de enero, el de diciembre).
+  // El admin lo ve siempre, para probar.
+  const lock = (y, m) => { if (isAdmin()) return ""; const t = new Date(), left = d => { const n = Math.ceil((d - t) / 864e5); return n === 1 ? "falta 1 día" : `faltan ${n} días`; };
+    if (!m) { const from = new Date(y, 11, 31), to = new Date(y + 1, 0, 16);
+      if (t < from) return `Tu Wrapped ${y} se desbloquea el 31 de diciembre (${left(from)}). Mientras tanto podés ver el del mes pasado.`;
+      return t >= to ? `El Wrapped ${y} ya no está disponible: se puede ver hasta mediados de enero. Todavía podés ver el del mes pasado.` : ""; }
+    const from = new Date(y, m, 1), to = new Date(y, m + 1, 1), nm = `${WMES[m - 1]} ${y}`;
+    if (t < from) return `El Wrapped de ${nm} se desbloquea el 1 de ${WMES[m % 12].toLowerCase()} (${left(from)}).`;
+    return t >= to ? `El Wrapped de ${nm} ya no está disponible: cada mes se puede ver durante el mes siguiente.` : ""; };
+  const u = user(me.uid), now = new Date(), wy = now.getMonth() === 0 && now.getDate() <= 15 ? now.getFullYear() - 1 : now.getFullYear();
+  const pm = now.getMonth() === 0 ? { y: now.getFullYear() - 1, m: 12 } : { y: now.getFullYear(), m: now.getMonth() };
+  const o = !lock(wy, 0) ? { y: wy, m: 0 } : pm, seq = { n: 0 };
+  const ys = [...new Set([...wrappedData(me.uid, 0, 0).yrs, o.y, wy, now.getFullYear()])].sort((a, b) => b - a);
+  openSheet(`<b style="font-size:1.1em">Tu Wrapped</b>
+    <p class="mut" style="font-size:.85em;margin:6px 0 12px">Tu resumen de notas, listo para compartir. El año se abre el 31 de diciembre y cada mes, el 1 del mes siguiente.</p>
+    <div class="row" style="gap:10px;margin-bottom:12px"><select id="wY">${ys.map(y => `<option ${y === o.y ? "selected" : ""}>${y}</option>`).join("")}</select>
+      <select id="wM"><option value="0">Todo el año</option>${WMES.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("")}</select></div>
+    <canvas id="wC" style="display:block;width:auto;max-width:100%;max-height:52vh;margin:auto;border-radius:12px"></canvas>
+    <p class="mut hide" id="wE" style="text-align:center">No hay notas en este período.</p>
+    <p class="mut" id="wA" style="font-size:.8em;margin:10px 0 0"></p>
+    <div class="row" style="margin-top:14px"><button id="wD">${icon(I.dl)} Descargar PNG</button><button class="g" id="wS">Compartir</button><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+  $("cx").onclick = closeSheet; $("wM").value = String(o.m);
+  const draw = async () => {
+    const cv = $("wC"); if (!cv) return; const tk = ++seq.n, lk = lock(o.y, o.m), d = lk ? { n: 0, approx: 0 } : wrappedData(me.uid, o.y, o.m);
+    cv.classList.toggle("hide", !d.n); $("wE").classList.toggle("hide", !!d.n); $("wE").textContent = lk || "No hay notas en este período."; $("wD").disabled = $("wS").disabled = !d.n;
+    $("wA").textContent = d.approx ? `${d.approx} ${d.approx === 1 ? "nota anterior se fecha" : "notas anteriores se fechan"} por la última vez que puntuaste esa obra. Las nuevas guardan su día exacto.` : "";
+    if (!d.n) return;
+    const b = mainBadge(u), svg = b?.icon ? b.icon.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ') : "";
+    const [ava, p1, p2, bi, logo] = await Promise.all([loadImg(u.photo), loadImg(d.work.it.img), loadImg(d.ep?.img), svg ? loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)) : null, loadImg(LOGO_SRC())]);
+    await Promise.all([500, 600, 700, 800].map(w => document.fonts.load(`${w} 20px Inter`))).catch(() => {});
+    if (tk === seq.n && $("wC") === cv) drawWrapped(cv, d, { name: u.name || me.displayName || "", label: o.m ? `${WMES[o.m - 1]} ${o.y}` : `${o.y}`, ava, p1, p2, bi, logo, badge: b });
+  };
+  $("wY").onchange = () => { o.y = +$("wY").value; draw(); };
+  $("wM").onchange = () => { o.m = +$("wM").value; draw(); };
+  const blob = () => new Promise(r => { try { $("wC").toBlob(r, "image/png"); } catch { r(null); } });
+  $("wD").onclick = async () => { const b = await blob(); if (!b) return alert("No se pudo generar la imagen.");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `wrapped-${o.y}${o.m ? "-" + String(o.m).padStart(2, "0") : ""}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  $("wS").onclick = async () => { const b = await blob(); if (!b) return alert("No se pudo generar la imagen.");
+    try { await navigator.share({ files: [new File([b], "wrapped.png", { type: "image/png" })], title: `Mi Wrapped ${o.y}` }); } catch {} };
+  if (!navigator.canShare?.({ files: [new File([], "a.png", { type: "image/png" })] })) $("wS").classList.add("hide");
   draw();
 }
 
@@ -2398,12 +2664,14 @@ function openCreate(old, opts = {}) {
       ${field("Formato de la portada", `<select id="nShape"><option value="">Rectángulo (vertical, lo normal)</option><option value="square">Cuadrado (álbumes, canciones)</option></select>`)}
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
       <img id="nPrev" class="hide" alt="Póster" style="width:90px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
+      <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Logo del título (opcional; reemplaza al texto del nombre en la página. Mejor PNG con fondo transparente)", `<input id="nLogo" type="file" accept="image/*">`)}
+      <div class="row"><img id="nLogoPrev" class="hide" alt="Logo" style="max-width:240px;max-height:80px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#222;padding:8px"><button class="g hide" type="button" id="nLogoRm">Usar solo el texto</button></div></div>
       <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
       <div class="row"><img id="nBgPrev" class="hide" alt="Fondo" style="width:100%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g hide" type="button" id="nBgRm">Usar el póster</button></div></div>
     </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button>${canDraft ? `<button class="g" id="nDraft" type="button" style="margin-left:auto">Guardar borrador</button>` : ""}</div>`);
 
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
-  let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
+  let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
   let bys = creatorsOf(pre).map(c => ({ name: c.name, img: c.img || "" })), byIdx = 0;
   const norm2 = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const byRows = () => { cbClose();
@@ -2421,6 +2689,16 @@ function openCreate(old, opts = {}) {
       inp.onchange = () => { const i = +inp.dataset.byn, c = creators().get(norm2(inp.value)); bys[i].name = inp.value; if (c?.img && !bys[i].img) { bys[i].img = c.img; byRows(); } }; });
     $("nByAdd").textContent = bys.length ? "+ Agregar otro creador" : "+ Agregar creador"; $("nByAdd").classList.toggle("hide", bys.length >= MAXBY); };
   const byClean = () => { const seen = new Set(); return bys.map(c => ({ name: c.name.trim(), img: c.img || "" })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXBY); };
+  const logoPrev = () => { $("nLogoPrev").src = logoCur; $("nLogoPrev").classList.toggle("hide", !logoCur); $("nLogoRm").classList.toggle("hide", !logoCur); };
+  // el logo se guarda como PNG (conserva la transparencia) y se achica solo hasta que entre
+  $("nLogo").onchange = async () => { const f = $("nLogo").files[0]; $("nLogo").value = ""; if (!f) return;
+    if (!f.type.startsWith("image/")) return alert("Elegí una imagen.");
+    const im = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = URL.createObjectURL(f); });
+    if (!im || !im.width) return alert("No se pudo abrir la imagen.");
+    for (const w of [800, 600, 440, 320]) { const k = Math.min(1, w / im.width), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL("image/png"); if (d.length <= 220000) { logoCur = d; return logoPrev(); } }
+    alert("El logo pesa demasiado. Probá con uno más simple o más chico."); };
+  $("nLogoRm").onclick = () => { logoCur = ""; logoPrev(); };
   const bgPrev = () => { $("nBgPrev").src = bgCur; $("nBgPrev").classList.toggle("hide", !bgCur); $("nBgRm").classList.toggle("hide", !bgCur); };
   const counts = () => cnt.filter(x => x > 0 && x <= 2000);
   const grp = () => cap($("nGroup").value);
@@ -2527,7 +2805,7 @@ function openCreate(old, opts = {}) {
     $("nShape").value = pre.shape === "square" ? "square" : ""; shapeUI(); $("nTheme").value = THEMES[pre.theme] ? pre.theme : ""; $("nPriv").value = pre.private ? "1" : "";
     if (pre.img) { $("nPrev").src = pre.img; $("nPrev").classList.remove("hide"); }
   }
-  rows(); bgPrev(); byRows();
+  rows(); bgPrev(); logoPrev(); byRows();
   const cleanEps = seasons => { const out = {}, ok = seasons ? new Set(slotsFor(seasons).flat()) : null;
     Object.entries(eps).forEach(([k, m]) => { if (ok && !ok.has(k)) return;
       const v = {}, name = (m.name || "").trim(), desc = (m.desc || "").trim(), min = Math.min(1000, parseInt(m.min) || 0);
@@ -2537,7 +2815,7 @@ function openCreate(old, opts = {}) {
   if (canDraft) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -2557,7 +2835,7 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", ...(asSug ? {} : { theme: $("nTheme").value, private: $("nPriv").value === "1" }), bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, ...(asSug ? {} : { theme: $("nTheme").value, private: $("nPriv").value === "1" }), bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", bgO: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
@@ -2623,6 +2901,7 @@ function bind(el) {
   el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { navPre(); S.tab = b.dataset.tab; render(); navPost(); });
   on("#bShare", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#u=${S.who}`).then(() => b.textContent = "Link copiado", () => alert("No se pudo copiar el link.")));
   on("#bLists", "onclick", () => me ? openPickList(S.sel) : login());
+  on("#bWrap", "onclick", () => openWrapped());
   on("#bExport", "onclick", () => openExport(S.sel));
   on("#bMore", "onclick", () => { S.moreOpen = !S.moreOpen; render(); });
   on("#bWatch", "onclick", () => me ? saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }) : login());
