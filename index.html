@@ -262,6 +262,16 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .exb{display:inline-flex;align-items:center;gap:8px;background:var(--pill);color:var(--txt);font-weight:600;margin-left:auto}
 .exp{max-height:46vh;overflow:auto;border-radius:12px;border:1px solid var(--line)}
 .exp canvas{display:block;width:100%;height:auto}
+#gV.edit .sblk[data-ed]{cursor:text;border-radius:8px}#gV.edit .sblk[data-ed]:hover{outline:1px dashed var(--line);outline-offset:3px}
+.gedit{display:block;width:100%;box-sizing:border-box;resize:none;overflow:hidden;font:inherit;line-height:1.65;color:var(--txt);background:var(--card);border:1px dashed var(--acc);border-radius:8px;padding:6px 10px;margin:4px 0;outline:0;white-space:pre-wrap}
+.gaddz{margin-top:10px;padding:14px;text-align:center;color:var(--mut);font-size:.85em;border:1px dashed var(--line);border-radius:10px;cursor:text;font-family:Inter,system-ui,sans-serif}.gaddz:hover{border-color:var(--acc)}#gV:not(.edit) .gaddz{display:none}
+.dp.grp .dpr{flex-wrap:wrap;justify-content:center;row-gap:5cqw}.dp.grp .dt{flex:0 0 28cqw}.dp.grp .dtp{width:min(24cqw,130px)}.dp.grp .dtn{font-size:clamp(12px,5cqw,24px)}
+.gchip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:.85em}.gchip:has(input:checked){background:var(--acc);color:#fff;border-color:var(--acc)}
+.gtb{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.gtg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:6px;align-content:start;min-width:0}
+.gtl{font-size:.66em;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-family:Inter,system-ui,sans-serif}
+.gtr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button.gsm,.gtr select{padding:6px 11px;font-size:.82em}
 button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}button.cpr:hover{border-color:var(--acc);opacity:1}.cpr b{font-weight:600}.cpcols{display:grid;grid-template-columns:1fr 1fr;gap:0;--cw:46px;--lw:34px}.cpcols>div{min-width:0;padding:0 6px}.cpcols>div+div{border-left:1px solid var(--line)}.cpcols .cg{gap:5px}.cpcols .cg .c{height:46px;font-size:1em;border-radius:9px}.cpcols .h{font-size:.78em}.cpcols .chart{padding:4px 0 14px}@media(max-width:600px){.cpcols{--cw:40px;--lw:30px}.cpcols .cg .c{height:40px;font-size:.92em}}
 
 .rail{padding-top:10px}
@@ -540,7 +550,7 @@ function drawMenu() {
   $("menu").innerHTML = `<button class="me" data-m="profile"><img class="av" src="${esc(u.photo)}"><span><b>${esc(u.name || me.displayName)}</b><br><span class="mut">Ver perfil</span></span></button>
     ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}${b("compare",icon("M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5.2a3 3 0 0 1 0 5.6M18 15c2 .6 3 2.3 3 5"),"Comparar con alguien")}${b("wrapped",icon("M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"),"Mi Wrapped")}<hr>
     ${isAdmin() ? b("mod",icon(I.shield),"Moderación") : ""}${b("notif",icon(I.bell),"Notificaciones")}${b("settings",icon(I.set),"Editar perfil")}${b("blocked",icon(I.lock),"Usuarios bloqueados")}
-    ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}${xmasLive() ? b("xfx", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Efectos navideños: ${xmasFx() ? "activados" : "desactivados"}`) : ""}${isAdmin() && !inNav(Date.now()) ? b("xprev", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Vista previa de Navidad: ${xmasPrev() ? "activada" : "desactivada"}`) : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
+    ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}${xmasLive() ? b("xfx", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Efectos navideños: ${xmasFx() ? "activados" : "desactivados"}`) : ""}${isAdmin() && !inXmas(Date.now()) ? b("xprev", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Vista previa de Navidad: ${xmasPrev() ? "activada" : "desactivada"}`) : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
   $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "wrapped" ? openWrapped() : v === "xfx" ? toggleXmasFx() : v === "xprev" ? toggleXmasPrev() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : v === "compare" ? go("compare", { cmpUid: null, cmpItem: null, cpq: "", cpw: "" }) : go(v, { who: me.uid, modItem: "" }); });
@@ -828,10 +838,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) clai
 setInterval(claimNav, 5 * 60 * 1000);
 
 // ---------- Navidad 2026: ambiente (nieve, luces, gorro, paleta, cuenta regresiva, tarjeta de la insignia) ----------
-// "Activa" = del 17 al 25 de diciembre (hora argentina), o con la vista previa de admin. Cada persona puede apagar los efectos.
+// "Activa" = del 17 al 31 de diciembre de 2026 y, desde 2027, todo diciembre (del 1 al 31; hora argentina), o con la vista previa de admin. La insignia sigue siendo solo del 17 al 25 de 2026. Cada persona puede apagar los efectos.
 // La nieve y el titileo se respetan con "reducir movimiento"; la paleta, las luces fijas y el gorro quedan. The Hunger Games no lleva nada de esto.
 const xmasPrev = () => { try { return localStorage.getItem("xmasPrev") === "1"; } catch { return false; } };
-const xmasLive = () => inNav(Date.now()) || (isAdmin() && xmasPrev());
+const inXmas = t => { const a = new Date(t - 3 * 3600e3), y = a.getUTCFullYear(); return a.getUTCMonth() === 11 && (y > 2026 || (y === 2026 && a.getUTCDate() >= 17)); };
+const xmasLive = () => inXmas(Date.now()) || (isAdmin() && xmasPrev());
 const xmasOff = () => { try { return localStorage.getItem("xmas") === "off" || localStorage.getItem("snow") === "off"; } catch { return false; } };
 const xmasFx = () => xmasLive() && !xmasOff();
 const snowWanted = () => xmasFx() && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -871,18 +882,18 @@ function xmasBtn(on) {
 }
 // cuenta regresiva a Nochebuena (día calendario en hora argentina)
 function xmasCount() {
-  const a = new Date(Date.now() - 3 * 3600e3), d = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate()), left = Math.round((Date.UTC(2026, 11, 24) - d) / 864e5);
+  const a = new Date(Date.now() - 3 * 3600e3), d = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate()), left = Math.round((Date.UTC(a.getUTCFullYear(), 11, 24) - d) / 864e5);
   return left > 0 ? { big: left === 1 ? "Falta 1 día" : `Faltan ${left} días`, sub: "para Nochebuena" }
     : left === 0 ? { big: "¡Es Nochebuena!", sub: "Que sea una noche hermosa." }
     : { big: "¡Feliz Navidad!", sub: "Que la pasen lindo con los suyos." };
 }
 function xmasHomeHTML() {
   if (!xmasLive()) return "";
-  const c = xmasCount(), prev = !inNav(Date.now()), mine = !!me && hasNav(me.uid);
+  const c = xmasCount(), prev = !inXmas(Date.now()), mine = !!me && hasNav(me.uid), open = inNav(Date.now());
   const tt = mine ? "¡Ya tenés la insignia de Navidad 2026!" : "Entrá hoy y llevate la insignia de Navidad 2026";
   const ss = mine ? "Mirala en Insignias y en tu perfil." : me ? "Se entrega sola con tu cuenta, hasta el 25 de diciembre." : "Iniciá sesión y se te entrega sola, hasta el 25 de diciembre.";
   return `<div class="xhome"><div class="xc" id="xcd"><span class="xi" aria-hidden="true">🎄</span><div><b>${c.big}</b><div class="mut">${c.sub}</div></div></div>
-    <button class="xc" data-v="badges" type="button"><span class="xi" aria-hidden="true">${giftIcon}</span><div><b>${tt}${prev ? `<span class="xp">Vista previa</span>` : ""}</b><div class="mut">${ss}</div></div></button></div>`;
+    ${open || mine || prev ? `<button class="xc" data-v="badges" type="button"><span class="xi" aria-hidden="true">${giftIcon}</span><div><b>${tt}${prev ? `<span class="xp">Vista previa</span>` : ""}</b><div class="mut">${ss}</div></div></button>` : ""}</div>`;
 }
 function updateXmas() {
   const live = xmasLive(), changed = xLive !== null && xLive !== live; xLive = live;
@@ -1980,48 +1991,55 @@ function imgParams(raw) { const o = { size: 0, al: "centro", cap: "", urls: [] }
   o.cap = caps.join(" | "); return o; }
 const imgOf = line => { const mm = /^\s*\[img:(https:\/\/[^\]\s|]+)((?:\|[^\]]*)?)\]\s*$/.exec(line || ""); return mm ? { url: mm[1], ...imgParams(mm[2]) } : null; };
 const imgLine = o => `[img:${o.url}|${o.size || (o.al !== "centro" ? 40 : 100)}${o.al !== "centro" ? "|" + o.al : ""}${o.cap ? "|" + o.cap.replace(/\]/g, ")") : ""}]`;
-function scriptHTML(it, text) {
+function scriptHTML(it, text, edit) {
   const nz = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), ts = castOf(it), who = new Map(), first = new Map();
   ts.forEach(t => { const f = nz(t.name).split(/\s+/)[0]; first.set(f, first.has(f) ? null : t); });
   first.forEach((t, f) => { if (t) who.set(f, t); });
   ts.forEach(t => who.set(nz(t.name), t));
   const find = n => who.get(nz(n.replace(/\(.*?\)/g, "")));
-  const out = []; let cur = null;
-  const flush = () => { if (!cur) return; const t = cur.t;
-    out.push(`<div style="display:flex;gap:12px;margin:10px 0">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">` : `<span style="width:42px;height:42px;border-radius:50%;background:var(--hov);display:grid;place-items:center;flex:none;font-weight:700">${t.name === "Narrador" ? "🎙" : esc(t.name.charAt(0).toUpperCase())}</span>`}<div style="min-width:0"><b>${esc(cur.name)}</b><div>${inl(cur.lines.join("\n").trim())}</div></div></div>`); cur = null; };
+  const out = []; let cur = null, rg = [0, 0];
+  const push = h => out.push(edit ? `<div class="sblk" data-sa="${rg[0]}" data-sb="${rg[1]}"${/data-gblk="/.test(h) ? "" : ' data-ed="1"'}>${h}</div>` : h);
+  const flush = () => { if (!cur) return; const t = cur.t, keep = rg; rg = [cur.a, cur.b];
+    push(`<div style="display:flex;gap:12px;margin:10px 0">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">` : `<span style="width:42px;height:42px;border-radius:50%;background:var(--hov);display:grid;place-items:center;flex:none;font-weight:700">${t.name === "Narrador" ? "🎙" : esc(t.name.charAt(0).toUpperCase())}</span>`}<div style="min-width:0"><b>${esc(cur.name)}</b><div>${inl(cur.lines.join("\n").trim())}</div></div></div>`); cur = null; rg = keep; };
   const tcard = (t, big) => `<div style="text-align:center;flex:none;width:${big ? 140 : 96}px">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:${big ? 120 : 72}px;height:${big ? 120 : 72}px;border-radius:50%;object-fit:cover;border:3px solid #999">` : `<span style="width:${big ? 120 : 72}px;height:${big ? 120 : 72}px;border-radius:50%;background:var(--hov);display:inline-grid;place-items:center;font-weight:800;font-size:1.6em">${esc((t.name || "?").charAt(0).toUpperCase())}</span>`}<div style="font-weight:700;margin-top:6px">${esc(t.name)}</div>${t.d ? `<div class="mut" style="font-size:.8em">Distrito ${t.d}</div>` : ""}</div>`;
   const tribs = (list, big, ln, extra) => `<div class="gclr" data-gblk="${extra}" data-ln="${ln}" style="margin:14px 0"><div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">${list.map(t => tcard(t, big)).join("")}</div></div>`;
-  text.split(/\r?\n/).forEach((line, ln) => {
+  // Tarjeta negra de distrito (igual a la de la arena): título + fotos redondas; con "grp" entra cualquier cantidad de personas.
+  const dcard = (title, list, grp) => `<div class="dp${grp ? " grp" : ""}"><div class="dpi">${title ? `<div class="dpt">${esc(title)}</div>` : ""}<div class="dpr"${title ? "" : ' style="margin-top:0"'}>${list.map(t => `<div class="dt"><span class="dtp">${t.img ? `<img src="${esc(t.img)}" alt="">` : `<span class="dq">${esc((t.name || "?").charAt(0).toUpperCase())}</span>`}</span><span class="dtn">${t.g ? GICON(t.g) : ""}<span>${esc(t.name)}</span></span>${t.d && grp ? `<span class="mut" style="font-size:.7em">Distrito ${t.d}</span>` : ""}</div>`).join("")}${!grp && list.length < 2 ? `<div class="dt empty"><span class="dtp"><span class="dq">?</span></span><span class="dtn"><span>???</span></span></div>`.repeat(2 - list.length) : ""}</div></div></div>`;
+  const person = tok => { tok = tok.trim(); const pm = /^(.*?)\s*\(\s*distrito\s*(\d+)\s*\)$/i.exec(tok), nm = pm ? pm[1].trim() : tok, l = fallen(it, nm); if (l.length) return l; const c = find(nm); return [c ? { name: c.name, img: c.img } : { name: nm, ...(pm ? { d: +pm[2] } : {}) }]; };
+  text.split(/\r?\n/).forEach((line, ln) => { rg = [ln, ln];
     const h = /^#\s+(.+)$/.exec(line), h2 = /^##\s+(.+)$/.exec(line), im = imgOf(line), x = /^\s*\[muerte:(.+)\]\s*$/.exec(line);
     const gal = /^\s*\[galeria:(.+)\]\s*$/.exec(line), ban = /^\s*\[banner:(https:\/\/[^\]\s|]+)(?:\|([^\]]*))?\]\s*$/.exec(line);
-    const tr = /^\s*\[tributo:(.+)\]\s*$/.exec(line), di = /^\s*\[distrito:(\d{1,2})\]\s*$/.exec(line), es = /^\s*\[escena:([^\]]*)\]\s*$/.exec(line), sp = /^\s*\[espacio(?::(\d{1,3}))?\]\s*$/.exec(line);
+    const tr = /^\s*\[tributo:(.+)\]\s*$/.exec(line), di = /^\s*\[distritos?:\s*([\d\s,|y]+)\]\s*$/i.exec(line), gr = /^\s*\[grupo:([^\]]*)\]\s*$/i.exec(line), es = /^\s*\[escena:([^\]]*)\]\s*$/.exec(line), sp = /^\s*\[espacio(?::(\d{1,3}))?\]\s*$/.exec(line);
     const hr = /^\s*(-{3,}|\*{3,})\s*$/.test(line), qt = /^>\s?(.+)$/.exec(line), ce = /^\s*->\s*(.+?)\s*<-\s*$/.exec(line);
     const bk = /^\s*[\[(]?\s*(?:pantalla (?:en )?negr[oa]|fundido a negro)(?![a-záéíóúñ])[\s:.,-]*(.*?)[\])]?\s*$/i.exec(line), ac = !(cur && cur.block) && /^\s*\((.+)\)\s*$/.exec(line);
-    if (bk) { flush(); out.push(`<div class="gclr" style="background:#000;color:#eee;border:1px solid #333;border-radius:12px;padding:30px 14px;margin:14px 0;text-align:center"><small style="letter-spacing:.2em;color:#888">PANTALLA NEGRA</small>${bk[1] ? `<div style="margin-top:8px">${inl(bk[1])}</div>` : ""}</div>`); return; }
-    if (ac) { flush(); out.push(`<div style="margin:10px 0;padding:4px 14px;border-left:3px solid var(--acc);color:var(--mut);font-style:italic">${inl(ac[1])}</div>`); return; }
-    if (h || h2 || im || x || gal || ban || tr || di || es || sp || hr || qt || ce) { flush();
+    if (bk) { flush(); push(`<div class="gclr" style="background:#000;color:#eee;border:1px solid #333;border-radius:12px;padding:30px 14px;margin:14px 0;text-align:center"><small style="letter-spacing:.2em;color:#888">PANTALLA NEGRA</small>${bk[1] ? `<div style="margin-top:8px">${inl(bk[1])}</div>` : ""}</div>`); return; }
+    if (ac) { flush(); push(`<div style="margin:10px 0;padding:4px 14px;border-left:3px solid var(--acc);color:var(--mut);font-style:italic">${inl(ac[1])}</div>`); return; }
+    if (h || h2 || im || x || gal || ban || tr || di || gr || es || sp || hr || qt || ce) { flush();
       const fam = "font-family:'Marcellus SC',Georgia,serif;";
-      if (h) out.push(`<h3 class="gclr" style="${fam}margin:18px 0 8px;text-align:center;font-size:1.35em;letter-spacing:.04em">${inl(h[1])}</h3>`);
-      else if (h2) out.push(`<h4 class="gclr" style="${fam}margin:14px 0 6px;font-size:1.1em;color:var(--mut);letter-spacing:.05em">${inl(h2[1])}</h4>`);
+      if (h) push(`<h3 class="gclr" style="${fam}margin:18px 0 8px;text-align:center;font-size:1.35em;letter-spacing:.04em">${inl(h[1])}</h3>`);
+      else if (h2) push(`<h4 class="gclr" style="${fam}margin:14px 0 6px;font-size:1.1em;color:var(--mut);letter-spacing:.05em">${inl(h2[1])}</h4>`);
       else if (im) { const side = im.al !== "centro", w = Math.min(100, Math.max(10, im.size || (side ? 40 : 100)));
-        out.push(`<figure class="gfig${side ? (im.al === "izq" ? " gfl" : " gfr") : ""}" data-gblk="img" data-ln="${ln}" style="width:${w}%"><a href="${esc(im.url)}" target="_blank" rel="noopener" style="display:block"><img src="${esc(im.url)}" alt="" data-gimg></a>${im.cap ? `<figcaption>${inl(im.cap)}</figcaption>` : ""}</figure>`); }
+        push(`<figure class="gfig${side ? (im.al === "izq" ? " gfl" : " gfr") : ""}" data-gblk="img" data-ln="${ln}" style="width:${w}%"><a href="${esc(im.url)}" target="_blank" rel="noopener" style="display:block"><img src="${esc(im.url)}" alt="" data-gimg></a>${im.cap ? `<figcaption>${inl(im.cap)}</figcaption>` : ""}</figure>`); }
       else if (gal) { const o = imgParams(gal[1]);
-        out.push(`<div class="gclr" data-gblk="gal" data-ln="${ln}" style="margin:14px 0"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">${o.urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" style="display:block"><img src="${esc(u)}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</div>${o.cap ? `<div class="mut" style="text-align:center;font-style:italic;font-size:.85em;margin-top:6px">${inl(o.cap)}</div>` : ""}</div>`); }
-      else if (ban) out.push(`<div class="gclr" data-gblk="ban" data-ln="${ln}" style="margin:14px 0"><div style="position:relative;aspect-ratio:21/9;border-radius:14px;overflow:hidden;background:#000"><img src="${esc(ban[1])}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">${ban[2] && ban[2].trim() ? `<div style="position:absolute;inset:auto 0 0;padding:34px 18px 16px;background:linear-gradient(#0000,#000d);color:#fff;text-align:center;font-family:'Marcellus SC',Georgia,serif;font-size:1.4em;letter-spacing:.05em">${inl(ban[2].trim())}</div>` : ""}</div></div>`);
-      else if (tr) { const l = fallen(it, tr[1]); out.push(l.length ? tribs(l, l.length === 1, ln, "trib") : `<div class="mut gclr" data-gblk="trib" data-ln="${ln}">No encontré al tributo «${esc(tr[1])}» en la arena.</div>`); }
-      else if (di) { const l = fallen(it, `Distrito ${+di[1]}`); out.push(`<div class="gclr" data-gblk="dist" data-ln="${ln}" style="margin:16px 0 0;text-align:center;font-family:'Marcellus SC',Georgia,serif;letter-spacing:.12em;text-transform:uppercase;font-size:1.15em">Distrito ${+di[1]}</div>${l.length ? tribs(l, false, ln, "dist2") : ""}`); }
-      else if (es) out.push(`<div class="gclr" style="text-align:center;margin:24px 0;color:var(--mut);letter-spacing:.35em">${es[1].trim() ? `<div style="letter-spacing:.15em;text-transform:uppercase;font-size:.85em;margin-bottom:4px">${inl(es[1].trim())}</div>` : ""}✦ ✦ ✦</div>`);
-      else if (sp) out.push(`<div class="gclr" style="height:${Math.max(4, +sp[1] || 40)}px"></div>`);
-      else if (hr) out.push(`<hr class="gclr" style="border:0;border-top:1px solid var(--line);margin:18px 0">`);
-      else if (qt) out.push(`<blockquote style="margin:12px 0;padding:6px 16px;border-left:3px solid var(--mut);color:var(--mut);font-style:italic">${inl(qt[1])}</blockquote>`);
-      else if (ce) out.push(`<div style="text-align:center;margin:10px 0">${inl(ce[1])}</div>`);
+        push(`<div class="gclr" data-gblk="gal" data-ln="${ln}" style="margin:14px 0"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">${o.urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" style="display:block"><img src="${esc(u)}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</div>${o.cap ? `<div class="mut" style="text-align:center;font-style:italic;font-size:.85em;margin-top:6px">${inl(o.cap)}</div>` : ""}</div>`); }
+      else if (ban) push(`<div class="gclr" data-gblk="ban" data-ln="${ln}" style="margin:14px 0"><div style="position:relative;aspect-ratio:21/9;border-radius:14px;overflow:hidden;background:#000"><img src="${esc(ban[1])}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">${ban[2] && ban[2].trim() ? `<div style="position:absolute;inset:auto 0 0;padding:34px 18px 16px;background:linear-gradient(#0000,#000d);color:#fff;text-align:center;font-family:'Marcellus SC',Georgia,serif;font-size:1.4em;letter-spacing:.05em">${inl(ban[2].trim())}</div>` : ""}</div></div>`);
+      else if (tr) { const l = fallen(it, tr[1]); push(l.length ? tribs(l, l.length === 1, ln, "trib") : `<div class="mut gclr" data-gblk="trib" data-ln="${ln}">No encontré al tributo «${esc(tr[1])}» en la arena.</div>`); }
+      else if (di) { const nums = [...new Set([...di[1].matchAll(/\d+/g)].map(m => +m[0]).filter(n => n >= 1 && n <= 99))].slice(0, 24);
+        push(`<div class="gclr" data-gblk="dist" data-ln="${ln}" style="margin:14px 0"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,${nums.length === 1 ? "380px" : "1fr"}));gap:12px;justify-content:center">${nums.map(n => dcard(`Distrito ${n}`, fallen(it, `Distrito ${n}`))).join("")}</div></div>`); }
+      else if (gr) { const parts = gr[1].split("|"), ppl = parts.slice(1).filter(t => t.trim()).slice(0, 60).flatMap(person);
+        push(`<div class="gclr" data-gblk="grp" data-ln="${ln}" style="margin:14px 0">${ppl.length ? `<div style="max-width:520px;margin:0 auto">${dcard(parts[0].trim(), ppl, true)}</div>` : `<div class="mut">Grupo vacío: agregá nombres separados por |</div>`}</div>`); }
+      else if (es) push(`<div class="gclr" style="text-align:center;margin:24px 0;color:var(--mut);letter-spacing:.35em">${es[1].trim() ? `<div style="letter-spacing:.15em;text-transform:uppercase;font-size:.85em;margin-bottom:4px">${inl(es[1].trim())}</div>` : ""}✦ ✦ ✦</div>`);
+      else if (sp) push(`<div class="gclr" style="height:${Math.max(4, +sp[1] || 40)}px"></div>`);
+      else if (hr) push(`<hr class="gclr" style="border:0;border-top:1px solid var(--line);margin:18px 0">`);
+      else if (qt) push(`<blockquote style="margin:12px 0;padding:6px 16px;border-left:3px solid var(--mut);color:var(--mut);font-style:italic">${inl(qt[1])}</blockquote>`);
+      else if (ce) push(`<div style="text-align:center;margin:10px 0">${inl(ce[1])}</div>`);
       else { const dead = fallen(it, x[1]);
-        out.push(`<div class="gclr" style="margin:12px 0;padding:12px;border:1px solid #e8590c66;border-radius:12px;text-align:center"><b>Cañonazo</b><div style="display:flex;gap:14px;justify-content:center;margin-top:8px">${(dead.length ? dead : [{ name: x[1] }]).map(t => `<div>${t.img ? `<img src="${esc(t.img)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;filter:grayscale(1)">` : ""}<div>${esc(t.name)}</div></div>`).join("")}</div></div>`); }
+        push(`<div class="gclr" style="margin:12px 0;padding:12px;border:1px solid #e8590c66;border-radius:12px;text-align:center"><b>Cañonazo</b><div style="display:flex;gap:14px;justify-content:center;margin-top:8px">${(dead.length ? dead : [{ name: x[1] }]).map(t => `<div>${t.img ? `<img src="${esc(t.img)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;filter:grayscale(1)">` : ""}<div>${esc(t.name)}</div></div>`).join("")}</div></div>`); }
       return; }
     const m = /^\s*([^:]{1,60}):\s*(.*)$/.exec(line), t = find(m ? m[1] : line);
-    if (t) { flush(); cur = { t, name: (m ? m[1] : line).trim(), lines: m && m[2] ? [m[2]] : [], block: !m || !m[2] }; }
-    else if (cur && cur.block && line.trim()) cur.lines.push(line);
-    else { flush(); out.push(`<div style="min-height:1.65em">${inl(line)}</div>`); }
+    if (t) { flush(); cur = { t, name: (m ? m[1] : line).trim(), lines: m && m[2] ? [m[2]] : [], block: !m || !m[2], a: ln, b: ln }; }
+    else if (cur && cur.block && line.trim()) { cur.lines.push(line); cur.b = ln; }
+    else { flush(); push(`<div style="min-height:1.65em">${inl(line)}</div>`); }
   });
   flush();
   return `<div style="display:flow-root">${out.join("")}</div>`;
@@ -2035,29 +2053,30 @@ const wide = () => { const sh = $("sheet"); sh.style.maxWidth = "1100px"; sh.sty
 function openScript(it, s, n) {
   const m = epMeta(it, s, n - 1), adm = isAdmin(), key = slotAt(it, s, n - 1), old = m.script || "", ts = arenaOf(it).ts, dk = `guion:${it.id}:${key}`;
   const opt = v => `<option value="${esc(v)}">${esc(v)}</option>`, bx = "overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65";
-  const bt = (id, t, ti) => `<button class="g" type="button" id="${id}" title="${ti}" style="padding:6px 11px;font-size:.82em">${t}</button>`;
+  const bt = (id, t, ti) => `<button class="g gsm" type="button" id="${id}" title="${ti}">${t}</button>`;
+  const gg = (t, inner) => `<div class="gtg"><div class="gtl">${t}</div><div class="gtr">${inner}</div></div>`;
   const grp = (t, inner) => `<div class="row" style="gap:6px"><span class="mut" style="font-size:.7em;text-transform:uppercase;letter-spacing:.08em;min-width:70px">${t}</span>${inner}</div>`;
   const dists = [...new Set(ts.map(t => +t.d))].sort((a, b) => a - b);
-  openSheet(`<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b style="font-size:1.1em">${esc(m.name || `${U(it)} ${n}`)}</b><div class="mut" style="font-size:.85em">Guion completo</div></div>${adm ? `<button class="g" id="gBig" type="button" style="padding:6px 12px;font-size:.82em">⤢ Ampliar</button>` : ""}</div>
-    ${adm ? `<div id="gTools" style="display:grid;gap:8px;margin-top:12px">
-      ${grp("Texto", `${bt("gT", "Título", "Título grande y centrado (# )")}${bt("gT2", "Subtítulo", "Subtítulo (## )")}${bt("gBo", "<b>N</b>", "Negrita: **texto**")}${bt("gIt", "<i>C</i>", "Cursiva: *texto*")}${bt("gA", "(Acción)", "Descripción de lo que pasa, entre paréntesis")}${bt("gQ", "❝ Cita", "Cita o recuerdo (> )")}${bt("gC", "Centrado", "Texto centrado (-> texto <-)")}${bt("gSep", "― Línea", "Línea separadora (---)")}${bt("gEs", "✦ Escena", "Corte de escena con adorno")}${bt("gSp", "↕ Espacio", "Espacio en blanco")}`)}
-      ${grp("Personajes", `<select id="gD" aria-label="Agregar diálogo"><option value="">+ Diálogo de…</option>${castOf(it).map(t => opt(t.name)).join("")}</select>${bt("gP", "+ Personaje", "Crear un personaje nuevo con foto")}
-        <select id="gTr" aria-label="Mostrar tributo"><option value="">+ Tributo con foto…</option>${ts.map(t => opt(t.name)).join("")}</select>
-        <select id="gDi" aria-label="Mostrar distrito"><option value="">+ Distrito…</option>${dists.map(d => `<option value="${d}">Distrito ${d}</option>`).join("")}</select>
-        <select id="gM" aria-label="Agregar muerte"><option value="">+ Muerte (cañonazo)…</option>${ts.map(t => opt(t.name)).join("")}${dists.map(d => opt(`Distrito ${d}`)).join("")}</select>${bt("gN", "▮ Pantalla negra", "Pantalla negra")}`)}
-      ${grp("Imágenes", `${bt("gI", "+ Imagen", "Subir una o varias imágenes (también podés pegarlas con Ctrl+V o arrastrarlas al texto)")}${bt("gGal", "+ Galería", "Varias imágenes lado a lado")}${bt("gBan", "+ Banner", "Imagen ancha a pantalla completa, con título opcional")}${bt("gLk", "+ Enlace", "Usar una imagen desde un enlace (sirve Google Drive)")}<span class="mut" style="font-size:.78em">También: pegá o arrastrá imágenes dentro del texto</span>`)}
+  openSheet(`<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b style="font-size:1.1em">${esc(m.name || `${U(it)} ${n}`)}</b><div class="mut" style="font-size:.85em">Guion completo</div></div>${adm ? `<div class="row" style="gap:6px;flex:none"><button class="g gsm" id="gHelpB" type="button">? Guía</button><button class="g gsm" id="gVer" type="button">👁 Ver como público</button><button class="g gsm" id="gBig" type="button">⤢ Ampliar</button></div>` : ""}</div>
+    ${adm ? `<div id="gTools" class="gtb">
+      ${gg("Formato", `${bt("gT", "Título", "Título grande y centrado (# )")}${bt("gT2", "Subtítulo", "Subtítulo (## )")}${bt("gBo", "<b>N</b>", "Negrita: **texto**")}${bt("gIt", "<i>C</i>", "Cursiva: *texto*")}${bt("gA", "(Acción)", "Descripción de lo que pasa, entre paréntesis")}${bt("gQ", "❝ Cita", "Cita o recuerdo (> )")}${bt("gC", "Centrado", "Texto centrado (-> texto <-)")}`)}
+      ${gg("Estructura", `${bt("gSep", "― Línea", "Línea separadora (---)")}${bt("gEs", "✦ Escena", "Corte de escena con adorno")}${bt("gSp", "↕ Espacio", "Espacio en blanco")}${bt("gN", "▮ Pantalla negra", "Pantalla negra")}`)}
+      ${gg("Personajes", `<select id="gD" aria-label="Agregar diálogo"><option value="">+ Diálogo de…</option>${castOf(it).map(t => opt(t.name)).join("")}</select>${bt("gP", "+ Personaje", "Crear un personaje nuevo con foto")}`)}
+      ${gg("Arena", `<select id="gTr" aria-label="Mostrar tributo"><option value="">+ Tributo con foto…</option>${ts.map(t => opt(t.name)).join("")}</select>${bt("gGr", "+ Distritos / grupo", "Tarjetas de distritos con fotos, o un grupo con la gente que quieras")}<select id="gM" aria-label="Agregar muerte"><option value="">+ Muerte (cañonazo)…</option>${ts.map(t => opt(t.name)).join("")}${dists.map(d => opt(`Distrito ${d}`)).join("")}</select>`)}
+      ${gg("Imágenes", `${bt("gI", "+ Imagen", "Subir una o varias imágenes (también podés pegarlas con Ctrl+V o arrastrarlas al texto)")}${bt("gGal", "+ Galería", "Varias imágenes lado a lado")}${bt("gBan", "+ Banner", "Imagen ancha a pantalla completa, con título opcional")}${bt("gLk", "+ Enlace", "Usar una imagen desde un enlace (sirve Google Drive)")}<span class="mut" style="font-size:.75em;flex-basis:100%">También: pegá o arrastrá imágenes sobre el texto</span>`)}
       <input id="gF" type="file" accept="image/*" multiple class="hide"></div>` : ""}
     ${adm ? `<div id="gPf" class="hide" style="margin-top:10px"><div class="row" style="gap:8px"><input id="gPn" maxlength="40" placeholder="Nombre del personaje"><label class="mut" style="font-size:.85em">Foto (opcional)<input id="gPi" type="file" accept="image/*"></label><img id="gPp" class="hide" alt="" style="width:42px;height:42px;border-radius:50%"><button id="gPok" type="button">Agregar personaje</button></div></div>
-      <details id="gHelp" style="margin-top:10px;font-size:.82em"><summary class="mut" style="cursor:pointer">Guía rápida de escritura</summary><div class="mut" style="line-height:1.7;margin-top:6px">
+      <div id="gGp" class="hide" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px"></div>
+      <div id="gHelp" class="hide" style="margin-top:10px;font-size:.82em;padding:12px;border:1px solid var(--line);border-radius:12px"><b>Guía rápida de escritura</b><div class="mut" style="line-height:1.7;margin-top:6px">
         <b>Texto:</b> <code># Título</code> · <code>## Subtítulo</code> · <code>(acción)</code> · <code>&gt; cita</code> · <code>-&gt; centrado &lt;-</code> · <code>**negrita**</code> <code>*cursiva*</code> <code>__subrayado__</code> · <code>---</code> línea · <code>[escena:Más tarde]</code> · <code>[espacio:60]</code><br>
         <b>Diálogo:</b> <code>Katniss: lo que dice</code> (o el nombre solo y abajo lo que dice)<br>
-        <b>Imagen:</b> <code>[img:URL|60|izq|Pie de foto]</code> → tamaño en %, <code>izq</code>/<code>der</code> hacen que el texto la rodee, <code>centro</code> la centra; el orden no importa y todo es opcional. En la vista previa tenés controles debajo de cada imagen.<br>
+        <b>Imagen:</b> <code>[img:URL|60|izq|Pie de foto]</code> → tamaño en %, <code>izq</code>/<code>der</code> hacen que el texto la rodee, <code>centro</code> la centra; el orden no importa y todo es opcional. Tocá cualquier texto de la vista para editarlo ahí mismo; las imágenes tienen controles debajo.<br>
         <b>Galería:</b> <code>[galeria:URL1|URL2|URL3|Pie opcional]</code> · <b>Banner:</b> <code>[banner:URL|Título opcional]</code><br>
-        <b>Arena:</b> <code>[tributo:Nombre]</code> · <code>[distrito:5]</code> · <code>[muerte:Nombre]</code> o <code>[muerte:Distrito 5]</code> · <code>[pantalla negra]</code></div></details>` : ""}
+        <b>Arena:</b> <code>[tributo:Nombre]</code> · <code>[distrito:5]</code> · <code>[distrito:1,2]</code> (uno o varios) · <code>[grupo:Título|Nombre|Nombre…]</code> (cualquier cantidad; los que no están en la arena salen sin foto, y podés poner <code>Nombre (Distrito 4)</code>) · <code>[muerte:Nombre]</code> o <code>[muerte:Distrito 5]</code> · <code>[pantalla negra]</code></div></div>` : ""}
     <div style="display:flex;flex-wrap:wrap;gap:16px;margin:14px 0">
-      ${adm ? `<textarea id="gX" maxlength="120000" spellcheck="true" placeholder="# Título de la escena&#10;&#10;(Describí lo que pasa)&#10;&#10;Nombre: lo que dice&#10;&#10;Pegá imágenes acá con Ctrl+V o arrastralas." style="flex:1 1 320px;height:60vh;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">${esc(old)}</textarea>` : ""}
-      <div id="gV" style="flex:1 1 320px;min-width:0;max-height:60vh;${bx}"></div></div>
-    <div class="row">${adm ? `<button id="ok">Guardar</button><button class="g" id="gVer" type="button">👁 Ver como público</button><span id="gSt" class="mut" style="font-size:.85em"></span>` : ""}<button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
+      ${adm ? `<textarea id="gX" maxlength="120000" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">${esc(old)}</textarea>` : ""}
+      <div id="gV" class="${adm ? "edit" : ""}" style="flex:1 1 100%;min-width:0;max-height:60vh;${bx};${adm ? "border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)" : ""}"></div></div>
+    <div class="row">${adm ? `<button id="ok">Guardar</button><span id="gSt" class="mut" style="font-size:.85em"></span>` : ""}<button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
   let big = false;
   const applyBig = () => { wide(); $("sheet").style.maxWidth = big ? "min(1500px,96vw)" : "1100px"; const h = big ? "74vh" : "60vh"; $("gV").style.maxHeight = h; if ($("gX")) $("gX").style.height = h; };
   applyBig();
@@ -2071,7 +2090,37 @@ function openScript(it, s, n) {
     bar.dataset.gctl = "1"; bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font:500 .78rem Inter,system-ui,sans-serif;font-style:normal;white-space:normal;text-align:left";
     bar.innerHTML = `${o ? `<input type="range" data-gsz min="10" max="100" value="${o.size || (o.al !== "centro" ? 40 : 100)}" title="Tamaño" aria-label="Tamaño de la imagen" style="width:110px;padding:0">${[["izq", "◧", "A la izquierda (el texto la rodea)"], ["centro", "▣", "Centrada"], ["der", "◨", "A la derecha (el texto la rodea)"]].map(([v, t, ti]) => `<button type="button" class="${o.al === v ? "" : "g"}" data-gm="${v}" title="${ti}" aria-label="${ti}" style="${bs}">${t}</button>`).join("")}<input data-gcap placeholder="Pie de foto" maxlength="160" value="${esc(o.cap)}" style="flex:1;min-width:110px;padding:4px 8px;font-size:1em">` : ""}<button type="button" class="g" data-gm="up" title="Subir" aria-label="Subir" style="${bs}">↑</button><button type="button" class="g" data-gm="down" title="Bajar" aria-label="Bajar" style="${bs}">↓</button><button type="button" class="g" data-gm="del" title="Quitar" aria-label="Quitar" style="${bs}">✕</button>`;
     b.appendChild(bar); });
-  const draw = () => { const st0 = g.scrollTop; g.innerHTML = scriptHTML(it, x.value); decorate(); g.scrollTop = st0; persist(); };
+  x.value = x.value.replace(/\r\n?/g, "\n"); x.setSelectionRange(x.value.length, x.value.length);
+  let ed = null;
+  const draw = () => { ed = null; const st0 = g.scrollTop; g.innerHTML = scriptHTML(it, x.value, true) + `<div data-gadd class="gaddz">Clic acá para seguir escribiendo…</div>`; decorate(); g.scrollTop = st0; persist(); };
+  // Edición directa: al tocar un bloque de la vista real se convierte, ahí mismo, en un cuadro de texto; el resto se sigue viendo como queda.
+  const lineOff = ln => lns().slice(0, ln).reduce((t, l) => t + l.length + 1, 0);
+  const syncSel = () => { if (!ed) return; const o = lineOff(ed.a); x.setSelectionRange(o + ed.ta.selectionStart, o + ed.ta.selectionEnd); };
+  const size = ta => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+  const startEdit = (a, b, c0, c1) => {
+    const blk = [...g.querySelectorAll(".sblk")].find(el => +el.dataset.sa === a && el.dataset.ed === "1"); if (!blk) return;
+    const ta = document.createElement("textarea"); ta.className = "gedit"; ta.spellcheck = true; ta.value = lns().slice(a, b + 1).join("\n"); ta.rows = 1;
+    blk.textContent = ""; blk.appendChild(ta); ed = { ta, a, b, ob: b }; size(ta); ta.focus();
+    const n = ta.value.length; ta.setSelectionRange(Math.min(c0 ?? n, n), Math.min(c1 ?? c0 ?? n, n)); syncSel();
+    ta.oninput = () => { const arr = lns(), nl = ta.value.split("\n"); arr.splice(ed.a, ed.b - ed.a + 1, ...nl); ed.b = ed.a + nl.length - 1; x.value = arr.join("\n"); syncSel(); size(ta); persist(); };
+    ta.onkeyup = ta.onmouseup = ta.onselect = syncSel;
+    ta.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); ta.blur(); } };
+    ta.onblur = () => { if (ed && ed.ta === ta) { syncSel(); draw(); } };
+  };
+  const focusAt = () => { const pos = x.selectionEnd, ln = x.value.slice(0, pos).split("\n").length - 1;
+    const blk = [...g.querySelectorAll(".sblk")].find(el => el.dataset.ed === "1" && +el.dataset.sa <= ln && ln <= +el.dataset.sb); if (!blk) return;
+    const o = lineOff(+blk.dataset.sa); startEdit(+blk.dataset.sa, +blk.dataset.sb, x.selectionStart - o, x.selectionEnd - o); };
+  let asPublic = false;
+  g.addEventListener("mousedown", e => {
+    if (asPublic || e.target.closest("textarea,input,button,select,[data-gctl]")) return;
+    const blk = e.target.closest(".sblk"), zone = e.target.closest("[data-gadd]"); if (!zone && (!blk || blk.dataset.ed !== "1")) return;
+    e.preventDefault();
+    let a, b, delta = ed ? ed.b - ed.ob : 0, edB = ed ? ed.ob : -1;
+    if (zone) { const arr = lns(); if (arr[arr.length - 1].trim()) { arr.push(""); x.value = arr.join("\n"); } a = b = lns().length - 1; if (ed) delta = 0; }
+    else { a = +blk.dataset.sa; b = +blk.dataset.sb; if (ed && a > edB) { a += delta; b += delta; } }
+    draw(); startEdit(a, b);
+  });
+  g.addEventListener("click", e => { if (e.target.closest(".sblk[data-ed] a")) e.preventDefault(); });
   const setLines = a => { x.value = a.join("\n"); draw(); };
   g.addEventListener("click", e => { const b = e.target.closest("[data-gm]"); if (!b) return; e.preventDefault();
     const ln = +b.closest("[data-gblk]").dataset.ln, a = lns(), act = b.dataset.gm;
@@ -2084,15 +2133,16 @@ function openScript(it, s, n) {
     o.size = +r.value; a[+blk.dataset.ln] = imgLine(o); x.value = a.join("\n"); blk.style.width = r.value + "%"; persist(); });
   g.addEventListener("change", e => { const c = e.target.closest("[data-gcap]"); if (!c) return; const a = lns(), ln = +c.closest("[data-gblk]").dataset.ln, o = imgOf(a[ln]); if (!o) return; o.cap = c.value.trim(); a[ln] = imgLine(o); setLines(a); });
   // inserta en una línea propia, donde está el cursor
-  const add = t => { const a = x.selectionStart, pre = a && x.value[a - 1] !== "\n" ? "\n" : ""; x.setRangeText(pre + t, a, x.selectionEnd, "end"); x.focus(); draw(); };
-  const back = k => { x.selectionStart = x.selectionEnd = x.selectionStart - k; x.focus(); };
-  const wrap = (a, b) => { const s0 = x.selectionStart, e0 = x.selectionEnd, sel = x.value.slice(s0, e0) || "texto"; x.setRangeText(a + sel + b, s0, e0, "end"); x.focus(); draw(); };
-  x.oninput = draw; draw();
+  const add = t => { const a = x.selectionStart, pre = a && x.value[a - 1] !== "\n" ? "\n" : ""; x.setRangeText(pre + t, a, x.selectionEnd, "end"); draw(); if (!t.endsWith("\n")) focusAt(); };
+  const back = k => { x.selectionStart = x.selectionEnd = x.selectionStart - k; focusAt(); };
+  const wrap = (a, b) => { const s0 = x.selectionStart, e0 = x.selectionEnd, sel = x.value.slice(s0, e0) || "texto"; x.setRangeText(a + sel + b, s0, e0, "select"); x.setSelectionRange(s0 + a.length, s0 + a.length + sel.length); draw(); focusAt(); };
+  draw();
+  $("gHelpB").onclick = () => $("gHelp").classList.toggle("hide");
   $("gBig").onclick = () => { big = !big; $("gBig").textContent = big ? "⤡ Reducir" : "⤢ Ampliar"; applyBig(); };
   // vista de lectura: se esconde todo lo de admin sin perder lo que está sin guardar
-  let asPublic = false;
-  $("gVer").onclick = () => { asPublic = !asPublic;
-    [$("gTools"), x, $("ok"), $("gHelp"), $("gBig"), ...g.querySelectorAll("[data-gctl]")].forEach(el => el.classList.toggle("hide", asPublic));
+  $("gVer").onclick = () => { if (ed) ed.ta.blur(); asPublic = !asPublic; g.classList.toggle("edit", !asPublic);
+    [$("gTools"), x, $("ok"), $("gHelpB"), $("gBig"), ...g.querySelectorAll("[data-gctl]")].forEach(el => el.classList.toggle("hide", asPublic));
+    if (asPublic) { $("gHelp").classList.add("hide"); $("gGp").classList.add("hide"); }
     if (asPublic) $("gPf").classList.add("hide");
     $("gVer").textContent = asPublic ? "✎ Volver a editar" : "👁 Ver como público"; };
   let pic = "";
@@ -2123,10 +2173,30 @@ function openScript(it, s, n) {
   $("gEs").onclick = () => { add("[escena:]\n"); back(2); };
   $("gSp").onclick = () => add("[espacio:60]\n");
   $("gN").onclick = () => add("[pantalla negra]\n");
+  $("gGr").onclick = () => { const gp = $("gGp"); if (!gp.classList.contains("hide")) return gp.classList.add("hide");
+    gp.innerHTML = `<div class="row" style="gap:6px"><b>Distritos y grupos</b><button class="g" id="gGx" type="button" style="margin-left:auto;padding:4px 10px">Cerrar</button></div>
+      <div class="mut" style="font-size:.8em">Distritos (tarjetas con sus fotos; elegí uno o varios)</div>
+      <div class="row" style="gap:6px">${Array.from({ length: DIST_N }, (_, i) => `<label class="gchip"><input type="checkbox" data-gpd="${i + 1}" class="hide">${i + 1}</label>`).join("")}</div>
+      <div class="mut" style="font-size:.8em;margin-top:6px">Grupo con la gente que quieras (tributos con foto y/o nombres sueltos)</div>
+      <input id="gGt" maxlength="60" placeholder="Título de la tarjeta (opcional), ej: Distrito 4">
+      <input id="gGq" type="search" placeholder="Buscar tributo…" autocomplete="off">
+      <div id="gGl" style="max-height:150px;overflow:auto;display:grid;gap:2px">${ts.map(t => `<label data-gpn="${esc(t.name.toLowerCase())}" style="display:flex;gap:8px;align-items:center;padding:3px 4px;cursor:pointer"><input type="checkbox" data-gpt="${esc(t.name)}">${t.img ? `<img src="${esc(t.img)}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">` : ""}<span style="flex:1;min-width:0">${esc(t.name)}</span><span class="mut" style="font-size:.8em">${t.d ? `D${t.d}` : ""}</span></label>`).join("") || `<span class="mut">Todavía no cargaste tributos en la arena (igual podés escribir nombres abajo).</span>`}</div>
+      <input id="gGo" placeholder="Otras personas sin foto, separadas por coma. Ej: Un chabón random (Distrito 4), Cato">
+      <div class="row"><button id="gGi" type="button">Insertar</button><span class="mut" style="font-size:.8em">Podés insertar solo distritos, solo grupo, o los dos.</span></div>`;
+    gp.classList.remove("hide");
+    $("gGx").onclick = () => gp.classList.add("hide");
+    gp.querySelectorAll("[data-gpd]").forEach(c => c.onchange = () => {});
+    $("gGq").oninput = () => { const q = $("gGq").value.toLowerCase().trim(); gp.querySelectorAll("[data-gpn]").forEach(l => l.style.display = !q || l.dataset.gpn.includes(q) ? "" : "none"); };
+    $("gGi").onclick = () => {
+      const ds = [...gp.querySelectorAll("[data-gpd]:checked")].map(c => c.dataset.gpd), clean = t => t.replace(/[\[\]|\n]/g, " ").trim();
+      const names = [...[...gp.querySelectorAll("[data-gpt]:checked")].map(c => c.dataset.gpt), ...$("gGo").value.split(",").map(clean)].filter(Boolean);
+      if (!ds.length && !names.length) return alert("Elegí algún distrito o alguna persona.");
+      if (ds.length) add(`[distrito:${ds.join(",")}]\n`);
+      if (names.length) add(`[grupo:${clean($("gGt").value)}|${names.join("|")}]\n`);
+      gp.classList.add("hide"); }; };
   // personajes y arena
   $("gD").onchange = e => { if (e.target.value) add(`${e.target.value}: `); e.target.value = ""; };
   $("gTr").onchange = e => { if (e.target.value) add(`[tributo:${e.target.value}]\n`); e.target.value = ""; };
-  $("gDi").onchange = e => { if (e.target.value) add(`[distrito:${e.target.value}]\n`); e.target.value = ""; };
   $("gM").onchange = e => { if (e.target.value) add(`[muerte:${e.target.value}]\n`); e.target.value = ""; };
   // imágenes: subir (una o varias), galería, banner, enlace, pegar y arrastrar
   const upMany = async files => { const out = [];
@@ -2145,6 +2215,9 @@ function openScript(it, s, n) {
   $("gLk").onclick = async () => { const v = prompt("Pegá el enlace de la imagen (sirve Google Drive). Si pegás varios, separalos con un espacio:"); if (!v || !v.trim()) return;
     const urls = []; for (const l of v.trim().split(/\s+/)) { st("Comprobando enlace…"); const u = await linkImage(l); if (u) urls.push(u); } st(""); place(urls, "img"); };
   const dropFiles = e => [...(e.clipboardData || e.dataTransfer)?.files || []].filter(f => f.type.startsWith("image/"));
+  g.addEventListener("paste", async e => { const fs = dropFiles(e); if (!fs.length) return; e.preventDefault(); syncSel(); place(await upMany(fs), "img"); });
+  g.addEventListener("dragover", e => { if ([...e.dataTransfer?.types || []].includes("Files")) e.preventDefault(); });
+  g.addEventListener("drop", async e => { const fs = dropFiles(e); if (!fs.length) return; e.preventDefault(); place(await upMany(fs), "img"); });
   x.addEventListener("paste", async e => { const fs = dropFiles(e); if (!fs.length) return; e.preventDefault(); place(await upMany(fs), "img"); });
   x.addEventListener("dragover", e => { if ([...e.dataTransfer?.types || []].includes("Files")) e.preventDefault(); });
   x.addEventListener("drop", async e => { const fs = dropFiles(e); if (!fs.length) return; e.preventDefault(); place(await upMany(fs), "img"); });
