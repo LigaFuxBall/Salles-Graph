@@ -429,6 +429,53 @@ body[data-theme=hungergames] nav{background:#0b0706;border-bottom:1px solid #3a2
 @keyframes thup{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}70%{opacity:.5}100%{transform:translate(var(--dx),-105vh) scale(.3);opacity:0}}
 @media(prefers-reduced-motion:reduce){#thfx .th-embers{display:none}}
 
+/* ---------- fondo y estilo de perfil ---------- */
+#pbg{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.pbgx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+:is(#pbg,.pbgx) .st i{position:absolute;border-radius:50%;background:#fff;opacity:.3;animation:pbtw 3s ease-in-out infinite alternate}
+@keyframes pbtw{from{opacity:.15;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+:is(#pbg,.pbgx) .gr{position:absolute;inset:0;background-image:linear-gradient(#ffffff17 1px,transparent 1px),linear-gradient(90deg,#ffffff17 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(#000 20%,transparent 95%);mask-image:linear-gradient(#000 20%,transparent 95%)}
+:is(#pbg,.pbgx) .au{position:absolute;inset:0}
+:is(#pbg,.pbgx) .au i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.32;animation:pbdr 16s ease-in-out infinite alternate}
+:is(#pbg,.pbgx) .au i:nth-child(1){background:#22d3ee;left:-18vmax;top:-22vmax}
+:is(#pbg,.pbgx) .au i:nth-child(2){background:#a855f7;right:-20vmax;top:10vmax;animation-delay:-5s}
+:is(#pbg,.pbgx) .au i:nth-child(3){background:#34d399;left:10vmax;bottom:-30vmax;animation-delay:-9s}
+#pv .pbgx .au i{width:230px;height:230px;filter:blur(40px)}
+#pv .pbgx .au i:nth-child(1){left:-40px;top:-70px}#pv .pbgx .au i:nth-child(2){right:-60px;left:auto;top:10px}#pv .pbgx .au i:nth-child(3){left:30%;bottom:-120px;top:auto}
+@keyframes pbdr{to{transform:translate(10vw,7vh) scale(1.18)}}
+:is(#pbg,.pbgx) .th-embers{position:absolute;inset:0;overflow:hidden}
+:is(#pbg,.pbgx) .th-embers i{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(circle,#ffe29a,#f5842c 55%,#e8590c00 72%);box-shadow:0 0 10px 2px #f5842c99;opacity:0;animation:thup linear infinite}
+@media(prefers-reduced-motion:reduce){:is(#pbg,.pbgx) :is(.st i,.au i,.th-embers i){animation:none}}
+/* editor de perfil */
+.pe{max-width:600px;padding-bottom:90px}
+.pv{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);isolation:isolate}
+.pv .cover{min-height:0;max-height:none;aspect-ratio:5/1;border-radius:0;position:relative}
+.pv .pvb{position:relative;display:flex;align-items:flex-end;gap:12px;margin:-30px 16px 0}
+.pv .pvb img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:4px solid var(--bg);background:var(--card);flex:none}
+.pv .pvn{font-size:1.5em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.pv .pvt{position:relative;padding:8px 16px 16px}
+.pv .pvt p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.petabs{display:flex;gap:4px;margin:14px 0;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.petabs button{flex:1;background:transparent;color:var(--mut);padding:8px 10px}
+.petabs button.on{background:var(--txt);color:var(--bg);font-weight:700}
+.pep{display:grid;gap:14px}.pep.hide{display:none}
+.pec{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card);display:grid;gap:10px}
+.pec>b{font-size:.92em}.pec label{display:grid;gap:5px;font-size:.88em;color:var(--mut)}.pec label input,.pec label textarea{color:var(--txt);font-size:1rem}
+.pec .acts{display:flex;gap:8px;flex-wrap:wrap}.pec .acts button{padding:7px 14px;font-size:.9em}
+.pfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pfg button{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px;text-align:left;font-size:1.15em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfg button small{display:block;font:500 .62em Inter,system-ui,sans-serif;color:var(--mut);margin-top:3px}
+.pfg button.on,.bgt button.on,.swr button.on{border-color:var(--txt);box-shadow:0 0 0 1px var(--txt)}
+.bgt{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.bgt button{height:64px;border-radius:12px;border:1px solid var(--line);padding:0 8px 6px;display:flex;align-items:flex-end;font-size:.78em;font-weight:600;color:#fff;text-shadow:0 1px 4px #000a;text-align:left}
+.swr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swr button{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--line)}
+.swr input[type=color]{width:38px;height:32px;padding:2px;border-radius:10px;cursor:pointer}
+.fxr{display:flex;gap:8px;flex-wrap:wrap}.fxr button{padding:7px 14px;font-size:.9em}
+.pesave{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);display:flex;justify-content:center}
+.pesave button{width:100%;max-width:560px;padding:13px;font-weight:700;background:#c93a3e;color:#fff}
+.pedz{border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--mut);font-size:.88em}.pedz summary{cursor:pointer}.pedz button{margin-top:10px}
+
 /* ---------- Navidad 2026 (solo cuando está activa; The Hunger Games no se toca) ---------- */
 body[data-xmas]:not([data-theme]){--acc:#c8383b;--bg:#150e0d;--card:#1b1312;--line:#31221f;--hov:#251a18;--empty:#33241f}
 html.light body[data-xmas]:not([data-theme]){--bg:#fdf6f1;--card:#fff;--line:#ecdcd2;--hov:#f7ebe3;--empty:#e6d5ca}
@@ -1057,12 +1104,46 @@ function themeFx() {
   old?.remove();
   const d = document.createElement("div"); d.id = "thfx"; d.dataset.th = th; d.innerHTML = THEMBERS; document.body.appendChild(d);
 }
+
+// ---------- estilo de perfil: fuente del nombre y fondo ----------
+const HEX = /^#[0-9a-f]{6}$/i;
+const PFONTS = { bebas: { n: "Bebas Neue", f: "'Bebas Neue',sans-serif", w: 400, g: "Bebas+Neue" }, pacifico: { n: "Pacifico", f: "Pacifico,cursive", w: 400, g: "Pacifico" },
+  playfair: { n: "Playfair", f: "'Playfair Display',serif", w: 800, g: "Playfair+Display:wght@800" }, orbitron: { n: "Orbitron", f: "Orbitron,sans-serif", w: 800, g: "Orbitron:wght@800" },
+  pixel: { n: "Pixel", f: "'Press Start 2P',monospace", w: 400, g: "Press+Start+2P", sm: 1 }, marker: { n: "Marcador", f: "'Permanent Marker',cursive", w: 400, g: "Permanent+Marker" },
+  cinzel: { n: "Cinzel", f: "Cinzel,serif", w: 800, g: "Cinzel:wght@800" }, lobster: { n: "Lobster", f: "Lobster,cursive", w: 400, g: "Lobster" },
+  typewriter: { n: "Máquina de escribir", f: "'Special Elite',monospace", w: 400, g: "Special+Elite" }, creepster: { n: "Creepster", f: "Creepster,cursive", w: 400, g: "Creepster" },
+  righteous: { n: "Righteous", f: "Righteous,sans-serif", w: 400, g: "Righteous" }, marcellus: { n: "Marcellus", f: "'Marcellus SC',serif", w: 400, g: "Marcellus+SC" },
+  dancing: { n: "Dancing Script", f: "'Dancing Script',cursive", w: 700, g: "Dancing+Script:wght@700" }, bangers: { n: "Bangers", f: "Bangers,cursive", w: 400, g: "Bangers" } };
+function ensurePFont(k) { const f = PFONTS[k]; if (!f || document.getElementById("pf-" + k)) return; const l = document.createElement("link"); l.id = "pf-" + k; l.rel = "stylesheet"; l.href = `https://fonts.googleapis.com/css2?family=${f.g}&display=swap`; document.head.appendChild(l); }
+const nameSty = o => { const f = PFONTS[o.nf]; return `${f ? `font-family:${f.f};font-weight:${f.w}${f.sm ? ";font-size:1.35em" : ""}` : ""}${HEX.test(o.nc || "") ? `;color:${o.nc}` : ""}`; };
+const PBGS = { carbon: { n: "Carbón", c: ["#0d0d10", "#2a2a33"], d: 160 }, medianoche: { n: "Medianoche", c: ["#050816", "#22348a"], d: 180 }, oceano: { n: "Océano", c: ["#021b2d", "#0a7ea4"], d: 170 },
+  bosque: { n: "Bosque", c: ["#07140d", "#23753f"], d: 165 }, atardecer: { n: "Atardecer", c: ["#2a0a3a", "#d4561a"], d: 170 }, sangre: { n: "Sangre", c: ["#120405", "#9b1f30"], d: 165 },
+  rosa: { n: "Rosa", c: ["#1a0b1f", "#e0508a"], d: 150 }, neon: { n: "Neón", c: ["#0a0014", "#5b13c4"], d: 145 }, dorado: { n: "Dorado", c: ["#14100a", "#9a7420"], d: 165 }, hielo: { n: "Hielo", c: ["#dfeefc", "#7fb4e8"], d: 170 } };
+const PFX = { estrellas: "Estrellas", aurora: "Aurora", grilla: "Cuadrícula", brasas: "Brasas" };
+const pbgCfg = o => { const t = o.pbT === "custom" || PBGS[o.pbT] ? o.pbT : "", fx = PFX[o.pbFx] ? o.pbFx : ""; if (!t && !fx) return null;
+  const q = PBGS[t], A = t === "custom" ? (HEX.test(o.pbA || "") ? o.pbA : "#111111") : q ? q.c[0] : "", B = t === "custom" ? (HEX.test(o.pbB || "") ? o.pbB : "#3b2a6b") : q ? q.c[1] : "", d = t === "custom" ? lgN(o.pbD, 0, 360, 160) : q ? q.d : 0;
+  return { t, A, B, d, fx }; };
+const pbgGrad = c => c && c.t ? `linear-gradient(${c.d}deg,${c.A},${c.B})` : "";
+const pbgLight = c => { const L = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }; return (L(c.A) + L(c.B)) / 2 > 0.6; };
+const pbgFxHTML = c => !c ? "" : c.fx === "estrellas" ? `<div class="st">${Array.from({ length: 70 }, () => { const z = 1 + Math.random() * 2; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-delay:-${(Math.random() * 6).toFixed(1)}s;animation-duration:${(2 + Math.random() * 4).toFixed(1)}s"></i>`; }).join("")}</div>`
+  : c.fx === "aurora" ? `<div class="au"><i></i><i></i><i></i></div>` : c.fx === "grilla" ? `<div class="gr"></div>` : c.fx === "brasas" ? THEMBERS : "";
+const PBVARS = ["--bg", "--txt", "--mut", "--card", "--line", "--hov", "--pill", "--empty"];
+function profileFx() {
+  const u = S.view === "profile" ? user(S.who) : null, c = u ? pbgCfg(u) : null, b = document.body, old = document.getElementById("pbg"), g = pbgGrad(c);
+  if (!c) { old?.remove(); PBVARS.forEach(v => b.style.removeProperty(v)); return; }
+  const d = old || Object.assign(document.createElement("div"), { id: "pbg" }); if (!old) document.body.appendChild(d);
+  const sig = JSON.stringify(c) + (u.uid || ""); if (d.dataset.sig !== sig) { d.dataset.sig = sig; d.style.background = g; d.innerHTML = pbgFxHTML(c); }
+  if (!c.t) { PBVARS.forEach(v => b.style.removeProperty(v)); return; }
+  const lt = pbgLight(c), V = lt ? { "--bg": c.A, "--txt": "#18181b", "--mut": "#3f3f46", "--card": "#ffffffcc", "--line": "#00000026", "--hov": "#ffffffaa", "--pill": "#ffffffaa", "--empty": "#0000001f" }
+    : { "--bg": c.A, "--txt": "#f5f5f5", "--mut": "#b4b4bc", "--card": "#12121599", "--line": "#ffffff26", "--hov": "#ffffff14", "--pill": "#ffffff1f", "--empty": "#ffffff1f" };
+  Object.entries(V).forEach(([k, v]) => b.style.setProperty(k, v));
+}
 function render() {
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q) nq.value = S.q;
   el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
-  bind(el); initSelMenus(el); S.anim = false; themeFx(); updateXmas();
+  bind(el); initSelMenus(el); S.anim = false; themeFx(); profileFx(); updateXmas();
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
   saveF5();
 }
@@ -1251,8 +1332,10 @@ function epListHTML(it, uids) {
     const d = m.date ? new Date(m.date + "T12:00:00") : null;
     return `<div class="el" data-rate="${k}">${m.img || it.img ? `<img src="${esc(m.img || it.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div>${bst ? `<div class="bst">★ <b>${esc(user(bst.c.uid).name || bst.c.name || "Anónimo")}</b> · ♥ ${bst.n}<span>${esc(bst.c.text.slice(0, 120))}${bst.c.text.length > 120 ? "…" : ""}</span></div>` : ""}</div></div>`; }).join("")).join("");
 }
-const logoSty = it => { const h = Math.min(320, Math.max(40, +it.logoH || 0)), al = ["center", "right"].includes(it.logoA) ? it.logoA : "left";
-  return `${h ? `max-height:${h}px;max-width:100%;` : ""}${al === "center" ? "margin:0 auto;" : al === "right" ? "margin-left:auto;" : ""}object-position:${al} center`; };
+const lgN = (v, a, b, d = 0) => { v = Math.round(+v); return isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
+const logoGap = it => it.logoG === undefined || it.logoG === "" || it.logoG === null ? 12 : lgN(it.logoG, 0, 200, 12);
+const logoSty = it => { const h = +it.logoH ? lgN(it.logoH, 20, 600, 150) : 0, al = ["center", "right"].includes(it.logoA) ? it.logoA : "left", x = lgN(it.logoX, -800, 800), y = lgN(it.logoY, -400, 400);
+  return `${h ? `height:${h}px;width:auto;max-height:none;max-width:100%;` : ""}${al === "center" ? "margin:0 auto;" : al === "right" ? "margin-left:auto;" : ""}object-position:${al} center${x || y ? `;position:relative;left:${x}px;top:${y}px` : ""}`; };
 function itemHTML() {
   const it = S.items.find(i => i.id === S.sel); if (!it) return "";
   if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
@@ -1286,7 +1369,7 @@ function itemHTML() {
         <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
       <button class="mo" id="bMore" aria-expanded="${!!S.moreOpen}">··· Más</button>
       ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>${canFin ? `<button class="g mo2" id="bFin">${isFin ? "Volver a “Continuar puntuando”" : "Dar por finalizada"}</button>` : ""}` : ""}</div>
-    <div class="main">${it.logo ? `<h1 class="tlogo"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>` : `<h1>${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
+    <div class="main">${it.logo ? `<h1 class="tlogo" style="margin-bottom:${logoGap(it)}px"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>` : `<h1>${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
@@ -1418,18 +1501,33 @@ function menuHTML() {
   if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "badge" ? `te dio la insignia <b style="color:${n.b.color}">${n.b.name}</b>${badgeSpan(n.b, me.uid)}` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
   if (v === "blocked") return head("Usuarios bloqueados") + `<p class="mut">Sus notas no cuentan en tus promedios.</p>` + S.users.filter(u => u.uid !== me.uid).map(u => person(u, `<button class="g" data-block="${u.uid}">${mine("blocked").includes(u.uid) ? "Desbloquear" : "Bloquear"}</button>`)).join("");
   const u = user(me.uid);
-  return head("Editar perfil") + `<div style="display:grid;gap:12px;max-width:420px">
-    <img class="av" id="picPrev" style="width:90px;height:90px" src="${esc(u.photo)}" alt="Tu foto actual">
-    <label>Foto<br><input id="pic" type="file" accept="image/*"></label>
-    <div>Banner<div class="cover" id="banPrev" style="min-height:0;border-radius:14px;margin:6px 0;${u.banner ? `background-image:url('${esc(u.banner)}');background-size:cover;background-position:center` : ""}"></div>
-      <input id="banner" type="file" accept="image/*">${u.banner ? ` <button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
-    <label>Nombre<br><input id="nick" maxlength="40" style="width:100%" value="${esc(u.name)}"></label>
-    <label>Usuario (@)<br><input id="handle" maxlength="20" value="${esc(u.handle)}"></label>
-    <label>Descripción<br><textarea id="bio" maxlength="200" rows="3" style="width:100%;font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(u.bio)}</textarea></label>
-    <button id="bProfile">Guardar cambios</button>
-    <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:14px 0 4px">
-    <div class="mut" style="font-size:.85em">Si borrás tu perfil se eliminan tus datos (foto, banner, descripción, notas, reseñas, favoritos y lista). No se puede deshacer.</div>
-    <button class="g" id="bDelProfile" style="color:#f87171;border-color:#f87171">Borrar mi perfil</button></div>`;
+  ensurePFont(u.nf);
+  return head("Editar perfil") + `<div class="pe">
+    <div class="pv" id="pv"><div class="pbgx" id="pvFx"></div>
+      <div class="cover" id="banPrev" style="${u.banner ? `background-image:url('${esc(u.banner)}');background-size:cover;background-position:center` : ""}"></div>
+      <div class="pvb"><img id="picPrev" src="${esc(u.photo)}" alt="Tu foto actual"></div>
+      <div class="pvt"><div class="pvn" id="pvName">${esc(u.name)}</div><div class="mut" id="pvHandle">${u.handle ? "@" + esc(u.handle) : ""}</div><p id="pvBio">${esc(u.bio)}</p></div></div>
+    <div class="petabs">${[["p", "Perfil"], ["n", "Nombre"], ["b", "Fondo"]].map(([k, t], i) => `<button type="button" data-pet="${k}" class="${i ? "" : "on"}">${t}</button>`).join("")}</div>
+    <div class="pep" data-pep="p">
+      <div class="pec"><b>Imágenes</b>
+        <div class="acts"><button type="button" class="g" id="bPicGo">Cambiar foto</button><button type="button" class="g" id="bPicUrl">Foto con enlace</button></div>
+        <div class="acts"><button type="button" class="g" id="bBanGo">Cambiar banner</button><button type="button" class="g" id="bBanUrl">Banner con enlace</button>${u.banner ? `<button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
+        <input id="pic" class="hide" type="file" accept="image/*"><input id="banner" class="hide" type="file" accept="image/*"></div>
+      <div class="pec"><b>Datos</b>
+        <label>Nombre<input id="nick" maxlength="40" value="${esc(u.name)}"></label>
+        <label>Usuario (@)<input id="handle" maxlength="20" value="${esc(u.handle)}"></label>
+        <label>Descripción<textarea id="bio" maxlength="200" rows="3" style="font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(u.bio)}</textarea></label></div></div>
+    <div class="pep hide" data-pep="n">
+      <div class="pec"><b>Fuente del nombre</b><div class="pfg" id="pfG"></div></div>
+      <div class="pec"><b>Color del nombre</b><div class="swr" id="pcS"></div></div></div>
+    <div class="pep hide" data-pep="b">
+      <div class="pec"><b>Fondo de tu perfil</b><div class="bgt" id="pbT"></div>
+        <div id="pbC" class="hide" style="display:grid;gap:10px"><div class="swr"><label style="display:flex;gap:8px;align-items:center;font-size:.88em">Color 1<input type="color" id="pbA"></label><label style="display:flex;gap:8px;align-items:center;font-size:.88em">Color 2<input type="color" id="pbB"></label></div>
+          <label style="font-size:.88em;display:grid;gap:5px">Ángulo: <b id="pbDv"></b>°<input type="range" id="pbD" min="0" max="360" step="5" style="padding:0"></label></div></div>
+      <div class="pec"><b>Efecto</b><div class="fxr" id="pfxR"></div></div></div>
+    <details class="pedz"><summary>Zona peligrosa</summary><div style="margin-top:8px">Si borrás tu perfil se eliminan tus datos (foto, banner, descripción, notas, reseñas, favoritos y lista). No se puede deshacer.</div>
+      <button class="g" id="bDelProfile" style="color:#f87171;border-color:#f87171">Borrar mi perfil</button></details>
+    <div class="pesave"><button id="bProfile">Guardar cambios</button></div></div>`;
 }
 
 const pRow = (u, sub) => `<div class="pr row"><img class="av" src="${esc(u.photo)}"><span><a href="#" data-prof="${u.uid}" style="color:var(--txt);font-weight:600;text-decoration:none">${esc(u.name)}</a>${badges(u)}${u.handle ? ` <span class="mut">@${esc(u.handle)}</span>` : ""}${sub ? `<div class="mut" style="font-size:.8em">${sub}</div>` : ""}</span>
@@ -1569,7 +1667,7 @@ function ratedRows(uid) {
       <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${own && (v != null || t) ? `<button class="g" data-review="${k}">Editar</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${esc(t)}${isAdmin() && !own ? ` <a href="#" class="lk" data-rvdel="${esc(k)}" data-rvu="${esc(uid)}">Borrar reseña</a>` : ""}</div>` : ""}${cl}</div>`; }).join("");
 }
 function profileHTML() {
-  const id = S.who, u = user(id), own = me && id === me.uid;
+  const id = S.who, u = user(id), own = me && id === me.uid; ensurePFont(u.nf);
   const rated = S.items.filter(it => itemAvg(it, [id]) != null), favs = (u.favs || []).map(f => S.items.find(i => i.id === f)).filter(Boolean);
   const all = S.items.flatMap(keys).map(k => score(id, k)).filter(v => v != null);
   const dist = [1,2,3,4,5,6,7,8,9,10].map(n => all.filter(v => Math.min(10, Math.round(v)) === n).length), max = Math.max(1, ...dist);
@@ -1587,7 +1685,7 @@ function profileHTML() {
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
       <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button><button class="g" id="bWrap">Wrapped</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button><button class="g" data-cmp="${id}">Comparar</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
-    <div class="pf"><h1>${esc(u.name)}${badges(u)}${badgeArrow(u)}${S.admins.has(id) && !isAdminU(u) ? `<span class="admtag">Admin</span>` : ""}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
+    <div class="pf"><h1 style="${nameSty(u)}">${esc(u.name)}${badges(u)}${badgeArrow(u)}${S.admins.has(id) && !isAdminU(u) ? `<span class="admtag">Admin</span>` : ""}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
       <p><span class="flk" data-fl="followers" data-flu="${id}"><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span></span> &nbsp; <span class="flk" data-fl="following" data-flu="${id}"><b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></span></p>
       <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Para ver"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
 }
@@ -2824,9 +2922,17 @@ function openCreate(old, opts = {}) {
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
       <img id="nPrev" class="hide" alt="Póster" style="width:90px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
       <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Logo del título (opcional; reemplaza al texto del nombre en la página. Mejor PNG con fondo transparente)", `<input id="nLogo" type="file" accept="image/*">`)}
-      <div id="nLogoBox" class="hide"><div class="mut" style="font-size:.8em;margin-bottom:6px">Vista previa (así se ve arriba del gráfico)</div>
-        <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:hidden"><img id="nLogoPrev" alt="Logo" style="display:block;object-fit:contain"></div>
-        <label style="display:block;margin-top:12px">Tamaño: <b id="nLgV"></b> px de alto<br><input id="nLgH" type="range" min="40" max="320" step="5" style="width:100%;padding:0"></label>
+      <div id="nLogoBox" class="hide"><div class="mut" style="font-size:.8em;margin-bottom:6px">Vista previa con la misma estructura que la página. <b>Arrastrá</b> el logo para moverlo y tirá de la <b>esquina</b> para agrandarlo. También podés usar las flechas del teclado (Shift = 10 px).</div>
+        <div class="row" style="gap:6px;margin-bottom:8px">${[["pc", "Compu"], ["cel", "Celu"]].map(([v, t]) => `<button type="button" data-nlgw="${v}">${t}</button>`).join("")}<button type="button" class="g" id="nLgGrid" style="margin-left:auto">Guías</button></div>
+        <div id="nLgStage" style="position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 auto;touch-action:none"><div class="top" style="display:block;padding:0"><div class="main" style="min-width:0"><h1 class="tlogo" id="nLgH1"><img id="nLogoPrev" alt="Logo" draggable="false" style="pointer-events:none"></h1><div class="mut" id="nLgMut"></div></div></div>
+          <div id="nLgCross" class="hide" style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat"></div>
+          <div id="nLgOv" tabindex="0" title="Arrastrá para mover" style="position:absolute;outline:1.5px dashed #00b4ff;cursor:move;touch-action:none"><span id="nLgRz" title="Tirá para cambiar el tamaño" style="position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;border-radius:50%;background:#00b4ff;border:2px solid #fff;cursor:nwse-resize;touch-action:none"></span></div></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px">
+          <label style="font-size:.85em">Alto (px)<input id="nLgHn" type="number" min="20" max="600" step="1" inputmode="numeric"></label>
+          <label style="font-size:.85em">Espacio abajo (px)<input id="nLgG" type="number" min="0" max="200" step="1" inputmode="numeric"></label>
+          <label style="font-size:.85em">Mover → / ← (px)<input id="nLgX" type="number" min="-800" max="800" step="1" inputmode="numeric"></label>
+          <label style="font-size:.85em">Mover ↓ / ↑ (px)<input id="nLgY" type="number" min="-400" max="400" step="1" inputmode="numeric"></label></div>
+        <input id="nLgH" type="range" min="20" max="600" step="1" style="width:100%;padding:0;margin-top:10px" aria-label="Tamaño">
         <div class="row" style="gap:8px;margin:10px 0">${[["left", "Izquierda"], ["center", "Centro"], ["right", "Derecha"]].map(([v, t]) => `<button type="button" data-nlga="${v}">${t}</button>`).join("")}<button type="button" class="g" id="nLgR" style="margin-left:auto">Restablecer</button></div>
         <button class="g" type="button" id="nLogoRm">Usar solo el texto</button></div></div>
       <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
@@ -2834,7 +2940,7 @@ function openCreate(old, opts = {}) {
     </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button>${canDraft ? `<button class="g" id="nDraft" type="button" style="margin-left:auto">Guardar borrador</button>` : ""}</div>`);
 
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
-  let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", logoH = +pre?.logoH || 0, logoA = pre?.logoA || "", eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
+  let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", logoH = +pre?.logoH || 0, logoA = pre?.logoA || "", logoX = lgN(pre?.logoX, -800, 800), logoY = lgN(pre?.logoY, -400, 400), logoG = logoGap(pre || {}), eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
   let bys = creatorsOf(pre).map(c => ({ name: c.name, img: c.img || "" })), byIdx = 0;
   const norm2 = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const byRows = () => { cbClose();
@@ -2852,13 +2958,33 @@ function openCreate(old, opts = {}) {
       inp.onchange = () => { const i = +inp.dataset.byn, c = creators().get(norm2(inp.value)); bys[i].name = inp.value; if (c?.img && !bys[i].img) { bys[i].img = c.img; byRows(); } }; });
     $("nByAdd").textContent = bys.length ? "+ Agregar otro creador" : "+ Agregar creador"; $("nByAdd").classList.toggle("hide", bys.length >= MAXBY); };
   const byClean = () => { const seen = new Set(); return bys.map(c => ({ name: c.name.trim(), img: c.img || "" })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXBY); };
-  const logoPrev = () => { const im = $("nLogoPrev"), h = Math.min(320, Math.max(40, logoH || 150)), al = ["center", "right"].includes(logoA) ? logoA : "left";
-    im.src = logoCur; $("nLogoBox").classList.toggle("hide", !logoCur);
-    im.style.maxHeight = h + "px"; im.style.maxWidth = "100%"; im.style.margin = al === "center" ? "0 auto" : al === "right" ? "0 0 0 auto" : "0";
-    $("nLgV").textContent = h; $("nLgH").value = h; $("nLogoBox").querySelectorAll("[data-nlga]").forEach(b => b.classList.toggle("g", b.dataset.nlga !== al)); };
-  $("nLgH").oninput = () => { logoH = +$("nLgH").value; if (logoH === 150 && !logoA) logoH = 0; logoPrev(); };
-  $("nLogoBox").querySelectorAll("[data-nlga]").forEach(b => b.onclick = () => { logoA = b.dataset.nlga === "left" ? "" : b.dataset.nlga; logoPrev(); });
-  $("nLgR").onclick = () => { logoH = 0; logoA = ""; logoPrev(); };
+  let lgW = "pc";
+  const logoPrev = (from) => { const im = $("nLogoPrev"), box = $("nLogoBox"); box.classList.toggle("hide", !logoCur); if (!logoCur) return;
+    if (im.getAttribute("src") !== logoCur) { im.src = logoCur; im.onload = () => logoPrev(); }
+    const al = ["center", "right"].includes(logoA) ? logoA : "left";
+    im.style.cssText = logoSty({ logoH, logoA, logoX, logoY }) + ";pointer-events:none"; $("nLgH1").style.marginBottom = logoG + "px"; $("nLgMut").textContent = ($("nCat").value || "Serie") + ", 3 temporadas, 24 episodios";
+    $("nLgStage").style.width = lgW === "cel" ? "340px" : ""; $("nLgStage").style.maxWidth = "100%";
+    box.querySelectorAll("[data-nlgw]").forEach(b => b.classList.toggle("g", b.dataset.nlgw !== lgW));
+    box.querySelectorAll("[data-nlga]").forEach(b => b.classList.toggle("g", b.dataset.nlga !== al));
+    const hh = logoH || Math.round(im.getBoundingClientRect().height) || 150;
+    const set = (id, v) => { const e = $(id); if (e !== from) e.value = v; }; set("nLgHn", hh); set("nLgH", hh); set("nLgG", logoG); set("nLgX", logoX); set("nLgY", logoY);
+    requestAnimationFrame(() => { const sr = $("nLgStage").getBoundingClientRect(), ir = im.getBoundingClientRect(), ov = $("nLgOv");
+      ov.style.left = ir.left - sr.left + "px"; ov.style.top = ir.top - sr.top + "px"; ov.style.width = ir.width + "px"; ov.style.height = ir.height + "px"; }); };
+  const lgIn = (id, fn, a, b) => $(id).oninput = () => { const v = $(id).value; if (v === "" || v === "-") return; fn(lgN(v, a, b)); logoPrev($(id)); };
+  lgIn("nLgHn", v => logoH = v, 20, 600); lgIn("nLgH", v => logoH = v, 20, 600); lgIn("nLgG", v => logoG = v, 0, 200); lgIn("nLgX", v => logoX = v, -800, 800); lgIn("nLgY", v => logoY = v, -400, 400);
+  ["nLgHn", "nLgG", "nLgX", "nLgY"].forEach(id => $(id).onblur = () => logoPrev());
+  $("nLogoBox").querySelectorAll("[data-nlga]").forEach(b => b.onclick = () => { logoA = b.dataset.nlga === "left" ? "" : b.dataset.nlga; logoX = 0; logoPrev(); });
+  $("nLogoBox").querySelectorAll("[data-nlgw]").forEach(b => b.onclick = () => { lgW = b.dataset.nlgw; logoPrev(); });
+  $("nLgGrid").onclick = () => $("nLgCross").classList.toggle("hide");
+  $("nLgR").onclick = () => { logoH = 0; logoA = ""; logoX = 0; logoY = 0; logoG = 12; logoPrev(); };
+  { const ov = $("nLgOv"), rz = $("nLgRz"); let st = null;
+    ov.onpointerdown = e => { if (e.target === rz) return; ov.setPointerCapture(e.pointerId); ov.focus(); st = { m: "mv", x: e.clientX, y: e.clientY, X: logoX, Y: logoY }; e.preventDefault(); };
+    rz.onpointerdown = e => { rz.setPointerCapture(e.pointerId); const r = $("nLogoPrev").getBoundingClientRect(); st = { m: "rz", x: e.clientX, w: r.width, h: logoH || r.height }; e.preventDefault(); e.stopPropagation(); };
+    const mv = e => { if (!st) return; if (st.m === "mv") { logoX = lgN(st.X + e.clientX - st.x, -800, 800); logoY = lgN(st.Y + e.clientY - st.y, -400, 400); }
+      else logoH = lgN(st.h * (st.w + e.clientX - st.x) / st.w, 20, 600); logoPrev(); }, up = () => { st = null; };
+    ov.onpointermove = rz.onpointermove = mv; ov.onpointerup = rz.onpointerup = ov.onpointercancel = rz.onpointercancel = up;
+    ov.onkeydown = e => { const d = e.shiftKey ? 10 : 1, k = e.key; if (!k.startsWith("Arrow")) return; e.preventDefault();
+      if (k === "ArrowLeft") logoX = lgN(logoX - d, -800, 800); if (k === "ArrowRight") logoX = lgN(logoX + d, -800, 800); if (k === "ArrowUp") logoY = lgN(logoY - d, -400, 400); if (k === "ArrowDown") logoY = lgN(logoY + d, -400, 400); logoPrev(); }; }
   // el logo se guarda como PNG (conserva la transparencia) y se achica solo hasta que entre
   $("nLogo").onchange = async () => { const f = $("nLogo").files[0]; $("nLogo").value = ""; if (!f) return;
     if (!f.type.startsWith("image/")) return alert("Elegí una imagen.");
@@ -2867,7 +2993,7 @@ function openCreate(old, opts = {}) {
     for (const w of [800, 600, 440, 320]) { const k = Math.min(1, w / im.width), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL("image/png"); if (d.length <= 220000) { logoCur = d; return logoPrev(); } }
     alert("El logo pesa demasiado. Probá con uno más simple o más chico."); };
-  $("nLogoRm").onclick = () => { logoCur = ""; logoH = 0; logoA = ""; logoPrev(); };
+  $("nLogoRm").onclick = () => { logoCur = ""; logoH = 0; logoA = ""; logoX = 0; logoY = 0; logoG = 12; logoPrev(); };
   const bgPrev = () => { $("nBgPrev").src = bgCur; $("nBgPrev").classList.toggle("hide", !bgCur); $("nBgRm").classList.toggle("hide", !bgCur); };
   const counts = () => cnt.filter(x => x > 0 && x <= 2000);
   const grp = () => cap($("nGroup").value);
@@ -2984,7 +3110,7 @@ function openCreate(old, opts = {}) {
   if (canDraft) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, logoH: logoCur ? logoH : 0, logoA: logoCur ? logoA : "", bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, logoH: logoCur ? logoH : 0, logoA: logoCur ? logoA : "", logoX: logoCur ? logoX : 0, logoY: logoCur ? logoY : 0, logoG: logoCur ? logoG : 12, bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -3004,7 +3130,7 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, logoH: asSug || !logoCur ? 0 : logoH, logoA: asSug || !logoCur ? "" : logoA, ...(asSug ? {} : { theme: $("nTheme").value, private: $("nPriv").value === "1" }), bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, logoH: asSug || !logoCur ? 0 : logoH, logoA: asSug || !logoCur ? "" : logoA, logoX: asSug || !logoCur ? 0 : logoX, logoY: asSug || !logoCur ? 0 : logoY, logoG: asSug || !logoCur ? 12 : logoG, ...(asSug ? {} : { theme: $("nTheme").value, private: $("nPriv").value === "1" }), bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", bgO: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
@@ -3102,6 +3228,40 @@ function bind(el) {
   on("#banner", "onchange", async x => { const f = takePick(x); if (!f) return;
     const r = await pickImage(f, { page: true, W: 1800, H: 360, q: 0.85, maxLen: 220000, keep: true, title: "Ajustá tu banner" });
     if (r) { pend.banner = r.t; pend.bannerO = r.o; const v = el.querySelector("#banPrev"); v.style.backgroundImage = `url('${r.t}')`; v.style.backgroundSize = "cover"; v.style.backgroundPosition = "center"; } });
+  const P = {};
+  if (el.querySelector("#pv")) {
+    const u0 = user(me.uid), $$ = q => el.querySelector(q);
+    P.nf = PFONTS[u0.nf] ? u0.nf : ""; P.nc = HEX.test(u0.nc || "") ? u0.nc : ""; P.pbT = u0.pbT === "custom" || PBGS[u0.pbT] ? u0.pbT : ""; P.pbA = HEX.test(u0.pbA || "") ? u0.pbA : "#111111"; P.pbB = HEX.test(u0.pbB || "") ? u0.pbB : "#3b2a6b";
+    P.pbD = lgN(u0.pbD, 0, 360, 160); P.pbFx = PFX[u0.pbFx] ? u0.pbFx : "";
+    Object.keys(PFONTS).forEach(ensurePFont);
+    const pv = () => { const nm = $$("#nick").value.trim() || "Tu nombre", h = $$("#handle").value.trim().replace(/[^\w.]/g, "");
+      $$("#pvName").textContent = nm; $$("#pvName").style.cssText = nameSty(P); $$("#pvHandle").textContent = h ? "@" + h : ""; $$("#pvBio").textContent = $$("#bio").value;
+      const c = pbgCfg(P), box = $$("#pv"), fx = $$("#pvFx"); box.style.background = c && c.t ? pbgGrad(c) : ""; box.style.color = c && c.t ? (pbgLight(c) ? "#18181b" : "#f5f5f5") : "";
+      box.style.setProperty("--bg", c && c.t ? c.A : ""); if (!(c && c.t)) box.style.removeProperty("--bg");
+      const sg = JSON.stringify([c && c.fx]); if (fx.dataset.s !== sg) { fx.dataset.s = sg; fx.innerHTML = pbgFxHTML(c); }
+      $$("#pfG").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.pf === P.nf));
+      $$("#pcS").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.pc || "") === P.nc));
+      $$("#pbT").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.pb || "") === P.pbT));
+      $$("#pfxR").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.fx || "") === P.pbFx));
+      $$("#pbC").classList.toggle("hide", P.pbT !== "custom"); $$("#pbDv").textContent = P.pbD; };
+    $$("#pfG").innerHTML = `<button type="button" data-pf="">Aa Predeterminada<small>La de siempre</small></button>` + Object.entries(PFONTS).map(([k, f]) => `<button type="button" data-pf="${k}" style="font-family:${f.f};font-weight:${f.w}">${esc((user(me.uid).name || "Nombre").slice(0, 14))}<small>${f.n}</small></button>`).join("");
+    $$("#pcS").innerHTML = `<button type="button" data-pc="" title="Automático" style="background:linear-gradient(135deg,#fff 50%,#111 50%)"></button>` + ["#ffffff", "#ff5a5f", "#ff9f1c", "#ffd60a", "#4ade80", "#22d3ee", "#60a5fa", "#c084fc", "#f472b6"].map(c => `<button type="button" data-pc="${c}" style="background:${c}" title="${c}"></button>`).join("") + `<input type="color" id="pcI" value="${P.nc || "#ffffff"}" title="Color a gusto">`;
+    $$("#pbT").innerHTML = `<button type="button" data-pb="" style="background:var(--card);color:var(--txt);text-shadow:none">Ninguno</button>` + Object.entries(PBGS).map(([k, q]) => `<button type="button" data-pb="${k}" style="background:linear-gradient(${q.d}deg,${q.c[0]},${q.c[1]});${k === "hielo" ? "color:#0b2540;text-shadow:none" : ""}">${q.n}</button>`).join("") + `<button type="button" data-pb="custom" style="background:conic-gradient(#f43f5e,#f59e0b,#22c55e,#0ea5e9,#a855f7,#f43f5e)">Color propio</button>`;
+    $$("#pfxR").innerHTML = `<button type="button" class="g" data-fx="">Ninguno</button>` + Object.entries(PFX).map(([k, n]) => `<button type="button" class="g" data-fx="${k}">${n}</button>`).join("");
+    $$("#pbA").value = P.pbA; $$("#pbB").value = P.pbB; $$("#pbD").value = P.pbD;
+    el.querySelectorAll("[data-pet]").forEach(b => b.onclick = () => { el.querySelectorAll("[data-pet]").forEach(x => x.classList.toggle("on", x === b)); el.querySelectorAll("[data-pep]").forEach(x => x.classList.toggle("hide", x.dataset.pep !== b.dataset.pet)); });
+    $$("#pfG").onclick = e => { const b = e.target.closest("[data-pf]"); if (b) { P.nf = b.dataset.pf; pv(); } };
+    $$("#pcS").onclick = e => { const b = e.target.closest("button[data-pc]"); if (b) { P.nc = b.dataset.pc; pv(); } };
+    $$("#pcI").oninput = () => { P.nc = $$("#pcI").value; pv(); };
+    $$("#pbT").onclick = e => { const b = e.target.closest("[data-pb]"); if (b) { P.pbT = b.dataset.pb; pv(); } };
+    $$("#pfxR").onclick = e => { const b = e.target.closest("[data-fx]"); if (b) { P.pbFx = b.dataset.fx; pv(); } };
+    $$("#pbA").oninput = () => { P.pbA = $$("#pbA").value; pv(); }; $$("#pbB").oninput = () => { P.pbB = $$("#pbB").value; pv(); }; $$("#pbD").oninput = () => { P.pbD = +$$("#pbD").value; pv(); };
+    ["#nick", "#handle", "#bio"].forEach(q => $$(q).addEventListener("input", pv));
+    const urlFor = (inp, msg) => { const v = (prompt(msg) || "").trim(); if (!v) return; inp._url = v; inp.dispatchEvent(new Event("change", { bubbles: true })); };
+    $$("#bPicGo").onclick = () => $$("#pic").click(); $$("#bBanGo").onclick = () => $$("#banner").click();
+    $$("#bPicUrl").onclick = () => urlFor($$("#pic"), "Pegá el enlace de la foto (también Google Drive)"); $$("#bBanUrl").onclick = () => urlFor($$("#banner"), "Pegá el enlace del banner (también Google Drive)");
+    pv();
+  }
   on("#bProfile", "onclick", async b => {
     const nick = el.querySelector("#nick").value.trim(), bio = el.querySelector("#bio").value.trim(), pic = pend.pic, banner = pend.banner;
     if (!nick) return alert("Falta el nombre");
@@ -3111,7 +3271,7 @@ function bind(el) {
       await load(["users"]);
       if (S.users.some(x => x.uid !== me.uid && (x.handle || "").toLowerCase() === handle.toLowerCase())) { b.disabled = false; return alert(`@${handle} ya lo usa otra persona. Elegí otro.`); }
     }
-    const ok = await saveMe({ nick, bio, handle, ...(pic ? { pic, picO: pend.picO || "" } : {}), ...(banner ? { banner, bannerO: pend.bannerO || "" } : {}) }, true);
+    const ok = await saveMe({ nick, bio, handle, ...(pic ? { pic, picO: pend.picO || "" } : {}), ...(banner ? { banner, bannerO: pend.bannerO || "" } : {}), nf: P.nf || "", nc: P.nc || "", pbT: P.pbT || "", pbA: P.pbA || "", pbB: P.pbB || "", pbD: P.pbD ?? 160, pbFx: P.pbFx || "" }, true);
     if (!ok) { b.disabled = false; return; }
     navRight(); go("profile", { who: me.uid });
   });
