@@ -2060,7 +2060,7 @@ function openScript(it, s, n) {
   openSheet(`<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b style="font-size:1.1em">${esc(m.name || `${U(it)} ${n}`)}</b><div class="mut" style="font-size:.85em">Guion completo</div></div>${adm ? `<div class="row" style="gap:6px;flex:none"><button class="g gsm" id="gHelpB" type="button">? Guía</button><button class="g gsm" id="gVer" type="button">👁 Ver como público</button><button class="g gsm" id="gBig" type="button">⤢ Ampliar</button></div>` : ""}</div>
     ${adm ? `<div id="gTools" class="gtb">
       ${gg("Formato", `${bt("gT", "Título", "Título grande y centrado (# )")}${bt("gT2", "Subtítulo", "Subtítulo (## )")}${bt("gBo", "<b>N</b>", "Negrita: **texto**")}${bt("gIt", "<i>C</i>", "Cursiva: *texto*")}${bt("gA", "(Acción)", "Descripción de lo que pasa, entre paréntesis")}${bt("gQ", "❝ Cita", "Cita o recuerdo (> )")}${bt("gC", "Centrado", "Texto centrado (-> texto <-)")}`)}
-      ${gg("Estructura", `${bt("gSep", "― Línea", "Línea separadora (---)")}${bt("gEs", "✦ Escena", "Corte de escena con adorno")}${bt("gSp", "↕ Espacio", "Espacio en blanco")}${bt("gN", "▮ Pantalla negra", "Pantalla negra")}`)}
+      ${gg("Estructura", `${bt("gSep", "― Línea", "Línea separadora (---)")}${bt("gEs", "✦ Escena", "Corte de escena con adorno")}${bt("gSp", "↕ Espacio", "Espacio en blanco")}${bt("gN", "▮ Pantalla negra", "Pantalla negra")}${bt("gCl", "🧹 Limpiar espacios", "Borra espacios invisibles y renglones vacíos de más (deja uno solo entre párrafos)")}`)}
       ${gg("Personajes", `<select id="gD" aria-label="Agregar diálogo"><option value="">+ Diálogo de…</option>${castOf(it).map(t => opt(t.name)).join("")}</select>${bt("gP", "+ Personaje", "Crear un personaje nuevo con foto")}`)}
       ${gg("Arena", `<select id="gTr" aria-label="Mostrar tributo"><option value="">+ Tributo con foto…</option>${ts.map(t => opt(t.name)).join("")}</select>${bt("gGr", "+ Distritos / grupo", "Tarjetas de distritos con fotos, o un grupo con la gente que quieras")}<select id="gM" aria-label="Agregar muerte"><option value="">+ Muerte (cañonazo)…</option>${ts.map(t => opt(t.name)).join("")}${dists.map(d => opt(`Distrito ${d}`)).join("")}</select>`)}
       ${gg("Imágenes", `${bt("gI", "+ Imagen", "Subir una o varias imágenes (también podés pegarlas con Ctrl+V o arrastrarlas al texto)")}${bt("gGal", "+ Galería", "Varias imágenes lado a lado")}${bt("gBan", "+ Banner", "Imagen ancha a pantalla completa, con título opcional")}${bt("gLk", "+ Enlace", "Usar una imagen desde un enlace (sirve Google Drive)")}<span class="mut" style="font-size:.75em;flex-basis:100%">También: pegá o arrastrá imágenes sobre el texto</span>`)}
@@ -2104,9 +2104,23 @@ function openScript(it, s, n) {
     const n = ta.value.length; ta.setSelectionRange(Math.min(c0 ?? n, n), Math.min(c1 ?? c0 ?? n, n)); syncSel();
     ta.oninput = () => { const arr = lns(), nl = ta.value.split("\n"); arr.splice(ed.a, ed.b - ed.a + 1, ...nl); ed.b = ed.a + nl.length - 1; x.value = arr.join("\n"); syncSel(); size(ta); persist(); };
     ta.onkeyup = ta.onmouseup = ta.onselect = syncSel;
-    ta.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); ta.blur(); } };
-    ta.onblur = () => { if (ed && ed.ta === ta) { syncSel(); draw(); } };
+    ta.onkeydown = e => {
+      if (e.key === "Escape") { e.preventDefault(); return ta.blur(); }
+      const one = ta.selectionStart === ta.selectionEnd;
+      if (e.key === "Backspace" && one && ta.selectionStart === 0 && ed.a > 0) { e.preventDefault(); joinAt(true); }
+      else if (e.key === "Delete" && one && ta.selectionStart === ta.value.length && ed.b < lns().length - 1) { e.preventDefault(); joinAt(false); } };
+    ta.onblur = () => { if (ed && ed.ta === ta) { syncSel();
+      if (ed.b === lns().length - 1 && !ta.value.trim() && ed.a > 0) { const arr = lns(); arr.splice(ed.a, ed.b - ed.a + 1); x.value = arr.join("\n"); }
+      draw(); } };
   };
+  // Backspace al inicio / Suprimir al final: une con la línea de al lado (así se borran los renglones vacíos y los espacios "invisibles").
+  const editableLine = ln => { const blk = [...g.querySelectorAll(".sblk")].find(el => +el.dataset.sa <= ln && ln <= +el.dataset.sb); return !!blk && blk.dataset.ed === "1"; };
+  const joinAt = back => { const arr = lns(), a = ed.a, b = ed.b, txt = ed.ta.value, nb = back ? a - 1 : b + 1;
+    if (!editableLine(nb)) { if (txt.trim()) return; arr.splice(a, b - a + 1); x.value = arr.join("\n"); const k = Math.max(0, a - 1); x.setSelectionRange(lineOff(k) + (arr[k] || "").length, lineOff(k) + (arr[k] || "").length); draw(); return; }
+    let caret;
+    if (back) { const pl = arr[nb]; caret = lineOff(nb) + pl.length; arr.splice(nb, b - nb + 1, ...(pl + txt).split("\n")); }
+    else { const nl = arr[nb]; caret = lineOff(a) + txt.length; arr.splice(a, nb - a + 1, ...(txt + nl).split("\n")); }
+    x.value = arr.join("\n"); x.setSelectionRange(caret, caret); draw(); focusAt(); };
   const focusAt = () => { const pos = x.selectionEnd, ln = x.value.slice(0, pos).split("\n").length - 1;
     const blk = [...g.querySelectorAll(".sblk")].find(el => el.dataset.ed === "1" && +el.dataset.sa <= ln && ln <= +el.dataset.sb); if (!blk) return;
     const o = lineOff(+blk.dataset.sa); startEdit(+blk.dataset.sa, +blk.dataset.sb, x.selectionStart - o, x.selectionEnd - o); };
@@ -2173,6 +2187,9 @@ function openScript(it, s, n) {
   $("gEs").onclick = () => { add("[escena:]\n"); back(2); };
   $("gSp").onclick = () => add("[espacio:60]\n");
   $("gN").onclick = () => add("[pantalla negra]\n");
+  $("gCl").onclick = () => { if (ed) ed.ta.blur(); const before = x.value,
+      t = before.split("\n").map(l => /^[\s\u00a0\u200b-\u200d\ufeff]*$/.test(l) ? "" : l.replace(/[ \t\u00a0\u200b-\u200d\ufeff]+$/, "")).join("\n").replace(/\n{3,}/g, "\n\n").replace(/^\n+|\n+$/g, "");
+    x.value = t; x.setSelectionRange(t.length, t.length); draw(); st(before === t ? "Ya estaba limpio" : "Listo: borré los espacios de más"); setTimeout(() => st(""), 2500); };
   $("gGr").onclick = () => { const gp = $("gGp"); if (!gp.classList.contains("hide")) return gp.classList.add("hide");
     gp.innerHTML = `<div class="row" style="gap:6px"><b>Distritos y grupos</b><button class="g" id="gGx" type="button" style="margin-left:auto;padding:4px 10px">Cerrar</button></div>
       <div class="mut" style="font-size:.8em">Distritos (tarjetas con sus fotos; elegí uno o varios)</div>
