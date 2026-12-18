@@ -1404,6 +1404,8 @@ function itemHTML() {
         ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
+  ${charsOf(it).length ? `<h2 style="margin-top:34px">Personajes</h2><div class="rail">${charsOf(it).map(c => { const on = isFavChar(it.id, c.id);
+    return `<div class="it" style="cursor:default"><div class="po" style="aspect-ratio:1/1;border-radius:50%">${chAv(c)}</div><div class="t">${esc(c.name)}</div><button class="g ${on ? "hd" : ""}" data-fch="${esc(it.id)}|${esc(c.id)}" style="margin:6px 2px 0;padding:6px 10px;width:calc(100% - 4px);white-space:nowrap">${on ? "♥ Favorito" : "♡ Favorito"}</button></div>`; }).join("")}</div>` : ""}
   ${reviewsBlock}
   ${isAdmin() ? `<p><button class="g" data-edit="${it.id}">Editar graph (admin)</button> <button class="g" data-priv="${it.id}">${it.private ? "Publicar (hacerla pública)" : "Hacer privada"}</button> <button class="g" data-del="${it.id}">Borrar (admin)</button></p>` : ""}`;
 }
@@ -1703,6 +1705,7 @@ function profileHTML() {
     : S.tab === "lists" ? listsTab(id, own)
     : S.tab === "reviews" ? ratedRows(id) || `<p class="mut">Todavía no hay notas ni reseñas.</p>`
     : `<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po"${sqs(i)}>${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
+      ${favCharsHTML(id, own)}
       ${favSecsHTML(id, own)}
       <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
         <div class="dist">${dist.map((c, n) => `<div tabindex="0" data-dn="${n + 1}" data-dc="${c}" data-dt="${all.length}"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
@@ -2829,6 +2832,60 @@ function openPickList(itemId) {
 }
 
 // ---------- favoritos por categoría (canciones, álbumes, personajes...) ----------
+// ---------- personajes: los carga el admin en cada obra (item.chars) y cada persona elige sus favoritos (user.favChars = [{i: obra, c: personaje}]) ----------
+const MAXCH = 40, MAXFC = 30;
+const charsOf = it => Array.isArray(it?.chars) ? it.chars.filter(c => c?.id && c?.name) : [];
+const favChars = uid => user(uid).favChars || [];
+const fcEnt = e => { const it = S.items.find(i => i.id === e?.i), c = it && charsOf(it).find(x => x.id === e.c); return c ? { it, c } : null; };
+const isFavChar = (iid, cid) => !!me && favChars(me.uid).some(e => e.i === iid && e.c === cid);
+async function saveFavChars(fn, quiet) {
+  if (!me) { login(); return false; }
+  const arr = JSON.parse(JSON.stringify(favChars(me.uid))); fn(arr);
+  return saveMe({ favChars: arr }, quiet);
+}
+async function toggleFavChar(iid, cid) {
+  if (!me) { login(); return false; }
+  if (!isFavChar(iid, cid) && favChars(me.uid).filter(fcEnt).length >= MAXFC) { alert(`Podés tener hasta ${MAXFC} personajes favoritos.`); return false; }
+  return saveFavChars(arr => { const k = arr.findIndex(e => e.i === iid && e.c === cid); if (k >= 0) arr.splice(k, 1); else arr.push({ i: iid, c: cid }); }, true);
+}
+const chAv = c => c.img ? `<img src="${esc(c.img)}" alt="">` : `<div style="display:grid;place-items:center;height:100%;font-size:2em;font-weight:800;color:var(--mut)">${esc((c.name || "?").charAt(0).toUpperCase())}</div>`;
+const fcCard = (e, n) => { const v = fcEnt(e); if (!v) return "";
+  return `<div class="it" data-item="${esc(v.it.id)}"><div class="po" style="aspect-ratio:1/1;border-radius:50%">${chAv(v.c)}</div><div class="t">${n + 1}. ${esc(v.c.name)}</div><div class="mut" style="font-size:.78em;margin:2px 2px 0">${esc(v.it.title)}</div></div>`; };
+function favCharsHTML(uid, own) {
+  const ents = favChars(uid).filter(fcEnt);
+  if (!own && !ents.length) return "";
+  return `<div class="sh" style="margin-top:34px"><h2>Personajes favoritos</h2>${own ? `<div class="row" style="gap:6px"><button id="bFcAdd">+ Agregar</button>${ents.length > 1 ? `<button class="g" id="bFcEdit">Ordenar</button>` : ""}</div>` : ""}</div>` +
+    (ents.length ? `<div class="rail">${ents.map((e, n) => fcCard(e, n)).join("")}</div>` : `<p class="mut">Todavía no elegiste personajes. Usá “+ Agregar” o entrá a una obra con personajes y tocá ♡ Favorito.</p>`);
+}
+function openFavChars(tab = "add") {
+  if (!me) return login();
+  let view = tab, sel = null;
+  openSheet(`<div id="fcBox"></div>`); cropCancel = () => { if (S.view === "profile" || S.view === "item") render(); };
+  const draw = () => { const box = $("fcBox"); if (!box) return; const top = box.querySelector("#fcSc")?.scrollTop || 0, list = favChars(me.uid).filter(fcEnt);
+    const tabs = `<div class="row" style="gap:6px;margin:10px 0"><button class="${view === "add" ? "" : "g"}" data-fct="add">Agregar</button><button class="${view === "mine" ? "" : "g"}" data-fct="mine">Mis personajes (${list.length})</button></div>`;
+    let body = "";
+    if (view === "mine") body = list.length ? list.map((e, n) => { const v = fcEnt(e); return `<div class="lr" style="padding:6px 0"><span class="n" style="width:26px">${n + 1}</span><span class="t">${esc(v.c.name)}<small>${esc(v.it.title)}</small></span><span class="ct"><button class="g" data-fcm="${n}|-1" ${n === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button class="g" data-fcm="${n}|1" ${n === list.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button><button class="g" data-fcx="${n}" aria-label="Quitar">✕</button></span></div>`; }).join("") : `<p class="mut">Todavía no elegiste ninguno.</p>`;
+    else if (sel) { const it = S.items.find(i => i.id === sel), cs = it ? charsOf(it) : [];
+      body = `<button class="g" data-fcback="1" style="margin-bottom:10px">← Obras</button><div style="font-weight:700;margin-bottom:8px">${esc(it?.title || "")}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px">${cs.map(c => { const on = isFavChar(sel, c.id);
+        return `<button type="button" class="g" data-fcc="${esc(c.id)}" aria-pressed="${on}" style="display:grid;gap:6px;justify-items:center;padding:8px 4px;${on ? "border-color:#ef4444;background:var(--hov)" : ""}"><span style="position:relative;width:72px;height:72px;border-radius:50%;overflow:hidden;display:block;background:var(--card)">${c.img ? `<img src="${esc(c.img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<span style="display:grid;place-items:center;height:100%;font-size:1.6em;font-weight:800;color:var(--mut)">${esc(c.name.charAt(0).toUpperCase())}</span>`}</span><span style="font-size:.8em;line-height:1.15">${on ? "♥ " : ""}${esc(c.name)}</span></button>`; }).join("")}</div>`; }
+    else { const its = S.items.filter(i => charsOf(i).length);
+      body = its.length ? `<input id="fcQ" placeholder="Buscar obra…" style="width:100%;margin-bottom:10px" autocomplete="off"><div id="fcL">${its.map(i => { const n = charsOf(i).length, m = favChars(me.uid).filter(e => e.i === i.id && fcEnt(e)).length;
+        return `<button type="button" class="g" data-fci="${esc(i.id)}" data-t="${esc(nzs(i.title))}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px">${i.img ? `<img class="av" src="${esc(i.img)}" alt="" style="width:36px;height:36px;flex:none">` : ""}<span style="flex:1;min-width:0"><b>${esc(i.title)}</b><span class="mut" style="display:block;font-size:.8em">${n} personaje${n === 1 ? "" : "s"}${m ? ` · ${m} elegido${m === 1 ? "" : "s"}` : ""}</span></span></button>`; }).join("")}</div>` : `<p class="mut">Todavía no hay obras con personajes cargados. Los carga el admin desde “Editar graph”.</p>`; }
+    box.innerHTML = `<b style="font-size:1.1em">Personajes favoritos</b>${tabs}<div id="fcSc" style="max-height:55vh;overflow:auto">${body}</div><div class="row" style="margin-top:12px"><button class="g" id="cx">Cerrar</button></div>`;
+    const sc = box.querySelector("#fcSc"); if (sc) sc.scrollTop = top;
+    $("cx").onclick = closeSheet;
+    box.querySelectorAll("[data-fct]").forEach(b => b.onclick = () => { view = b.dataset.fct; sel = null; draw(); });
+    box.querySelectorAll("[data-fci]").forEach(b => b.onclick = () => { sel = b.dataset.fci; draw(); });
+    const back = box.querySelector("[data-fcback]"); if (back) back.onclick = () => { sel = null; draw(); };
+    const q = box.querySelector("#fcQ"); if (q) q.oninput = () => { const t = nzs(q.value); box.querySelectorAll("#fcL [data-t]").forEach(r => r.style.display = !t || r.dataset.t.includes(t) ? "" : "none"); };
+    box.querySelectorAll("[data-fcc]").forEach(b => b.onclick = async () => { b.disabled = true; await toggleFavChar(sel, b.dataset.fcc); draw(); });
+    box.querySelectorAll("[data-fcm]").forEach(b => b.onclick = async () => { const [n, d] = b.dataset.fcm.split("|").map(Number), l = favChars(me.uid).filter(fcEnt), a = l[n], z = l[n + d]; if (!a || !z) return; b.disabled = true;
+      await saveFavChars(arr => { const i = arr.findIndex(e => e.i === a.i && e.c === a.c), j = arr.findIndex(e => e.i === z.i && e.c === z.c); if (i >= 0 && j >= 0) [arr[i], arr[j]] = [arr[j], arr[i]]; }, true); draw(); });
+    box.querySelectorAll("[data-fcx]").forEach(b => b.onclick = async () => { const a = favChars(me.uid).filter(fcEnt)[+b.dataset.fcx]; if (!a) return; b.disabled = true;
+      await saveFavChars(arr => { const i = arr.findIndex(e => e.i === a.i && e.c === a.c); if (i >= 0) arr.splice(i, 1); }, true); draw(); });
+  };
+  draw();
+}
 const favSecs = uid => user(uid).favSecs || [];
 const nzs = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 const FS_SHAPES = [["", "Rectángulo (vertical)"], ["square", "Cuadrado (canciones, álbumes)"], ["round", "Redondo (personajes, artistas)"]];
@@ -2997,6 +3054,9 @@ function openCreate(old, opts = {}) {
       <div style="display:grid;gap:8px"><span style="font-size:.85em">Creadores (opcional: artistas, directores, autores...)</span>
         <div id="nBys" style="display:grid;gap:8px"></div>
         <button class="g" type="button" id="nByAdd" style="justify-self:start"></button><input id="nByFile" type="file" accept="image/*" class="hide"></div><datalist id="byList">${op([...creators().values()].sort((a, b) => b.n - a.n).map(c => esc(c.name)))}</datalist>
+      ${asSug ? "" : `<div style="display:grid;gap:8px"><span style="font-size:.85em">Personajes (la gente los elige como favoritos en su perfil)</span>
+        <div id="nChs" style="display:grid;gap:8px"></div>
+        <button class="g" type="button" id="nChAdd" style="justify-self:start"></button><input id="nChFile" type="file" accept="image/*" class="hide"></div>`}
       ${field("Cómo se puntúa", `<select id="nType"><option value="serie">Por partes</option><option value="otro">Una sola nota</option></select>`)}
       <div id="nParts" style="display:grid;gap:12px">
         ${field("Cada parte es un (en singular)", `<input id="nUnit" list="unitList" maxlength="20" value="Episodio" placeholder="Episodio, capítulo, misión...">`)}<datalist id="unitList">${op(["Episodio","Capítulo","Nivel","Canción","Partido"])}</datalist>
@@ -3048,6 +3108,18 @@ function openCreate(old, opts = {}) {
       // si el creador ya existe en la página, se completa su foto sola
       inp.onchange = () => { const i = +inp.dataset.byn, c = creators().get(norm2(inp.value)); bys[i].name = inp.value; if (c?.img && !bys[i].img) { bys[i].img = c.img; byRows(); } }; });
     $("nByAdd").textContent = bys.length ? "+ Agregar otro creador" : "+ Agregar creador"; $("nByAdd").classList.toggle("hide", bys.length >= MAXBY); };
+  let chs = charsOf(pre).map(c => ({ id: c.id, name: c.name, img: c.img || "" })), chIdx = 0;
+  const chRows = () => { const box = $("nChs"); if (!box) return;
+    box.innerHTML = chs.map((c, i) => `<div class="row" style="gap:10px;flex-wrap:nowrap"><button type="button" class="g" data-chph="${i}" title="Elegir foto" style="padding:0;border-radius:50%;width:46px;height:46px;flex:none;overflow:hidden;display:grid;place-items:center;font-size:1.1em">${c.img ? `<img src="${esc(c.img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "📷"}</button>
+      <input data-chn="${i}" maxlength="60" placeholder="Nombre del personaje" value="${esc(c.name)}" style="flex:1;min-width:0">
+      ${c.img ? `<button type="button" class="g" data-chrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}<button type="button" class="g" data-churl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-chdel="${i}" title="Quitar personaje" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
+    box.querySelectorAll("[data-chph]").forEach(b => b.onclick = () => { chIdx = +b.dataset.chph; $("nChFile").click(); });
+    box.querySelectorAll("[data-churl]").forEach(b => b.onclick = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (!v || !v.trim()) return; chIdx = +b.dataset.churl; $("nChFile")._url = v.trim(); $("nChFile").dispatchEvent(new Event("change")); });
+    box.querySelectorAll("[data-chrm]").forEach(b => b.onclick = () => { chs[+b.dataset.chrm].img = ""; chRows(); });
+    box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = () => { chs.splice(+b.dataset.chdel, 1); chRows(); });
+    box.querySelectorAll("[data-chn]").forEach(inp => { inp.oninput = () => { chs[+inp.dataset.chn].name = inp.value; }; });
+    $("nChAdd").textContent = chs.length ? "+ Agregar otro personaje" : "+ Agregar personaje"; $("nChAdd").classList.toggle("hide", chs.length >= MAXCH); };
+  const chClean = () => { const seen = new Set(); return chs.map(c => ({ id: c.id, name: c.name.trim(), img: c.img || "" })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXCH); };
   const byClean = () => { const seen = new Set(); return bys.map(c => ({ name: c.name.trim(), img: c.img || "" })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXBY); };
   let lgW = "pc";
   const logoPrev = (from) => { const im = $("nLogoPrev"), box = $("nLogoBox"); box.classList.toggle("hide", !logoCur); if (!logoCur) return;
@@ -3171,6 +3243,9 @@ function openCreate(old, opts = {}) {
   $("nBg").onchange = async () => { const x = $("nBg"), f = takePick(x); if (!f) return;
     const r = await pickImage(f, { W: 1600, H: 900, q: 0.85, maxLen: 330000, keep: true, title: "Ajustá el fondo" }); if (r) { bgCur = r.t; bgCurO = r.o; bgPrev(); } };
   $("nBgRm").onclick = () => { bgCur = ""; bgCurO = ""; bgPrev(); };
+  if ($("nChAdd")) { $("nChAdd").onclick = () => { if (chs.length < MAXCH) { chs.push({ id: newId(), name: "", img: "" }); chRows(); $("nChs").querySelector(`[data-chn="${chs.length - 1}"]`)?.focus(); } };
+    $("nChFile").onchange = async () => { const x = $("nChFile"), f = takePick(x); if (!f || !chs[chIdx]) return;
+      const r = await pickImage(f, { W: 240, H: 240, round: true, q: 0.85, maxLen: 14000, title: "Ajustá la foto del personaje" }); if (r && chs[chIdx]) { chs[chIdx].img = r.t; chRows(); } }; }
   $("nByAdd").onclick = () => { if (bys.length < MAXBY) { bys.push({ name: "", img: "" }); byRows(); $("nBys").querySelector(`[data-byn="${bys.length - 1}"]`)?.focus(); } };
   $("nByFile").onchange = async () => { const x = $("nByFile"), f = takePick(x); if (!f || !bys[byIdx]) return;
     const r = await pickImage(f, { W: 320, H: 320, round: true, q: 0.85, maxLen: 30000, title: "Ajustá la foto" }); if (r && bys[byIdx]) { bys[byIdx].img = r.t; byRows(); } };
@@ -3191,7 +3266,7 @@ function openCreate(old, opts = {}) {
     $("nShape").value = pre.shape === "square" ? "square" : ""; shapeUI(); $("nTheme").value = THEMES[pre.theme] ? pre.theme : ""; $("nFont").value = PFONTS[pre.font] || pre.font === "none" ? pre.font : ""; $("nPriv").value = pre.private ? "1" : "";
     if (pre.img) { $("nPrev").src = pre.img; $("nPrev").classList.remove("hide"); }
   }
-  rows(); bgPrev(); logoPrev(); byRows();
+  rows(); bgPrev(); logoPrev(); byRows(); chRows();
   const cleanEps = seasons => { const out = {}, ok = seasons ? new Set(slotsFor(seasons).flat()) : null;
     Object.entries(eps).forEach(([k, m]) => { if (ok && !ok.has(k)) return;
       const v = {}, name = (m.name || "").trim(), desc = (m.desc || "").trim(), min = Math.min(1000, parseInt(m.min) || 0);
@@ -3201,7 +3276,7 @@ function openCreate(old, opts = {}) {
   if (canDraft) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, logoH: logoCur ? logoH : 0, logoA: logoCur ? logoA : "", logoX: logoCur ? logoX : 0, logoY: logoCur ? logoY : 0, logoG: logoCur ? logoG : 12, bys: byClean(), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
+    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, logoH: logoCur ? logoH : 0, logoA: logoCur ? logoA : "", logoX: logoCur ? logoX : 0, logoY: logoCur ? logoY : 0, logoG: logoCur ? logoG : 12, bys: byClean(), ...(asSug ? {} : { chars: chClean() }), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -3221,7 +3296,7 @@ function openCreate(old, opts = {}) {
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, logoH: asSug || !logoCur ? 0 : logoH, logoA: asSug || !logoCur ? "" : logoA, logoX: asSug || !logoCur ? 0 : logoX, logoY: asSug || !logoCur ? 0 : logoY, logoG: asSug || !logoCur ? 12 : logoG, ...(asSug ? {} : { theme: $("nTheme").value, font: $("nFont").value, private: $("nPriv").value === "1" }), bys: byClean(), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, logoH: asSug || !logoCur ? 0 : logoH, logoA: asSug || !logoCur ? "" : logoA, logoX: asSug || !logoCur ? 0 : logoX, logoY: asSug || !logoCur ? 0 : logoY, logoG: asSug || !logoCur ? 12 : logoG, ...(asSug ? {} : { theme: $("nTheme").value, font: $("nFont").value, private: $("nPriv").value === "1" }), bys: byClean(), ...(asSug ? {} : { chars: chClean() }), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", bgO: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
@@ -3300,6 +3375,8 @@ function bind(el) {
   el.querySelectorAll("[data-lback]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.lback, tab: "lists" }); });
   on("#bNewList", "onclick", () => openListForm());
   on("#bFsNew", "onclick", () => openFavSec());
+  on("#bFcAdd", "onclick", () => openFavChars("add")); on("#bFcEdit", "onclick", () => openFavChars("mine"));
+  el.querySelectorAll("[data-fch]").forEach(b => b.onclick = async () => { const [i, c] = b.dataset.fch.split("|"); b.disabled = true; await toggleFavChar(i, c); render(); });
   el.querySelectorAll("[data-fstog]").forEach(h => { const tg = e => { if (e && e.target.closest("button")) return; const id = h.dataset.fstog; S.fsOpen = { ...S.fsOpen, [id]: !S.fsOpen?.[id] }; render(); };
     h.onclick = tg; h.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target === h) { e.preventDefault(); tg(); } }; });
   el.querySelectorAll("[data-fsadd]").forEach(b => b.onclick = () => openFavAdd(b.dataset.fsadd));
