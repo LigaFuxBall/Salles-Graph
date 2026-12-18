@@ -133,6 +133,8 @@ html.light nav button.n[data-v]:hover{border-color:var(--txt)}
 .ph{display:flex;justify-content:space-between;align-items:flex-end;margin:-65px 24px 0;flex-wrap:wrap;gap:10px}.ph img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid var(--bg);background:var(--card)}
 .pf{padding:0 24px}.pf h1{font-size:2.1em;margin-top:14px}.cols{display:flex;gap:30px;flex-wrap:wrap}.cols>div{flex:1;min-width:280px}
 .dist{display:flex;align-items:flex-end;gap:4px;height:110px}.dist div{flex:1;text-align:center;font-size:.7em;color:var(--mut)}.dist i{display:block;border-radius:3px 3px 0 0;min-height:2px}
+.dist div{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;cursor:default;outline:0}.dist div:hover i,.dist div:focus i{filter:brightness(1.25)}.dist div:hover,.dist div:focus{color:var(--txt)}
+#dtip{position:fixed;z-index:60;pointer-events:none;opacity:0;transition:opacity .12s;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:.82em;line-height:1.4;box-shadow:0 6px 20px #0006;white-space:nowrap}#dtip.on{opacity:1}#dtip span{color:var(--mut)}
 .rv{margin:8px 0 0 38px;font-size:.9em;white-space:pre-wrap;overflow-wrap:anywhere}
 #evo{position:fixed;inset:0;z-index:15;background:#000c;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:16px}
 #evo.open{opacity:1;pointer-events:auto}
@@ -260,8 +262,7 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .exb{display:inline-flex;align-items:center;gap:8px;background:var(--pill);color:var(--txt);font-weight:600;margin-left:auto}
 .exp{max-height:46vh;overflow:auto;border-radius:12px;border:1px solid var(--line)}
 .exp canvas{display:block;width:100%;height:auto}
-.cph{display:flex;flex-wrap:wrap;gap:4px}.cpc{width:36px;display:grid;gap:2px;text-align:center}.cpc small{font-size:.62em;color:var(--mut)}
-.cpc i{display:block;height:20px;line-height:20px;border-radius:5px;font-style:normal;font-weight:700;font-size:.68em;background:var(--empty)}
+button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}button.cpr:hover{border-color:var(--acc);opacity:1}.cpr b{font-weight:600}
 
 .rail{padding-top:10px}
 .cg .c.q{background:#bdbdbd;color:#2b2b2b}
@@ -537,12 +538,12 @@ function drawMenu() {
   const u = user(me.uid), b = (v, i, t) => `<button data-m="${v}"><span>${i}</span>${t}</button>`;
   const th = localStorage.getItem("theme");
   $("menu").innerHTML = `<button class="me" data-m="profile"><img class="av" src="${esc(u.photo)}"><span><b>${esc(u.name || me.displayName)}</b><br><span class="mut">Ver perfil</span></span></button>
-    ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}${b("wrapped",icon("M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"),"Mi Wrapped")}<hr>
+    ${b("lists",icon(I.list),"Mis listas")}${b("watch",icon(I.watch),"Mi lista para ver")}${b("charts",icon(I.charts),"Mis gráficos")}${b("compare",icon("M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5.2a3 3 0 0 1 0 5.6M18 15c2 .6 3 2.3 3 5"),"Comparar con alguien")}${b("wrapped",icon("M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"),"Mi Wrapped")}<hr>
     ${isAdmin() ? b("mod",icon(I.shield),"Moderación") : ""}${b("notif",icon(I.bell),"Notificaciones")}${b("settings",icon(I.set),"Editar perfil")}${b("blocked",icon(I.lock),"Usuarios bloqueados")}
     ${isAdmin() ? `<div class="mut" style="padding:6px 14px;font-size:.72em;word-break:break-all">Tu UID de admin: <span style="user-select:all">${me.uid}</span></div>` : ""}${xmasLive() ? b("xfx", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Efectos navideños: ${xmasFx() ? "activados" : "desactivados"}`) : ""}${isAdmin() && !inNav(Date.now()) ? b("xprev", icon("M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"), `Vista previa de Navidad: ${xmasPrev() ? "activada" : "desactivada"}`) : ""}<div class="th"><span style="flex:1">Apariencia</span>${["light","dark"].map(t => `<button data-t="${t}" class="${th === t ? "on" : ""}">${t === "light" ? "Claro" : "Oscuro"}</button>`).join("")}</div><hr>
     <button class="out" data-m="out">Cerrar sesión</button>`;
   $("menu").querySelectorAll("[data-t]").forEach(x => x.onclick = () => { theme(x.dataset.t); drawMenu(); });
-  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "wrapped" ? openWrapped() : v === "xfx" ? toggleXmasFx() : v === "xprev" ? toggleXmasPrev() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : go(v, { who: me.uid, modItem: "" }); });
+  $("menu").querySelectorAll("[data-m]").forEach(x => x.onclick = () => { closeMenu(); const v = x.dataset.m; v === "out" ? signOut(auth) : v === "wrapped" ? openWrapped() : v === "xfx" ? toggleXmasFx() : v === "xprev" ? toggleXmasPrev() : v === "lists" ? go("profile", { who: me.uid, tab: "lists" }) : v === "compare" ? go("compare", { cmpUid: null, cmpItem: null, cpq: "" }) : go(v, { who: me.uid, modItem: "" }); });
 }
 const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
 // Solo se cierra si el clic EMPEZÓ y TERMINÓ en el fondo oscuro. Antes, al seleccionar texto dentro de la ventana y soltar
@@ -690,7 +691,7 @@ async function load(only, pre) {
   updateBadge();
 }
 // ---------- historial: el botón "atrás" del navegador vuelve a la pantalla anterior en vez de salir de la página ----------
-const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort", "rk", "rkScope", "rkMin", "modItem"];
+const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort", "rk", "rkScope", "rkMin", "modItem", "cmpUid", "cmpItem", "cmpF"];
 const snap = () => Object.fromEntries(NAV_KEYS.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const anyOpen = () => !!($("ov")?.classList.contains("open") || $("evo")?.classList.contains("open"));
 let navMarker = false, navBusy = false; const navQ = [];
@@ -727,7 +728,7 @@ function restoreF5() {
   const st = f5?.s, y = f5?.y || 0; f5 = null;
   if (!st) return 0;
   const v = st.view;
-  if (!me && ["rate", "watch", "charts", "notif", "blocked", "settings", "mod", "requests"].includes(v)) return 0;
+  if (!me && ["rate", "watch", "charts", "notif", "blocked", "settings", "mod", "requests", "compare"].includes(v)) return 0;
   if (["mod", "requests"].includes(v) && !isAdmin()) return 0;
   if (["item", "rate"].includes(v) && !S.items.some(i => i.id === st.sel)) return 0;
   Object.entries(st).forEach(([k, x]) => { if (x !== undefined && x !== null) S[k] = x; });
@@ -1047,7 +1048,7 @@ function themeFx() {
 }
 function render() {
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q) nq.value = S.q;
-  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : menuHTML());
+  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); initSelMenus(el); S.anim = false; themeFx(); updateXmas();
@@ -1447,37 +1448,92 @@ function affinity(a, b) {
   return { sh, sim, pct: Math.round(sim * 100), common: S.items.filter(it => itemAvg(it, [a]) != null && itemAvg(it, [b]) != null).length };
 }
 const cpTile = v => `<span class="evn" style="background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:28px;font-size:.85em">${one(v)}</span>`;
-const cpHalf = v => v == null ? "<i></i>" : `<i ${sty(v)}>${one(v)}</i>`;
 const cpLab = p => p >= 90 ? "misma cabeza" : p >= 80 ? "muy parecidos" : p >= 70 ? "bastante parecidos" : p >= 60 ? "gustos distintos" : "se pelean seguido";
-function cpWork(it, a, b) {
-  const se = it.type === "serie" ? it.seasons || [] : [];
-  const grid = se.map((n, s) => `${G(it) ? `<div class="mut" style="font-size:.78em;margin:8px 0 4px">${gName(it, s)}</div>` : ""}<div class="cph">${Array.from({ length: n }, (_, e) => { const k = ek(it, s, e);
-    return `<div class="cpc" title="${esc(epMeta(it, s, e).name || `${U(it)} ${e + 1}`)}"><small>${e + 1}</small>${cpHalf(score(a, k))}${cpHalf(score(b, k))}</div>`; }).join("")}</div>`).join("");
-  return `<div style="margin-top:18px"><div class="row" style="gap:10px;flex-wrap:nowrap"><b style="flex:1;min-width:0">${esc(it.title)}</b>${cpTile(itemAvg(it, [a]))}<span class="mut">vs</span>${cpTile(itemAvg(it, [b]))}</div>${grid}</div>`;
+// Pantalla "Comparar": buscás a alguien, ves en qué coinciden y te metés a sus gráficos obra por obra, al lado de los tuyos.
+const cmpCands = () => S.users.filter(u => me && u.uid !== me.uid && u.name && !mine("blocked").includes(u.uid));
+const cmpNorm = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function cmpResults(q) {
+  const n = cmpNorm(q.replace(/^@/, "")), list = cmpCands().filter(u => !n || cmpNorm(u.name).includes(n) || cmpNorm(u.handle).includes(n))
+    .map(u => ({ u, f: affinity(me.uid, u.uid) })).sort((x, y) => (y.f?.pct ?? -1) - (x.f?.pct ?? -1) || x.u.name.localeCompare(y.u.name));
+  return list.slice(0, 30).map(({ u, f }) => `<button type="button" class="pr row cpr" data-cmpset="${esc(u.uid)}" style="width:100%;text-align:left;gap:12px;flex-wrap:nowrap"><img class="av" src="${esc(u.photo || "")}" alt=""><span style="min-width:0;flex:1"><b>${esc(u.name)}</b>${u.handle ? ` <span class="mut">@${esc(u.handle)}</span>` : ""}<div class="mut" style="font-size:.8em">${f ? `${f.pct}% de afinidad · ${f.common} ${f.common === 1 ? "obra" : "obras"} en común` : "Sin obras en común todavía"}</div></span><span class="mut" aria-hidden="true">›</span></button>`).join("")
+    || `<p class="mut">No encontré a nadie con ese nombre.</p>`;
+}
+function cmpWorks(a, b) {
+  return S.items.map(it => { const ks = keys(it), both = ks.filter(k => score(a, k) != null && score(b, k) != null).length, ma = itemAvg(it, [a]), mb = itemAvg(it, [b]);
+    return { it, both, ma, mb, d: ma != null && mb != null ? Math.abs(ma - mb) : null }; }).filter(x => x.ma != null || x.mb != null);
+}
+function cmpDetail(it, a, b) {
+  const A = user(a), B = user(b), nb = esc(B.name || "esa persona"), serie = it.type === "serie", ks = keys(it), both = ks.filter(k => score(a, k) != null && score(b, k) != null);
+  const ma = itemAvg(it, [a]), mb = itemAvg(it, [b]), sim = both.length ? Math.round(Math.max(0, 1 - both.reduce((t, k) => t + Math.abs(score(a, k) - score(b, k)), 0) / both.length / 9) * 100) : null;
+  const fights = both.map(k => ({ k, x: score(a, k), y: score(b, k), e: lEnt(k) })).map(r => ({ ...r, d: Math.abs(r.x - r.y) })).filter(r => r.e && r.d >= 2).sort((p, q) => q.d - p.d).slice(0, 5);
+  const side = (u, uid, v) => `<div class="row" style="gap:10px;margin:22px 0 4px;flex-wrap:nowrap"><img class="av" style="width:34px;height:34px;flex:none" src="${esc(u.photo || "")}" alt=""><b data-prof="${uid}" style="cursor:pointer">${uid === me.uid ? "Tus notas" : `Notas de ${esc(u.name || "esa persona")}`}</b><span style="margin-left:auto">${cpTile(v)}</span></div>`;
+  const chart = uid => serie ? `<div class="chart cpchart">${chartHTML(it, [uid])}</div>` : "";
+  const hasB = !!(it.bg || it.img);
+  return `<div style="padding-top:26px"><button class="g" data-cmpback="1">← Volver a la comparación</button></div>
+    <div class="row" style="gap:14px;margin:16px 0 0;flex-wrap:nowrap">${it.img ? `<img src="${esc(it.img)}" alt="" style="width:64px;border-radius:10px;flex:none"${sqs(it)}>` : ""}<div style="min-width:0"><h1 style="margin:0;font-size:1.6em">${esc(it.title)}</h1><div class="mut">${serie ? `${esc(it.cat || "Serie")} · ${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div></div><button class="g" data-cmpopen="${it.id}" style="margin-left:auto;flex:none">Abrir obra</button></div>
+    <p class="mut" style="margin:12px 0 0">${both.length ? `Coinciden en <b>${both.length}</b> ${both.length === 1 ? "nota" : "notas"}${sim != null ? ` · <b>${sim}%</b> de afinidad en esta obra` : ""}.` : `Todavía no puntuaron nada en común acá.`}</p>
+    <div class="legend" style="margin-top:12px">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
+    ${side(A, a, ma)}${chart(a)}${side(B, b, mb)}${chart(b)}
+    ${fights.length ? `<h2 style="margin:26px 0 4px;font-size:1.1em">Donde más se pelean</h2>${fights.map(r => `<div class="row" style="gap:10px;flex-wrap:nowrap;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0"><b>${esc(r.e.title)}</b>${r.e.kind === "ep" ? `<div class="mut" style="font-size:.8em">${esc(r.e.sub)}</div>` : ""}</span>${cpTile(r.x)}<span class="mut">vs</span>${cpTile(r.y)}<b style="min-width:44px;text-align:right">Δ ${one(r.d)}</b></div>`).join("")}` : ""}`;
+}
+function compareHTML() {
+  if (!me) return `<div style="padding-top:30px"><h1>Comparar</h1><p class="mut">Iniciá sesión para comparar tus notas con las de otra persona.</p></div>`;
+  const cands = cmpCands(); if (S.cmpUid && !cands.some(u => u.uid === S.cmpUid)) { S.cmpUid = null; S.cmpItem = null; }
+  const a = me.uid, b = S.cmpUid;
+  const search = `<div style="padding-top:30px"><h1>Comparar</h1></div>
+    <div class="row" style="gap:8px;margin:12px 0 4px;flex-wrap:nowrap"><input id="cpq" type="search" autocomplete="off" placeholder="Buscar a alguien por nombre o @usuario…" value="${esc(S.cpq || "")}" style="flex:1;min-width:0"></div>
+    <div id="cpRes" style="${b && !S.cpq ? "display:none" : ""}">${cmpResults(S.cpq || "")}</div>`;
+  if (!b) return search + (cands.length ? "" : `<p class="mut">Todavía no hay nadie con quien comparar.</p>`);
+  const it = S.cmpItem ? S.items.find(i => i.id === S.cmpItem) : null;
+  if (it) return search + cmpDetail(it, a, b);
+  const A = user(a), B = user(b), f = affinity(a, b), nb = esc(B.name || "esa persona"), av = u => `<img class="av" src="${esc(u.photo || "")}" alt="" style="width:52px;height:52px">`;
+  const all = cmpWorks(a, b), F = S.cmpF || "common";
+  const cnt = { common: all.filter(x => x.ma != null && x.mb != null).length, theirs: all.filter(x => x.mb != null).length, mine: all.filter(x => x.ma != null && x.mb == null).length };
+  const shown = all.filter(x => F === "common" ? x.ma != null && x.mb != null : F === "theirs" ? x.mb != null : x.ma != null && x.mb == null)
+    .sort((p, q) => F === "common" ? q.both - p.both || (q.d ?? 0) - (p.d ?? 0) : (p.it.title || "").localeCompare(q.it.title || ""));
+  const chip = (v, t, n) => `<button type="button" class="${F === v ? "" : "g"}" data-cmpf="${v}" style="border-radius:999px;padding:7px 14px">${t} <span style="opacity:.7">${n}</span></button>`;
+  const fights = f ? f.sh.map(k => ({ k, x: score(a, k), y: score(b, k), e: lEnt(k) })).map(r => ({ ...r, d: Math.abs(r.x - r.y) })).filter(r => r.e && r.d >= 2).sort((p, q) => q.d - p.d).slice(0, 6) : [];
+  const head = `<div class="row" style="justify-content:center;gap:16px;flex-wrap:nowrap;margin:18px 0 6px">${av(A)}<div style="text-align:center">${f ? `<div style="font-size:2.6em;font-weight:800;line-height:1;color:${col(f.pct / 10)[0]}">${f.pct}%</div><div class="mut">de afinidad · ${cpLab(f.pct)}</div>` : `<div class="mut">Sin notas en común todavía</div>`}</div>${av(B)}</div>
+    <p class="mut" style="text-align:center;font-size:.85em;margin:8px 0 0">${f ? `${f.sh.length} ${f.sh.length === 1 ? "nota" : "notas"} en común en ${f.common} ${f.common === 1 ? "obra" : "obras"}. En lo que ambos puntuaron: <b>${one(avg(f.sh.map(k => score(a, k))))}</b> vos, <b>${one(avg(f.sh.map(k => score(b, k))))}</b> ${nb}.${f.sh.length < 5 ? " Con tan pocas notas en común el porcentaje no es muy confiable." : ""}` : `Puntuá obras que ${nb} también haya puntuado para ver la afinidad.`}</p>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="g" data-prof="${b}">Ver perfil de ${nb}</button></div>`;
+  const rows = shown.map(x => `<button type="button" class="pr row cpr" data-cmpwork="${x.it.id}" style="width:100%;text-align:left;gap:12px;flex-wrap:nowrap">${x.it.img ? `<img src="${esc(x.it.img)}" alt="" style="width:40px;height:56px;object-fit:cover;border-radius:6px;flex:none"${sqw(x.it)}>` : `<span style="width:40px;height:56px;flex:none"></span>`}<span style="min-width:0;flex:1"><b>${esc(x.it.title)}</b><div class="mut" style="font-size:.8em">${x.both ? `${x.both} ${x.both === 1 ? "nota" : "notas"} en común` : x.ma == null ? `Solo la puntuó ${nb}` : x.mb == null ? "Solo la puntuaste vos" : "Sin notas por episodio en común"}</div></span>${cpTile(x.ma)}<span class="mut">vs</span>${cpTile(x.mb)}<span class="mut" aria-hidden="true">›</span></button>`).join("")
+    || `<p class="mut">${F === "common" ? "No hay obras que los dos hayan puntuado." : F === "theirs" ? `${nb} todavía no puntuó nada.` : "No hay obras que solo hayas puntuado vos."}</p>`;
+  return search + head + (fights.length ? `<h2 style="margin:24px 0 4px;font-size:1.1em">Las peleas</h2>${fights.map(r => `<div class="row" style="gap:10px;flex-wrap:nowrap;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0"><b>${esc(r.e.title)}</b>${r.e.kind === "ep" ? `<div class="mut" style="font-size:.8em">${esc(r.e.sub)}</div>` : ""}</span>${cpTile(r.x)}<span class="mut">vs</span>${cpTile(r.y)}<b style="min-width:44px;text-align:right">Δ ${one(r.d)}</b></div>`).join("")}` : "")
+    + `<h2 style="margin:26px 0 8px;font-size:1.1em">Sus gráficos</h2><p class="mut" style="font-size:.85em;margin:0 0 10px">Tocá una obra para ver tu gráfico y el de ${nb} uno debajo del otro.</p>
+    <div class="row" style="gap:8px;margin-bottom:8px">${chip("common", "En común", cnt.common)}${chip("theirs", `Todo lo de ${nb}`, cnt.theirs)}${chip("mine", "Solo mías", cnt.mine)}</div>${rows}`;
+}
+function bindCompare(el) {
+  const q = $("cpq"), res = $("cpRes"); let t;
+  const pick = uid => { S.cpq = ""; go("compare", { cmpUid: uid, cmpItem: null, cmpF: "common" }); };
+  if (q) q.oninput = () => { S.cpq = q.value; clearTimeout(t); t = setTimeout(() => { res.style.display = ""; res.innerHTML = cmpResults(S.cpq); }, 100); };
+  if (res) res.onclick = e => { const b = e.target.closest("[data-cmpset]"); if (b) pick(b.dataset.cmpset); };
+  el.querySelectorAll("[data-cmpwork]").forEach(b => b.onclick = () => go("compare", { cmpItem: b.dataset.cmpwork }));
+  el.querySelectorAll("[data-cmpf]").forEach(b => b.onclick = () => { S.cmpF = b.dataset.cmpf; S.anim = false; render(); });
+  el.querySelectorAll("[data-cmpback]").forEach(b => b.onclick = () => go("compare", { cmpItem: null }));
+  el.querySelectorAll("[data-cmpopen]").forEach(b => b.onclick = () => { S.viewUid = S.cmpUid; S.mode = "user"; go("item", { sel: b.dataset.cmpopen, season: 0 }); });
+  // En esta pantalla las casillas de los gráficos son solo para mirar (no abren la edición de tu nota).
+  el.querySelectorAll(".cpchart [data-rate]").forEach(c => { c.removeAttribute("data-rate"); c.style.cursor = "default"; });
 }
 function openCompare(uid) {
   if (!me) return login();
-  const cands = S.users.filter(u => u.uid !== me.uid && u.name && (u.uid === uid || !mine("blocked").includes(u.uid)));
-  let other = cands.some(u => u.uid === uid) ? uid : cands[0]?.uid; if (!other) return alert("Todavía no hay nadie con quien comparar.");
-  openSheet(`<div class="row"><b style="font-size:1.1em">Comparar notas</b><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>
-    <div class="row" style="gap:8px;margin:12px 0"><span class="mut">Vos vs</span><select id="cpU">${cands.map(u => `<option value="${esc(u.uid)}" ${u.uid === other ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select></div>
-    <div id="cpB" style="max-height:62vh;overflow:auto;padding-right:4px"></div>`);
-  $("sheet").style.maxWidth = "760px"; $("cx").onclick = closeSheet;
-  const draw = () => {
-    const a = me.uid, b = other, A = user(a), B = user(b), f = affinity(a, b), box = $("cpB"), nb = esc(B.name || "tu amigo");
-    if (!f) { box.innerHTML = `<p class="mut">Todavía no puntuaron nada en común.</p>`; return; }
-    const av = u => `<img class="av" src="${esc(u.photo || "")}" alt="" style="width:52px;height:52px">`;
-    const fights = f.sh.map(k => ({ k, x: score(a, k), y: score(b, k), e: lEnt(k) })).map(r => ({ ...r, d: Math.abs(r.x - r.y) })).filter(r => r.e && r.d >= 2).sort((p, q) => q.d - p.d).slice(0, 6);
-    const works = S.items.map(it => ({ it, n: keys(it).filter(k => score(a, k) != null && score(b, k) != null).length })).filter(x => x.n).sort((p, q) => q.n - p.n || (p.it.title || "").localeCompare(q.it.title || "")).map(x => x.it);
-    box.innerHTML = `<div class="row" style="justify-content:center;gap:16px;flex-wrap:nowrap;margin:6px 0">${av(A)}<div style="text-align:center"><div style="font-size:2.6em;font-weight:800;line-height:1;color:${col(f.pct / 10)[0]}">${f.pct}%</div><div class="mut">de afinidad · ${cpLab(f.pct)}</div></div>${av(B)}</div>
-      <p class="mut" style="text-align:center;font-size:.85em;margin:8px 0 0">${f.sh.length} ${f.sh.length === 1 ? "nota" : "notas"} en común en ${f.common} ${f.common === 1 ? "obra" : "obras"}. En lo que ambos puntuaron: <b>${one(avg(f.sh.map(k => score(a, k))))}</b> vos, <b>${one(avg(f.sh.map(k => score(b, k))))}</b> ${nb}.${f.sh.length < 5 ? " Con tan pocas notas en común el porcentaje no es muy confiable." : ""}</p>
-      <h2 style="margin:22px 0 4px;font-size:1.1em">Las peleas</h2>${fights.length ? fights.map(r => `<div class="row" style="gap:10px;flex-wrap:nowrap;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0"><b>${esc(r.e.title)}</b>${r.e.kind === "ep" ? `<div class="mut" style="font-size:.8em">${esc(r.e.sub)}</div>` : ""}</span>${cpTile(r.x)}<span class="mut">vs</span>${cpTile(r.y)}<b style="min-width:44px;text-align:right">Δ ${one(r.d)}</b></div>`).join("") : `<p class="mut">Sin peleas: no hay ningún episodio donde se separen por 2 puntos o más.</p>`}
-      <h2 style="margin:24px 0 2px;font-size:1.1em">Lado a lado</h2><p class="mut" style="font-size:.8em;margin:0">En cada casillero, arriba tu nota y abajo la de ${nb}.</p>${works.map(it => cpWork(it, a, b)).join("")}`;
-  };
-  $("cpU").onchange = () => { other = $("cpU").value; draw(); };
-  draw();
+  if (!cmpCands().some(u => u.uid === uid)) return alert("Todavía no hay nadie con quien comparar.");
+  closeSheet(); go("compare", { cmpUid: uid, cmpItem: null, cpq: "", cmpF: "common" });
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-cmp]"); if (b) { e.preventDefault(); openCompare(b.dataset.cmp); } });
+
+// ---------- gráfico de notas del perfil: al pasar el mouse (o tocar) se ve cuántas notas hay de cada número ----------
+// Cada barra junta las notas que redondean a ese número: la del 8 va de 7.5 a 8.4.
+function distTip(b) {
+  let t = $("dtip"); if (!t) { t = document.createElement("div"); t.id = "dtip"; t.setAttribute("role", "tooltip"); document.body.appendChild(t); }
+  if (!b) return t.classList.remove("on");
+  const n = +b.dataset.dn, c = +b.dataset.dc, tot = +b.dataset.dt, r = b.getBoundingClientRect(), lo = n === 1 ? 1 : n - .5, hi = n === 10 ? 10 : n + .4;
+  t.innerHTML = `<b>${c} ${c === 1 ? "nota" : "notas"} de ${n}</b><br><span>${tot ? Math.round(c / tot * 100) : 0}% del total · de ${lo.toFixed(1)} a ${hi.toFixed(1)}</span>`;
+  t.classList.add("on"); const w = t.offsetWidth;
+  t.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; t.style.top = Math.max(8, r.top - t.offsetHeight - 8) + "px";
+}
+document.addEventListener("pointerover", e => distTip(e.target.closest?.(".dist > div") || null));
+document.addEventListener("focusin", e => distTip(e.target.closest?.(".dist > div") || null));
+addEventListener("scroll", () => distTip(null), true);
 
 const review = (uid, k) => rIdx.get(uid)?.reviews?.[k];
 function ratedRows(uid) {
@@ -1509,7 +1565,7 @@ function profileHTML() {
     : `<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po"${sqs(i)}>${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
       ${favSecsHTML(id, own)}
       <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
-        <div class="dist">${dist.map((c, n) => `<div title="${c} notas"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
+        <div class="dist">${dist.map((c, n) => `<div tabindex="0" data-dn="${n + 1}" data-dc="${c}" data-dt="${all.length}"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
       <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button><button class="g" id="bWrap">Wrapped</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button><button class="g" data-cmp="${id}">Comparar</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
@@ -1773,9 +1829,9 @@ async function rate(k, v, text) {
   try { await setDoc(doc(db, "ratings", me.uid), { name: me.displayName || me.email, scores: { [k]: v == null ? deleteField() : v }, ...(v == null || text != null ? { reviews: { [k]: rv } } : {}) }, { merge: true }); }
   catch { return alert("No se pudo guardar la nota."); }
   // para "Populares": se anota cuándo se puntuó cada obra (aparte y sin esperar; si falla, la nota igual quedó guardada)
-  { const it = v == null ? null : S.items.find(i => k === i.id || k.startsWith(i.id + "_")); if (it) _setDoc(doc(db, "ratings", me.uid), { times: { [it.id]: Date.now() } }, { merge: true }).catch(() => {}); }
-  // para el Wrapped: día exacto de cada nota (aparte, igual que "times"; solo si la nota es nueva o cambió)
-  if (v == null || v !== was || !rIdx.get(me.uid)?.ts?.[k]) _setDoc(doc(db, "ratings", me.uid), { ts: { [k]: v == null ? deleteField() : Date.now() } }, { merge: true }).catch(() => {});
+  { const it = v == null ? null : S.items.find(i => k === i.id || k.startsWith(i.id + "_")); if (it) _setDoc(doc(db, "ratings", me.uid), { times: { [it.id]: Date.now(), ...(v !== was ? { [k]: Date.now() } : {}) } }, { merge: true }).catch(() => {}); }
+  // para el Wrapped: si se borra la nota, se borra también su día (el día de cada nota se guarda abajo, dentro de "times")
+  if (v == null) _setDoc(doc(db, "ratings", me.uid), { times: { [k]: deleteField() } }, { merge: true }).catch(() => {});
   await load(["ratings", "comments"]);
   const f = document.activeElement?.dataset?.in; render(); if (f) document.querySelector(`[data-in="${f}"]`)?.focus();
   if (EV) epView();
@@ -2244,20 +2300,22 @@ function openExport(id) {
 // Cada nota guarda su día exacto en ratings/{uid}.ts (desde que existe esta función). Las notas viejas no lo tienen:
 // se fechan con times[obra] (la última vez que se puntuó esa obra) y el panel lo avisa.
 const WMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+// Lanzamiento: el primer Wrapped mensual es el de diciembre de 2026 (se abre el 1/1/2027) y el primero del año es el de 2027 (se abre el 31/12/2027).
+const WR_MONTH = 2026 * 12 + 11, WR_YEAR = 2027;
 function wrappedData(uid, y, m) {
-  const r = rIdx.get(uid), rows = [], yrs = new Set(); let approx = 0;
+  const r = rIdx.get(uid), rows = [], yrs = new Set(); let approx = 0, und = 0;
   S.items.forEach(it => keys(it).forEach(k => {
     const v = score(uid, k); if (v == null) return;
-    const t = +r?.ts?.[k] || +r?.times?.[it.id] || 0; if (!t) return;
+    const ex = +r?.times?.[k] || +r?.ts?.[k] || 0, t = ex || +r?.times?.[it.id] || 0; if (!t) { und++; return; }
     const d = new Date(t); yrs.add(d.getFullYear());
     if (d.getFullYear() !== y || (m && d.getMonth() + 1 !== m)) return;
-    if (!r?.ts?.[k]) approx++;
+    if (!ex) approx++;
     rows.push({ it, k, v, t });
   }));
   const by = new Map(); rows.forEach(x => { const a = by.get(x.it.id) || { it: x.it, vs: [] }; a.vs.push(x.v); by.set(x.it.id, a); });
   const work = [...by.values()].map(a => ({ it: a.it, v: avg(a.vs), n: a.vs.length })).sort((a, b) => b.v - a.v || b.n - a.n)[0];
   const best = rows.filter(x => x.it.type === "serie").sort((a, b) => b.v - a.v || b.t - a.t)[0];
-  return { rows, n: rows.length, avg: avg(rows.map(x => x.v)), work, ep: best && lEnt(best.k), epV: best?.v, approx, yrs };
+  return { rows, n: rows.length, avg: avg(rows.map(x => x.v)), work, ep: best && lEnt(best.k), epV: best?.v, approx, und, yrs };
 }
 function drawWrapped(cv, d, o) {
   const W = 1080, H = 1350, P = 72, IW = W - P * 2, F = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
@@ -2309,18 +2367,21 @@ function openWrapped() {
   // Año: se desbloquea el 31/12 y se ve hasta el 15/01 (inclusive). Mes: se ve durante el mes siguiente (el 1 de enero, el de diciembre).
   // El admin lo ve siempre, para probar.
   const lock = (y, m) => { if (isAdmin()) return ""; const t = new Date(), left = d => { const n = Math.ceil((d - t) / 864e5); return n === 1 ? "falta 1 día" : `faltan ${n} días`; };
-    if (!m) { const from = new Date(y, 11, 31), to = new Date(y + 1, 0, 16);
+    if (!m) { if (y < WR_YEAR) return `El Wrapped del año todavía no está disponible: empieza con el de ${WR_YEAR}, que se abre el 31 de diciembre de ${WR_YEAR}.`;
+      const from = new Date(y, 11, 31), to = new Date(y + 1, 0, 16);
       if (t < from) return `Tu Wrapped ${y} se desbloquea el 31 de diciembre (${left(from)}). Mientras tanto podés ver el del mes pasado.`;
       return t >= to ? `El Wrapped ${y} ya no está disponible: se puede ver hasta mediados de enero. Todavía podés ver el del mes pasado.` : ""; }
     const from = new Date(y, m, 1), to = new Date(y, m + 1, 1), nm = `${WMES[m - 1]} ${y}`;
+    if (y * 12 + m - 1 < WR_MONTH) return `No hay Wrapped de ${nm}: el primero es el de diciembre de 2026, que se abre el 1 de enero.`;
     if (t < from) return `El Wrapped de ${nm} se desbloquea el 1 de ${WMES[m % 12].toLowerCase()} (${left(from)}).`;
     return t >= to ? `El Wrapped de ${nm} ya no está disponible: cada mes se puede ver durante el mes siguiente.` : ""; };
   const u = user(me.uid), now = new Date(), wy = now.getMonth() === 0 && now.getDate() <= 15 ? now.getFullYear() - 1 : now.getFullYear();
   const pm = now.getMonth() === 0 ? { y: now.getFullYear() - 1, m: 12 } : { y: now.getFullYear(), m: now.getMonth() };
-  const o = !lock(wy, 0) ? { y: wy, m: 0 } : pm, seq = { n: 0 };
+  const nx = Math.max(now.getFullYear() * 12 + now.getMonth(), WR_MONTH), cur = { y: Math.floor(nx / 12), m: nx % 12 + 1 };
+  const o = !lock(wy, 0) ? { y: wy, m: 0 } : !lock(pm.y, pm.m) ? pm : cur, seq = { n: 0 };
   const ys = [...new Set([...wrappedData(me.uid, 0, 0).yrs, o.y, wy, now.getFullYear()])].sort((a, b) => b - a);
   openSheet(`<b style="font-size:1.1em">Tu Wrapped</b>
-    <p class="mut" style="font-size:.85em;margin:6px 0 12px">Tu resumen de notas, listo para compartir. El año se abre el 31 de diciembre y cada mes, el 1 del mes siguiente.</p>
+    <p class="mut" style="font-size:.85em;margin:6px 0 12px">Tu resumen de notas, listo para compartir. Cada mes se abre el 1 del mes siguiente; el del año, el 31 de diciembre (desde 2027).</p>
     <div class="row" style="gap:10px;margin-bottom:12px"><select id="wY">${ys.map(y => `<option ${y === o.y ? "selected" : ""}>${y}</option>`).join("")}</select>
       <select id="wM"><option value="0">Todo el año</option>${WMES.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("")}</select></div>
     <canvas id="wC" style="display:block;width:auto;max-width:100%;max-height:52vh;margin:auto;border-radius:12px"></canvas>
@@ -2331,7 +2392,8 @@ function openWrapped() {
   const draw = async () => {
     const cv = $("wC"); if (!cv) return; const tk = ++seq.n, lk = lock(o.y, o.m), d = lk ? { n: 0, approx: 0 } : wrappedData(me.uid, o.y, o.m);
     cv.classList.toggle("hide", !d.n); $("wE").classList.toggle("hide", !!d.n); $("wE").textContent = lk || "No hay notas en este período."; $("wD").disabled = $("wS").disabled = !d.n;
-    $("wA").textContent = d.approx ? `${d.approx} ${d.approx === 1 ? "nota anterior se fecha" : "notas anteriores se fechan"} por la última vez que puntuaste esa obra. Las nuevas guardan su día exacto.` : "";
+    $("wA").textContent = [d.approx ? `${d.approx} ${d.approx === 1 ? "nota anterior se fecha" : "notas anteriores se fechan"} por la última vez que puntuaste esa obra. Las nuevas guardan su día exacto.` : "",
+      d.und ? `${d.und} ${d.und === 1 ? "nota tuya no tiene fecha y no entra" : "notas tuyas no tienen fecha y no entran"} en ningún resumen.` : ""].filter(Boolean).join(" ");
     if (!d.n) return;
     const b = mainBadge(u), svg = b?.icon ? b.icon.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ') : "";
     const [ava, p1, p2, bi, logo] = await Promise.all([loadImg(u.photo), loadImg(d.work.it.img), loadImg(d.ep?.img), svg ? loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)) : null, loadImg(LOGO_SRC())]);
@@ -2862,6 +2924,7 @@ function bind(el) {
     else { S.viewUid = null; S.mode = S.view === "rankings" ? (me && S.rkScope === "me" ? "me" : "all") : S.view === "home" || S.view === "cat" || !me ? "all" : "me"; }
     go("item", { sel: c.dataset.item, season: 0 });
   });
+  if (S.view === "compare") bindCompare(el);
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
   el.querySelectorAll("[data-layout]").forEach(b => b.onclick = () => { S.layout = b.dataset.layout; S.anim = true; render(); });
   el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => { S.invert = !S.invert; S.anim = true; render(); });
