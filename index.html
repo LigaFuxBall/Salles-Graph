@@ -1731,9 +1731,9 @@ function menuHTML() {
       <div class="pvt"><div class="pvn" id="pvName">${esc(u.name)}</div><div class="mut" id="pvHandle">${u.handle ? "@" + esc(u.handle) : ""}</div><p id="pvBio">${esc(u.bio)}</p></div></div>
     <div class="petabs">${[["p", "Perfil"], ["n", "Nombre"], ["b", "Fondo"]].map(([k, t], i) => `<button type="button" data-pet="${k}" class="${i ? "" : "on"}">${t}</button>`).join("")}</div>
     <div class="pep" data-pep="p">
-      <div class="pec"><b>Imágenes</b><div class="mut" style="font-size:.82em">Podés usar GIFs animados: se guardan tal cual, sin recortar (máx. 25 MB).</div>
-        <div class="acts"><button type="button" class="g" id="bPicGo">Cambiar foto</button><button type="button" class="g" id="bPicUrl">Foto con enlace</button></div>
-        <div class="acts"><button type="button" class="g" id="bBanGo">Cambiar banner</button><button type="button" class="g" id="bBanUrl">Banner con enlace</button>${u.banner ? `<button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
+      <div class="pec"><b>Imágenes</b><div class="mut" style="font-size:.82em">Podés usar GIFs animados: subir el tuyo o buscarlo con «Elegir GIF» (se guardan tal cual, sin recortar, máx. 25 MB).</div>
+        <div class="acts"><button type="button" class="g" id="bPicGo">Cambiar foto</button><button type="button" class="g" id="bPicGif">Elegir GIF</button><button type="button" class="g" id="bPicUrl">Foto con enlace</button></div>
+        <div class="acts"><button type="button" class="g" id="bBanGo">Cambiar banner</button><button type="button" class="g" id="bBanGif">Banner GIF</button><button type="button" class="g" id="bBanUrl">Banner con enlace</button>${u.banner ? `<button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
         <input id="pic" class="hide" type="file" accept="image/*"><input id="banner" class="hide" type="file" accept="image/*"></div>
       <div class="pec"><b>Datos</b>
         <label>Nombre<input id="nick" maxlength="40" value="${esc(u.name)}"></label>
@@ -2146,6 +2146,55 @@ function openCrop(src, W, H, round, q = 0.82, title, maxLen, note) {
 async function cropKeep(src, W, H, round, q, title, maxLen, note) {
   const saved = [...$("sheet").childNodes], r = await openCrop(src, W, H, round, q, title, maxLen, note);
   $("sheet").replaceChildren(...saved); $("ov").classList.add("open"); return r;
+}
+// ---------- buscador de GIFs (KLIPY) para foto de perfil y banner ----------
+// Tenor cerró su API para desarrolladores el 30/6/2026, así que se usa KLIPY.
+// Pegá acá tu clave gratis (partner.klipy.com → API keys). Sin clave el buscador avisa que falta.
+const KLIPY_KEY = "BAkZYfMsnDXuPxpRGDb2CguGc3c8MlZ94YSPNUAsQy3b7FPnigQHoZMtGrD8X1E8";
+function openGifPicker(inp, kind) {
+  const banner = kind === "banner";
+  openSheet(`<div class="row" style="flex-wrap:nowrap;gap:10px"><b style="font-size:1.1em;flex:1">Elegí un GIF para tu ${banner ? "banner" : "foto"}</b><button class="g" id="gfX" type="button">Cerrar</button></div>
+    <input id="gfQ" type="search" placeholder="Search KLIPY" autocomplete="off" style="width:100%;margin:12px 0 8px">
+    <div id="gfG" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${banner ? 150 : 100}px,1fr));gap:6px;max-height:55vh;overflow:auto;min-height:80px"></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><button class="g hide" id="gfMore" type="button">Ver más</button><span class="mut" style="font-size:.75em;margin-left:auto">Powered by KLIPY</span></div>`);
+  $("gfX").onclick = closeSheet;
+  const G = $("gfG"), Q = $("gfQ"); let q = "", page = 1, tm = 0, seq = 0;
+  const msg = t => { G.innerHTML = `<p class="mut" style="grid-column:1/-1;margin:8px 4px">${t}</p>`; $("gfMore").classList.add("hide"); };
+  if (!KLIPY_KEY) return msg("Falta configurar la clave de KLIPY en el código (const KLIPY_KEY).");
+  // cada GIF trae varios tamaños: xs, sm, md, hd. Chico para previsualizar, y para usar: md en la foto, hd en el banner.
+  const pick = (f, order) => { for (const k of order) { const u = f?.[k]?.gif?.url; if (u) return u; } return ""; };
+  const load = async more => {
+    const my = ++seq; if (!more) { page = 1; G.innerHTML = `<p class="mut" style="grid-column:1/-1;margin:8px 4px">Buscando…</p>`; }
+    try {
+      const url = `https://api.klipy.com/api/v1/${encodeURIComponent(KLIPY_KEY)}/gifs/${q ? "search" : "trending"}?per_page=24&page=${page}&rating=pg-13&customer_id=${encodeURIComponent(me?.uid || "anon")}&ad-min-width=50&ad-max-width=${Math.max(50, Math.min(400, innerWidth - 60))}&ad-min-height=50&ad-max-height=250${q ? "&q=" + encodeURIComponent(q) : ""}`;
+      const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); if (my !== seq) return;
+      if (j.result === false) throw new Error("result false");
+      const d = (j.data?.data || []).filter(g => g.file || g.type === "ad"); if (!more) G.innerHTML = "";
+      if (!d.length && !more) return msg("No encontré GIFs con eso.");
+      d.forEach(g => {
+        if (g.type === "ad") { // anuncio de KLIPY: va en un marco aislado (sin acceso a tu página) y ocupa toda la fila
+          if (typeof g.content !== "string" || !g.content) { console.log("KLIPY anuncio sin 'content':", g); return; }
+          const w = Math.min(+g.width || 300, 400), h = Math.min(+g.height || 250, 250), c = document.createElement("div");
+          c.style.cssText = "grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:2px";
+          c.innerHTML = `<span class="mut" style="font-size:.7em">Anuncio</span>`;
+          const f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+          f.style.cssText = `width:${w}px;height:${h}px;max-width:100%;border:0;border-radius:8px;background:#fff`; f.srcdoc = g.content;
+          c.appendChild(f); G.appendChild(c); return;
+        }
+        const pv = pick(g.file, ["sm", "xs", "md", "hd"]), use = pick(g.file, banner ? ["hd", "md", "sm"] : ["md", "sm", "hd"]);
+        if (!pv || !use) return;
+        const b = document.createElement("button"); b.type = "button"; b.title = g.title || "GIF"; b.style.cssText = "padding:0;border:0;background:var(--hov);border-radius:8px;overflow:hidden;cursor:pointer;aspect-ratio:" + (banner ? "5/2" : "1/1");
+        b.innerHTML = `<img src="${esc(pv)}" alt="${esc(g.title || "GIF")}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;
+        b.onclick = () => { closeSheet(); inp._url = use; inp.dispatchEvent(new Event("change", { bubbles: true })); };
+        G.appendChild(b);
+      });
+      page++; $("gfMore").classList.toggle("hide", !j.data?.has_next);
+    } catch (e) { console.error("KLIPY:", e); if (my === seq) msg("No se pudieron cargar los GIFs. Revisá la clave de KLIPY o tu conexión."); }
+  };
+  Q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { q = Q.value.trim(); load(false); }, 350); };
+  $("gfMore").onclick = () => load(true);
+  load(false); setTimeout(() => Q.focus(), 50);
 }
 function openSheet(html) { closeSelMenu(); $("sheet").classList.remove("cw"); $("sheet").style.maxWidth = ""; $("sheet").style.maxHeight = ""; $("sheet").style.overflow = ""; delete $("sheet").dataset.wide; $("sheet").innerHTML = html; $("ov").classList.add("open"); initCombos($("sheet")); initSelMenus($("sheet")); }
 // campos con <datalist> → desplegable que se abre al tocar, con filtro al escribir
@@ -3815,6 +3864,7 @@ function bind(el) {
     ["#nick", "#handle", "#bio"].forEach(q => $$(q).addEventListener("input", pv));
     const urlFor = (inp, msg) => { const v = (prompt(msg) || "").trim(); if (!v) return; inp._url = v; inp.dispatchEvent(new Event("change", { bubbles: true })); };
     $$("#bPicGo").onclick = () => $$("#pic").click(); $$("#bBanGo").onclick = () => $$("#banner").click();
+    $$("#bPicGif").onclick = () => openGifPicker($$("#pic"), "pic"); $$("#bBanGif").onclick = () => openGifPicker($$("#banner"), "banner");
     $$("#bPicUrl").onclick = () => urlFor($$("#pic"), "Pegá el enlace de la foto (también Google Drive)"); $$("#bBanUrl").onclick = () => urlFor($$("#banner"), "Pegá el enlace del banner (también Google Drive)");
     pv();
   }
