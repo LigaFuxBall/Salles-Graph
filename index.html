@@ -183,19 +183,23 @@ nav{background:var(--bg)}
 .gmstats div{display:grid;gap:1px}.gmstats b{font-size:1.3em;font-weight:700;line-height:1.1}.gmstats span{font-size:.78em;color:var(--mut)}
 .gmstats .bump b{animation:gmbump .5s ease}
 @keyframes gmbump{40%{transform:translateY(-3px);color:var(--acc)}}
-.gmcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px;animation:gmcard .4s ease both;transition:border-color .25s}
+.gmcard{text-align:center;margin-top:26px;animation:gmcard .4s ease both}
 @keyframes gmcard{from{opacity:0;transform:translateY(12px)}}
-.gmcard.okc{border-color:#28b463}.gmcard.badc{border-color:#e74c3c;animation:gmshake .4s}
+.gmcard.badc .gmpo{animation:gmshake .4s}
 @keyframes gmshake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-.gmtop{display:flex;gap:14px;align-items:center;margin-bottom:14px}
-.gmtop img{width:44px;border-radius:6px;flex:none}
-.gmtop b{font-size:1.1em}.gmk{font-size:.72em;color:var(--mut);margin-bottom:1px}
-.gmgrid{max-height:38vh;overflow:auto}
+.gmpo{display:block;margin:0 auto;width:min(240px,58vw);aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--card);box-shadow:0 14px 38px #0008}
+.gmpo.sq{aspect-ratio:1/1}
+.gmk{font-size:.72em;color:var(--mut);margin-top:18px}
+.gmti{margin:2px 0 16px;font-size:1.6em;letter-spacing:-.02em}
+.gmgrid{max-height:30vh;overflow:auto}
 .gmg{font-size:.72em;color:var(--mut);margin:8px 0 2px}
-.gmrow{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0}
-.gmc{display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;border-radius:7px;font-size:.78em;font-weight:700;animation:gmcell .35s ease both;animation-delay:calc(var(--i)*18ms)}
+.gmrow{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0;justify-content:center}
+button.gmc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;padding:0;border:0;border-radius:7px;font-size:.78em;font-weight:700;animation:gmcell .35s ease both;animation-delay:calc(var(--i)*18ms);transition:transform .15s,box-shadow .15s}
+button.gmc:hover{transform:translateY(-2px);opacity:1}
+button.gmc.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--txt)}
 @keyframes gmcell{from{opacity:0;transform:scale(.7)}}
-.gmq{margin-top:14px;position:relative}
+.gmtip{min-height:1.4em;margin-top:12px;font-size:.88em;color:var(--mut);transition:color .2s}.gmtip.on{color:var(--txt)}
+.gmq{margin:18px auto 0;position:relative;max-width:460px}
 .gmq input{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:12px;font-size:1em}
 .gmq input:disabled{opacity:1;color:var(--mut)}
 .gml{margin-top:6px;border-radius:12px;overflow:hidden}
@@ -2816,7 +2820,7 @@ function gmNewRound() {
 }
 function gmCells(it, uid) { let i = 0;
   return (it.seasons || []).map((n, s) => `${G(it) ? `<div class="gmg">${gName(it, s)}</div>` : ""}<div class="gmrow">${Array.from({ length: n }, (_, e) => { const x = score(uid, ek(it, s, e));
-    return `<span class="gmc" style="--i:${Math.min(i++, 60)};background:${col(x)[0]};color:${col(x)[1]}">${x == null ? "?" : fmt(x)}</span>`; }).join("")}</div>`).join(""); }
+    return `<button type="button" class="gmc" data-s="${s}" data-e="${e}" style="--i:${Math.min(i++, 60)};background:${col(x)[0]};color:${col(x)[1]}">${x == null ? "?" : fmt(x)}</button>`; }).join("")}</div>`).join(""); }
 function gmHead() {
   const acc = GM.n ? Math.round(GM.ok / GM.n * 100) : 0, bp = GM.bump.split(" "), t = (k, v, l) => `<div${bp.includes(k) ? ' class="bump"' : ""}><b>${v}</b><span>${l}</span></div>`;
   return `<div class="gmstats">${t("ok", `${GM.ok}/${GM.n}`, "Aciertos")}${t("acc", `${acc}%`, "Precisión")}${t("streak", GM.streak, "Racha")}${t("best", GM.best, "Mejor racha")}</div>`; }
@@ -2827,8 +2831,10 @@ function gmRound() {
   if (!r) return `<div class="gmempty"><b>Todavía no hay con quién jugar.</b><p>Hacen falta al menos 2 personas con series puntuadas. Probá de nuevo cuando haya más gente.</p></div>`;
   const it = r.it, done = GM.pick != null;
   return `<div class="gmcard${done ? (GM.pick === r.uid ? " okc" : " badc") : ""}" id="gmCard">
-    <div class="gmtop">${it.img ? `<img src="${esc(it.img)}" alt="">` : ""}<div style="min-width:0"><div class="gmk">Ronda ${GM.n + (done ? 0 : 1)}</div><b>${esc(it.title)}</b></div></div>
-    <div class="gmgrid">${gmCells(it, r.uid)}</div></div>
+    ${it.img ? `<img class="gmpo${it.shape === "square" ? " sq" : ""}" src="${esc(it.img)}" alt="">` : `<div class="gmpo${it.shape === "square" ? " sq" : ""}"></div>`}
+    <div class="gmk">Ronda ${GM.n + (done ? 0 : 1)}</div><h2 class="gmti">${esc(it.title)}</h2>
+    <div class="gmgrid">${gmCells(it, r.uid)}</div>
+    <div class="gmtip" id="gmTip">Tocá una nota para ver a qué corresponde</div></div>
     <div class="gmq"><input id="gmI" type="search" autocomplete="off" spellcheck="false" placeholder="Buscá a la persona por nombre o @usuario"${done ? ` disabled value="${esc(user(GM.pick).name)}"` : ""}><div class="gml" id="gmL"></div></div>
     <div id="gmR">${done ? gmResult() : ""}</div>`;
 }
@@ -2841,6 +2847,9 @@ function guessHTML() {
     <div id="gmHead">${gmHead()}</div><div id="gmBody">${gmRound()}</div></div>`;
 }
 function gmBindRound(root) {
+  root.querySelectorAll(".gmc").forEach(c => c.onclick = () => { const r = GM.cur, it = r?.it, tip = $("gmTip"); if (!it || !tip) return; const sN = +c.dataset.s, eN = +c.dataset.e, nm = epMeta(it, sN, eN).name;
+    root.querySelectorAll(".gmc.sel").forEach(x => x.classList.remove("sel")); c.classList.add("sel");
+    tip.innerHTML = `${G(it) ? `${gName(it, sN)} · ` : ""}${esc(U(it))} ${eN + 1}${nm ? `: <b>${esc(nm)}</b>` : ""}`; tip.classList.add("on"); });
   const nx = root.querySelector("#gmNx"); if (nx) nx.onclick = gmNext;
   const inp = root.querySelector("#gmI"), L = root.querySelector("#gmL"); if (!inp || inp.disabled) return;
   let list = [], hi = 0;
