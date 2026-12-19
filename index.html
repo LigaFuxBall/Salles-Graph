@@ -122,6 +122,13 @@ nav{background:var(--bg)}
 .adbar .adl{font-size:.68em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-right:4px}
 .adbar button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:.85em}
 .adbar .dng{color:#f87171;margin-left:auto}
+.fsec{border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.fsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:600;user-select:none}
+.fsec>summary::-webkit-details-marker{display:none}
+.fsec>summary small{font-weight:400;color:var(--mut);font-size:.8em;margin-left:auto;text-align:right}
+.fsec>summary::after{content:"›";color:var(--mut);transition:transform .2s;font-size:1.2em;line-height:1}
+.fsec[open]>summary::after{transform:rotate(90deg)}
+.fsec>.fsb{display:grid;gap:12px;padding:2px 14px 14px}
 .back{height:200px;margin:0 -20px -90px;background-size:cover;background-position:center 25%;opacity:.4;mask-image:linear-gradient(#000 40%,transparent)}
 .top{position:relative}.side{width:220px}.side button{width:100%;margin-top:8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
@@ -3152,8 +3159,10 @@ function openCreate(old, opts = {}) {
   const pre = old || opts.pre || null, asSug = !isAdmin(), sid = opts.sid || null, epsOn = true, canDraft = asSug || (!old && !sid);
   const op = l => l.map(x => `<option>${x}</option>`).join("");
   const field = (t, c) => `<label style="display:grid;gap:5px;font-size:.85em">${t}${c}</label>`;
-  openSheet(`<b style="font-size:1.1em">${asSug ? "Recomendar una obra" : sid ? `Revisar recomendación de ${esc(pre?.name || "alguien")}` : old ? "Editar graph (solo admin)" : "Agregar para puntuar (solo admin)"}</b>${asSug ? `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.). El admin la revisa, la arregla si hace falta y la publica. Si no la terminás, guardala como borrador y seguila después.</p>` : `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.) y personalizá cada episodio: nombre, descripción, fecha, duración, miniatura y orden.${canDraft ? " Si no la terminás, guardala como borrador y seguila después." : ""}</p>`}
+  const sec = (id, t, sub, body, open, hide) => `<details class="fsec${hide ? " hide" : ""}"${open ? " open" : ""} id="${id}"><summary><span>${t}</span><small id="${id}S">${sub}</small></summary><div class="fsb">${body}</div></details>`;
+  openSheet(`<b style="font-size:1.1em">${asSug ? "Recomendar una obra" : sid ? `Revisar recomendación de ${esc(pre?.name || "alguien")}` : old ? "Editar obra" : "Crear obra"}</b>${asSug ? `<p class="mut" style="font-size:.85em;margin:6px 0 0">Armá cómo se puntúa (temporadas, cantidad de episodios, etc.). El admin la revisa, la arregla si hace falta y la publica. Si no la terminás, guardala como borrador y seguila después.</p>` : `<p class="mut" style="font-size:.85em;margin:6px 0 0">Completá las secciones; tocá un título para abrirlo o cerrarlo. Lo que no necesites podés dejarlo para después.${canDraft ? " Si no la terminás, guardala como borrador y seguila después." : ""}</p>`}
     <div data-scroll style="display:grid;gap:12px;margin:14px 0;max-height:65vh;overflow:auto">
+${sec("sDat", "Datos", "Nombre, categoría y creadores", `
       ${field("Nombre", `<input id="nTitle">`)}
       ${field("Categoría (escribí lo que quieras)", `<input id="nCat" list="catList" maxlength="30" value="Serie" placeholder="Serie, película, anime, videojuego...">`)}<datalist id="catList">${op(catOpts())}</datalist>
       <div style="display:grid;gap:8px"><span style="font-size:.85em">Creadores (opcional: artistas, directores, autores...)</span>
@@ -3162,6 +3171,8 @@ function openCreate(old, opts = {}) {
       ${asSug ? "" : `<div style="display:grid;gap:8px"><span style="font-size:.85em">Personajes (la gente los elige como favoritos en su perfil)</span>
         <div id="nChs" style="display:grid;gap:8px"></div>
         <button class="g" type="button" id="nChAdd" style="justify-self:start"></button><input id="nChFile" type="file" accept="image/*" class="hide"></div>`}
+`, true)}
+      ${sec("sPun", "Cómo se puntúa", "Partes, grupos y episodios", `
       ${field("Cómo se puntúa", `<select id="nType"><option value="serie">Por partes</option><option value="otro">Una sola nota</option></select>`)}
       <div id="nParts" style="display:grid;gap:12px">
         ${field("Cada parte es un (en singular)", `<input id="nUnit" list="unitList" maxlength="20" value="Episodio" placeholder="Episodio, capítulo, misión...">`)}<datalist id="unitList">${op(["Episodio","Capítulo","Nivel","Canción","Partido"])}</datalist>
@@ -3171,13 +3182,14 @@ function openCreate(old, opts = {}) {
         <span class="mut" id="nSum" style="font-size:.85em"></span>
         ${epsOn ? `<div id="nEps" class="hide" style="display:grid;gap:8px"><b id="eTit" style="font-size:.9em"></b><span class="mut" style="font-size:.8em">Podés ponerle nombre, descripción, fecha, duración y miniatura a cada parte. Todo es opcional. Arrastrá desde ⠿ para cambiar el orden: las notas se mueven con cada episodio.</span><div class="row" style="gap:8px"><select id="eSel" class="hide"></select><button class="g hide" type="button" id="eByDate" style="padding:7px 12px">Ordenar por fecha</button></div><div id="eList"></div></div>` : ""}
       </div>
-      <div class="${asSug ? "hide" : ""}">${field("Estilo especial y fondo animado de la página (solo admin)", `<select id="nTheme"><option value="">Normal</option>${Object.entries(THEMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>`)}</div>
-      <div class="${asSug ? "hide" : ""}">${field("Fuente del título (solo admin; si la obra tiene logo no se usa)", `<select id="nFont"><option value="">Automática (según la obra)</option><option value="none">Normal (la fuente de siempre)</option>${Object.entries(PFONTS).map(([k, f]) => `<option value="${k}">${f.n}</option>`).join("")}</select>`)}</div>
-      <div class="${asSug ? "hide" : ""}">${field("Visibilidad (solo admin)", `<select id="nPriv"><option value="">Pública: la ve todo el mundo</option><option value="1">Privada: solo la ven los admins (para revisarla antes)</option></select>`)}</div>
-      ${field("Formato de la portada", `<select id="nShape"><option value="">Rectángulo (vertical, lo normal)</option><option value="square">Cuadrado (álbumes, canciones)</option></select>`)}
+`, true)}
+      ${sec("sImg", "Imágenes", asSug ? "Póster" : "Póster, fondo y logo", `
       ${field("Póster (opcional, después lo encuadrás)", `<input id="nImg" type="file" accept="image/*">`)}
       <img id="nPrev" class="hide" alt="Póster" style="width:90px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
-      <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Logo del título (opcional; reemplaza al texto del nombre en la página. Mejor PNG con fondo transparente)", `<input id="nLogo" type="file" accept="image/*">`)}
+      ${field("Formato de la portada", `<select id="nShape"><option value="">Rectángulo (vertical, lo normal)</option><option value="square">Cuadrado (álbumes, canciones)</option></select>`)}
+      <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
+      <div class="row"><img id="nBgPrev" class="hide" alt="Fondo" style="width:100%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g hide" type="button" id="nBgRm">Usar el póster</button></div></div>
+      <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Logo del título (opcional; reemplaza al nombre. Mejor PNG con fondo transparente)", `<input id="nLogo" type="file" accept="image/*">`)}
       <div id="nLogoBox" class="hide"><div class="mut" style="font-size:.8em;margin-bottom:6px">Vista previa con la misma estructura que la página. <b>Arrastrá</b> el logo para moverlo y tirá de la <b>esquina</b> para agrandarlo. También podés usar las flechas del teclado (Shift = 10 px).</div>
         <div class="row" style="gap:6px;margin-bottom:8px">${[["pc", "Compu"], ["cel", "Celu"]].map(([v, t]) => `<button type="button" data-nlgw="${v}">${t}</button>`).join("")}<button type="button" class="g" id="nLgGrid" style="margin-left:auto">Guías</button></div>
         <div id="nLgStage" style="position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 auto;touch-action:none"><div class="top" style="display:block;padding:0"><div class="main" style="min-width:0"><h1 class="tlogo" id="nLgH1"><img id="nLogoPrev" alt="Logo" draggable="false" style="pointer-events:none"></h1><div class="mut" id="nLgMut"></div></div></div>
@@ -3191,10 +3203,21 @@ function openCreate(old, opts = {}) {
         <input id="nLgH" type="range" min="20" max="600" step="1" style="width:100%;padding:0;margin-top:10px" aria-label="Tamaño">
         <div class="row" style="gap:8px;margin:10px 0">${[["left", "Izquierda"], ["center", "Centro"], ["right", "Derecha"]].map(([v, t]) => `<button type="button" data-nlga="${v}">${t}</button>`).join("")}<button type="button" class="g" id="nLgR" style="margin-left:auto">Restablecer</button></div>
         <button class="g" type="button" id="nLogoRm">Usar solo el texto</button></div></div>
-      <div class="${asSug ? "hide" : ""}" style="display:grid;gap:12px">${field("Fondo de la página (opcional; si no, se usa el póster)", `<input id="nBg" type="file" accept="image/*">`)}
-      <div class="row"><img id="nBgPrev" class="hide" alt="Fondo" style="width:100%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g hide" type="button" id="nBgRm">Usar el póster</button></div></div>
+`, !old)}
+      ${sec("sApar", "Estilo de la página", "", `
+      <div class="${asSug ? "hide" : ""}">${field("Estilo especial y fondo animado", `<select id="nTheme"><option value="">Normal</option>${Object.entries(THEMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>`)}</div>
+      <div class="${asSug ? "hide" : ""}">${field("Fuente del título (no se usa si la obra tiene logo)", `<select id="nFont"><option value="">Automática (según la obra)</option><option value="none">Normal (la fuente de siempre)</option>${Object.entries(PFONTS).map(([k, f]) => `<option value="${k}">${f.n}</option>`).join("")}</select>`)}</div>
+`, false, asSug)}
+      ${sec("sPub", "Visibilidad", "", `
+      <div class="${asSug ? "hide" : ""}">${field("Quién la ve", `<select id="nPriv"><option value="">Pública: la ve todo el mundo</option><option value="1">Privada: solo la ven los admins (para revisarla antes)</option></select>`)}</div>
+`, false, asSug)}
     </div><div class="row"><button id="ok">${asSug ? "Enviar recomendación" : sid ? "Publicar" : "Guardar"}</button><button class="g" id="cx">Cancelar</button>${canDraft ? `<button class="g" id="nDraft" type="button" style="margin-left:auto">Guardar borrador</button>` : ""}</div>`);
 
+  const fsum = () => { const o = x => x?.selectedOptions[0]?.textContent || "", t = $("nTheme"), f = $("nFont"), v = $("nPriv");
+    if ($("sAparS") && t && f) $("sAparS").textContent = [t.value ? o(t).replace(/ \(.*\)/, "") : "Normal", f.value ? (f.value === "none" ? "Fuente normal" : o(f)) : "Fuente automática"].join(" · ");
+    if ($("sPubS") && v) $("sPubS").textContent = v.value ? "Privada" : "Pública"; };
+  $("sheet").querySelector("[data-scroll]").addEventListener("change", fsum); setTimeout(fsum, 0);
+  $("sImg").addEventListener("toggle", () => { if ($("sImg").open) logoPrev(); });
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
   let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", logoH = +pre?.logoH || 0, logoA = pre?.logoA || "", logoX = lgN(pre?.logoX, -800, 800), logoY = lgN(pre?.logoY, -400, 400), logoG = logoGap(pre || {}), eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
   let bys = creatorsOf(pre).map(c => ({ name: c.name, img: c.img || "" })), byIdx = 0;
