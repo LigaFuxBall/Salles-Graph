@@ -31,7 +31,7 @@ nav{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.85);border-bottom:
 .ni{max-width:1140px;margin:auto;display:flex;align-items:center;gap:6px;padding:10px 20px;height:54px}
 .logo{font-weight:800;letter-spacing:.14em;font-size:1.05em;margin-right:18px;cursor:pointer}
 .sp{flex:1}
-.nav-av{width:32px;height:32px;border-radius:50%;object-fit:cover;cursor:pointer;background:var(--card)}
+.nav-av{width:32px;height:32px;border-radius:50%;object-fit:cover;cursor:pointer;background:transparent}
 main{max-width:1140px;margin:auto;padding:0 20px 80px}
 #view.fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}}
@@ -96,7 +96,7 @@ h1{margin:0 0 4px;font-size:1.7em;letter-spacing:-.03em}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75em;color:var(--mut);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--card)}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:transparent}
 .pr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 #ov{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
 #ov.open{opacity:1;pointer-events:auto}
@@ -179,7 +179,8 @@ nav{background:var(--bg)}
 /* ---------- minijuego "¿De quién es este gráfico?" (pestaña propia) ---------- */
 .gm{max-width:720px;margin:0 auto;padding:26px 0 70px}
 .gmtt{margin:14px 0 0;font-size:1.7em;letter-spacing:-.02em}
-.gmstats{display:flex;gap:34px;flex-wrap:wrap;margin-top:18px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gm>p{text-align:center}.gmtt{text-align:center}
+.gmstats{display:flex;gap:34px;flex-wrap:wrap;justify-content:center;text-align:center;margin-top:18px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .gmstats div{display:grid;gap:1px}.gmstats b{font-size:1.3em;font-weight:700;line-height:1.1}.gmstats span{font-size:.78em;color:var(--mut)}
 .gmstats .bump b{animation:gmbump .5s ease}
 @keyframes gmbump{40%{transform:translateY(-3px);color:var(--acc)}}
@@ -235,7 +236,7 @@ nav button.n[data-v]:hover{border-color:var(--txt);opacity:1}
 html.light nav button.n[data-v]{border-color:#c4c4cc}
 html.light nav button.n[data-v]:hover{border-color:var(--txt)}
 .cover{aspect-ratio:5/1;min-height:120px;max-height:240px;border-radius:0 0 16px 16px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ctext x='10' y='28' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3Ctext x='46' y='64' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3C/svg%3E")}
-.ph{display:flex;justify-content:space-between;align-items:flex-end;margin:-65px 24px 0;flex-wrap:wrap;gap:10px}.ph img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid var(--bg);background:var(--card)}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;margin:-65px 24px 0;flex-wrap:wrap;gap:10px}.ph img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid var(--bg);background:transparent}
 .pf{padding:0 24px}.pf h1{font-size:2.1em;margin-top:14px}.cols{display:flex;gap:30px;flex-wrap:wrap}.cols>div{flex:1;min-width:280px}
 .dist{display:flex;align-items:flex-end;gap:4px;height:110px}.dist div{flex:1;text-align:center;font-size:.7em;color:var(--mut)}.dist i{display:block;border-radius:3px 3px 0 0;min-height:2px}
 .dist div{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;cursor:default;outline:0}.dist div:hover i,.dist div:focus i{filter:brightness(1.25)}.dist div:hover,.dist div:focus{color:var(--txt)}
@@ -601,7 +602,7 @@ body[data-theme]:not([data-theme=hungergames]) nav{background:var(--bg);border-b
 .pv{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);isolation:isolate}
 .pv .cover{min-height:0;max-height:none;aspect-ratio:5/1;border-radius:0;position:relative}
 .pv .pvb{position:relative;display:flex;align-items:flex-end;gap:12px;margin:-30px 16px 0}
-.pv .pvb img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:4px solid var(--bg);background:var(--card);flex:none}
+.pv .pvb img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:4px solid var(--bg);background:transparent;flex:none}
 .pv .pvn{font-size:1.5em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .pv .pvt{position:relative;padding:8px 16px 16px}
 .pv .pvt p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1972,7 +1973,14 @@ function modHTML() {
 // ---------- popups ----------
 // codifica a JPEG bajando la calidad (y al final el tamaño) solo lo necesario para entrar en el tope de caracteres
 function encodeFit(cv, q, maxLen) {
-  let c = cv, out = c.toDataURL("image/jpeg", q);
+  let c = cv, alpha = false;
+  try { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 16) if (d[i] < 250) { alpha = true; break; } } catch {}
+  if (alpha) { // con transparencia se guarda como PNG (el JPEG no la admite y la rellenaba de negro)
+    let o = c.toDataURL("image/png");
+    for (let i = 0; i < 16 && o.length > maxLen; i++) { const n = document.createElement("canvas"); n.width = Math.max(32, Math.round(c.width * 0.85)); n.height = Math.max(32, Math.round(c.height * 0.85));
+      const x = n.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, n.width, n.height); c = n; o = c.toDataURL("image/png"); }
+    return o; }
+  let out = c.toDataURL("image/jpeg", q);
   for (let i = 0; i < 10 && out.length > maxLen; i++) {
     if (q > 0.6) q -= 0.05;
     else { const n = document.createElement("canvas"); n.width = Math.round(c.width * 0.88); n.height = Math.round(c.height * 0.88);
@@ -2067,7 +2075,7 @@ function openCrop(src, W, H, round, q = 0.82, title, maxLen, note) {
     im.onload = () => {
       openSheet(`<b style="font-size:1.1em">${title || "Ajustá la miniatura"}</b>
         <p class="mut" style="font-size:.85em;margin:6px 0 12px">Arrastrá la imagen para moverla y usá el control de abajo (o la rueda del mouse) para hacer zoom. Empieza centrada y sin zoom. ${note || ""}</p>
-        <canvas id="cv" width="${W}" height="${H}" style="width:100%;${round ? "max-width:300px;border-radius:50%;" : H > W ? "max-width:260px;border-radius:12px;" : "border-radius:12px;"}display:block;margin:auto;touch-action:none;cursor:grab;background:#000"></canvas>
+        <canvas id="cv" width="${W}" height="${H}" style="width:100%;${round ? "max-width:300px;border-radius:50%;" : H > W ? "max-width:260px;border-radius:12px;" : "border-radius:12px;"}display:block;margin:auto;touch-action:none;cursor:grab;background:repeating-conic-gradient(#5a5a5a 0 25%,#3a3a3a 0 50%) 50%/18px 18px"></canvas>
         <input id="zm" type="range" min="100" max="400" value="100" style="width:100%;margin:16px 0 14px;padding:0" aria-label="Zoom">
         <div class="row"><button id="cOk">Usar esta miniatura</button><button class="g" id="cRs">Centrar</button><button class="g" id="cNo" style="margin-left:auto">Cancelar</button></div>`);
       const cv = $("cv"), ctx = cv.getContext("2d"), zm = $("zm"), k0 = Math.max(W / im.width, H / im.height);
@@ -2075,7 +2083,7 @@ function openCrop(src, W, H, round, q = 0.82, title, maxLen, note) {
       const draw = () => {
         const k = k0 * z, hw = im.width * k / 2, hh = im.height * k / 2;
         ox = Math.min(hw, Math.max(W - hw, ox)); oy = Math.min(hh, Math.max(H - hh, oy));
-        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, ox - hw, oy - hh, hw * 2, hh * 2);
+        ctx.clearRect(0, 0, W, H); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, ox - hw, oy - hh, hw * 2, hh * 2);
       };
       const setZoom = v => { const nz = Math.min(4, Math.max(1, v)), r = nz / z; ox = W / 2 + (ox - W / 2) * r; oy = H / 2 + (oy - H / 2) * r; z = nz; zm.value = Math.round(z * 100); draw(); };
       zm.oninput = () => setZoom(zm.value / 100);
@@ -2230,8 +2238,8 @@ async function toggleDeath(itm, s, n, tid) {
 // sube la miniatura ya ajustada (data:) a Storage y devuelve su URL; así el documento de la obra no se llena de imágenes
 async function uploadThumb(dataUrl) {
   if (!String(dataUrl).startsWith("data:")) return dataUrl;
-  try { const blob = await (await fetch(dataUrl)).blob(), r = sRef(storage, `uploads/${me.uid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`);
-    await track(uploadBytes(r, blob, { contentType: "image/jpeg", cacheControl: "public,max-age=31536000,immutable" })); return await track(getDownloadURL(r)); }
+  try { const blob = await (await fetch(dataUrl)).blob(), png = blob.type === "image/png", r = sRef(storage, `uploads/${me.uid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${png ? "png" : "jpg"}`);
+    await track(uploadBytes(r, blob, { contentType: png ? "image/png" : "image/jpeg", cacheControl: "public,max-age=31536000,immutable" })); return await track(getDownloadURL(r)); }
   catch (e) { console.error("Subida:", e); alert(`No se pudo subir la imagen (${e?.code || e?.message || "error"}).`); return null; }
 }
 function openArena(it) {
