@@ -289,6 +289,24 @@ html.light nav button.n[data-v]:hover{border-color:var(--txt)}
 .evc{flex:1;overflow:auto;padding:14px}.evf{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px}.evf button:first-child{flex:1}
 .evrv{display:flex;gap:10px;margin-bottom:14px;line-height:1.4}.evrv img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
 .ep[data-epview]{cursor:pointer}
+/* ---------- lector tipo webtoon (columna vertical) ---------- */
+#rdo{position:fixed;inset:0;z-index:30;background:#000;display:none;flex-direction:column}
+#rdo.open{display:flex}
+.rdh{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(10,10,10,.92);border-bottom:1px solid #222;color:#f5f5f5;transition:transform .25s}
+.rdh.hid{transform:translateY(-100%);position:absolute;left:0;right:0;top:0;z-index:2}
+.rdh button{width:34px;height:34px;padding:0;border-radius:50%;flex:none}.rdh button:disabled{opacity:.3;cursor:default}
+.rdh select{flex:1;min-width:0;max-width:420px;margin:0 auto;padding:8px 12px;border-radius:10px;background:#161616;color:#f5f5f5;border-color:#2a2a2a}
+.rdh .rdt{flex:none;font-size:.78em;color:#8c8c8c;min-width:48px;text-align:right}
+.rds{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#000}
+.rdc{max-width:760px;margin:0 auto;display:flex;flex-direction:column;background:#000}
+.rdc img{display:block;width:100%;height:auto;margin:0;background:#0d0d0d;min-height:70vh;user-select:none;-webkit-user-drag:none}
+.rdc img.ok{min-height:0}
+.rdc img.err{min-height:120px;object-fit:none}
+.rdf{max-width:760px;margin:0 auto;padding:34px 16px 90px;text-align:center;color:#8c8c8c;display:grid;gap:12px;justify-items:center}
+.rdf button{padding:12px 26px;font-size:1em}
+body.rdopen #ov{z-index:40}
+.rdm{padding:90px 20px;text-align:center;color:#8c8c8c;line-height:1.6}
+
 @media(max-width:800px){#evo{align-items:flex-start;overflow:auto;padding:0}.evw{flex-direction:column;max-height:none;min-height:100%;border-radius:0}.evr{max-width:none;border-left:0;border-top:1px solid var(--line)}.evl,.evc{overflow:visible}}
 .lr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.lr .n{width:34px;text-align:center;font-weight:800;font-size:1.15em;color:var(--mut);flex:none}
 .lr img,.lr .ph2{width:48px;height:72px;object-fit:cover;border-radius:8px;background:var(--card);flex:none;display:block}.lr .t{flex:1;min-width:0;font-weight:600}.lr .t small{display:block;color:var(--mut);font-weight:400}
@@ -1600,7 +1618,8 @@ function itemHTML() {
       ${vwHead}<p class="rt"><span style="color:#f59e0b">★</span><b>${one(a)}</b><span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>
       <div class="bar">${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
         ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("grid", S.layout, "Grid")}${opt("wrapped", S.layout, "Wrapped")}${opt("timeline", S.layout, "Timeline")}${opt("list", S.layout, "Episode List")}</select></span>` : ""}
-        ${serie ? `<button class="exb" id="bExport">${icon(I.dl)}Exportar imagen</button>` : ""}
+        ${serie && hasReader(it) ? `<button class="exb" id="bRead" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Leer</button>` : ""}
+        ${serie ? `<button class="exb" id="bExport"${hasReader(it) ? ` style="margin-left:0"` : ""}>${icon(I.dl)}Exportar imagen</button>` : ""}
         ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
@@ -2270,6 +2289,8 @@ function openEpView(id, s, n) {
       else if (b.dataset.eva != null) me ? openReview(ek(it, EV.s, EV.n - 1)) : login();
       else if (b.dataset.eve != null) openEpisode(it, EV.s, EV.n);
       else if (b.dataset.guion != null) openScript(it, EV.s, EV.n);
+      else if (b.dataset.readep != null) openReader(it, EV.s, EV.n);
+      else if (b.dataset.readup != null) openReaderUpload(it, EV.s, EV.n);
       else if (b.dataset.tdie) toggleDeath(it, EV.s, EV.n, b.dataset.tdie);
       else if (b.dataset.earena != null) openArena(it); };
     document.addEventListener("keydown", e => { if (!EV || $("ov").classList.contains("open") || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
@@ -2288,13 +2309,103 @@ function epView() {
     <div class="evb"><h2>${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
         <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
-      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
+      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}${isAdmin() ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Cambiar páginas" : "Subir páginas"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
       <div class="evc">${threadHTML(it, k)}</div>
       ${fb ? `<div class="evf">${fb}</div>` : ""}</div></div>`;
   bindThreads($("evo"));
+}
+
+// ---------- lector tipo webtoon ----------
+// Las páginas de cada episodio se suben desde la web (solo admins) y se guardan en items/{id}.rd = { "1x1": [url, url, ...] }
+const pagesOf = (it, s, n) => { const v = it?.rd?.[slotAt(it, s, n - 1)]; return Array.isArray(v) ? v : []; };
+const readerEps = it => evFlat(it).filter(([s, n]) => pagesOf(it, s, n).length);
+const hasReader = it => !!it && it.type === "serie" && (readerEps(it).length > 0 || isAdmin());
+let RD = null;
+const rdLabel = (it, a, b) => `${G(it) ? `${G(it)} ${a + 1} · ` : ""}${U(it)} ${b}${epMeta(it, a, b - 1).name ? ` – ${epMeta(it, a, b - 1).name}` : ""}`;
+function openReader(it, s, n) {
+  if (!hasReader(it)) return;
+  if (s == null) { const f = readerEps(it)[0]; if (f) [s, n] = f; }
+  RD = { id: it.id, s, n };
+  let o = $("rdo");
+  if (!o) { o = document.createElement("div"); o.id = "rdo"; document.body.appendChild(o);
+    o.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !RD) return;
+      const it = S.items.find(i => i.id === RD.id);
+      if (b.dataset.rdx != null) closeReader(); else if (b.dataset.rdn) rdNav(+b.dataset.rdn);
+      else if (b.dataset.rdnext != null) rdNav(1); else if (b.dataset.rdup != null) openReaderUpload(it, RD.s, RD.n); });
+    o.addEventListener("change", e => { if (e.target.id !== "rdsel" || !RD) return; const [a, b] = e.target.value.split("x").map(Number); RD.s = a; RD.n = b; readerView(true); });
+    document.addEventListener("keydown", e => { if (!RD || $("ov").classList.contains("open") || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === "Escape") closeReader(); else if (e.key === "ArrowLeft") rdNav(-1); else if (e.key === "ArrowRight") rdNav(1); }); }
+  o.classList.add("open"); document.body.classList.add("rdopen"); document.body.style.overflow = "hidden"; readerView(true);
+}
+function closeReader() { RD = null; const o = $("rdo"); if (o) { o.classList.remove("open"); o.innerHTML = ""; } document.body.classList.remove("rdopen"); if (!EV) document.body.style.overflow = ""; }
+function rdNav(d) { const it = S.items.find(i => i.id === RD?.id); if (!it) return; const list = readerEps(it);
+  const i = list.findIndex(([a, b]) => a === RD.s && b === RD.n), t = list[i + d]; if (!t) return; [RD.s, RD.n] = t; readerView(true); }
+function readerView(top) {
+  const it = S.items.find(i => i.id === RD?.id); if (!it) return closeReader();
+  const list = readerEps(it), o = $("rdo"), adm = isAdmin();
+  const upB = adm ? `<button class="g" data-rdup title="Subir páginas (admin)" aria-label="Subir páginas" style="width:auto;border-radius:999px;padding:0 12px;font-size:.8em">⬆ Subir</button>` : "";
+  if (!list.length) { o.innerHTML = `<div class="rdh"><button class="g" data-rdx aria-label="Cerrar">✕</button><div style="flex:1"></div>${upB}</div><div class="rdm"><b style="color:#f5f5f5">Todavía no hay episodios cargados</b><br>${adm ? "Tocá “Subir” para cargar las páginas de un episodio." : "Cuando se agreguen las páginas, vas a poder leerlos acá."}</div>`; return; }
+  let i = list.findIndex(([a, b]) => a === RD.s && b === RD.n); if (i < 0) { i = 0; [RD.s, RD.n] = list[0]; }
+  const { s, n } = RD, pg = pagesOf(it, s, n), m = epMeta(it, s, n - 1);
+  const opts = list.map(([a, b]) => `<option value="${a}x${b}" ${a === s && b === n ? "selected" : ""}>${esc(rdLabel(it, a, b))}</option>`).join("");
+  o.innerHTML = `<div class="rdh" id="rdh"><button class="g" data-rdx aria-label="Cerrar">✕</button><button class="g" data-rdn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
+      <select id="rdsel" aria-label="Elegir episodio">${opts}</select><button class="g" data-rdn="1" aria-label="Siguiente" ${i >= list.length - 1 ? "disabled" : ""}>›</button><span class="rdt">${pg.length} pág.</span>${upB}</div>
+    <div class="rds" id="rds"><div class="rdc">${pg.map((u, k) => `<img src="${esc(u)}" alt="Página ${k + 1}" loading="${k < 3 ? "eager" : "lazy"}" decoding="async">`).join("")}</div>
+      <div class="rdf"><div>Fin de ${esc(m.name || `${U(it)} ${n}`)}</div>${i < list.length - 1 ? `<button data-rdnext>Siguiente episodio ›</button>` : `<div>Por ahora no hay más episodios cargados.</div>`}<button class="g" data-rdx>Cerrar</button></div></div>`;
+  o.querySelectorAll(".rdc img").forEach(im => { im.onload = () => im.classList.add("ok"); im.onerror = () => { im.classList.add("ok", "err"); im.alt = "No se pudo cargar esta página"; }; });
+  const sc = $("rds"), h = $("rdh"); let last = 0;
+  sc.onscroll = () => { const y = sc.scrollTop; if (y > last + 12 && y > 120) h.classList.add("hid"); else if (y < last - 12) h.classList.remove("hid"); last = y; };
+  sc.onclick = e => { if (e.target.closest("button")) return; h.classList.toggle("hid"); };
+  if (top) sc.scrollTop = 0;
+}
+// Subida de páginas (admin): elegís el episodio y las imágenes (PNG/JPG/WEBP); se ordenan por nombre de archivo (1, 2, 3… o 001, 002…)
+function openReaderUpload(it, s, n) {
+  if (!isAdmin()) return;
+  const all = evFlat(it); if (!all.length) return;
+  if (s == null || !all.some(([a, b]) => a === s && b === n)) [s, n] = all[0];
+  const opts = all.map(([a, b]) => { const c = pagesOf(it, a, b).length; return `<option value="${a}x${b}" ${a === s && b === n ? "selected" : ""}>${esc(rdLabel(it, a, b))}${c ? ` · ${c} pág.` : ""}</option>`; }).join("");
+  openSheet(`<b style="font-size:1.1em">Subir páginas</b><p class="mut" style="margin:4px 0 0;font-size:.85em">Elegí el episodio y todas las imágenes juntas. Se ordenan por nombre de archivo (1, 2, 3… o 001, 002…).</p>
+    <div style="display:grid;gap:12px;margin:14px 0">
+      <label style="display:grid;gap:5px;font-size:.85em">Episodio<select id="rdE">${opts}</select></label>
+      <label style="display:grid;gap:5px;font-size:.85em">Imágenes (PNG, JPG o WEBP)<input id="rdF" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+      <div class="mut" id="rdI" style="font-size:.85em">Ninguna imagen elegida.</div>
+      <label class="row" style="gap:8px;font-size:.9em"><input type="checkbox" id="rdA"> Agregar al final de las páginas que ya tiene (si no, se reemplazan)</label>
+      <div id="rdP" class="mut hide" style="font-size:.9em"></div>
+    </div><div class="row"><button id="ok">Subir</button><button class="g" id="cx">Cancelar</button><button class="g" id="rdD" style="margin-left:auto;color:#f87171">Borrar páginas del episodio</button></div>`);
+  const cur = () => { const [a, b] = $("rdE").value.split("x").map(Number); return [a, b]; };
+  const files = () => [...$("rdF").files].sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: "base" }));
+  const info = () => { const f = files(), mb = f.reduce((t, x) => t + x.size, 0) / 1048576; $("rdI").textContent = f.length ? `${f.length} imagen${f.length === 1 ? "" : "es"} · ${mb.toFixed(1)} MB · de ${f[0].name} a ${f[f.length - 1].name}` : "Ninguna imagen elegida."; };
+  const dbtn = () => { const [a, b] = cur(); $("rdD").classList.toggle("hide", !pagesOf(it, a, b).length); $("rdA").disabled = !pagesOf(it, a, b).length; if ($("rdA").disabled) $("rdA").checked = false; };
+  $("rdF").onchange = info; $("rdE").onchange = dbtn; dbtn();
+  $("cx").onclick = closeSheet;
+  const done = async (a, b) => { closeSheet(); await load(["items"]); render(); if (EV) epView(); if (RD) { RD.s = a; RD.n = b; readerView(true); } else openReader(S.items.find(i => i.id === it.id), a, b); };
+  $("rdD").onclick = async () => { const [a, b] = cur(); if (!confirm(`¿Borrar las ${pagesOf(it, a, b).length} páginas de este episodio?`)) return;
+    try { await track(setDoc(doc(db, "items", it.id), { rd: { [slotAt(it, a, b - 1)]: deleteField() } }, { merge: true })); }
+    catch { return alert("No se pudo borrar. Revisá que sea la cuenta admin."); }
+    closeSheet(); await load(["items"]); render(); if (EV) epView(); if (RD) { const l = readerEps(S.items.find(i => i.id === it.id)); if (l.length) { if (!l.some(([x, y]) => x === RD.s && y === RD.n)) [RD.s, RD.n] = l[0]; readerView(true); } else readerView(true); } };
+  $("ok").onclick = async () => {
+    const fs = files(); if (!fs.length) return alert("Elegí las imágenes primero.");
+    const [a, b] = cur(), slot = slotAt(it, a, b - 1), add = $("rdA").checked, P = $("rdP");
+    $("ok").disabled = true; $("rdD").disabled = true; P.classList.remove("hide");
+    const urls = new Array(fs.length); let ix = 0, ok = 0, fail = null;
+    const up = async () => { while (ix < fs.length && !fail) { const i = ix++, f = fs[i];
+      try { const ext = (f.name.match(/\.([a-z0-9]{2,5})$/i)?.[1] || f.type.split("/")[1] || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const r = sRef(storage, `uploads/${me.uid}/rd-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 7)}.${ext}`);
+        await uploadBytes(r, f, { contentType: f.type || "image/png", cacheControl: "public,max-age=31536000,immutable" });
+        urls[i] = await getDownloadURL(r); ok++; P.textContent = `Subiendo… ${ok}/${fs.length}`; }
+      catch (e) { console.error("Subida de página:", e); fail = e?.code || e?.message || "desconocido"; } } };
+    P.textContent = `Subiendo… 0/${fs.length}`;
+    await Promise.all([up(), up(), up()]);
+    if (fail) { P.textContent = `Se cortó la subida (${fail}). No se guardó nada; probá de nuevo.`; $("ok").disabled = false; $("rdD").disabled = false; return; }
+    const next = add ? [...pagesOf(it, a, b), ...urls] : urls;
+    if (JSON.stringify({ ...it, rd: { ...(it.rd || {}), [slot]: next } }).length > 950000) { P.textContent = "Esta serie ya llegó al límite de espacio de un documento. Probá con menos páginas."; $("ok").disabled = false; $("rdD").disabled = false; return; }
+    try { P.textContent = "Guardando…"; await track(setDoc(doc(db, "items", it.id), { rd: { [slot]: next } }, { merge: true })); }
+    catch { P.textContent = "No se pudo guardar. Revisá que sea la cuenta admin."; $("ok").disabled = false; $("rdD").disabled = false; return; }
+    done(a, b);
+  };
 }
 
 // ---------- arena (The Hunger Games): distritos, tributos y quién sigue con vida en cada episodio ----------
@@ -3812,6 +3923,7 @@ function bind(el) {
   on("#bLists", "onclick", () => me ? openPickList(S.sel) : login());
   on("#bWrap", "onclick", () => openWrapped());
   on("#bExport", "onclick", () => openExport(S.sel));
+  on("#bRead", "onclick", () => openReader(S.items.find(i => i.id === S.sel)));
   on("#bMore", "onclick", () => { S.moreOpen = !S.moreOpen; render(); });
   on("#bWatch", "onclick", () => me ? saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }) : login());
   on("#bShareI", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#i=${S.sel}`).then(() => { const h = b.innerHTML; b.innerHTML = icon(I.check); setTimeout(() => { b.innerHTML = h; }, 1400); }, () => alert("No se pudo copiar el link.")));
