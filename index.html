@@ -2330,6 +2330,7 @@ function epView() {
 // Las páginas de cada episodio se suben desde la web (solo admins) y se guardan en items/{id}.rd = { "1x1": [url, url, ...] }
 const pagesOf = (it, s, n) => { const v = it?.rd?.[slotAt(it, s, n - 1)]; return Array.isArray(v) ? v : []; };
 const readerEps = it => evFlat(it).filter(([s, n]) => pagesOf(it, s, n).length);
+const pagesOfSlot = (it, slot) => Array.isArray(it?.rd?.[slot]) ? it.rd[slot] : [];
 const hasReader = it => !!it && it.type === "serie" && (readerEps(it).length > 0 || isAdmin());
 let RD = null;
 const rdLabel = (it, a, b) => `${G(it) ? `${G(it)} ${a + 1} · ` : ""}${U(it)} ${b}${epMeta(it, a, b - 1).name ? ` – ${epMeta(it, a, b - 1).name}` : ""}`;
@@ -2361,44 +2362,50 @@ function readerView(top) {
   const opts = list.map(([a, b]) => `<option value="${a}x${b}" ${a === s && b === n ? "selected" : ""}>${esc(rdLabel(it, a, b))}</option>`).join("");
   o.innerHTML = `<div class="rdh" id="rdh"><button class="g" data-rdx aria-label="Cerrar">✕</button><button class="g" data-rdn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
       <select id="rdsel" aria-label="Elegir episodio">${opts}</select><button class="g" data-rdn="1" aria-label="Siguiente" ${i >= list.length - 1 ? "disabled" : ""}>›</button><span class="rdt">${pg.length} pág.</span>${upB}</div>
-    <div class="rds" id="rds"><div class="rdc">${pg.map((u, k) => `<img src="${esc(u)}" alt="Página ${k + 1}" loading="${k < 3 ? "eager" : "lazy"}" decoding="async">`).join("")}</div>
+    <div class="rds" id="rds"><div class="rdc">${pg.map((u, k) => isPgRef(u) ? `<img data-ref="${esc(u)}" alt="" decoding="async">` : `<img src="${esc(u)}" alt="Página ${k + 1}" loading="${k < 3 ? "eager" : "lazy"}" decoding="async">`).join("")}</div>
       <div class="rdf"><div>Fin de ${esc(m.name || `${U(it)} ${n}`)}</div>${i < list.length - 1 ? `<button data-rdnext>Siguiente episodio ›</button>` : `<div>Por ahora no hay más episodios cargados.</div>`}<button class="g" data-rdx>Cerrar</button></div></div>`;
   o.querySelectorAll(".rdc img").forEach(im => { im.onload = () => im.classList.add("ok"); im.onerror = () => { im.classList.add("ok", "err"); im.alt = "No se pudo cargar esta página"; }; });
   const sc = $("rds"), h = $("rdh"); let last = 0;
+  const loadRef = im => { if (im.dataset.ld) return; im.dataset.ld = "1"; pageData(im.dataset.ref).then(u => { if (u) im.src = u; else { im.classList.add("ok", "err"); im.alt = "No se pudo cargar esta página"; } }); };
+  const rf = [...o.querySelectorAll(".rdc img[data-ref]")];
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadRef(e.target); } }), { root: sc, rootMargin: "1800px 0px" }); rf.forEach(im => io.observe(im)); } else rf.forEach(loadRef);
   sc.onscroll = () => { const y = sc.scrollTop; if (y > last + 12 && y > 120) h.classList.add("hid"); else if (y < last - 12) h.classList.remove("hid"); last = y; };
   sc.onclick = e => { if (e.target.closest("button")) return; h.classList.toggle("hid"); };
   if (top) sc.scrollTop = 0;
 }
 // Editor de páginas (admin): ponés la cantidad de páginas y subís cada una en su casilla; se pueden mover (‹ ›) y borrar (✕).
 // Las imágenes se achican a un ancho máximo de 1200 px y se pasan a WebP/JPG para que pesen poco (si no se puede, se sube el original).
-async function prepPage(file) {
-  try {
-    if (file.type === "image/gif") return file;
-    const u = URL.createObjectURL(file);
-    const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = rej; x.src = u; }).finally(() => URL.revokeObjectURL(u));
-    const k = Math.min(1, 1200 / im.width), w = Math.round(im.width * k), h = Math.round(im.height * k);
-    if (!w || !h || w * h > 16e6) return file;
-    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-    const c = cv.getContext("2d"); c.imageSmoothingQuality = "high"; c.drawImage(im, 0, 0, w, h);
-    for (const [t, q] of [["image/webp", 0.9], ["image/jpeg", 0.9]]) {
-      const bl = await new Promise(r => cv.toBlob(r, t, q));
-      if (bl && bl.type === t) return bl.size < file.size ? bl : file;
-    }
-  } catch (e) { console.warn("No se pudo achicar la página:", e); }
-  return file;
+// Cada página se achica y se guarda como una imagen comprimida en su propio documento de la colección "pages" (igual que las miniaturas, pero un documento por página).
+// En items/{id}.rd[slot] queda solo la referencia "pg:ID" (o un enlace https si se pegó uno).
+const PGC = new Map(), isPgRef = v => typeof v === "string" && v.startsWith("pg:");
+async function pageData(ref) {
+  if (!isPgRef(ref)) return ref;
+  if (PGC.has(ref)) return PGC.get(ref);
+  try { const d = await _getDoc(doc(db, "pages", ref.slice(3))); const u = d.exists() ? d.data().d || "" : ""; if (u) PGC.set(ref, u); return u; } catch { return ""; }
 }
-async function upPage(file) {
-  const bl = await prepPage(file), t = bl.type || "image/png";
-  const ext = t === "image/webp" ? "webp" : t === "image/jpeg" ? "jpg" : t === "image/gif" ? "gif" : "png";
-  const r = sRef(storage, `uploads/${me.uid}/rd-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`);
-  await uploadBytes(r, bl, { contentType: t, cacheControl: "public,max-age=31536000,immutable" });
-  return await getDownloadURL(r);
+async function pageDataURL(file) {
+  const u = URL.createObjectURL(file);
+  const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = () => rej(new Error("No se pudo abrir la imagen")); x.src = u; }).finally(() => URL.revokeObjectURL(u));
+  for (const [w, q] of [[900, 0.82], [900, 0.7], [760, 0.65], [640, 0.55], [520, 0.5], [420, 0.45]]) {
+    let k = Math.min(1, w / im.width), W = Math.round(im.width * k), H = Math.round(im.height * k);
+    if (W * H > 16e6) { const f = Math.sqrt(16e6 / (W * H)); W = Math.round(W * f); H = Math.round(H * f); }
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.imageSmoothingQuality = "high"; c.drawImage(im, 0, 0, W, H);
+    let d = cv.toDataURL("image/webp", q); if (!d.startsWith("data:image/webp")) d = cv.toDataURL("image/jpeg", q);
+    if (d.length <= 900000) return d;
+  }
+  throw new Error("La imagen es demasiado grande");
+}
+async function upPage(file, itemId) {
+  const d = await pageDataURL(file), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  await _setDoc(doc(db, "pages", id), { d, item: itemId, by: me.uid });
+  PGC.set("pg:" + id, d); return "pg:" + id;
 }
 function openReaderUpload(it, s, n) {
   if (!isAdmin()) return;
   const all = evFlat(it); if (!all.length) return;
   if (s == null || !all.some(([a, b]) => a === s && b === n)) [s, n] = all[0];
-  const W = {}, dirty = new Set(); let cur = [s, n], busy = 0;
+  const W = {}, dirty = new Set(), fresh = new Set(); let cur = [s, n], busy = 0;
   const slotOf = ([a, b]) => slotAt(it, a, b - 1), arr = () => (W[slotOf(cur)] ||= [...pagesOf(it, cur[0], cur[1])]);
   const opts = all.map(([a, b]) => { const c = pagesOf(it, a, b).length; return `<option value="${a}x${b}" ${a === s && b === n ? "selected" : ""}>${esc(rdLabel(it, a, b))}${c ? ` · ${c} pág.` : ""}</option>`; }).join("");
   openSheet(`<b style="font-size:1.1em">Páginas del episodio</b>
@@ -2411,12 +2418,18 @@ function openReaderUpload(it, s, n) {
     </div><div class="row"><button id="ok">Guardar</button><button class="g" id="cx">Cancelar</button></div>`);
   const stat = () => { const a = arr(); $("rdS").textContent = `${a.filter(Boolean).length}/${a.length} subidas`; };
   const draw = () => { const a = arr(); $("rdN").value = a.length; stat();
-    $("rdG").innerHTML = a.length ? a.map((u, i) => `<div class="pgt${u ? " f" : ""}" data-i="${i}">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="pgp">+</span>`}<b>${i + 1}</b>${u ? `<i class="pgb"><button type="button" data-mv="-1" ${i === 0 ? "disabled" : ""} aria-label="Mover antes">‹</button><button type="button" data-rm aria-label="Borrar página">✕</button><button type="button" data-mv="1" ${i === a.length - 1 ? "disabled" : ""} aria-label="Mover después">›</button></i>` : ""}</div>`).join("") : `<div class="mut" style="font-size:.9em">Poné la cantidad de páginas arriba.</div>`; };
-  const fail = e => { console.error("Subida de página:", e); alert(`No se pudo subir la página (motivo: ${e?.code || e?.message || "desconocido"}). Revisá que Firebase Storage esté activado y que sus reglas dejen escribir en uploads/ a quien inició sesión.`); };
-  const put = async (slot, i, file) => { const t = $("rdG")?.querySelector(`[data-i="${i}"]`); t?.classList.add("ld"); busy++; $("ok").disabled = true;
-    try { const u = await upPage(file); if (W[slot]) { W[slot][i] = u; dirty.add(slot); } return true; }
-    catch (e) { fail(e); return false; }
-    finally { busy--; if (!busy && $("ok")) $("ok").disabled = false; if (slotOf(cur) === slot && $("rdG")) draw(); } };
+    $("rdG").innerHTML = a.length ? a.map((u, i) => `<div class="pgt${u ? " f" : ""}" data-i="${i}">${u ? (isPgRef(u) ? `<img data-ref="${esc(u)}" alt="">` : `<img src="${esc(u)}" alt="" loading="lazy">`) : `<span class="pgp">+</span>`}<b>${i + 1}</b>${u ? `<i class="pgb"><button type="button" data-mv="-1" ${i === 0 ? "disabled" : ""} aria-label="Mover antes">‹</button><button type="button" data-rm aria-label="Borrar página">✕</button><button type="button" data-mv="1" ${i === a.length - 1 ? "disabled" : ""} aria-label="Mover después">›</button></i>` : ""}</div>`).join("") : `<div class="mut" style="font-size:.9em">Poné la cantidad de páginas arriba.</div>`;
+    $("rdG").querySelectorAll("img[data-ref]").forEach(im => pageData(im.dataset.ref).then(u => { if (u) im.src = u; })); };
+  // Si Storage no responde, se ofrece pegar un enlace de imagen (también Google Drive) para esa misma página.
+  const put = async (slot, i, file) => { const t = $("rdG")?.querySelector(`[data-i="${i}"]`); t?.classList.add("ld"); busy++; $("ok").disabled = true; let okk = false;
+    try { const u = await upPage(file, it.id); fresh.add(u); if (W[slot]) { W[slot][i] = u; dirty.add(slot); } okk = true; }
+    catch (e) { console.error("Subida de página:", e);
+      const why = e?.code || e?.message || "desconocido";
+      if (confirm(`No se pudo guardar la página ${i + 1} (motivo: ${why}).\n\nSi dice permission-denied, falta agregar la regla de la colección “pages” en las reglas de Firestore.\n\n¿Querés pegar un enlace de la imagen para esta página en su lugar?`)) {
+        const l = (prompt("Pegá el enlace de la imagen (https://… o Google Drive compartido como “Cualquier persona con el enlace”):") || "").trim();
+        if (l) { const u = await linkImage(l); if (u && W[slot]) { W[slot][i] = u; dirty.add(slot); okk = true; } } } }
+    finally { busy--; if (!busy && $("ok")) $("ok").disabled = false; if (slotOf(cur) === slot && $("rdG")) draw(); }
+    return okk; };
   const pick = (multi, cb) => { const x = document.createElement("input"); x.type = "file"; x.accept = "image/png,image/jpeg,image/webp,image/gif"; x.multiple = !!multi; x.onchange = () => cb([...x.files]); x.click(); };
   $("rdE").onchange = () => { cur = $("rdE").value.split("x").map(Number); draw(); };
   $("rdN").onchange = () => { const a = arr(), v = Math.max(0, Math.min(400, parseInt($("rdN").value) || 0));
@@ -2426,14 +2439,15 @@ function openReaderUpload(it, s, n) {
   $("rdM").onclick = () => pick(true, fs => { if (!fs.length) return; if (busy) return alert("Esperá a que termine de subir.");
     fs.sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: "base" }));
     const a = arr(), slot = slotOf(cur), idx = []; a.forEach((u, i) => { if (!u && idx.length < fs.length) idx.push(i); }); while (idx.length < fs.length) { a.push(""); idx.push(a.length - 1); }
-    dirty.add(slot); draw(); let k = 0; const w = async () => { while (k < fs.length) { const j = k++; await put(slot, idx[j], fs[j]); } }; w(); w(); });
+    dirty.add(slot); draw(); let k = 0; let stop = false; const w = async () => { while (k < fs.length && !stop) { const j = k++; if (!(await put(slot, idx[j], fs[j]))) stop = true; } }; w(); w(); });
   $("rdG").onclick = e => { const t = e.target.closest(".pgt"); if (!t) return; const i = +t.dataset.i, a = arr(), slot = slotOf(cur);
     const mv = e.target.closest("[data-mv]"), rm = e.target.closest("[data-rm]");
     if (mv) { if (busy) return alert("Esperá a que termine de subir."); const j = i + +mv.dataset.mv; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; dirty.add(slot); return draw(); }
     if (rm) { if (busy) return alert("Esperá a que termine de subir."); a[i] = ""; dirty.add(slot); return draw(); }
     if (t.classList.contains("ld")) return;
     pick(false, fs => { if (fs[0]) { dirty.add(slot); put(slot, i, fs[0]); } }); };
-  $("cx").onclick = () => { if (busy && !confirm("Todavía se están subiendo imágenes. ¿Cerrar igual?")) return; closeSheet(); };
+  const drop = refs => { [...refs].filter(isPgRef).forEach(r => { _deleteDoc(doc(db, "pages", r.slice(3))).catch(() => {}); PGC.delete(r); }); };
+  $("cx").onclick = () => { if (busy && !confirm("Todavía se están subiendo imágenes. ¿Cerrar igual?")) return; drop(fresh); closeSheet(); };
   $("ok").onclick = async () => {
     if (!dirty.size) return closeSheet();
     const rd = {}; for (const slot of dirty) { const out = (W[slot] || []).filter(Boolean); rd[slot] = out.length ? out : deleteField(); }
@@ -2442,6 +2456,7 @@ function openReaderUpload(it, s, n) {
     $("ok").disabled = true;
     try { await track(setDoc(doc(db, "items", it.id), { rd }, { merge: true })); }
     catch { $("ok").disabled = false; return alert("No se pudo guardar. Revisá que sea la cuenta admin."); }
+    { const keep = new Set(Object.values(merged).flat()), gone = new Set(); for (const slot of dirty) pagesOfSlot(it, slot).forEach(r => gone.add(r)); fresh.forEach(r => gone.add(r)); drop([...gone].filter(r => !keep.has(r))); }
     const [a, b] = cur; closeSheet(); await load(["items"]); render(); if (EV) epView();
     const it2 = S.items.find(i => i.id === it.id);
     if (RD) { const l = readerEps(it2); if (l.length && !l.some(([x, y]) => x === RD.s && y === RD.n)) [RD.s, RD.n] = l[0]; readerView(true); }
