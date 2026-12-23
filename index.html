@@ -2352,7 +2352,12 @@ function ajAsk(url, { ratio = 1, round = false } = {}) {
       if (oh > 1) v.y = clamp(drag.vy - (e.clientY - drag.y) / oh * 100);
       draw(); };
     box.onpointerup = box.onpointercancel = () => drag = null;
-    zm.oninput = () => { v.z = zm.value / 100; draw(); };
+    const zoom = z => { z = Math.min(4, Math.max(1, z));
+      if (im.naturalWidth) { const W = box.clientWidth, H = box.clientHeight, k = Math.max(W / im.naturalWidth, H / im.naturalHeight), keep = (p, S, L) => { const a = S * k * v.z - L, n = S * k * z - L; return n > 1 ? clamp(((p / 100 * a + L / 2) * z / v.z - L / 2) / n * 100) : 50; };
+        v.x = keep(v.x, im.naturalWidth, W); v.y = keep(v.y, im.naturalHeight, H); }
+      v.z = z; zm.value = Math.round(z * 100); draw(); };
+    zm.oninput = () => zoom(zm.value / 100);
+    box.onwheel = e => { e.preventDefault(); zoom(v.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
     const end = out => { o.remove(); res(out); };
     o.querySelector("[data-ok]").onclick = () => end(ajSet(url, v));
     o.querySelector("[data-no]").onclick = () => end(null);
@@ -2399,7 +2404,17 @@ async function pickImage(src, o) {
   if (typeof src !== "string" && o.keep) { orig = await uploadOriginal(src); if (orig === null) return null; }
   return { t: thumb, o: o.keep ? orig : "" };
 }
-function openCrop(src, W, H, round, q = 0.82, title, maxLen, note) {
+// foto sin fondo: se guarda en WebP (conserva la transparencia) y se achica hasta que entre
+function encodeCut(cv, maxLen = 30000) {
+  let c = cv, out = c.toDataURL("image/webp", 0.85);
+  while (out.length > maxLen && c.width > 96) { const n = document.createElement("canvas"); n.width = n.height = Math.round(c.width * 0.88); const x = n.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, n.width, n.height); c = n; out = c.toDataURL("image/webp", 0.85); }
+  return out;
+}
+async function hasAlpha(src) {
+  try { const im = await loadImg(src), c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 64, 64);
+    const d = x.getImageData(0, 0, 64, 64).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 20) n++; return n > 120; } catch { return false; }
+}
+function openCrop(src, W, H, round, q = 0.82, title, maxLen, note, libre) {
   return new Promise(res => {
     const isF = typeof src !== "string", im = new Image(), url = isF ? URL.createObjectURL(src) : src;
     if (!isF) im.crossOrigin = "anonymous";
@@ -2409,32 +2424,32 @@ function openCrop(src, W, H, round, q = 0.82, title, maxLen, note) {
       openSheet(`<b style="font-size:1.1em">${title || "Ajustá la miniatura"}</b>
         <p class="mut" style="font-size:.85em;margin:6px 0 12px">Arrastrá la imagen para moverla y usá el control de abajo (o la rueda del mouse) para hacer zoom. Empieza centrada y sin zoom. ${note || ""}</p>
         <canvas id="cv" width="${W}" height="${H}" style="width:100%;${round ? "max-width:300px;border-radius:50%;" : H > W ? "max-width:260px;border-radius:12px;" : "border-radius:12px;"}display:block;margin:auto;touch-action:none;cursor:grab;background:repeating-conic-gradient(#5a5a5a 0 25%,#3a3a3a 0 50%) 50%/18px 18px"></canvas>
-        <input id="zm" type="range" min="100" max="400" value="100" style="width:100%;margin:16px 0 14px;padding:0" aria-label="Zoom">
+        <input id="zm" type="range" min="${libre ? 30 : 100}" max="400" value="100" style="width:100%;margin:16px 0 14px;padding:0" aria-label="Zoom">
         <div class="row"><button id="cOk">Usar esta miniatura</button><button class="g" id="cRs">Centrar</button><button class="g" id="cNo" style="margin-left:auto">Cancelar</button></div>`);
-      const cv = $("cv"), ctx = cv.getContext("2d"), zm = $("zm"), k0 = Math.max(W / im.width, H / im.height);
-      let z = 1, ox = W / 2, oy = H / 2, drag = null;
+      const cv = $("cv"), ctx = cv.getContext("2d"), zm = $("zm"), k0 = (libre ? Math.min : Math.max)(W / im.width, H / im.height), oy0 = () => libre ? H - im.height * k0 / 2 : H / 2;
+      let z = 1, ox = W / 2, oy = oy0(), drag = null;
       const draw = () => {
         const k = k0 * z, hw = im.width * k / 2, hh = im.height * k / 2;
-        ox = Math.min(hw, Math.max(W - hw, ox)); oy = Math.min(hh, Math.max(H - hh, oy));
+        if (libre) { ox = Math.min(W, Math.max(0, ox)); oy = Math.min(H * 1.5, Math.max(-H / 2, oy)); } else { ox = Math.min(hw, Math.max(W - hw, ox)); oy = Math.min(hh, Math.max(H - hh, oy)); }
         ctx.clearRect(0, 0, W, H); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, ox - hw, oy - hh, hw * 2, hh * 2);
       };
-      const setZoom = v => { const nz = Math.min(4, Math.max(1, v)), r = nz / z; ox = W / 2 + (ox - W / 2) * r; oy = H / 2 + (oy - H / 2) * r; z = nz; zm.value = Math.round(z * 100); draw(); };
+      const setZoom = v => { const nz = Math.min(4, Math.max(libre ? 0.3 : 1, v)), r = nz / z; ox = W / 2 + (ox - W / 2) * r; oy = H / 2 + (oy - H / 2) * r; z = nz; zm.value = Math.round(z * 100); draw(); };
       zm.oninput = () => setZoom(zm.value / 100);
       cv.onwheel = e => { e.preventDefault(); setZoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
       cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, ox, oy }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; };
       cv.onpointermove = e => { if (!drag) return; const r = W / cv.clientWidth; ox = drag.ox + (e.clientX - drag.x) * r; oy = drag.oy + (e.clientY - drag.y) * r; draw(); };
       cv.onpointerup = cv.onpointercancel = () => { drag = null; cv.style.cursor = "grab"; };
-      $("cRs").onclick = () => { z = 1; ox = W / 2; oy = H / 2; zm.value = 100; draw(); };
+      $("cRs").onclick = () => { z = 1; ox = W / 2; oy = oy0(); zm.value = 100; draw(); };
       cropCancel = () => { free(); res(null); };
       $("cNo").onclick = closeSheet;
-      $("cOk").onclick = () => { let out; try { out = encodeFit(cv, q, maxLen || 1e9); } catch { alert("No se pudo recortar esta imagen (el sitio no lo permite)."); return; } cropCancel = null; closeSheet(); free(); res(out); };
+      $("cOk").onclick = () => { let out; try { out = libre ? encodeCut(cv, maxLen) : encodeFit(cv, q, maxLen || 1e9); } catch { alert("No se pudo recortar esta imagen (el sitio no lo permite)."); return; } cropCancel = null; closeSheet(); free(); res(out); };
       draw();
     };
     im.src = url;
   });
 }
-async function cropKeep(src, W, H, round, q, title, maxLen, note) {
-  const saved = [...$("sheet").childNodes], r = await openCrop(src, W, H, round, q, title, maxLen, note);
+async function cropKeep(src, W, H, round, q, title, maxLen, note, libre) {
+  const saved = [...$("sheet").childNodes], r = await openCrop(src, W, H, round, q, title, maxLen, note, libre);
   $("sheet").replaceChildren(...saved); $("ov").classList.add("open"); return r;
 }
 // ---------- buscador de GIFs (KLIPY) para foto de perfil y banner ----------
@@ -4508,7 +4523,7 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
     initCombos($("nBys"));
     $("nBys").querySelectorAll("[data-byph]").forEach(b => b.onclick = () => { byIdx = +b.dataset.byph; $("nByFile").click(); });
     $("nBys").querySelectorAll("[data-byurl]").forEach(b => b.onclick = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (!v || !v.trim()) return; byIdx = +b.dataset.byurl; $("nByFile")._url = v.trim(); $("nByFile").dispatchEvent(new Event("change")); });
-    $("nBys").querySelectorAll("[data-byaj]").forEach(b => b.onclick = async () => { const c = bys[+b.dataset.byaj], r = await ajAsk(c.img, { ratio: 1, round: true }); if (r != null) { c.img = r; byRows(); } });
+    $("nBys").querySelectorAll("[data-byaj]").forEach(b => b.onclick = async () => { const c = bys[+b.dataset.byaj], src = String(c.src || c.img).replace(AJ, ""), r = await cropKeep(src, 320, 320, true, 0.85, "Ajustá la foto", 30000); if (r) { c.src = src; c.img = r; byRows(); } });
     $("nBys").querySelectorAll("[data-byrm]").forEach(b => b.onclick = () => { bys[+b.dataset.byrm].img = ""; byRows(); });
     $("nBys").querySelectorAll("[data-bydel]").forEach(b => b.onclick = () => { bys.splice(+b.dataset.bydel, 1); byRows(); });
     $("nBys").querySelectorAll("[data-byn]").forEach(inp => {
@@ -4526,7 +4541,8 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
     box.querySelectorAll("[data-chcu] input").forEach(x => x.oninput = () => { const i = +x.closest("[data-chcu]").dataset.chcu, c = chs[i]; c[x.dataset.k] = x.value; const bg = box.querySelector(`[data-chph="${i}"] .fxb`); if (bg) bg.style.background = pbgGrad({ t: "custom", A: c.fxA, B: c.fxB, d: +c.fxD }); });
     box.querySelectorAll("[data-chph]").forEach(b => b.onclick = () => { chIdx = +b.dataset.chph; $("nChFile").click(); });
     box.querySelectorAll("[data-churl]").forEach(b => b.onclick = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (!v || !v.trim()) return; chIdx = +b.dataset.churl; $("nChFile")._url = v.trim(); $("nChFile").dispatchEvent(new Event("change")); });
-    box.querySelectorAll("[data-chaj]").forEach(b => b.onclick = async () => { const c = chs[+b.dataset.chaj], r = await ajAsk(c.img, { ratio: 1, round: true }); if (r != null) { c.img = r; chRows(); } });
+    box.querySelectorAll("[data-chaj]").forEach(b => b.onclick = async () => { const c = chs[+b.dataset.chaj], src = String(c.src || c.img).replace(AJ, ""), libre = await hasAlpha(src);
+      const r = await cropKeep(src, libre ? 240 : 320, libre ? 240 : 320, true, 0.85, "Ajustá la foto del personaje", 30000, "", libre); if (r) { c.src = src; c.img = r; chRows(); } });
     box.querySelectorAll("[data-chrm]").forEach(b => b.onclick = () => { chs[+b.dataset.chrm].img = ""; chRows(); });
     box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = () => { chs.splice(+b.dataset.chdel, 1); chRows(); });
     box.querySelectorAll("[data-chn]").forEach(inp => { inp.oninput = () => { chs[+inp.dataset.chn].name = inp.value; }; });
@@ -4662,9 +4678,12 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   ajButton($("nBgPrev"), () => bgCur, r => { bgCur = r; bgPrev(); }, () => ({ ratio: 16 / 9 }));
   if ($("nChAdd")) { $("nChAdd").onclick = () => { if (chs.length < MAXCH) { chs.push({ id: newId(), name: "", img: "" }); chRows(); $("nChs").querySelector(`[data-chn="${chs.length - 1}"]`)?.focus(); } };
     $("nChFile").onchange = async () => { const x = $("nChFile"), f = takePick(x); if (!f || !chs[chIdx]) return;
-      const cut = f instanceof Blob ? await chCutout(f) : "";
-      if (cut && chs[chIdx]) { chs[chIdx].img = cut; chs[chIdx].fx ||= "salles"; return chRows(); }
-      const r = await pickImage(f, { W: 240, H: 240, round: true, q: 0.85, maxLen: 14000, title: "Ajustá la foto del personaje" }); if (r && chs[chIdx]) { chs[chIdx].img = r.t; chRows(); } }; }
+      const src = f instanceof Blob ? (await chCutout(f) ? URL.createObjectURL(f) : "") : await linkImage(f);
+      if (!(f instanceof Blob) && !src) return;
+      if (src && (f instanceof Blob || await hasAlpha(src))) {
+        const r = await cropKeep(src, 240, 240, true, 0.85, "Ajustá la foto del personaje", 30000, "", true);
+        if (r && chs[chIdx]) { Object.assign(chs[chIdx], { img: r, src }); chs[chIdx].fx ||= "salles"; chRows(); } return; }
+      const r = await pickImage(f, { W: 240, H: 240, round: true, q: 0.85, maxLen: 14000, title: "Ajustá la foto del personaje" }); if (r && chs[chIdx]) { Object.assign(chs[chIdx], { img: r.t, src: "" }); chRows(); } }; }
   $("nByAdd").onclick = () => { if (bys.length < MAXBY) { bys.push({ name: "", img: "" }); byRows(); $("nBys").querySelector(`[data-byn="${bys.length - 1}"]`)?.focus(); } };
   $("nByFile").onchange = async () => { const x = $("nByFile"), f = takePick(x); if (!f || !bys[byIdx]) return;
     const r = await pickImage(f, { W: 320, H: 320, round: true, q: 0.85, maxLen: 30000, title: "Ajustá la foto" }); if (r && bys[byIdx]) { bys[byIdx].img = r.t; byRows(); } };
