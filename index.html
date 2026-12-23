@@ -30,7 +30,7 @@ button.g:hover,button.on{color:var(--txt);border-color:#444;background:#1c1c1c}
 button.n{border:0;color:#cfcfcf;padding:8px 10px}
 input,select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:0}
 input:focus{border-color:var(--acc)}
-.mut{color:var(--mut)}.hide{display:none!important}
+.mut{color:var(--mut)}.hide{display:none!important}a[data-bm]:not([hidden]){display:inline-block}
 nav{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.85);border-bottom:1px solid var(--line)}
 .ni{max-width:1140px;margin:auto;display:flex;align-items:center;gap:6px;padding:10px 20px;height:54px}
 .logo{font-weight:800;letter-spacing:.14em;font-size:1.05em;margin-right:18px;cursor:pointer}
@@ -794,7 +794,7 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 @keyframes vsEq{from{transform:scaleY(.2)}}
 @keyframes vsLatido{0%,100%{box-shadow:0 0 0 1px var(--vc,var(--acc)),0 0 14px var(--vc,var(--acc))}50%{box-shadow:0 0 0 3px var(--vc,var(--acc)),0 0 42px var(--vc,var(--acc))}}
 @media(prefers-reduced-motion:reduce){.vseq s,.vsd .vsc.sonando{animation:none!important;box-shadow:0 0 0 3px var(--vc,var(--acc))}}
-.cvnew{display:block;width:100%;margin-top:10px;border-radius:10px}
+.cvnew{display:block;width:100%;margin-top:10px;border-radius:10px}.vspick .cvedit{grid-column:1/-1;margin:0}
 .cvhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}.cvhead input{flex:1;min-width:0}
 .cvpic{width:72px;height:48px;flex:none;border-radius:8px;overflow:hidden;background:var(--hov);border:1px dashed var(--line);display:grid;place-items:center;cursor:pointer;color:var(--mut);font-size:.75em}.cvpic img{width:100%;height:100%;object-fit:cover}
 .cvrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.cvrow>div{flex:1;min-width:0;display:grid;gap:5px}.cvrow input{width:100%;box-sizing:border-box;padding:7px 10px;font-size:.88em}.cvrow>button{padding:6px 10px}
@@ -2582,13 +2582,14 @@ function cvsEdit(old) {
   const MAX = 32, blank = () => ({ id: newId(), n: "", img: "", url: "" });
   openSheet(`<h2 style="margin:0 0 12px">${old ? "Editar versus" : "Crear versus"}</h2>
     <div class="cvhead"><label class="cvpic" id="cvCov" title="Cambiar foto del versus"></label><input id="cvName" maxlength="50" placeholder="Nombre del versus" value="${esc(d.name)}"></div>
+    <div class="row" style="gap:8px;margin:-6px 0 12px"><small class="mut">Tocá la foto para cambiarla</small><button type="button" class="g" id="cvCovDel">Quitar foto</button></div>
     <div id="cvList"></div>
     <input id="cvQ" type="search" autocomplete="off" placeholder="Sumar algo de la página…" style="width:100%;box-sizing:border-box;margin-top:10px"><div id="cvRes"></div>
     <div class="row" style="gap:8px;margin-top:16px"><button type="button" id="cvSave">Guardar</button><button type="button" class="g" id="cvNo">Cancelar</button>${old ? `<button type="button" class="g dng" id="cvDel">Borrar</button>` : ""}</div>`);
   const sheet = $("sheet"); sheet.dataset.wide = "1"; sheet.style.maxHeight = "92vh"; sheet.style.overflow = "auto"; // no se cierra al tocar afuera
   const pic = img => `${img ? `<img src="${esc(img)}" alt="">` : "<span>Foto</span>"}<input type="file" accept="image/*" class="hide">`;
   const read = async (file, w, h) => { const bad = setTimeout(() => alert("No pude leer esa imagen. Probá con un JPG o PNG."), 8000), out = await resize(file, w, h); clearTimeout(bad); return out; };
-  const cover = () => { $("cvCov").innerHTML = pic(d.img); $("cvCov").querySelector("input").onchange = async e => { const f = e.target.files[0]; if (f) { d.img = await read(f, 400, 250); cover(); } }; };
+  const cover = () => { $("cvCovDel").classList.toggle("hide", !d.img); $("cvCovDel").onclick = () => { d.img = ""; cover(); }; $("cvCov").innerHTML = pic(d.img); $("cvCov").querySelector("input").onchange = async e => { const f = e.target.files[0]; if (f) { d.img = await read(f, 400, 250); cover(); } }; };
   const draw = () => {
     $("cvList").innerHTML = d.items.map((t, n) => { const x = t.i && vsInfo(t.i);
       return `<div class="cvrow" data-n="${n}">${t.i ? `<span class="cvpic">${x?.img ? `<img src="${esc(x.img)}" alt="">` : ""}</span><div><b>${esc(x?.name || "Ya no está")}</b><small class="mut">De la página</small></div>`
@@ -2791,7 +2792,7 @@ function versusHTML() {
   if (gv) return gvHTML(gv);
   const b = vsOpen;
   if (b) return `${back("Versus")}<h1>${esc(vsTitle(b.src))}</h1><div class="mut">Torneo de <b data-prof="${esc(b.uid)}" style="cursor:pointer">${esc(b.u.name || "Anónimo")}</b></div>${vsHero(b)}
-    <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button><button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
+    <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button>${me && b.src.startsWith(`my:${me.uid}:`) && cvsGet(b.src) ? `<button class="g" data-cvedit="${esc(b.src)}">✏️ Editar versus</button>` : ""}<button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
   const series = S.items.filter(i => i.type === "serie" && keys(i).length >= 4), cats = [...new Set(S.items.map(i => i.cat).filter(Boolean))];
   const eps = series.some(i => i.id === vsCfg.src);
   const mixes = vsMixes();
@@ -2823,7 +2824,7 @@ function versusHTML() {
       <section class="vsleft">
         <div class="vstabs" role="group" aria-label="Tipo de torneo">${seg("data-vstab", "eps", vsCfg.tab, "Capítulos")}${seg("data-vstab", "works", vsCfg.tab, "Obras")}${seg("data-vstab", "mix", vsCfg.tab, "Mezclas")}${seg("data-vstab", "my", vsCfg.tab, "Creados")}</div>
         ${vsCfg.tab === "my" ? `<button type="button" class="g cvnew" data-cvnew>Crear versus</button>` : ""}
-        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>`).join("") || `<p class="mut">${vsCfg.tab === "my" ? "Todavía no hay ninguno. Creá el primero." : vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
+        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>${own && v === vsCfg.src ? `<button type="button" class="g cvnew cvedit" data-cvedit>✏️ Editar nombre, foto y participantes</button>` : ""}`).join("") || `<p class="mut">${vsCfg.tab === "my" ? "Todavía no hay ninguno. Creá el primero." : vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
       </section>
       <aside class="vsside">
         <div class="vscov">${covers.map(thumb).join("") || "<i></i>"}</div>
@@ -3050,7 +3051,7 @@ function bindVersus(el) {
   all("[data-vssize]", n => n.onclick = () => { vsCfg.size = n.dataset.vssize; render(); });
   all("[data-vsseed]", n => n.onclick = () => { vsCfg.seed = n.dataset.vsseed; render(); });
   all("[data-cvnew]", n => n.onclick = () => cvsEdit());
-  all("[data-cvedit]", n => n.onclick = () => cvsEdit(cvsGet(vsCfg.src)));
+  all("[data-cvedit]", n => n.onclick = () => cvsEdit(cvsGet(n.dataset.cvedit || vsCfg.src)));
   all("[data-vsgo]", n => n.onclick = () => vsStart(vsCfg.src, vsCfg.size, vsCfg.seed));
   all("[data-vsback]", n => n.onclick = () => { BR = null; vsOpen = null; gvOpen = null; render(); });
   gvBind(el);
@@ -3109,7 +3110,7 @@ function epView() {
     <div class="evb"><h2 class="">${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
         <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
-      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}<a data-bm hidden target="_blank" rel="noopener" style="display:inline-block;margin:0 0 6px;padding:10px 18px;border-radius:999px;background:#007a0e;color:#fff;font-weight:700;text-decoration:none">🎧 Escuchar en Bondiolas Music</a>${isAdmin() && (canPages(it) || pagesOf(it, s, n).length) ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Editar páginas" : "Subir páginas"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
+      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}<a data-bm hidden target="_blank" rel="noopener" style="margin:0 0 6px;padding:10px 18px;border-radius:999px;background:#007a0e;color:#fff;font-weight:700;text-decoration:none">🎧 Escuchar en Bondiolas Music</a>${isAdmin() && (canPages(it) || pagesOf(it, s, n).length) ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Editar páginas" : "Subir páginas"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
