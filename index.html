@@ -4573,10 +4573,30 @@ function bind(el) {
   el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => {
     const it = S.items.find(i => i.id === S.sel), ch = b.closest(".bar")?.parentElement.querySelector(".chart"); if (!it || !ch) return;
     S.invert = !S.invert; b.classList.toggle("on", S.invert); b.setAttribute("aria-checked", S.invert);
-    const cells = () => [...ch.querySelectorAll("[data-rate]")], old = new Map(cells().map(c => [c.dataset.rate, c.getBoundingClientRect()]));
+    // todo viaja junto (notas, títulos de fila y columna, y promedios): se identifica cada pieza para saber de dónde sale
+    const parts = inv => { const q = x => [...ch.querySelectorAll(x)];
+      return new Map([...q("[data-rate]").map(c => [c.dataset.rate, c]),
+        ...q(inv ? ".h.l:not(.ag)" : ".h:not(.l):not(.ag)").map((c, i) => ["t" + i, c]),
+        ...q(inv ? ".h:not(.l):not(.ag)" : ".h.l:not(.ag)").map((c, i) => ["e" + i, c]),
+        ...q(".h.ag").map(c => ["ag", c]), ...q(".avc").map((c, i) => ["a" + i, c])]); };
+    const mid = c => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const old = new Map([...parts(!S.invert)].map(([k, c]) => [k, mid(c)])), h0 = ch.offsetHeight;
     S.anim = false; ch.innerHTML = chartHTML(it, uidsFor()); saveF5();
-    cells().forEach(c => { c.onclick = rateCell(c); const o = old.get(c.dataset.rate), n = c.getBoundingClientRect();
-      if (o && c.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) c.animate([{ transform: `translate(${o.left - n.left}px,${o.top - n.top}px)` }, { transform: "none" }], { duration: 350, easing: "ease" }); });
+    ch.querySelectorAll("[data-rate]").forEach(c => c.onclick = rateCell(c));
+    ch.querySelectorAll(".avc").forEach(c => c.classList.add("noanim"));
+    if (!ch.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ease = "cubic-bezier(.45,0,.15,1)", h1 = ch.offsetHeight, box = ch.getBoundingClientRect();
+    ch.getAnimations().forEach(a => a.cancel());
+    // mientras se mueven, que no aparezca una barra de scroll vertical
+    Object.assign(ch.style, { boxSizing: "border-box", overflowY: "hidden" });
+    const grow = ch.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 600, easing: ease });
+    grow.onfinish = () => { ch.style.boxSizing = ch.style.overflowY = ""; };
+    [...parts(S.invert)].map(([k, c]) => [c, old.get(k), mid(c)]).forEach(([c, o, n]) => {
+      if (!o) return;
+      // sale en ola desde la esquina de arriba a la izquierda
+      const delay = Math.min(140, Math.max(0, n[0] - box.left + n[1] - box.top) * .18);
+      c.animate([{ transform: `translate(${o[0] - n[0]}px,${o[1] - n[1]}px)` }, { transform: "none" }], { duration: 550, delay, easing: ease, fill: "backwards" });
+    });
   });
   el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
   const jump = k => { const i = el.querySelector(`[data-in="${k}"]`) || el.querySelector(`[data-star="${k}"]`); i?.scrollIntoView({ block: "center", behavior: "smooth" }); i?.focus({ preventScroll: true }); };
