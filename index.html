@@ -394,7 +394,7 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .nsrch input:focus,.sb input:focus{outline:none;box-shadow:none}
 @media(max-width:860px){.nsrch{display:none}}
 @media(min-width:861px){.hero .sb{display:none}}
-.banner{height:390px;width:var(--bw);margin:12px 0 0 calc(50% - var(--bw) / 2);border-radius:20px 20px 0 0;background:linear-gradient(180deg,transparent 35%,var(--bg) 100%),var(--bi) center 22%/cover no-repeat,var(--card)}
+.banner{height:390px;width:var(--bw);margin:12px 0 0 calc(50% - var(--bw) / 2);border-radius:20px 20px 0 0;background:linear-gradient(180deg,transparent 35%,var(--bg) 100%),var(--bi) var(--bp,center 22%)/var(--bs,cover) no-repeat,var(--card)}
 .top{column-gap:48px}
 .top.hasb{width:calc(var(--bw) - 96px);margin:-165px auto 0;padding-top:0;z-index:1}
 .top.hasb .main{padding-top:56px}
@@ -583,7 +583,7 @@ body[data-theme=hungergames] .top .main h1{font-family:'Marcellus SC',Georgia,'T
 body[data-theme=hungergames] h2{font-family:'Marcellus SC',Georgia,serif;font-weight:400;letter-spacing:.05em;color:#f1d9a8}
 /* el banner se desvanece a transparente (no a --bg): el fondo de este estilo tiene brillos y brasas, y un color liso dejaba un corte */
 body[data-theme=hungergames] .banner{position:relative;isolation:isolate;background:none}
-body[data-theme=hungergames] .banner::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bi) center 22%/cover no-repeat;filter:saturate(1.15) contrast(1.08) sepia(.18);-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+body[data-theme=hungergames] .banner::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bi) var(--bp,center 22%)/var(--bs,cover) no-repeat;filter:saturate(1.15) contrast(1.08) sepia(.18);-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 body[data-theme=hungergames] .side>img,body[data-theme=hungergames] .side>.po{border-color:#f5c54255;box-shadow:0 0 0 1px #f5c54233,0 0 46px #e8590c66,0 14px 36px #000}
 body[data-theme=hungergames] .side .rate{background:linear-gradient(135deg,#f5c542,#e8590c);color:#1a0b04;box-shadow:0 0 22px #e8590c66}
 body[data-theme=hungergames] .rt b{color:#f5c542}
@@ -613,7 +613,7 @@ body[data-theme]:not([data-theme=hungergames]) ::selection{background:var(--acc)
 body[data-theme]:not([data-theme=hungergames]) .top .main h1{font-family:var(--tf);color:var(--t1);text-shadow:0 0 2px #fff4,0 0 22px var(--tg),0 0 46px var(--tg)}
 body[data-theme]:not([data-theme=hungergames]) h2{font-family:var(--tf);font-weight:400;letter-spacing:.04em;color:var(--t1)}
 body[data-theme]:not([data-theme=hungergames]) .banner{position:relative;isolation:isolate;background:none}
-body[data-theme]:not([data-theme=hungergames]) .banner::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bi) center 22%/cover no-repeat;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+body[data-theme]:not([data-theme=hungergames]) .banner::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bi) var(--bp,center 22%)/var(--bs,cover) no-repeat;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 body[data-theme]:not([data-theme=hungergames]) .side>img,body[data-theme]:not([data-theme=hungergames]) .side>.po{border-color:var(--tg);box-shadow:0 0 0 1px var(--tg),0 0 46px var(--tg),0 14px 36px #000}
 body[data-theme]:not([data-theme=hungergames]) .side .rate{background:linear-gradient(135deg,var(--t1),var(--acc));color:#05080c;box-shadow:0 0 22px var(--tg)}
 body[data-theme]:not([data-theme=hungergames]) .rt b{color:var(--t1)}
@@ -1941,9 +1941,10 @@ function menuHTML() {
       <div class="pvt"><div class="pvn" id="pvName">${esc(u.name)}</div><div class="mut" id="pvHandle">${u.handle ? "@" + esc(u.handle) : ""}</div><p id="pvBio">${esc(u.bio)}</p></div></div>
     <div class="petabs">${[["p", "Perfil"], ["n", "Nombre"], ["b", "Fondo"]].map(([k, t], i) => `<button type="button" data-pet="${k}" class="${i ? "" : "on"}">${t}</button>`).join("")}</div>
     <div class="pep" data-pep="p">
-      <div class="pec"><b>Imágenes</b><div class="mut" style="font-size:.82em">Podés usar GIFs animados: subir el tuyo o buscarlo con «Elegir GIF» (se guardan tal cual, sin recortar, máx. 25 MB).</div>
+      <div class="pec"><b>Imágenes</b><div class="mut" style="font-size:.82em">Podés usar GIFs animados: subir el tuyo o buscarlo con «Elegir GIF» (máx. 25 MB). Los podés encuadrar sin que dejen de moverse.</div>
         <div class="acts"><button type="button" class="g" id="bPicGo">Cambiar foto</button><button type="button" class="g" id="bPicGif">Elegir GIF</button><button type="button" class="g" id="bPicUrl">Foto con enlace</button></div>
         <div class="acts"><button type="button" class="g" id="bBanGo">Cambiar banner</button><button type="button" class="g" id="bBanGif">Banner GIF</button><button type="button" class="g" id="bBanUrl">Banner con enlace</button>${u.banner ? `<button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
+        <div class="acts"><button type="button" class="g" id="bPicAj">Ajustar foto</button><button type="button" class="g" id="bBanAj">Ajustar banner</button></div>
         <input id="pic" class="hide" type="file" accept="image/*"><input id="banner" class="hide" type="file" accept="image/*"></div>
       <div class="pec"><b>Datos</b>
         <label>Nombre<input id="nick" maxlength="40" value="${esc(u.name)}"></label>
@@ -2290,15 +2291,84 @@ async function uploadOriginal(file) {
     return confirm(`No se pudo guardar la imagen original.\nMotivo: ${e?.code || e?.message || "desconocido"}\n\n¿Querés seguir guardando solo la miniatura que acabás de ajustar?`) ? "" : null;
   }
 }
+// ---------- encuadre sin recortar (sirve para GIFs): se guarda en el mismo enlace, como #aj=x,y,zoom ----------
+const AJ = /#aj=(\d+),(\d+),(\d+)/;
+const ajGet = u => { const m = AJ.exec(u || ""); return m ? { x: +m[1], y: +m[2], z: m[3] / 100 } : { x: 50, y: 50, z: 1 }; };
+const ajSet = (u, v) => String(u).replace(AJ, "") + (v.x === 50 && v.y === 50 && v.z === 1 ? "" : `#aj=${Math.round(v.x)},${Math.round(v.y)},${Math.round(v.z * 100)}`);
+function ajImg(im, v) {
+  if (!im.dataset.aj) { im.dataset.aj = "1"; im._r = getComputedStyle(im).borderTopLeftRadius; }
+  const k = 1 - 1 / v.z, r = parseFloat(im._r) || 0, unit = String(im._r).includes("%") ? "%" : "px";
+  Object.assign(im.style, { objectFit: "cover", objectPosition: `${v.x}% ${v.y}%`, transformOrigin: `${v.x}% ${v.y}%`, transform: `scale(${v.z})`,
+    clipPath: v.z > 1 ? `inset(${v.y * k}% ${(100 - v.x) * k}% ${(100 - v.y) * k}% ${v.x * k}% round ${r / v.z}${unit})` : "" });
+}
+const ajSizes = new Map();
+function ajBg(el) {
+  const url = /url\(["']?([^"')]*#aj=\d+,\d+,\d+)/.exec(el.getAttribute("style") || "")?.[1]; if (!url) return;
+  if (!el._ro) { el._ro = new ResizeObserver(() => ajBg(el)); el._ro.observe(el); }
+  if (!ajSizes.has(url)) ajSizes.set(url, new Promise(ok => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok(null); i.src = url; }));
+  ajSizes.get(url).then(s => {
+    const W = el.clientWidth, H = el.clientHeight; if (!s || !W || !H || !(el.getAttribute("style") || "").includes(url)) return;
+    const v = ajGet(url), k = Math.max(W / s[0], H / s[1]) * v.z, size = `${Math.round(s[0] * k)}px ${Math.round(s[1] * k)}px`, pos = `${v.x}% ${v.y}%`;
+    const bi = !!el.style.getPropertyValue("--bi"), set = (p, val) => { if (el.style.getPropertyValue(p) !== val) el.style.setProperty(p, val); };
+    set(bi ? "--bs" : "background-size", size); set(bi ? "--bp" : "background-position", pos);
+  });
+}
+function ajScan(el) {
+  if (el.tagName === "IMG") {
+    const src = el.getAttribute("src") || "";
+    if (AJ.test(src)) ajImg(el, ajGet(src));
+    else if (el.dataset.aj) { delete el.dataset.aj; Object.assign(el.style, { objectPosition: "", transformOrigin: "", transform: "", clipPath: "" }); }
+  } else if (el.getAttribute?.("style")?.includes("#aj=")) ajBg(el);
+}
+new MutationObserver(l => l.forEach(m => {
+  if (m.type === "attributes") return ajScan(m.target);
+  m.addedNodes.forEach(n => { if (n.nodeType === 1) { ajScan(n); n.querySelectorAll('img,[style*="#aj="]').forEach(ajScan); } });
+})).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src", "style"] });
+// ventana para mover y acercar; devuelve el enlace con el encuadre, o null si se cancela
+function ajAsk(url, { ratio = 1, round = false } = {}) {
+  return new Promise(res => {
+    const o = document.createElement("div"), v = ajGet(url);
+    o.style.cssText = "position:fixed;inset:0;z-index:9999;background:#000d;display:grid;place-items:center;padding:16px";
+    o.innerHTML = `<div style="background:var(--card);color:var(--txt);border-radius:16px;padding:18px;width:min(520px,100%);box-sizing:border-box">
+      <b>Ajustá la imagen</b><p class="mut" style="font-size:.85em;margin:6px 0 12px">Arrastrala para moverla y usá el control para acercar.</p>
+      <div style="margin:auto;aspect-ratio:${ratio};width:min(100%,${Math.round(Math.min(ratio * 320, 480))}px);overflow:hidden;border-radius:${round ? "50%" : "12px"};touch-action:none;cursor:grab"><img alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;pointer-events:none"></div>
+      <input type="range" min="100" max="400" value="${v.z * 100}" aria-label="Zoom" style="width:100%;margin:16px 0;padding:0">
+      <div class="row"><button type="button" data-ok>Listo</button><button type="button" class="g" data-c>Centrar</button><button type="button" class="g" data-no style="margin-left:auto">Cancelar</button></div></div>`;
+    document.body.appendChild(o);
+    const im = o.querySelector("img"), box = im.parentElement, zm = o.querySelector("input"), draw = () => ajImg(im, v);
+    let drag = null;
+    im.onload = draw; im.src = String(url).replace(AJ, ""); draw();
+    const clamp = n => Math.min(100, Math.max(0, n));
+    box.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, vx: v.x, vy: v.y }; box.setPointerCapture(e.pointerId); };
+    box.onpointermove = e => { if (!drag || !im.naturalWidth) return;
+      const W = box.clientWidth, H = box.clientHeight, k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * v.z, ow = im.naturalWidth * k - W, oh = im.naturalHeight * k - H;
+      if (ow > 1) v.x = clamp(drag.vx - (e.clientX - drag.x) / ow * 100);
+      if (oh > 1) v.y = clamp(drag.vy - (e.clientY - drag.y) / oh * 100);
+      draw(); };
+    box.onpointerup = box.onpointercancel = () => drag = null;
+    zm.oninput = () => { v.z = zm.value / 100; draw(); };
+    const end = out => { o.remove(); res(out); };
+    o.querySelector("[data-ok]").onclick = () => end(ajSet(url, v));
+    o.querySelector("[data-no]").onclick = () => end(null);
+    o.querySelector("[data-c]").onclick = () => { Object.assign(v, { x: 50, y: 50, z: 1 }); zm.value = 100; draw(); };
+  });
+}
+// botón "Ajustar" al lado de una vista previa
+function ajButton(after, get, set, opts) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "g"; b.textContent = "Ajustar encuadre";
+  b.onclick = async () => { const u = get(); if (!u) return alert("Primero subí una imagen."); const r = await ajAsk(u, opts()); if (r != null) set(r); };
+  after.insertAdjacentElement("afterend", b);
+}
 // Elegir una imagen (archivo o enlace): se ajusta la miniatura moviendo y con zoom (arranca centrada y sin zoom)
 // y, si o.keep, se guarda aparte el ORIGINAL sin tocar. Devuelve { t: miniatura, o: original } o null.
 async function pickImage(src, o) {
   if (!me) { login(); return null; }
   let cropSrc = src, orig = "";
+  const gif = async u => ({ t: await ajAsk(u, { ratio: o.W / o.H, round: !!o.round }) ?? u, o: u });
   if (typeof src === "string") {
     const link = await linkImage(src); if (!link) return null;
     orig = link;
-    if (o.gif && /\.gif(\?|#|$)/i.test(link)) return { t: link, o: link };
+    if (o.gif && /\.gif(\?|#|$)/i.test(link)) return gif(link);
     if (!(await track(imgLoads(link, true)))) { alert("Ese enlace no deja recortar la miniatura desde acá: la imagen se va a mostrar centrada."); return { t: link, o: link }; }
     cropSrc = link;
   } else {
@@ -2309,9 +2379,9 @@ async function pickImage(src, o) {
       if (!u) {
         if (lastUpErr && src.size <= GIF_INLINE_MAX) { // Storage no responde: el GIF chico se guarda dentro del perfil
           const d = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(""); fr.readAsDataURL(src); });
-          if (d) return { t: d, o: d }; }
+          if (d) return gif(d); }
         alert(lastUpErr ? `No se pudo subir el GIF (motivo: ${lastUpErr}). Revisá que Firebase Storage esté activado y que sus reglas dejen escribir en uploads/ a quien inició sesión.` : "No se pudo subir el GIF."); return null; }
-      return { t: u, o: u }; }
+      return gif(u); }
     if (o.keep && src.size > IMG_MAX) { alert(`La imagen pesa ${(src.size / 1048576).toFixed(1)} MB y el máximo es ${IMG_MAX / 1048576} MB.`); return null; }
   }
   const t = await (o.page ? openCrop : cropKeep)(cropSrc, o.W, o.H, !!o.round, o.q, o.title, o.maxLen, o.keep ? "Esto solo cambia la miniatura: la imagen original se guarda aparte, sin recortar." : "");
@@ -4425,10 +4495,11 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   const byRows = () => { cbClose();
     $("nBys").innerHTML = bys.map((c, i) => `<div class="row" style="gap:10px;flex-wrap:nowrap"><button type="button" class="g" data-byph="${i}" title="Elegir foto" style="padding:0;border-radius:50%;width:46px;height:46px;flex:none;overflow:hidden;display:grid;place-items:center;font-size:1.1em">${c.img ? `<img src="${c.img}" alt="" style="width:100%;height:100%;object-fit:cover">` : "📷"}</button>
       <input data-byn="${i}" list="byList" maxlength="60" placeholder="Nombre del creador" value="${esc(c.name)}" style="flex:1;min-width:0">
-      ${c.img ? `<button type="button" class="g" data-byrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}<button type="button" class="g" data-byurl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-bydel="${i}" title="Quitar creador" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
+      ${c.img ? `<button type="button" class="g" data-byrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}${c.img ? `<button type="button" class="g" data-byaj="${i}" style="padding:7px 10px;flex:none">Ajustar</button>` : ""}<button type="button" class="g" data-byurl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-bydel="${i}" title="Quitar creador" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
     initCombos($("nBys"));
     $("nBys").querySelectorAll("[data-byph]").forEach(b => b.onclick = () => { byIdx = +b.dataset.byph; $("nByFile").click(); });
     $("nBys").querySelectorAll("[data-byurl]").forEach(b => b.onclick = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (!v || !v.trim()) return; byIdx = +b.dataset.byurl; $("nByFile")._url = v.trim(); $("nByFile").dispatchEvent(new Event("change")); });
+    $("nBys").querySelectorAll("[data-byaj]").forEach(b => b.onclick = async () => { const c = bys[+b.dataset.byaj], r = await ajAsk(c.img, { ratio: 1, round: true }); if (r != null) { c.img = r; byRows(); } });
     $("nBys").querySelectorAll("[data-byrm]").forEach(b => b.onclick = () => { bys[+b.dataset.byrm].img = ""; byRows(); });
     $("nBys").querySelectorAll("[data-bydel]").forEach(b => b.onclick = () => { bys.splice(+b.dataset.bydel, 1); byRows(); });
     $("nBys").querySelectorAll("[data-byn]").forEach(inp => {
@@ -4441,10 +4512,11 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
     box.innerHTML = chs.map((c, i) => `<div class="row" style="gap:10px;flex-wrap:nowrap"><button type="button" class="g" data-chph="${i}" title="Elegir foto" style="padding:0;border-radius:50%;width:46px;height:46px;flex:none;overflow:hidden;position:relative;display:grid;place-items:center;font-size:1.1em">${c.img ? chAv(c).replace("<img ", `<img style="width:100%;height:100%;object-fit:cover" `) : "📷"}</button>
       <input data-chn="${i}" maxlength="60" placeholder="Nombre del personaje" value="${esc(c.name)}" style="flex:1;min-width:0">
       ${c.img ? `<select data-chfx="${i}" aria-label="Fondo animado" title="Fondo animado (para fotos PNG sin fondo)" style="padding:7px 8px;flex:none;max-width:120px"><option value="">Sin fondo</option>${Object.entries(CHFX).map(([k, t]) => `<option value="${k}" ${c.fx === k ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}
-      ${c.img ? `<button type="button" class="g" data-chrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}<button type="button" class="g" data-churl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-chdel="${i}" title="Quitar personaje" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
+      ${c.img ? `<button type="button" class="g" data-chrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}${c.img ? `<button type="button" class="g" data-chaj="${i}" style="padding:7px 10px;flex:none">Ajustar</button>` : ""}<button type="button" class="g" data-churl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-chdel="${i}" title="Quitar personaje" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
     box.querySelectorAll("[data-chfx]").forEach(x => x.onchange = () => { chs[+x.dataset.chfx].fx = x.value; chRows(); });
     box.querySelectorAll("[data-chph]").forEach(b => b.onclick = () => { chIdx = +b.dataset.chph; $("nChFile").click(); });
     box.querySelectorAll("[data-churl]").forEach(b => b.onclick = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (!v || !v.trim()) return; chIdx = +b.dataset.churl; $("nChFile")._url = v.trim(); $("nChFile").dispatchEvent(new Event("change")); });
+    box.querySelectorAll("[data-chaj]").forEach(b => b.onclick = async () => { const c = chs[+b.dataset.chaj], r = await ajAsk(c.img, { ratio: 1, round: true }); if (r != null) { c.img = r; chRows(); } });
     box.querySelectorAll("[data-chrm]").forEach(b => b.onclick = () => { chs[+b.dataset.chrm].img = ""; chRows(); });
     box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = () => { chs.splice(+b.dataset.chdel, 1); chRows(); });
     box.querySelectorAll("[data-chn]").forEach(inp => { inp.oninput = () => { chs[+inp.dataset.chn].name = inp.value; }; });
@@ -4516,8 +4588,8 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
     <div class="row" style="gap:10px;flex-wrap:nowrap"><label style="display:grid;gap:5px;font-size:.85em;flex:1;min-width:0">Fecha<input data-f="date" type="date" value="${esc(m.date || "")}"></label>
       <label style="display:grid;gap:5px;font-size:.85em;width:110px">Minutos<input data-f="min" type="number" inputmode="numeric" min="1" max="1000" value="${m.min || ""}"></label></div>
     <label style="display:grid;gap:5px;font-size:.85em">Miniatura (la ajustás al subirla; se guarda también el original)<input data-fi type="file" accept="image/*"></label>
-    <div class="row"><img data-fp alt="Miniatura" ${m.img ? `src="${esc(m.img)}"` : ""} class="${m.img ? "" : "hide"}" style="width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g ${m.img ? "" : "hide"}" type="button" data-frm>Quitar miniatura</button></div></div>`;
-  const setEpImg = (d, r) => { const im = d.querySelector("[data-fp]"), b = d.querySelector("[data-frm]"); if (r) im.src = r; else im.removeAttribute("src"); im.classList.toggle("hide", !r); b.classList.toggle("hide", !r); };
+    <div class="row"><img data-fp alt="Miniatura" ${m.img ? `src="${esc(m.img)}"` : ""} class="${m.img ? "" : "hide"}" style="width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="g ${m.img ? "" : "hide"}" type="button" data-frm>Quitar miniatura</button><button class="g ${m.img ? "" : "hide"}" type="button" data-faj>Ajustar encuadre</button></div></div>`;
+  const setEpImg = (d, r) => { const im = d.querySelector("[data-fp]"), b = d.querySelector("[data-frm]"); if (r) im.src = r; else im.removeAttribute("src"); im.classList.toggle("hide", !r); b.classList.toggle("hide", !r); d.querySelector("[data-faj]").classList.toggle("hide", !r); };
   function epDraw() {
     const box = $("nEps"); if (!box) return;
     const c = counts(), on = $("nType").value === "serie" && c.length; box.classList.toggle("hide", !on); if (!on) return;
@@ -4559,7 +4631,10 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
       a.sort((x, y) => d(x).localeCompare(d(y)) || x.i - y.i); setOrder(a.map(x => x.id)); };
     $("eList").addEventListener("pointerdown", e => { const h = e.target.closest("[data-drag]"); if (!h || e.button > 0) return; e.preventDefault(); startDrag(e, h.closest("details")); });
     $("eList").addEventListener("click", e => { if (e.target.closest("[data-drag]")) e.preventDefault(); }, true);
-    $("eList").onclick = e => { const b = e.target.closest("[data-frm]"); if (!b) return; const d = b.closest("details"), k = d.dataset.ek; eps[k] = { ...(eps[k] || {}), img: "", imgO: "" }; setEpImg(d, ""); };
+    $("eList").onclick = async e => { const a = e.target.closest("[data-faj]");
+      if (a) { const d = a.closest("details"), k = d.dataset.ek, cur = d.querySelector("[data-fp]").getAttribute("src"), r = await ajAsk(cur, { ratio: 16 / 9 });
+        if (r != null) { eps[k] = { ...(eps[k] || {}), img: r }; setEpImg(d, r); } return; }
+      const b = e.target.closest("[data-frm]"); if (!b) return; const d = b.closest("details"), k = d.dataset.ek; eps[k] = { ...(eps[k] || {}), img: "", imgO: "" }; setEpImg(d, ""); };
     $("nUnit").onchange = () => epDraw();
   }
   $("nRows").oninput = e => { const i = e.target.dataset.i; if (i == null) return; const v = parseInt(e.target.value) || 0;
@@ -4573,6 +4648,8 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   $("nBg").onchange = async () => { const x = $("nBg"), f = takePick(x); if (!f) return;
     const r = await pickImage(f, { W: 1600, H: 900, q: 0.85, maxLen: 330000, keep: true, title: "Ajustá el fondo" }); if (r) { bgCur = r.t; bgCurO = r.o; bgPrev(); } };
   $("nBgRm").onclick = () => { bgCur = ""; bgCurO = ""; bgPrev(); };
+  ajButton($("nPrev"), () => $("nPrev").getAttribute("src"), r => { newImgO ||= $("nPrev").getAttribute("src"); newImg = r; $("nPrev").src = r; }, () => ({ ratio: shape() ? 1 : 2 / 3 }));
+  ajButton($("nBgPrev"), () => bgCur, r => { bgCur = r; bgPrev(); }, () => ({ ratio: 16 / 9 }));
   if ($("nChAdd")) { $("nChAdd").onclick = () => { if (chs.length < MAXCH) { chs.push({ id: newId(), name: "", img: "" }); chRows(); $("nChs").querySelector(`[data-chn="${chs.length - 1}"]`)?.focus(); } };
     $("nChFile").onchange = async () => { const x = $("nChFile"), f = takePick(x); if (!f || !chs[chIdx]) return;
       const cut = f instanceof Blob ? await chCutout(f) : "";
@@ -4796,6 +4873,11 @@ function bind(el) {
     const urlFor = (inp, msg) => { const v = (prompt(msg) || "").trim(); if (!v) return; inp._url = v; inp.dispatchEvent(new Event("change", { bubbles: true })); };
     $$("#bPicGo").onclick = () => $$("#pic").click(); $$("#bBanGo").onclick = () => $$("#banner").click();
     $$("#bPicGif").onclick = () => openGifPicker($$("#pic"), "pic"); $$("#bBanGif").onclick = () => openGifPicker($$("#banner"), "banner");
+    $$("#bPicAj").onclick = async () => { const r = await ajAsk(pend.pic || user(me.uid).photo, { ratio: 1, round: true });
+      if (r != null) { pend.picO ??= user(me.uid).picO || ""; pend.pic = r; $$("#picPrev").src = r; } };
+    $$("#bBanAj").onclick = async () => { const cur = pend.banner || user(me.uid).banner; if (!cur) return alert("Primero elegí un banner.");
+      const r = await ajAsk(cur, { ratio: 5 }); if (r == null) return; pend.bannerO ??= user(me.uid).bannerO || ""; pend.banner = r;
+      Object.assign($$("#banPrev").style, { backgroundImage: `url('${r}')`, backgroundSize: "cover", backgroundPosition: "center" }); };
     $$("#bPicUrl").onclick = () => urlFor($$("#pic"), "Pegá el enlace de la foto (también Google Drive)"); $$("#bBanUrl").onclick = () => urlFor($$("#banner"), "Pegá el enlace del banner (también Google Drive)");
     pv();
   }
