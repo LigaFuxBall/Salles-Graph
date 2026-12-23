@@ -4141,12 +4141,12 @@ async function toggleFavChar(iid, cid) {
   return saveFavChars(arr => { const k = arr.findIndex(e => e.i === iid && e.c === cid); if (k >= 0) arr.splice(k, 1); else arr.push({ i: iid, c: cid }); }, true);
 }
 // fondos animados para fotos recortadas (PNG sin fondo)
-const CHFX = { salles: "Salles Graph", aura: "Aura", estrellas: "Estrellas", aurora: "Aurora", grilla: "Cuadrícula", brasas: "Brasas", ...Object.fromEntries(Object.entries(PBGS).map(([k, v]) => [k, v.n])) };
-const chBg = fx => {
-  const g = PBGS[fx], n = fx === "salles" ? 7 : fx === "brasas" ? 8 : 0;
+const CHFX = { salles: "Salles Graph", aura: "Aura", estrellas: "Estrellas", aurora: "Aurora", grilla: "Cuadrícula", brasas: "Brasas", ...Object.fromEntries(Object.entries(PBGS).map(([k, v]) => [k, v.n])), custom: "Personalizado" };
+const chBg = (fx, c = {}) => {
+  const g = fx === "custom" ? { c: [HEX.test(c.fxA || "") ? c.fxA : "#111111", HEX.test(c.fxB || "") ? c.fxB : "#3b2a6b"], d: lgN(c.fxD, 0, 360, 160) } : PBGS[fx], n = fx === "salles" ? 7 : fx === "brasas" ? 8 : 0;
   return `<span class="fxb" aria-hidden="true"${g ? ` style="background:${pbgGrad({ t: fx, A: g.c[0], B: g.c[1], d: g.d })}"` : ""}>${"<s></s>".repeat(n)}</span>`;
 };
-const chAv = c => c.img && CHFX[c.fx] ? `<span class="chfx fx-${c.fx}">${chBg(c.fx)}<img src="${esc(c.img)}" alt=""></span>` : c.img ? `<img src="${esc(c.img)}" alt="">` : `<div style="display:grid;place-items:center;height:100%;font-size:2em;font-weight:800;color:var(--mut)">${esc((c.name || "?").charAt(0).toUpperCase())}</div>`;
+const chAv = c => c.img && CHFX[c.fx] ? `<span class="chfx fx-${c.fx}">${chBg(c.fx, c)}<img src="${esc(c.img)}" alt=""></span>` : c.img ? `<img src="${esc(c.img)}" alt="">` : `<div style="display:grid;place-items:center;height:100%;font-size:2em;font-weight:800;color:var(--mut)">${esc((c.name || "?").charAt(0).toUpperCase())}</div>`;
 // si el archivo tiene transparencia, lo achica sin aplastarlo sobre un fondo; si no, devuelve ""
 async function chCutout(file) {
   if (!/png|webp/i.test(file.type)) return "";
@@ -4516,13 +4516,14 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
       // si el creador ya existe en la página, se completa su foto sola
       inp.onchange = () => { const i = +inp.dataset.byn, c = creators().get(norm2(inp.value)); bys[i].name = inp.value; if (c?.img && !bys[i].img) { bys[i].img = c.img; byRows(); } }; });
     $("nByAdd").textContent = bys.length ? "+ Agregar otro creador" : "+ Agregar creador"; $("nByAdd").classList.toggle("hide", bys.length >= MAXBY); };
-  let chs = charsOf(pre).map(c => ({ id: c.id, name: c.name, img: c.img || "", fx: c.fx || "" })), chIdx = 0;
+  let chs = charsOf(pre).map(c => ({ id: c.id, name: c.name, img: c.img || "", fx: c.fx || "", fxA: c.fxA || "#111111", fxB: c.fxB || "#3b2a6b", fxD: c.fxD ?? 160 })), chIdx = 0;
   const chRows = () => { const box = $("nChs"); if (!box) return;
     box.innerHTML = chs.map((c, i) => `<div class="row" style="gap:10px;flex-wrap:nowrap"><button type="button" class="g" data-chph="${i}" title="Elegir foto" style="padding:0;border-radius:50%;width:46px;height:46px;flex:none;overflow:hidden;position:relative;display:grid;place-items:center;font-size:1.1em">${c.img ? chAv(c).replace("<img ", `<img style="width:100%;height:100%;object-fit:cover" `) : "📷"}</button>
       <input data-chn="${i}" maxlength="60" placeholder="Nombre del personaje" value="${esc(c.name)}" style="flex:1;min-width:0">
       ${c.img ? `<select data-chfx="${i}" aria-label="Fondo animado" title="Fondo animado (para fotos PNG sin fondo)" style="padding:7px 8px;flex:none;max-width:120px"><option value="">Sin fondo</option>${Object.entries(CHFX).map(([k, t]) => `<option value="${k}" ${c.fx === k ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}
-      ${c.img ? `<button type="button" class="g" data-chrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}${c.img ? `<button type="button" class="g" data-chaj="${i}" style="padding:7px 10px;flex:none">Ajustar</button>` : ""}<button type="button" class="g" data-churl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-chdel="${i}" title="Quitar personaje" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
+      ${c.img ? `<button type="button" class="g" data-chrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}${c.img ? `<button type="button" class="g" data-chaj="${i}" style="padding:7px 10px;flex:none">Ajustar</button>` : ""}<button type="button" class="g" data-churl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-chdel="${i}" title="Quitar personaje" style="padding:7px 12px;flex:none">✕</button></div>${c.img && c.fx === "custom" ? `<div class="row" data-chcu="${i}" style="gap:10px;align-items:center;padding-left:56px;font-size:.85em"><label>Color 1 <input type="color" data-k="fxA" value="${esc(c.fxA || "#111111")}"></label><label>Color 2 <input type="color" data-k="fxB" value="${esc(c.fxB || "#3b2a6b")}"></label><label style="display:flex;align-items:center;gap:6px;flex:1">Dirección <input type="range" data-k="fxD" min="0" max="360" value="${+(c.fxD ?? 160)}" style="flex:1;min-width:60px"></label></div>` : ""}`).join("");
     box.querySelectorAll("[data-chfx]").forEach(x => x.onchange = () => { chs[+x.dataset.chfx].fx = x.value; chRows(); });
+    box.querySelectorAll("[data-chcu] input").forEach(x => x.oninput = () => { const i = +x.closest("[data-chcu]").dataset.chcu, c = chs[i]; c[x.dataset.k] = x.value; const bg = box.querySelector(`[data-chph="${i}"] .fxb`); if (bg) bg.style.background = pbgGrad({ t: "custom", A: c.fxA, B: c.fxB, d: +c.fxD }); });
     box.querySelectorAll("[data-chph]").forEach(b => b.onclick = () => { chIdx = +b.dataset.chph; $("nChFile").click(); });
     box.querySelectorAll("[data-churl]").forEach(b => b.onclick = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (!v || !v.trim()) return; chIdx = +b.dataset.churl; $("nChFile")._url = v.trim(); $("nChFile").dispatchEvent(new Event("change")); });
     box.querySelectorAll("[data-chaj]").forEach(b => b.onclick = async () => { const c = chs[+b.dataset.chaj], r = await ajAsk(c.img, { ratio: 1, round: true }); if (r != null) { c.img = r; chRows(); } });
@@ -4530,7 +4531,7 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
     box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = () => { chs.splice(+b.dataset.chdel, 1); chRows(); });
     box.querySelectorAll("[data-chn]").forEach(inp => { inp.oninput = () => { chs[+inp.dataset.chn].name = inp.value; }; });
     $("nChAdd").textContent = chs.length ? "+ Agregar otro personaje" : "+ Agregar personaje"; $("nChAdd").classList.toggle("hide", chs.length >= MAXCH); };
-  const chClean = () => { const seen = new Set(); return chs.map(c => ({ id: c.id, name: c.name.trim(), img: c.img || "", ...(c.img && c.fx ? { fx: c.fx } : {}) })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXCH); };
+  const chClean = () => { const seen = new Set(); return chs.map(c => ({ id: c.id, name: c.name.trim(), img: c.img || "", ...(c.img && c.fx ? { fx: c.fx } : {}), ...(c.img && c.fx === "custom" ? { fxA: c.fxA, fxB: c.fxB, fxD: +c.fxD } : {}) })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXCH); };
   const byClean = () => { const seen = new Set(); return bys.map(c => ({ name: c.name.trim(), img: c.img || "" })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXBY); };
   let lgW = "pc";
   const logoPrev = (from) => { const im = $("nLogoPrev"), box = $("nLogoBox"); box.classList.toggle("hide", !logoCur); if (!logoCur) return;
