@@ -735,7 +735,7 @@ html:has(body[data-theme=hungergames]){scrollbar-color:#e8590c80 #0b0706}
 .vsc.po{aspect-ratio:2/3}.vsc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .vsc div{position:relative;padding:44px 14px 12px;background:linear-gradient(transparent,#000d 65%);color:#fff}.vsc b{display:block;font-size:1.1em}.vsc span{font-size:.8em;opacity:.75}
 .vsd .vsc{cursor:pointer}.vsd .vsc:hover,.vsd .vsc:focus-visible{border-color:var(--acc);transform:translateY(-5px)}.vsd .vsc:hover img{transform:scale(1.05)}.vsd .vsc.win{transform:scale(1.06);border-color:var(--acc)}.vsd .vsc.lose{opacity:.2;transform:scale(.92)}
-.vsc .vsplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;padding:12px 20px;border-radius:999px;background:#000b;color:#fff;border:1px solid #fff5;font-size:.82em}.vsc .vsplay.on{background:var(--acc);border-color:var(--acc)}.vsc .vsplay[hidden]{display:none}.vsc .vsplay.auto{pointer-events:none}.vsc .vsskip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;white-space:nowrap;padding:8px 14px;border-radius:999px;background:#000c;color:#fff;border:1px solid #fff8;font-size:.78em;font-weight:800}.vsc .vsplay:not([hidden])~.vsskip{top:calc(50% + 46px)}.vsc .vsskip[hidden],.vsc.win .vsskip,.vsc.lose .vsskip{display:none}
+.vsres{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;margin-bottom:16px;border:2px solid var(--acc);border-radius:14px;background:var(--card)}.vsres>div{flex:1;min-width:160px}.gvd{margin-bottom:22px}.gvme .vsc{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}.gvn{text-align:center;font-weight:800;margin-top:8px}.gvp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}.gvp b{display:flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.78em;cursor:pointer}.gvp img{width:20px;height:20px;border-radius:50%;object-fit:cover}.vsc .vsplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;padding:12px 20px;border-radius:999px;background:#000b;color:#fff;border:1px solid #fff5;font-size:.82em}.vsc .vsplay.on{background:var(--acc);border-color:var(--acc)}.vsc .vsplay[hidden]{display:none}.vsc .vsplay.auto{pointer-events:none}.vsc .vsskip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;white-space:nowrap;min-height:52px;padding:14px 26px;border-radius:999px;background:#fff;color:#111;border:0;font-size:1.05em;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #0009,0 10px 24px #000a;transition:transform .12s,box-shadow .12s,background .15s}.vsc .vsskip:hover,.vsc .vsskip:focus-visible{background:var(--acc);color:#fff;transform:translate(-50%,-50%) scale(1.07)}.vsc .vsskip:active{transform:translate(-50%,calc(-50% + 4px));box-shadow:0 1px 0 #0009,0 4px 10px #000a}.vsc .vsplay:not([hidden])~.vsskip{top:calc(50% + 62px)}.vsc .vsskip[hidden],.vsc.win .vsskip,.vsc.lose .vsskip{display:none}
 .vsbar{max-width:420px;height:6px;margin:12px auto;border-radius:9px;background:var(--line);overflow:hidden}.vsbar i{display:block;height:100%;background:var(--acc)}
 @media(max-width:600px){.vsd{gap:8px}.vsd>i{width:38px;height:38px;font-size:.85em;margin:auto}.vsd.ep{grid-template-columns:1fr}.vsd.po .vsc div{padding:30px 8px 8px;font-size:.85em}}
 .vsch{max-width:420px;margin:14px auto;text-align:center}.vsch.po{max-width:250px}.vsch .vsc{border-color:#facc15;box-shadow:0 0 50px #facc1555}.vscr{font-size:2.6em;line-height:1}
@@ -2478,11 +2478,9 @@ function cvsEdit(old) {
   if (!me) return login();
   const d = old ? { id: old.id, name: old.name, img: old.img || "", items: old.items.map(t => ({ ...t })) } : { id: newId(), name: "", img: "", items: [] };
   const MAX = 32, blank = () => ({ id: newId(), n: "", img: "", url: "" });
-  if (!old) d.items.push(blank(), blank(), blank(), blank());
   openSheet(`<h2 style="margin:0 0 12px">${old ? "Editar versus" : "Crear versus"}</h2>
     <div class="cvhead"><label class="cvpic" id="cvCov" title="Cambiar foto del versus"></label><input id="cvName" maxlength="50" placeholder="Nombre del versus" value="${esc(d.name)}"></div>
     <div id="cvList"></div>
-    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="g" id="cvAdd">Agregar uno</button><label class="cvbtn">Subir varias fotos<input id="cvMany" type="file" accept="image/*" multiple class="hide"></label></div>
     <input id="cvQ" type="search" autocomplete="off" placeholder="Sumar algo de la página…" style="width:100%;box-sizing:border-box;margin-top:10px"><div id="cvRes"></div>
     <div class="row" style="gap:8px;margin-top:16px"><button type="button" id="cvSave">Guardar</button><button type="button" class="g" id="cvNo">Cancelar</button>${old ? `<button type="button" class="g dng" id="cvDel">Borrar</button>` : ""}</div>`);
   const sheet = $("sheet"); sheet.dataset.wide = "1"; sheet.style.maxHeight = "92vh"; sheet.style.overflow = "auto"; // no se cierra al tocar afuera
@@ -2492,7 +2490,7 @@ function cvsEdit(old) {
   const draw = () => {
     $("cvList").innerHTML = d.items.map((t, n) => { const x = t.i && vsInfo(t.i);
       return `<div class="cvrow" data-n="${n}">${t.i ? `<span class="cvpic">${x?.img ? `<img src="${esc(x.img)}" alt="">` : ""}</span><div><b>${esc(x?.name || "Ya no está")}</b><small class="mut">De la página</small></div>`
-        : `<label class="cvpic" title="Cambiar foto">${pic(t.img)}</label><div><input data-f="n" maxlength="60" placeholder="Nombre" value="${esc(t.n)}"><input data-f="url" placeholder="Link de audio (opcional)" value="${esc(t.url)}"></div>`}<button type="button" class="g" data-rm aria-label="Quitar">✕</button></div>`; }).join("");
+        : `<label class="cvpic" title="Cambiar foto">${pic(t.img)}</label><div><input data-f="n" maxlength="60" placeholder="Nombre" value="${esc(t.n)}"><input data-f="url" placeholder="Link de audio (opcional)" value="${esc(t.url)}"></div>`}<button type="button" class="g" data-rm aria-label="Quitar">✕</button></div>`; }).join("") || `<p class="mut">Buscá abajo lo que quieras sumar (al menos 4).</p>`;
     $("cvList").querySelectorAll(".cvrow").forEach(r => { const t = d.items[+r.dataset.n];
       r.querySelectorAll("[data-f]").forEach(i => i.oninput = () => t[i.dataset.f] = i.value);
       const f = r.querySelector("input[type=file]"); if (f) f.onchange = async () => { if (f.files[0]) { t.img = await read(f.files[0], 240, 150); draw(); } };
@@ -2500,9 +2498,6 @@ function cvsEdit(old) {
   };
   // saca las filas vacías antes de sumar, así no quedan huecos
   const add = t => { d.items = d.items.filter(x => x.i || x.n.trim() || x.img || x.url); if (d.items.length >= MAX) return alert(`El máximo es ${MAX}.`); d.items.push(t); draw(); };
-  $("cvAdd").onclick = () => { if (d.items.length >= MAX) return alert(`El máximo es ${MAX}.`); d.items.push(blank()); draw(); };
-  $("cvMany").onchange = async e => { for (const f of [...e.target.files]) { if (d.items.filter(x => x.i || x.n.trim() || x.img).length >= MAX) { alert(`El máximo es ${MAX}.`); break; }
-    add({ ...blank(), n: f.name.replace(/\.[^.]+$/, "").slice(0, 60), img: await read(f, 240, 150) }); } e.target.value = ""; };
   $("cvQ").oninput = () => { const f = sgFind($("cvQ").value);
     const hits = [...f.its.slice(0, 5).map(i => [i.id, i.title, i.cat || "Obra"]), ...f.eps.slice(0, 5).map(e => [keys(e.it).find(k => { const p = posOf(e.it, k); return p && p.s === e.p.s && p.e === e.p.e; }), e.name, e.it.title])].filter(h => h[0]);
     $("cvRes").innerHTML = hits.map(h => `<button type="button" class="sgep" data-k="${esc(h[0])}"><b>${esc(h[1])}</b><span class="mut">${esc(h[2])}</span></button>`).join("");
@@ -2552,6 +2547,17 @@ function vsPool(src) {
 }
 const vsTitle = src => src.startsWith("my:") ? cvsGet(src)?.name || "Versus personalizado" : src.startsWith("mix:") ? `Mezcla: ${vsMixes().find(g => g.k === src.slice(4))?.label || src.slice(4)}` : S.items.find(i => i.id === src)?.title || (src.startsWith("cat:") ? src.slice(4) : "Todas las obras");
 const vsShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// el torneo en curso queda guardado en este navegador para seguirlo después
+function vsLast() {
+  try { const b = JSON.parse(localStorage.getItem("vsLast"));
+    return b && Array.isArray(b.e) && Array.isArray(b.w) && b.e.every(id => !id || vsInfo(id)) ? b : null; } catch { return null; }
+}
+function vsKeep(b) {
+  const { load, busy, shown, ...data } = b;
+  try { if (b.saved && vsRounds(b).champ) localStorage.removeItem("vsLast"); else localStorage.setItem("vsLast", JSON.stringify(data)); } catch {}
+}
+const vsForget = () => { try { localStorage.removeItem("vsLast"); } catch {} };
+const vsReplace = () => { const b = vsLast(); return !b || !b.w.length || !!vsRounds(b).champ || confirm("Tenés un torneo sin terminar. Si empezás otro, se pierde."); };
 function vsStart(src, size, seed) {
   let pool = vsShuffle(vsPool(src));
   const note = id => me ? score(me.uid, id) ?? (S.items.find(i => i.id === id) ? itemAvg(S.items.find(i => i.id === id), [me.uid]) : null) ?? -1 : -1;
@@ -2559,6 +2565,7 @@ function vsStart(src, size, seed) {
   if (size !== "all") pool = pool.slice(0, +size);
   if (pool.length < 4) return alert("Se necesitan al menos 4 para armar el torneo.");
   if (seed !== "notes") vsShuffle(pool);
+  if (!vsReplace()) return;
   let order = [1]; while (order.length < pool.length) { const n = order.length * 2 + 1; order = order.flatMap(x => [x, n - x]); }
   BR = { src, e: order.map(x => pool[x - 1] || ""), w: [], saved: false, busy: false }; vsOpen = null; vsPrep(BR); render(); scrollTo(0, 0);
 }
@@ -2591,8 +2598,81 @@ function vsHero(b) {
     <div class="vspod"><span>🥈 ${nm(lost(rounds[rounds.length - 1][0]))}</span>${semis.map(id => `<span>🥉 ${nm(id)}</span>`).join("")}</div>`;
 }
 const vsAll = () => S.users.filter(u => !mine("blocked").includes(u.uid || u.id)).flatMap(u => (u.brackets || []).map(b => ({ ...b, uid: u.uid || u.id, u }))).filter(b => Array.isArray(b.e) && b.e.every(id => !id || vsInfo(id))).sort((a, b) => b.at - a.at);
+// ---------- versus global: evento del admin; cada persona vota y el admin cierra las rondas ----------
+// Los eventos viven en el perfil del admin (users/{uid}.events) y cada voto en el perfil de quien vota (users/{uid}.evVotes).
+let gvOpen = null, gvOff = null;
+const gvAll = () => S.users.filter(u => isAdminU(u) || S.admins.has(u.uid)).flatMap(u => (u.events || []).map(v => ({ ...v, uid: u.uid }))).filter(v => Array.isArray(v.e) && v.e.every(id => !id || vsInfo(id))).sort((a, b) => !!vsRounds(a).champ - !!vsRounds(b).champ || b.at - a.at);
+const gvGet = () => gvAll().find(v => v.id === gvOpen);
+const gvVoters = (ev, key, id) => S.users.filter(u => u.evVotes?.[ev.id]?.[key] === id);
+// ronda abierta y sus duelos reales (sin los que pasan directo)
+function gvNow(ev) {
+  const { rounds, champ } = vsRounds(ev), r = rounds.findIndex(ms => ms.some(m => m[2] == null));
+  return { champ, r, size: rounds[r]?.length, ms: r < 0 ? [] : rounds[r].filter(m => m[0] !== "" && m[1] !== "") };
+}
+function gvListHTML() {
+  const l = gvAll(); if (!l.length) return "";
+  return `<h2>Versus global</h2><div class="rgrid">${l.map(v => { const n = gvNow(v), c = n.champ && vsInfo(n.champ), img = c?.img || vsInfo(v.e.find(Boolean))?.img;
+    const who = S.users.filter(u => u.evVotes?.[v.id]).length;
+    return `<div class="rc vsrc" data-gvopen="${esc(v.id)}" role="button" tabindex="0">${img ? `<span class="vsth"><img src="${esc(img)}" alt=""></span>` : ""}<div style="min-width:0"><b>${esc(v.name)}</b><div>${c ? `🏆 ${esc(c.name)}` : `Votación abierta: ${vsRName(n.size)}`}</div><div class="mut" style="font-size:.8em">${who} ${who === 1 ? "persona votó" : "personas votaron"}</div></div></div>`; }).join("")}</div>`;
+}
+function gvHTML(ev) {
+  const n = gvNow(ev), admin = me && ev.uid === me.uid, { rounds } = vsRounds(ev);
+  const people = list => list.map(u => `<b data-prof="${esc(u.uid)}">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : ""}${esc(u.name || "Anónimo")}</b>`).join("");
+  const duel = (m, r, j, open) => { const key = `${r}_${j}`, my = me ? user(me.uid).evVotes?.[ev.id]?.[key] : null;
+    return `<div class="vsd gvd ${vsInfo(m[0])?.k ? "ep" : "po"}">${[m[0], m[1]].map(id => { const v = gvVoters(ev, key, id);
+      return `<div class="vscol${(open ? my : m[2]) === id ? " gvme" : ""}">${vsCard(id, open ? `data-gvvote="${key}" data-gvid="${esc(id)}" role="button" tabindex="0"` : "")}<div class="gvn">${v.length} ${v.length === 1 ? "voto" : "votos"}${open && my === id ? " · tu voto" : !open && m[2] === id ? " · ganó" : ""}</div><div class="gvp">${people(v)}</div></div>`; }).join("<i>VS</i>")}</div>`; };
+  const past = rounds.map((ms, r) => ({ r, ms: ms.filter(m => m[0] !== "" && m[1] !== "") })).filter(x => x.ms.length && x.ms.every(m => m[2] != null)).reverse();
+  return `<button class="g" data-vsback style="margin-top:24px">← Versus</button><h1 style="text-align:center">${esc(ev.name)}</h1>
+    ${n.champ ? vsHero(ev) : `<p class="mut" style="text-align:center">${vsRName(n.size)}: tocá tu favorito en cada duelo. Podés cambiar el voto hasta que se cierre la ronda.</p>${n.ms.map((m, j) => duel(m, n.r, j, true)).join("")}`}
+    ${admin ? `<div class="row" style="justify-content:center;gap:8px;margin:18px 0">${n.champ ? "" : `<button data-gvclose>Cerrar ronda</button>`}<button class="g dng" data-gvdel>Borrar evento</button></div>` : ""}
+    ${past.map(x => `<h2 style="margin-top:30px">${vsRName(rounds[x.r].length)}</h2>${x.ms.map((m, j) => duel(m, x.r, j, false)).join("")}`).join("")}${vsTree(ev)}`;
+}
+async function gvCreate() {
+  if (!isAdmin()) return;
+  let pool = vsShuffle(vsPool(vsCfg.src)); if (vsCfg.size !== "all") pool = pool.slice(0, +vsCfg.size);
+  if (pool.length < 4) return alert("Se necesitan al menos 4 para armar el torneo.");
+  const list = mine("events"); if (list.length >= 10) return alert("Podés tener hasta 10 eventos. Borrá alguno.");
+  const name = prompt("Nombre del evento", vsTitle(vsCfg.src))?.trim(); if (!name) return;
+  let order = [1]; while (order.length < pool.length) { const k = order.length * 2 + 1; order = order.flatMap(x => [x, k - x]); }
+  const ev = { id: newId(), name: name.slice(0, 60), src: vsCfg.src, at: Date.now(), e: order.map(x => pool[x - 1] || ""), w: [] };
+  if (await saveMe({ events: [ev, ...list] }, true)) { gvOpen = ev.id; render(); scrollTo(0, 0); }
+}
+async function gvClose() {
+  await load(["users"]); // con los votos al día
+  const ev = gvGet(); if (!ev) return render(); const n = gvNow(ev); if (n.champ) return render();
+  let ties = 0;
+  const wins = n.ms.map(([a, c], j) => { const d = gvVoters(ev, `${n.r}_${j}`, a).length - gvVoters(ev, `${n.r}_${j}`, c).length;
+    if (!d) ties++; return d > 0 || (!d && Math.random() < .5) ? a : c; });
+  if (!confirm(`¿Cerrar ${vsRName(n.size)}? Ya no se va a poder votar esta ronda.${ties ? ` Hay ${ties} ${ties === 1 ? "duelo empatado, que se define" : "duelos empatados, que se definen"} al azar.` : ""}`)) return render();
+  if (await saveMe({ events: mine("events").map(x => x.id === ev.id ? { ...x, w: [...x.w, ...wins] } : x) }, true)) render();
+}
+function gvBind(el) {
+  const all = (q, f) => el.querySelectorAll(q).forEach(f);
+  all("[data-gvopen]", x => { x.onclick = () => { gvOpen = x.dataset.gvopen; render(); scrollTo(0, 0); }; x.onkeydown = e => { if (e.key === "Enter") x.click(); }; });
+  all("[data-gvnew]", x => x.onclick = gvCreate);
+  all("[data-gvclose]", x => x.onclick = () => { x.disabled = true; gvClose(); });
+  all("[data-gvdel]", x => x.onclick = async () => { if (!confirm("¿Borrar este evento? No se puede deshacer.")) return;
+    if (await saveMe({ events: mine("events").filter(v => v.id !== gvOpen) }, true)) { gvOpen = null; render(); } });
+  all("[data-gvvote]", x => { x.onkeydown = e => { if (e.key === "Enter") x.click(); };
+    x.onclick = async () => { if (!me) return login(); await load(["users"]); const ev = gvGet();
+      // si la ronda se cerró mientras mirabas, el voto no se guarda
+      if (!ev || String(gvNow(ev).r) !== x.dataset.gvvote.split("_")[0]) return render();
+      await saveMe({ evVotes: { [ev.id]: { [x.dataset.gvvote]: x.dataset.gvid } } }); }; });
+  // con un evento abierto, los votos de los demás aparecen solos
+  if (gvOpen && !gvOff) gvOff = onSnapshot(collection(db, "users"), sn => {
+    if (S.view !== "versus" || !gvOpen) { gvOff?.(); gvOff = null; return; }
+    S.users = sn.docs.map(d => ({ uid: d.id, ...d.data() })).map(x => ({ ...x, name: x.nick || x.name, photo: x.pic || x.photo })); uIdx = new Map(S.users.map(u => [u.uid, u])); render();
+  }, () => {});
+  if (!gvOpen && gvOff) { gvOff(); gvOff = null; }
+}
+function vsResumeHTML() {
+  const b = vsLast(); if (!b) return "";
+  const { rounds, champ } = vsRounds(b), r = rounds.find(ms => ms.some(m => m[2] == null));
+  return `<div class="vsres"><div><b>${esc(vsTitle(b.src))}</b><div class="mut">${champ ? "Terminado, sin publicar" : `Quedaste en ${vsRName(r.length)}`}</div></div><button type="button" data-vsresume>Continuar</button><button type="button" class="g" data-vsdrop>Descartar</button></div>`;
+}
 function versusHTML() {
   const back = t => `<button class="g" data-vsback style="margin-top:24px">← ${t}</button>`;
+  if (BR) vsKeep(BR);
   if (BR?.load) return `${back("Salir")}<h1 style="text-align:center">Cargando temas</h1><p class="mut" id="vsLt" style="text-align:center" role="status">${BR.load.total ? `${BR.load.done} de ${BR.load.total}` : "Un momento…"}</p>
     <div class="vsbar"><i id="vsLb" style="width:${BR.load.done / (BR.load.total || 1) * 100}%"></i></div>
     <div style="text-align:center;margin-top:18px"><button class="g" data-vsnow>Empezar sin esperar</button></div>`;
@@ -2605,6 +2685,8 @@ function versusHTML() {
       <div class="vsbar"><i style="width:${BR.w.length / (BR.e.filter(Boolean).length - 1) * 100}%"></i></div>
       <div class="vsd ${vsInfo(a)?.k ? "ep" : "po"}">${vsCol(a)}<i>VS</i>${vsCol(c)}</div>`;
   }
+  const gv = gvOpen && gvGet();
+  if (gv) return gvHTML(gv);
   const b = vsOpen;
   if (b) return `${back("Versus")}<h1>${esc(vsTitle(b.src))}</h1><div class="mut">Torneo de <b data-prof="${esc(b.uid)}" style="cursor:pointer">${esc(b.u.name || "Anónimo")}</b></div>${vsHero(b)}
     <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button><button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
@@ -2633,6 +2715,8 @@ function versusHTML() {
   const covers = vsCfg.tab === "my" && cvsGet(vsCfg.src)?.img ? [cvsGet(vsCfg.src).img] : imgsOf(vsCfg.src).slice(0, 4);
   const list = vsAll().filter(x => !S.vsOnly || x.src === S.vsOnly);
   return `<header class="vsh"><h1>Versus</h1><p>Elegí qué compite y votá de a dos hasta que quede uno. No cambia tus notas.</p></header>
+    ${vsResumeHTML()}
+    ${gvListHTML()}
     <div class="vsbox">
       <section class="vsleft">
         <div class="vstabs" role="group" aria-label="Tipo de torneo">${seg("data-vstab", "eps", vsCfg.tab, "Capítulos")}${seg("data-vstab", "works", vsCfg.tab, "Obras")}${seg("data-vstab", "mix", vsCfg.tab, "Mezclas")}${seg("data-vstab", "my", vsCfg.tab, "Creados")}</div>
@@ -2647,6 +2731,7 @@ function versusHTML() {
         <label>Cruces</label>
         <div class="vstabs">${seg("data-vsseed", "rand", vsCfg.seed, "Al azar")}${seg("data-vsseed", "notes", vsCfg.seed, "Según mis notas", !me)}</div>
         <button type="button" class="vsgo" data-vsgo ${n < 4 ? "disabled" : ""}>Empezar torneo</button>
+        ${isAdmin() ? `<button type="button" class="g cvnew" data-gvnew ${n < 4 ? "disabled" : ""}>Crear versus global</button>` : ""}
         ${own ? `<button type="button" class="g cvnew" data-cvedit>Editar este versus</button>` : ""}
         <p class="mut">${n < 4 ? "Se necesitan al menos 4 participantes" : `${n} participantes, ${n - 1} duelos`}</p>
       </aside>
@@ -2860,15 +2945,18 @@ function bindVersus(el) {
   all("[data-cvnew]", n => n.onclick = () => cvsEdit());
   all("[data-cvedit]", n => n.onclick = () => cvsEdit(cvsGet(vsCfg.src)));
   all("[data-vsgo]", n => n.onclick = () => vsStart(vsCfg.src, vsCfg.size, vsCfg.seed));
-  all("[data-vsback]", n => n.onclick = () => { if (BR && !vsRounds(BR).champ && BR.w.length && !confirm("¿Salir del torneo? Se pierde el avance.")) return; BR = null; vsOpen = null; render(); });
+  all("[data-vsback]", n => n.onclick = () => { BR = null; vsOpen = null; gvOpen = null; render(); });
+  gvBind(el);
+  all("[data-vsresume]", n => n.onclick = () => { const b = vsLast(); if (!b) return render(); BR = { ...b, busy: false }; vsPrep(BR); render(); scrollTo(0, 0); });
+  all("[data-vsdrop]", n => n.onclick = () => { if (!confirm("¿Descartar el torneo guardado?")) return; vsForget(); render(); });
   all("[data-vsopen]", n => n.onclick = () => { const [u, id] = n.dataset.vsopen.split("|"); vsOpen = vsAll().find(x => x.uid === u && x.id === id) || null; render(); scrollTo(0, 0); });
-  all("[data-vsplay]", n => n.onclick = () => { BR = { src: vsOpen.src, e: [...vsOpen.e], w: [], saved: false }; vsOpen = null; vsPrep(BR); render(); scrollTo(0, 0); });
+  all("[data-vsplay]", n => n.onclick = () => { if (!vsReplace()) return; BR = { src: vsOpen.src, e: [...vsOpen.e], w: [], saved: false }; vsOpen = null; vsPrep(BR); render(); scrollTo(0, 0); });
   all("[data-vsnow]", n => n.onclick = () => { delete BR.load; render(); });
   if (!BR) bmGet(); // la lista de temas ya queda lista antes de tocar "Empezar"
   all("[data-vsimg]", n => n.onclick = () => vsImage(BR || vsOpen));
   all("[data-vspick]", n => { n.onkeydown = e => { if (e.key === "Enter") n.click(); };
     n.onclick = () => { if (BR.busy) return; if (vsLocked()) { const id = n.dataset.vspick; if (vsPend().includes(id) && vsNow !== id) vsToggle(id); return; } BR.busy = true; el.querySelectorAll("[data-vspick]").forEach(c => c.classList.add(c === n ? "win" : "lose"));
-      const b = BR; setTimeout(() => { b.busy = false; b.w.push(n.dataset.vspick); if (BR === b && S.view === "versus") render(); }, 850); }; });
+      const b = BR; setTimeout(() => { b.busy = false; b.w.push(n.dataset.vspick); vsKeep(b); if (BR === b && S.view === "versus") render(); }, 850); }; });
   all("[data-vssave]", n => n.onclick = async () => { if (!me) return login(); n.disabled = true;
     const list = [{ id: newId(), src: BR.src, at: Date.now(), e: BR.e, w: BR.w }, ...mine("brackets")].slice(0, 10), b = BR;
     b.saved = true; if (!(await saveMe({ brackets: list }))) { b.saved = false; render(); } });
@@ -2876,7 +2964,7 @@ function bindVersus(el) {
 }
 
 let EV = null;
-document.addEventListener("click", e => { if (e.target.closest?.('nav [data-v="versus"]')) { BR = null; vsOpen = null; S.vsOnly = ""; } }, true);
+document.addEventListener("click", e => { if (e.target.closest?.('nav [data-v="versus"]')) { BR = null; vsOpen = null; gvOpen = null; S.vsOnly = ""; } }, true);
 const evFlat = it => (it.seasons || []).flatMap((c, si) => Array.from({ length: c }, (_, e) => [si, e + 1]));
 function evNav(d) { const it = S.items.find(i => i.id === EV?.id); if (!it) return; const f = evFlat(it), i = f.findIndex(([a, b]) => a === EV.s && b === EV.n) + d;
   if (i >= 0 && i < f.length) { EV.s = f[i][0]; EV.n = f[i][1]; S.season = EV.s; epView(); document.querySelector(".evl")?.scrollTo(0, 0); } }
