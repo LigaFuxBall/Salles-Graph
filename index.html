@@ -2389,7 +2389,7 @@ function vsStart(src, size, seed) {
   if (pool.length < 4) return alert("Se necesitan al menos 4 para armar el torneo.");
   if (seed !== "notes") vsShuffle(pool);
   let order = [1]; while (order.length < pool.length) { const n = order.length * 2 + 1; order = order.flatMap(x => [x, n - x]); }
-  BR = { src, e: order.map(x => pool[x - 1] || ""), w: [], saved: false, busy: false }; vsOpen = null; render(); scrollTo(0, 0);
+  BR = { src, e: order.map(x => pool[x - 1] || ""), w: [], saved: false, busy: false }; vsOpen = null; vsPrep(BR); render(); scrollTo(0, 0);
 }
 // reconstruye las rondas a partir de los participantes y los ganadores
 function vsRounds(b) {
@@ -2420,6 +2420,9 @@ function vsHero(b) {
 const vsAll = () => S.users.filter(u => !mine("blocked").includes(u.uid || u.id)).flatMap(u => (u.brackets || []).map(b => ({ ...b, uid: u.uid || u.id, u }))).filter(b => Array.isArray(b.e) && b.e.every(id => !id || vsInfo(id))).sort((a, b) => b.at - a.at);
 function versusHTML() {
   const back = t => `<button class="g" data-vsback style="margin-top:24px">← ${t}</button>`;
+  if (BR?.load) return `${back("Salir")}<h1 style="text-align:center">Cargando temas</h1><p class="mut" id="vsLt" style="text-align:center" role="status">${BR.load.total ? `${BR.load.done} de ${BR.load.total}` : "Un momento…"}</p>
+    <div class="vsbar"><i id="vsLb" style="width:${BR.load.done / (BR.load.total || 1) * 100}%"></i></div>
+    <div style="text-align:center;margin-top:18px"><button class="g" data-vsnow>Empezar sin esperar</button></div>`;
   if (BR) {
     const { rounds, champ } = vsRounds(BR);
     if (champ) return `${back("Versus")}<h1 style="text-align:center">Campeón</h1><div class="mut" style="text-align:center">${esc(vsTitle(BR.src))}</div>${vsHero(BR)}
@@ -2493,7 +2496,8 @@ async function vsImage(b) {
 }
 // ---------- versus: escuchar los temas desde Bondiolas Music (se emparejan por nombre) ----------
 const BM = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSeiWFIXNf9Xvg2kBMH9VUoQzZzpAAVmcXg2T6PtO-gip5nj0sx2QlTF2LKNHerqqvM2TJZnjLfeGz/pub?single=true&output=tsv&gid=";
-let bmData = null, bmLoad = null, vsNow = null, vsAud = null, vsFr = null, vsPos = 0, vsBlock = false, vsEl = null;
+let bmData = null, bmLoad = null, vsNow = null, vsAud = null, vsFr = null, vsPos = 0, vsBlock = false, vsRun = 0;
+const vsCache = new Map(); // url -> reproductor ya cargado
 const bmNorm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[(\[].*?[)\]]|\s(feat|ft)\b.*$/g, "").replace(/[^\p{L}\p{N}]/gu, "");
 function bmGet() {
   return bmLoad || (bmLoad = Promise.all(["0", "92592278"].map(g => fetch(BM + g).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => t.split(/\r?\n/).map(l => l.split("\t").map(v => v.trim())))))
@@ -2522,17 +2526,63 @@ function bmLink(k) {
   bmGet().then(() => { const a = document.querySelector("#evo [data-bm]"), c = bmHit(k); if (!a || !c || !EV) return;
     a.href = "https://bondiolasmusic.github.io/Bondiolas-Music/?" + new URLSearchParams({ album: c.a, tema: c.t }); a.hidden = false; });
 }
-function vsStop() { vsAud?.pause(); vsAud = null; vsFr?.remove(); vsFr = null; vsNow = null; vsBlock = false; vsMark(); }
+function vsStop() { vsRun++; vsAud?.pause(); vsAud = null; vsFr?.w?.pause(); vsFr = null; vsNow = null; vsBlock = false; vsMark(); }
+// crea (una sola vez) el reproductor de un tema y lo deja cargado; "ready" se cumple cuando puede sonar
+function vsLoad(url) {
+  let p = vsCache.get(url);
+  if (p) return p;
+  vsCache.set(url, p = { bad: false });
+  p.ready = new Promise(ok => {
+    const fail = () => { p.bad = true; ok(); if (vsFr === p || (vsAud && vsAud === p.a)) vsDone(vsNow); };
+    if (/soundcloud\.com|snd\.sc/i.test(url)) {
+      const f = p.f = document.createElement("iframe"); f.allow = "autoplay"; f.title = "Reproductor"; f.tabIndex = -1;
+      f.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=false&visual=false&show_comments=false`;
+      f.style.cssText = "position:fixed;left:-9999px;bottom:0;width:300px;height:120px;border:0"; // invisible, solo suena
+      document.body.appendChild(f);
+      vsScApi().then(() => { const w = p.w = SC.Widget(f), E = SC.Widget.Events;
+        w.bind(E.READY, ok);
+        w.bind(E.PLAY_PROGRESS, e => vsFr === p && vsTick(vsNow, e.currentPosition / 1000));
+        w.bind(E.FINISH, () => vsFr === p && vsDone(vsNow));
+        w.bind(E.ERROR, fail); }).catch(fail);
+    } else {
+      const m = url.match(/(?:id=|\/d\/)([\w-]+)/), a = p.a = new Audio();
+      a.preload = "auto"; a.oncanplaythrough = ok; a.onerror = fail;
+      a.ontimeupdate = () => vsAud === a && vsTick(vsNow, a.currentTime);
+      a.onended = () => vsAud === a && vsDone(vsNow);
+      a.src = /github|raw/.test(url) || !m ? url : `https://docs.google.com/uc?export=media&id=${m[1]}`;
+      a.load();
+    }
+  });
+  return p;
+}
+function vsDrop(url) { const p = vsCache.get(url); if (!p) return; p.f?.remove(); if (p.a) { p.a.onerror = null; p.a.removeAttribute("src"); p.a.load(); } vsCache.delete(url); }
+// antes del primer duelo: carga todos los temas (e imágenes) del torneo
+async function vsPrep(b) {
+  vsStop();
+  b.load = { done: 0, total: 0 };
+  if (!bmData) await bmGet();
+  if (BR !== b || !b.load) return;
+  const ids = b.e.filter(Boolean), urls = [...new Set(ids.map(bmFind).filter(Boolean))];
+  [...vsCache].forEach(([u, p]) => { if (p.bad || !urls.includes(u)) vsDrop(u); });
+  ids.forEach(id => { const src = vsInfo(id)?.img; if (src) new Image().src = src; });
+  b.load.total = urls.length;
+  const paint = () => { if (BR !== b || !b.load) return; const t = document.getElementById("vsLt"), i = document.getElementById("vsLb"); if (t) t.textContent = `${b.load.done} de ${b.load.total}`; if (i) i.style.width = `${b.load.done / (b.load.total || 1) * 100}%`; };
+  paint();
+  const one = async url => { if (BR !== b || !b.load) return; let tm; await Promise.race([vsLoad(url).ready, new Promise(ok => tm = setTimeout(ok, 15000))]); clearTimeout(tm); if (b.load) { b.load.done++; paint(); } };
+  const queue = urls.filter(u => /soundcloud\.com|snd\.sc/i.test(u));
+  const worker = async () => { while (queue.length && BR === b && b.load) await one(queue.shift()); };
+  // los archivos de audio arrancan todos ya (dentro del toque, para el celu); SoundCloud de a 4 para no trabar la página
+  await Promise.all([...urls.filter(u => !queue.includes(u)).map(one), worker(), worker(), worker(), worker()]);
+  if (BR === b && b.load) { delete b.load; if (S.view === "versus") render(); }
+}
 function vsMark() {
   const duel = !!document.querySelector("[data-vspick]");
-  document.querySelectorAll("[data-vstema]").forEach(b => { const id = b.dataset.vstema, on = id === vsNow, sec = Math.min(VSMIN, Math.floor(BR?.t?.[id] || 0));
+  document.querySelectorAll("[data-vstema]").forEach(b => { const id = b.dataset.vstema, on = id === vsNow;
     if (!duel) b.textContent = on ? "❚❚ Parar" : "▶ Escuchar";
-    else { // en el duelo suena solo: el cartel solo informa (se toca únicamente si el navegador frenó el audio)
-      const tap = on && vsBlock, t = `0:${String(sec).padStart(2, "0")} / 1:00`;
-      b.textContent = tap ? "▶ Activar sonido" : vsHeard(id) ? "✓ Escuchado" : on ? `♪ ${t}` : "En espera";
-      b.classList.toggle("auto", !tap); }
+    else { // en el duelo suena solo: el botón aparece únicamente si el navegador frenó el audio
+      b.textContent = "▶ Activar sonido"; b.hidden = !(on && vsBlock); b.classList.remove("auto"); }
     b.classList.toggle("on", on); });
-  document.querySelectorAll("[data-vsskip]").forEach(b => b.hidden = !bmFind(b.dataset.vsskip) || vsHeard(b.dataset.vsskip));
+  document.querySelectorAll("[data-vsskip]").forEach(b => b.hidden = b.dataset.vsskip !== vsNow || vsHeard(vsNow));
 }
 // suma solo lo que de verdad sonó; al llegar al minuto pasa solo al otro tema
 function vsTick(id, pos) {
@@ -2557,27 +2607,18 @@ function vsToggle(id) {
     return;
   }
   vsStop(); const url = bmFind(id); if (!url) return; vsNow = id; vsPos = 0;
-  if (/soundcloud\.com|snd\.sc/i.test(url)) {
-    const f = vsFr = document.createElement("iframe"); f.allow = "autoplay"; f.title = "Reproductor"; f.tabIndex = -1;
-    f.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=true&visual=false&show_comments=false`;
-    f.style.cssText = "position:fixed;left:-9999px;bottom:0;width:300px;height:120px;border:0"; // invisible, solo suena
-    document.body.appendChild(f);
-    vsScApi().then(() => { if (vsFr !== f) return; const w = f.w = SC.Widget(f), E = SC.Widget.Events;
-      w.bind(E.READY, () => w.play());
-      w.bind(E.PLAY_PROGRESS, e => vsFr === f && vsTick(id, e.currentPosition / 1000));
-      w.bind(E.FINISH, () => vsFr === f && vsDone(id));
-      w.bind(E.ERROR, () => vsFr === f && vsDone(id)); }).catch(() => vsFr === f && vsDone(id));
+  const p = vsLoad(url), run = vsRun;
+  if (p.bad) return vsDone(id);
+  if (p.a) {
+    const a = vsAud = p.a;
+    if (a.currentTime) a.currentTime = 0;
+    a.play().catch(e => { if (e.name === "NotAllowedError" && run === vsRun) { vsBlock = true; vsMark(); } });
   } else {
-    const m = url.match(/(?:id=|\/d\/)([\w-]+)/);
-    const a = vsAud = vsEl ||= new Audio(); // siempre el mismo reproductor: así el celular lo deja arrancar solo
-    a.src = /github|raw/.test(url) || !m ? url : `https://docs.google.com/uc?export=media&id=${m[1]}`;
-    a.ontimeupdate = () => vsAud === a && vsTick(id, a.currentTime);
-    a.onended = () => vsAud === a && vsDone(id);
-    a.onerror = () => vsAud === a && vsDone(id);
-    a.play().catch(e => { if (e.name === "NotAllowedError" && vsNow === id) { vsBlock = true; vsMark(); } });
+    vsFr = p;
+    p.ready.then(() => { if (run !== vsRun || p.bad) return; p.w.seekTo(0); p.w.play();
+      // SoundCloud no avisa si el navegador lo frenó: si en 4 s no avanzó nada, se ofrece activarlo
+      setTimeout(() => { if (run === vsRun && !vsPos && document.querySelector("[data-vspick]")) { vsBlock = true; vsMark(); } }, 4000); });
   }
-  // SoundCloud no avisa si el navegador lo frenó: si en 4 s no avanzó nada, se ofrece activarlo
-  if (vsFr) { const f = vsFr; setTimeout(() => { if (vsFr === f && !vsPos && document.querySelector("[data-vspick]")) { vsBlock = true; vsMark(); } }, 4000); }
   vsMark();
 }
 async function vsTemas(el) {
@@ -2604,7 +2645,9 @@ function bindVersus(el) {
   all("[data-vsgo]", n => n.onclick = () => vsStart(vsCfg.src, vsCfg.size, vsCfg.seed));
   all("[data-vsback]", n => n.onclick = () => { if (BR && !vsRounds(BR).champ && BR.w.length && !confirm("¿Salir del torneo? Se pierde el avance.")) return; BR = null; vsOpen = null; render(); });
   all("[data-vsopen]", n => n.onclick = () => { const [u, id] = n.dataset.vsopen.split("|"); vsOpen = vsAll().find(x => x.uid === u && x.id === id) || null; render(); scrollTo(0, 0); });
-  all("[data-vsplay]", n => n.onclick = () => { BR = { src: vsOpen.src, e: [...vsOpen.e], w: [], saved: false }; vsOpen = null; render(); scrollTo(0, 0); });
+  all("[data-vsplay]", n => n.onclick = () => { BR = { src: vsOpen.src, e: [...vsOpen.e], w: [], saved: false }; vsOpen = null; vsPrep(BR); render(); scrollTo(0, 0); });
+  all("[data-vsnow]", n => n.onclick = () => { delete BR.load; render(); });
+  if (!BR) bmGet(); // la lista de temas ya queda lista antes de tocar "Empezar"
   all("[data-vsimg]", n => n.onclick = () => vsImage(BR || vsOpen));
   all("[data-vspick]", n => { n.onkeydown = e => { if (e.key === "Enter") n.click(); };
     n.onclick = () => { if (BR.busy) return; if (vsLocked()) { const id = n.dataset.vspick; if (vsPend().includes(id) && vsNow !== id) vsToggle(id); return; } BR.busy = true; el.querySelectorAll("[data-vspick]").forEach(c => c.classList.add(c === n ? "win" : "lose"));
