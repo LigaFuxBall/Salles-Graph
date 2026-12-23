@@ -2837,7 +2837,7 @@ function vsLoad(url) {
       vsScApi().then(() => { const w = p.w = SC.Widget(f), E = SC.Widget.Events;
         w.bind(E.READY, ok);
         w.bind(E.PLAY_PROGRESS, e => vsFr === p && vsTick(vsNow, e.currentPosition / 1000));
-        w.bind(E.FINISH, () => vsFr === p && vsDone(vsNow));
+        w.bind(E.FINISH, () => vsFr === p && vsPos > 0 && vsDone(vsNow));
         w.bind(E.ERROR, fail); }).catch(fail);
     } else {
       const m = url.match(/(?:id=|\/d\/)([\w-]+)/), a = p.a = new Audio();
@@ -2922,7 +2922,12 @@ function vsToggle(id) {
 }
 async function vsTemas(el) {
   const bs = [...el.querySelectorAll("[data-vstema]")];
-  if (BR) BR.t ||= {};
+  if (BR) {
+    BR.t ||= {};
+    // en cada duelo nuevo se escuchan los dos, aunque alguno ya haya sonado en una ronda anterior
+    const par = [...el.querySelectorAll("[data-vspick]")].map(c => c.dataset.vspick).join("|");
+    if (par && BR.par !== par) { BR.par = par; BR.t = {}; vsStop(); }
+  }
   if (vsNow && !bs.some(b => b.dataset.vstema === vsNow)) vsStop();
   if (!bs.length) return;
   bs.forEach(b => { b.onclick = e => { e.stopPropagation(); vsToggle(b.dataset.vstema); }; b.onkeydown = e => e.stopPropagation(); });
