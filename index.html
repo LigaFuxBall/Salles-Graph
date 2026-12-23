@@ -735,9 +735,18 @@ html:has(body[data-theme=hungergames]){scrollbar-color:#e8590c80 #0b0706}
 @media(max-width:600px){.vsd{grid-template-columns:1fr;text-align:center}}
 .vsch{max-width:360px;margin:18px auto}.vst{display:flex;gap:12px;overflow-x:auto;margin:24px 0}.vsr{display:flex;flex-direction:column;justify-content:space-around;gap:10px;flex:0 0 180px}
 .vsm{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.8em}.vsm span{display:block;padding:5px 9px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vsm span.w{color:var(--txt);font-weight:700;background:var(--hov)}
-.spz{filter:blur(9px);cursor:pointer;user-select:none}.spw{display:contents}.evi{overflow:hidden}
+.spw{display:contents}
 #inst{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:4px}
 @media(max-width:560px){nav button.n[data-v]{padding:6px 5px;font-size:.74em}}
+.vshero{text-align:center;padding-top:30px}.vshero h1{font-size:2.2em;margin:0}.vshero p{color:var(--mut);margin:6px 0 0}
+.vsbox{max-width:760px;margin:22px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.vstep{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.vstep:first-child{margin-top:0}.vstep i{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-style:normal;font-weight:800;font-size:.85em;display:grid;place-items:center}
+.vschips{display:flex;flex-wrap:wrap;gap:8px}button.vchip{background:transparent;border:1px solid var(--line);color:var(--mut)}button.vchip.act{background:var(--acc);border-color:var(--acc);color:#fff}button.vchip:disabled,button.vsgo:disabled{opacity:.35;cursor:default}
+.vspick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:12px;max-height:310px;overflow:auto;padding:3px}
+button.vposter{background:none;padding:0;border-radius:10px;display:flex;flex-direction:column;gap:5px;min-width:0;opacity:.55}button.vposter img,button.vposter>span{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--hov)}button.vposter em{font-style:normal;font-size:.75em;color:var(--txt);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.vposter.act{opacity:1}button.vposter.act img,button.vposter.act>span{outline:3px solid var(--acc)}
+button.vsgo{display:block;width:100%;margin-top:26px;padding:14px;border-radius:14px;font-size:1.1em}button.vsgo span{display:block;font-size:.7em;font-weight:500;opacity:.8}
+.vsrc{display:flex;gap:12px;align-items:center;cursor:pointer}.vsth{width:120px;aspect-ratio:16/9;flex:none;overflow:hidden;border-radius:8px}.vsth img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -1609,7 +1618,7 @@ function epListHTML(it, uids) {
   return (it.seasons || []).map((n, s) => `<h3 class="sn">${gName(it, s)} <span>prom. ${one(avg(Array.from({ length: n }, (_, e) => cellAvg(ek(it, s, e), uids))))}</span></h3>` + Array.from({ length: n }, (_, e) => {
     const k = ek(it, s, e), m = epMeta(it, s, e), v = cellAvg(k, uids), votes = uids.filter(u => score(u, k) != null).length, my = me ? score(me.uid, k) : null, bst = bestOf(k);
     const d = m.date ? new Date(m.date + "T12:00:00") : null;
-    return `<div class="el" data-rate="${k}">${m.img || it.img ? `<span class="spw"><img class="${spz(it, k)}" src="${esc(m.img || it.img)}" alt=""></span>` : `<span class="ni"></span>`}<div class="b${spz(it, k)}"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div>${bst ? `<div class="bst">★ <b>${esc(user(bst.c.uid).name || bst.c.name || "Anónimo")}</b> · ♥ ${bst.n}<span>${esc(bst.c.text.slice(0, 120))}${bst.c.text.length > 120 ? "…" : ""}</span></div>` : ""}</div></div>`; }).join("")).join("");
+    return `<div class="el" data-rate="${k}">${m.img || it.img ? `<span class="spw"><img src="${esc(m.img || it.img)}" alt=""></span>` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div>${bst ? `<div class="bst">★ <b>${esc(user(bst.c.uid).name || bst.c.name || "Anónimo")}</b> · ♥ ${bst.n}<span>${esc(bst.c.text.slice(0, 120))}${bst.c.text.length > 120 ? "…" : ""}</span></div>` : ""}</div></div>`; }).join("")).join("");
 }
 const lgN = (v, a, b, d = 0) => { v = Math.round(+v); return isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
 const tSizeSty = it => { const k = +it?.tSize; return k >= 50 && k <= 300 && k !== 100 ? `;zoom:${k / 100}` : ""; };
@@ -1658,9 +1667,7 @@ function itemHTML() {
       <div class="bar">${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
         ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("grid", S.layout, "Grid")}${opt("wrapped", S.layout, "Wrapped")}${opt("timeline", S.layout, "Timeline")}${opt("list", S.layout, "Episode List")}</select></span>` : ""}
         ${serie && hasReader(it) ? `<button class="exb" id="bRead" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Leer</button>` : ""}
-        ${serie && keys(it).length >= 4 ? `<button class="exb" id="bVs" style="margin-left:0">⚔️ Versus</button>` : ""}
         ${serie ? `<button class="exb" id="bExport"${hasReader(it) ? ` style="margin-left:0"` : ""}>${icon(I.dl)}Exportar imagen</button>` : ""}
-        ${serie ? `<label class="tg"><span>Anti-spoiler</span><button type="button" class="sw${SPOIL.on ? " on" : ""}" data-nospoil="1" role="switch" aria-checked="${SPOIL.on}" aria-label="Anti-spoiler"></button></label>` : ""}
         ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
@@ -1678,7 +1685,7 @@ function rateHTML() {
     const m = serie ? epMeta(it, s, n - 1) : {}, t = m.name || t0, th = m.img || it.img;
     const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
-    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img class="${spz(it, k)}" src="${th}" alt=""></span>` : ""}<span class="t${serie && (m.name || m.desc) ? spz(it, k) : ""}">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
+    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img src="${th}" alt=""></span>` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
   const gk = `${it.id}_all`, gv = score(me.uid, gk);
   const ov = !serie ? "" : `<div class="row" style="gap:10px;margin:16px 0 4px"><b>Nota general</b><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"></div>`;
   return `<div style="padding-top:30px"><a href="#" data-rback class="mut" style="text-decoration:none">← ${esc(it.title)}</a>
@@ -2318,7 +2325,7 @@ async function saveMe(data, quiet) {
 }
 
 // ---------- versus: torneo de llaves ----------
-let BR = null, vsOpen = null, vsCfg = { src: "", size: "16", seed: "rand" };
+let BR = null, vsOpen = null, vsCfg = { src: "", size: "16", seed: "rand", tab: null };
 const vsInfo = id => {
   const w = S.items.find(i => i.id === id);
   if (w) return { it: w, name: w.title, sub: w.cat || "", img: w.img || "", k: null };
@@ -2328,7 +2335,7 @@ const vsInfo = id => {
 };
 function vsPool(src) {
   const it = S.items.find(i => i.id === src);
-  if (it) return keys(it).filter(k => !spz(it, k));
+  if (it) return keys(it);
   const cat = src.startsWith("cat:") ? src.slice(4) : "";
   return S.items.filter(i => !cat || (i.cat || "") === cat).map(i => i.id);
 }
@@ -2339,7 +2346,7 @@ function vsStart(src, size, seed) {
   const note = id => me ? score(me.uid, id) ?? (S.items.find(i => i.id === id) ? itemAvg(S.items.find(i => i.id === id), [me.uid]) : null) ?? -1 : -1;
   if (seed === "notes") pool.sort((a, b) => note(b) - note(a));
   if (size !== "all") pool = pool.slice(0, +size);
-  if (pool.length < 4) return alert("Se necesitan al menos 4 para armar el torneo." + (SPOIL.on ? " Con anti-spoiler solo entran los capítulos que puntuaste." : ""));
+  if (pool.length < 4) return alert("Se necesitan al menos 4 para armar el torneo.");
   if (seed !== "notes") vsShuffle(pool);
   let order = [1]; while (order.length < pool.length) { const n = order.length * 2 + 1; order = order.flatMap(x => [x, n - x]); }
   BR = { src, e: order.map(x => pool[x - 1] || ""), w: [], saved: false, busy: false }; vsOpen = null; render(); scrollTo(0, 0);
@@ -2357,10 +2364,10 @@ function vsRounds(b) {
 const vsRName = n => n === 1 ? "Final" : n === 2 ? "Semifinal" : n === 4 ? "Cuartos" : n === 8 ? "Octavos" : `Ronda de ${n * 2}`;
 function vsCard(id, attr) {
   const x = vsInfo(id); if (!x) return `<div class="vsc"><b>Ya no está</b></div>`;
-  return `<div class="vsc${x.k ? spz(x.it, x.k) : ""}" ${attr}>${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<b>${esc(x.name)}</b><span class="mut">${esc(x.sub)}</span></div>`;
+  return `<div class="vsc" ${attr}>${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<b>${esc(x.name)}</b><span class="mut">${esc(x.sub)}</span></div>`;
 }
 function vsTree(b) {
-  return `<div class="vst">${vsRounds(b).rounds.map(r => `<div class="vsr"><b class="mut">${vsRName(r.length)}</b>${r.map(([a, c, w]) => `<div class="vsm">${[a, c].map(id => { const x = id && vsInfo(id); return `<span class="${id && id === w ? "w" : ""}${x?.k ? spz(x.it, x.k) : ""}">${x ? esc(x.name) : id === "" ? "—" : "?"}</span>`; }).join("")}</div>`).join("")}</div>`).join("")}</div>`;
+  return `<div class="vst">${vsRounds(b).rounds.map(r => `<div class="vsr"><b class="mut">${vsRName(r.length)}</b>${r.map(([a, c, w]) => `<div class="vsm">${[a, c].map(id => { const x = id && vsInfo(id); return `<span class="${id && id === w ? "w" : ""}">${x ? esc(x.name) : id === "" ? "—" : "?"}</span>`; }).join("")}</div>`).join("")}</div>`).join("")}</div>`;
 }
 const vsAll = () => S.users.filter(u => !mine("blocked").includes(u.uid || u.id)).flatMap(u => (u.brackets || []).map(b => ({ ...b, uid: u.uid || u.id, u }))).filter(b => Array.isArray(b.e) && b.e.every(id => !id || vsInfo(id))).sort((a, b) => b.at - a.at);
 function versusHTML() {
@@ -2376,18 +2383,31 @@ function versusHTML() {
   const b = vsOpen;
   if (b) return `${back("Versus")}<h1>${esc(vsTitle(b.src))}</h1><div class="mut">Torneo de <b data-prof="${esc(b.uid)}" style="cursor:pointer">${esc(b.u.name || "Anónimo")}</b></div><div class="vsch">${vsCard(vsRounds(b).champ, "")}</div>
     <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button><button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
-  const series = S.items.filter(i => i.type === "serie"), cats = [...new Set(S.items.map(i => i.cat).filter(Boolean))];
-  if (!vsCfg.src) vsCfg.src = "cat:" + (cats[0] || "");
-  const o = (v, cur, t) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`;
+  const series = S.items.filter(i => i.type === "serie" && keys(i).length >= 4), cats = [...new Set(S.items.map(i => i.cat).filter(Boolean))];
+  const eps = series.some(i => i.id === vsCfg.src);
+  if (!eps && !vsCfg.src.startsWith("cat:")) vsCfg.src = "cat:";
+  if (vsCfg.tab == null) vsCfg.tab = eps ? "eps" : "works";
+  if (vsCfg.tab === "eps" && !eps && series[0]) vsCfg.src = series[0].id;
+  if (vsCfg.tab === "works" && eps) vsCfg.src = "cat:";
+  const total = vsPool(vsCfg.src).length;
+  if (vsCfg.size !== "all" && +vsCfg.size > total) vsCfg.size = "all";
+  const n = vsCfg.size === "all" ? total : +vsCfg.size;
+  const chip = (attr, v, cur, t, off) => `<button type="button" class="vchip${v === cur ? " act" : ""}" ${attr}="${esc(v)}" aria-pressed="${v === cur}" ${off ? "disabled" : ""}>${esc(t)}</button>`;
   const list = vsAll().filter(x => !S.vsOnly || x.src === S.vsOnly);
-  return `<h1 style="padding-top:30px">Versus</h1><p class="mut">Armá un torneo: elegís entre dos, pasa de ronda y queda un campeón. No cambia tus notas.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      <span class="sel"><select id="vsSrc"><optgroup label="Capítulos de">${series.map(i => o(i.id, vsCfg.src, i.title)).join("")}</optgroup><optgroup label="Obras">${o("cat:", vsCfg.src, "Todas las obras")}${cats.map(c => o("cat:" + c, vsCfg.src, c)).join("")}</optgroup></select></span>
-      <span class="sel"><select id="vsSize">${["8", "16", "32", "all"].map(n => o(n, vsCfg.size, n === "all" ? "Todos" : `${n} participantes`)).join("")}</select></span>
-      <span class="sel"><select id="vsSeed">${o("rand", vsCfg.seed, "Cruces al azar")}${o("notes", vsCfg.seed, "Según mis notas")}</select></span>
-      <button data-vsgo>Empezar</button></div>
+  return `<div class="vshero"><h1>⚔️ Versus</h1><p>Duelos de a dos hasta que quede un solo campeón. No cambia tus notas.</p></div>
+    <div class="vsbox">
+      <div class="vstep"><i>1</i><b>¿Qué compite?</b></div>
+      <div class="vschips">${chip("data-vstab", "eps", vsCfg.tab, "Capítulos de una serie")}${chip("data-vstab", "works", vsCfg.tab, "Obras")}</div>
+      ${vsCfg.tab === "eps" ? `<div class="vspick">${series.map(i => `<button type="button" class="vposter${i.id === vsCfg.src ? " act" : ""}" data-vssrc="${esc(i.id)}" aria-pressed="${i.id === vsCfg.src}">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : `<span></span>`}<em>${esc(i.title)}</em></button>`).join("") || `<p class="mut">No hay series con 4 capítulos o más.</p>`}</div>`
+        : `<div class="vschips">${chip("data-vssrc", "cat:", vsCfg.src, "Todas")}${cats.map(c => chip("data-vssrc", "cat:" + c, vsCfg.src, c)).join("")}</div>`}
+      <div class="vstep"><i>2</i><b>¿Cuántos?</b></div>
+      <div class="vschips">${["8", "16", "32", "all"].map(v => chip("data-vssize", v, vsCfg.size, v === "all" ? `Todos (${total})` : v, v !== "all" && +v > total)).join("")}</div>
+      <div class="vstep"><i>3</i><b>¿Cómo se cruzan?</b></div>
+      <div class="vschips">${chip("data-vsseed", "rand", vsCfg.seed, "🎲 Al azar")}${chip("data-vsseed", "notes", vsCfg.seed, "★ Según mis notas", !me)}</div>
+      <button type="button" class="vsgo" data-vsgo ${n < 4 ? "disabled" : ""}>Empezar torneo<span>${n < 4 ? "Se necesitan al menos 4" : `${n} participantes · ${n - 1} duelos`}</span></button>
+    </div>
     <h2 style="margin-top:34px">${S.vsOnly ? `Torneos de ${esc(vsTitle(S.vsOnly))}` : "Torneos de la gente"}</h2>
-    <div class="rgrid">${list.map(x => { const c = vsInfo(vsRounds(x).champ); return `<div class="rc" data-vsopen="${esc(x.uid)}|${esc(x.id)}" style="cursor:pointer"><b>${esc(vsTitle(x.src))}</b><div class="mut" style="font-size:.8em">${esc(x.u.name || "Anónimo")} · ${x.e.filter(Boolean).length} participantes</div><div style="margin-top:8px" class="${c?.k ? spz(c.it, c.k) : ""}">🏆 ${esc(c?.name || "?")}</div></div>`; }).join("") || `<p class="mut">Todavía no hay torneos. Publicá el primero.</p>`}</div>`;
+    <div class="rgrid">${list.map(x => { const c = vsInfo(vsRounds(x).champ); return `<div class="rc vsrc" data-vsopen="${esc(x.uid)}|${esc(x.id)}">${c?.img ? `<span class="vsth"><img src="${esc(c.img)}" alt="" loading="lazy"></span>` : ""}<div style="min-width:0"><b>${esc(vsTitle(x.src))}</b><div>🏆 ${esc(c?.name || "?")}</div><div class="mut" style="font-size:.8em">${esc(x.u.name || "Anónimo")} · ${x.e.filter(Boolean).length} participantes</div></div></div>`; }).join("") || `<p class="mut">Todavía no hay torneos. Publicá el primero.</p>`}</div>`;
 }
 async function vsImage(b) {
   const { rounds, champ } = vsRounds(b), c = document.createElement("canvas"), x = c.getContext("2d");
@@ -2409,9 +2429,10 @@ async function vsImage(b) {
 }
 function bindVersus(el) {
   const all = (q, fn) => el.querySelectorAll(q).forEach(n => fn(n));
-  all("#vsSrc", n => n.onchange = () => { vsCfg.src = n.value; S.vsOnly = S.items.some(i => i.id === n.value) ? n.value : ""; render(); });
-  all("#vsSize", n => n.onchange = () => vsCfg.size = n.value);
-  all("#vsSeed", n => n.onchange = () => vsCfg.seed = n.value);
+  all("[data-vstab]", n => n.onclick = () => { vsCfg.tab = n.dataset.vstab; S.vsOnly = ""; render(); });
+  all("[data-vssrc]", n => n.onclick = () => { const y = el.querySelector(".vspick")?.scrollTop || 0; vsCfg.src = n.dataset.vssrc; S.vsOnly = S.items.some(i => i.id === vsCfg.src) ? vsCfg.src : ""; render(); const p = el.querySelector(".vspick"); if (p) p.scrollTop = y; });
+  all("[data-vssize]", n => n.onclick = () => { vsCfg.size = n.dataset.vssize; render(); });
+  all("[data-vsseed]", n => n.onclick = () => { vsCfg.seed = n.dataset.vsseed; render(); });
   all("[data-vsgo]", n => n.onclick = () => vsStart(vsCfg.src, vsCfg.size, vsCfg.seed));
   all("[data-vsback]", n => n.onclick = () => { if (BR && !vsRounds(BR).champ && BR.w.length && !confirm("¿Salir del torneo? Se pierde el avance.")) return; BR = null; vsOpen = null; render(); });
   all("[data-vsopen]", n => n.onclick = () => { const [u, id] = n.dataset.vsopen.split("|"); vsOpen = vsAll().find(x => x.uid === u && x.id === id) || null; render(); scrollTo(0, 0); });
@@ -2428,12 +2449,6 @@ function bindVersus(el) {
 
 let EV = null;
 document.addEventListener("click", e => { if (e.target.closest?.('nav [data-v="versus"]')) { BR = null; vsOpen = null; S.vsOnly = ""; } }, true);
-// anti-spoiler: difumina lo de los episodios que todavía no puntuaste; con un toque se revela
-const SPOIL = { on: false, seen: new Set() };
-try { SPOIL.on = localStorage.getItem("sg_spoil") === "1"; } catch {}
-const spz = (it, k) => SPOIL.on && it.type === "serie" && !SPOIL.seen.has(k) && !(me && (score(me.uid, k) != null || mine("finished").includes(it.id))) ? ` spz" data-spk="${esc(k)}` : "";
-document.addEventListener("click", e => { const x = e.target.closest?.(".spz"); if (!x) return; e.preventDefault(); e.stopPropagation();
-  const k = x.dataset.spk; SPOIL.seen.add(k); document.querySelectorAll(".spz").forEach(n => { if (n.dataset.spk === k) n.classList.remove("spz"); }); }, true);
 const evFlat = it => (it.seasons || []).flatMap((c, si) => Array.from({ length: c }, (_, e) => [si, e + 1]));
 function evNav(d) { const it = S.items.find(i => i.id === EV?.id); if (!it) return; const f = evFlat(it), i = f.findIndex(([a, b]) => a === EV.s && b === EV.n) + d;
   if (i >= 0 && i < f.length) { EV.s = f[i][0]; EV.n = f[i][1]; S.season = EV.s; epView(); document.querySelector(".evl")?.scrollTo(0, 0); } }
@@ -2466,15 +2481,15 @@ function epView() {
   const date = m.date ? new Date(m.date + "T00:00:00Z").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const meta = [`${G(it) ? `${G(it)} ${s + 1}, ` : ""}${def}`, date, m.min ? `${m.min} min` : ""].filter(Boolean).join(" · ");
   const fb = `${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}`;
-  $("evo").innerHTML = `<div class="evw"><div class="evl"><div class="evi">${th ? `<img class="${spz(it, k)}" src="${th}" alt="">` : ""}</div>
-    <div class="evb"><h2 class="${m.name ? spz(it, k) : ""}">${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
+  $("evo").innerHTML = `<div class="evw"><div class="evl"><div class="evi">${th ? `<img src="${th}" alt="">` : ""}</div>
+    <div class="evb"><h2 class="">${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
         <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
-      <p class="evd${m.desc ? spz(it, k) : ""}">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}${isAdmin() ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Editar páginas" : "Subir páginas"}</button>` : ""}<div class="${spz(it, k)}">${arenaHTML(it, s, n)}</div></div></div>
+      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}${isAdmin() ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Editar páginas" : "Subir páginas"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
-      <div class="evc${spz(it, k)}">${threadHTML(it, k)}</div>
+      <div class="evc">${threadHTML(it, k)}</div>
       ${fb ? `<div class="evf">${fb}</div>` : ""}</div></div>`;
   bindThreads($("evo"));
 }
@@ -4097,12 +4112,20 @@ function bind(el) {
   el.querySelectorAll("#bVs").forEach(x => x.onclick = () => { BR = null; vsOpen = null; vsCfg.src = S.sel; go("versus", { vsOnly: S.sel }); });
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
   el.querySelectorAll("[data-layout]").forEach(b => b.onclick = () => { S.layout = b.dataset.layout; S.anim = true; render(); });
-  el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => { S.invert = !S.invert; S.anim = true; render(); });
+  // "Invertido": solo se rearma la grilla (el resto de la página no se toca) y cada casillero se desliza a su lugar nuevo
+  el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => {
+    const it = S.items.find(i => i.id === S.sel), ch = b.closest(".bar")?.parentElement.querySelector(".chart"); if (!it || !ch) return;
+    S.invert = !S.invert; b.classList.toggle("on", S.invert); b.setAttribute("aria-checked", S.invert);
+    const cells = () => [...ch.querySelectorAll("[data-rate]")], old = new Map(cells().map(c => [c.dataset.rate, c.getBoundingClientRect()]));
+    S.anim = false; ch.innerHTML = chartHTML(it, uidsFor()); saveF5();
+    cells().forEach(c => { c.onclick = rateCell(c); const o = old.get(c.dataset.rate), n = c.getBoundingClientRect();
+      if (o && c.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) c.animate([{ transform: `translate(${o.left - n.left}px,${o.top - n.top}px)` }, { transform: "none" }], { duration: 350, easing: "ease" }); });
+  });
   el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
   const jump = k => { const i = el.querySelector(`[data-in="${k}"]`) || el.querySelector(`[data-star="${k}"]`); i?.scrollIntoView({ block: "center", behavior: "smooth" }); i?.focus({ preventScroll: true }); };
   el.querySelectorAll("[data-state]").forEach(b => b.onclick = () => setState(S.sel, me && stateOf(user(me.uid), S.sel) === b.dataset.state ? "" : b.dataset.state));
-  el.querySelectorAll("[data-nospoil]").forEach(b => b.onclick = () => { SPOIL.on = !SPOIL.on; SPOIL.seen.clear(); try { localStorage.setItem("sg_spoil", SPOIL.on ? "1" : ""); } catch {} render(); });
-  el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => { const k = c.dataset.rate, p = posOf(S.items.find(i => i.id === S.sel), k); S.season = p ? p.s : 0; render(); p ? openEpView(S.sel, p.s, p.e + 1) : jump(k); });
+  const rateCell = c => () => { const k = c.dataset.rate, p = posOf(S.items.find(i => i.id === S.sel), k); S.season = p ? p.s : 0; render(); p ? openEpView(S.sel, p.s, p.e + 1) : jump(k); };
+  el.querySelectorAll("[data-rate]").forEach(c => c.onclick = rateCell(c));
   el.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { navPre(); S.season = +b.dataset.season; render(); navPost(); });
   el.querySelectorAll("[data-in]").forEach(i => { i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
     i.onchange = () => { const t = i.value.trim().replace(",", "."), v = t === "" ? null : Math.round(Number(t) * 10) / 10;
