@@ -794,6 +794,20 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 @keyframes vsEq{from{transform:scaleY(.2)}}
 @keyframes vsLatido{0%,100%{box-shadow:0 0 0 1px var(--vc,var(--acc)),0 0 14px var(--vc,var(--acc))}50%{box-shadow:0 0 0 3px var(--vc,var(--acc)),0 0 42px var(--vc,var(--acc))}}
 @media(prefers-reduced-motion:reduce){.vseq s,.vsd .vsc.sonando{animation:none!important;box-shadow:0 0 0 3px var(--vc,var(--acc))}}
+.cvnew{display:block;width:100%;margin-top:10px;border-radius:10px}
+.cvhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}.cvhead input{flex:1;min-width:0}
+.cvpic{width:72px;height:48px;flex:none;border-radius:8px;overflow:hidden;background:var(--hov);border:1px dashed var(--line);display:grid;place-items:center;cursor:pointer;color:var(--mut);font-size:.75em}.cvpic img{width:100%;height:100%;object-fit:cover}
+.cvrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.cvrow>div{flex:1;min-width:0;display:grid;gap:5px}.cvrow input{width:100%;box-sizing:border-box;padding:7px 10px;font-size:.88em}.cvrow>button{padding:6px 10px}
+.cvbtn{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:.9em;font-weight:600;color:var(--mut);cursor:pointer}
+.chfx{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:inherit;background:#0d0d14;isolation:isolate}
+.chfx>img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain!important;border:0;border-radius:0}
+.chfx .fxb{position:absolute;inset:0;z-index:0}
+.fx-salles .fxb{display:flex;align-items:flex-end;gap:4%;padding:0 6%}.fx-salles .fxb s{flex:1;height:85%;border-radius:4px 4px 0 0;background:#22c55e;transform-origin:bottom;animation:fxBar 2.4s ease-in-out infinite alternate}
+.fx-salles s:nth-child(2){background:#84cc16!important;animation-delay:-.7s!important}.fx-salles s:nth-child(3){background:#facc15!important;animation-delay:-1.5s!important}.fx-salles s:nth-child(4){background:#6d5efc!important;animation-delay:-.3s!important}.fx-salles s:nth-child(5){background:#f97316!important;animation-delay:-1.9s!important}.fx-salles s:nth-child(6){background:#ef4444!important;animation-delay:-1.1s!important}.fx-salles s:nth-child(7){background:#38bdf8!important;animation-delay:-2.2s!important}
+.fx-aura .fxb{inset:-40%;background:conic-gradient(var(--acc),#0d0d14,#38bdf8,#0d0d14,var(--acc));filter:blur(8px);animation:fxSpin 5s linear infinite}
+.fx-estrellas .fxb{background:radial-gradient(circle,#fff 1px,transparent 1.6px) 0 0/23px 29px,radial-gradient(circle,#c4b5fd 1.5px,transparent 2px) 11px 7px/37px 41px,linear-gradient(#0d0d2a,#1c1145);animation:fxStars 6s linear infinite}
+@keyframes fxBar{from{transform:scaleY(.2)}}@keyframes fxSpin{to{transform:rotate(1turn)}}@keyframes fxStars{to{background-position:0 58px,11px 89px,0 0}}
+@media(prefers-reduced-motion:reduce){.chfx *{animation:none!important}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -2451,7 +2465,67 @@ async function saveMe(data, quiet) {
 
 // ---------- versus: torneo de llaves ----------
 let BR = null, vsOpen = null, vsCfg = { src: "", size: "16", seed: "rand", tab: null };
+// ---------- versus personalizados: se guardan en el perfil (users/{uid}.customVs) ----------
+// item: { id, i } = algo de la página · { id, n, img, url } = inventado
+const cvsAll = () => S.users.filter(u => !mine("blocked").includes(u.uid)).flatMap(u => (u.customVs || []).map(v => ({ ...v, uid: u.uid, u })));
+const cvsGet = src => cvsAll().find(v => src === `my:${v.uid}:${v.id}`);
+const cvsKeys = v => (v?.items || []).map(t => t.i || `c:${v.uid}:${v.id}:${t.id}`).filter(k => vsInfo(k));
+function cvsInfo(k) {
+  const [, uid, vid, tid] = k.split(":"), v = user(uid)?.customVs?.find(x => x.id === vid), t = v?.items.find(x => x.id === tid);
+  return t ? { it: { id: vid, title: v.name, cat: "" }, k, name: t.n, sub: v.name, img: t.img || v.img || "", url: t.url || "" } : null;
+}
+function cvsEdit(old) {
+  if (!me) return login();
+  const d = old ? { id: old.id, name: old.name, img: old.img || "", items: old.items.map(t => ({ ...t })) } : { id: newId(), name: "", img: "", items: [] };
+  const MAX = 32, blank = () => ({ id: newId(), n: "", img: "", url: "" });
+  if (!old) d.items.push(blank(), blank(), blank(), blank());
+  openSheet(`<h2 style="margin:0 0 12px">${old ? "Editar versus" : "Crear versus"}</h2>
+    <div class="cvhead"><label class="cvpic" id="cvCov" title="Cambiar foto del versus"></label><input id="cvName" maxlength="50" placeholder="Nombre del versus" value="${esc(d.name)}"></div>
+    <div id="cvList"></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="g" id="cvAdd">Agregar uno</button><label class="cvbtn">Subir varias fotos<input id="cvMany" type="file" accept="image/*" multiple class="hide"></label></div>
+    <input id="cvQ" type="search" autocomplete="off" placeholder="Sumar algo de la página…" style="width:100%;box-sizing:border-box;margin-top:10px"><div id="cvRes"></div>
+    <div class="row" style="gap:8px;margin-top:16px"><button type="button" id="cvSave">Guardar</button><button type="button" class="g" id="cvNo">Cancelar</button>${old ? `<button type="button" class="g dng" id="cvDel">Borrar</button>` : ""}</div>`);
+  const sheet = $("sheet"); sheet.dataset.wide = "1"; sheet.style.maxHeight = "92vh"; sheet.style.overflow = "auto"; // no se cierra al tocar afuera
+  const pic = img => `${img ? `<img src="${esc(img)}" alt="">` : "<span>Foto</span>"}<input type="file" accept="image/*" class="hide">`;
+  const read = async (file, w, h) => { const bad = setTimeout(() => alert("No pude leer esa imagen. Probá con un JPG o PNG."), 8000), out = await resize(file, w, h); clearTimeout(bad); return out; };
+  const cover = () => { $("cvCov").innerHTML = pic(d.img); $("cvCov").querySelector("input").onchange = async e => { const f = e.target.files[0]; if (f) { d.img = await read(f, 400, 250); cover(); } }; };
+  const draw = () => {
+    $("cvList").innerHTML = d.items.map((t, n) => { const x = t.i && vsInfo(t.i);
+      return `<div class="cvrow" data-n="${n}">${t.i ? `<span class="cvpic">${x?.img ? `<img src="${esc(x.img)}" alt="">` : ""}</span><div><b>${esc(x?.name || "Ya no está")}</b><small class="mut">De la página</small></div>`
+        : `<label class="cvpic" title="Cambiar foto">${pic(t.img)}</label><div><input data-f="n" maxlength="60" placeholder="Nombre" value="${esc(t.n)}"><input data-f="url" placeholder="Link de audio (opcional)" value="${esc(t.url)}"></div>`}<button type="button" class="g" data-rm aria-label="Quitar">✕</button></div>`; }).join("");
+    $("cvList").querySelectorAll(".cvrow").forEach(r => { const t = d.items[+r.dataset.n];
+      r.querySelectorAll("[data-f]").forEach(i => i.oninput = () => t[i.dataset.f] = i.value);
+      const f = r.querySelector("input[type=file]"); if (f) f.onchange = async () => { if (f.files[0]) { t.img = await read(f.files[0], 240, 150); draw(); } };
+      r.querySelector("[data-rm]").onclick = () => { d.items.splice(+r.dataset.n, 1); draw(); }; });
+  };
+  // saca las filas vacías antes de sumar, así no quedan huecos
+  const add = t => { d.items = d.items.filter(x => x.i || x.n.trim() || x.img || x.url); if (d.items.length >= MAX) return alert(`El máximo es ${MAX}.`); d.items.push(t); draw(); };
+  $("cvAdd").onclick = () => { if (d.items.length >= MAX) return alert(`El máximo es ${MAX}.`); d.items.push(blank()); draw(); };
+  $("cvMany").onchange = async e => { for (const f of [...e.target.files]) { if (d.items.filter(x => x.i || x.n.trim() || x.img).length >= MAX) { alert(`El máximo es ${MAX}.`); break; }
+    add({ ...blank(), n: f.name.replace(/\.[^.]+$/, "").slice(0, 60), img: await read(f, 240, 150) }); } e.target.value = ""; };
+  $("cvQ").oninput = () => { const f = sgFind($("cvQ").value);
+    const hits = [...f.its.slice(0, 5).map(i => [i.id, i.title, i.cat || "Obra"]), ...f.eps.slice(0, 5).map(e => [keys(e.it).find(k => { const p = posOf(e.it, k); return p && p.s === e.p.s && p.e === e.p.e; }), e.name, e.it.title])].filter(h => h[0]);
+    $("cvRes").innerHTML = hits.map(h => `<button type="button" class="sgep" data-k="${esc(h[0])}"><b>${esc(h[1])}</b><span class="mut">${esc(h[2])}</span></button>`).join("");
+    $("cvRes").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if (!d.items.some(t => t.i === b.dataset.k)) add({ id: newId(), i: b.dataset.k }); $("cvQ").value = ""; $("cvRes").innerHTML = ""; }); };
+  $("cvNo").onclick = () => { if (confirm("¿Salir sin guardar?")) closeSheet(); };
+  $("cvSave").onclick = async () => {
+    const name = $("cvName").value.trim(), items = d.items.filter(t => t.i || t.n.trim() || t.img || t.url).map(t => t.i ? t : { ...t, n: t.n.trim(), url: t.url.trim() });
+    if (!name) return alert("Ponele un nombre al versus.");
+    if (items.some(t => !t.i && !t.n)) return alert("Hay un participante sin nombre.");
+    if (items.length < 4) return alert("Se necesitan al menos 4 participantes.");
+    const v = { id: d.id, name, img: d.img, items, at: Date.now() }, list = [v, ...mine("customVs").filter(x => x.id !== d.id)];
+    if (list.length > 10) return alert("Podés tener hasta 10 versus. Borrá alguno.");
+    if (JSON.stringify(list).length > 450000) return alert("Tus versus pesan demasiado. Sacá algunas fotos o borrá un versus viejo.");
+    $("cvSave").disabled = true;
+    vsCfg.tab = "my"; vsCfg.src = `my:${me.uid}:${v.id}`; vsCfg.size = "all";
+    if (await saveMe({ customVs: list })) closeSheet(); else $("cvSave").disabled = false;
+  };
+  $("cvDel")?.addEventListener("click", async () => { if (!confirm("¿Borrar este versus? También desaparecen los torneos publicados que lo usan.")) return;
+    if (await saveMe({ customVs: mine("customVs").filter(x => x.id !== d.id) })) closeSheet(); });
+  cover(); draw();
+}
 const vsInfo = id => {
+  if (typeof id === "string" && id.startsWith("c:")) return cvsInfo(id);
   const w = S.items.find(i => i.id === id);
   if (w) return { it: w, name: w.title, sub: w.cat || "", img: w.img || "", k: null };
   for (const it of S.items) { const p = posOf(it, id); if (p) { const m = epMeta(it, p.s, p.e);
@@ -2463,18 +2537,20 @@ const vsStem = t => String(t || "").trim().toLowerCase().normalize("NFD").replac
 function vsMixes() {
   const m = new Map();
   S.items.forEach(it => { const cat = vsStem(it.cat), unit = it.type === "serie" ? vsStem(U(it)) : "";
-    new Set([cat, unit].filter(Boolean)).forEach(k => { const g = m.get(k) || { k, label: "", ids: [] }; if (k === cat) g.label = it.cat; else g.label ||= U(it); g.ids.push(...keys(it)); m.set(k, g); }); });
+    new Set([cat, unit].filter(Boolean)).forEach(k => { const g = m.get(k) || { k, label: "", ids: [], its: new Set() }; g.its.add(it); if (k === cat) g.label = it.cat; else g.label ||= U(it); g.ids.push(...keys(it)); m.set(k, g); }); });
   const seen = new Set();
-  return [...m.values()].filter(g => { const sig = [...g.ids].sort().join(); if (g.ids.length < 4 || seen.has(sig)) return false; seen.add(sig); return true; });
+  const servers = g => [...g.its].every(it => vsStem(U(it)) === "servidor" || vsStem(G(it)) === "servidor"); // si son servidores, se llama así y no "Saga"
+  return [...m.values()].map(g => servers(g) ? { ...g, label: "Servidores" } : g).filter(g => { const sig = [...g.ids].sort().join(); if (g.ids.length < 4 || seen.has(sig)) return false; seen.add(sig); return true; });
 }
 function vsPool(src) {
+  if (src.startsWith("my:")) return cvsKeys(cvsGet(src));
   if (src.startsWith("mix:")) return [...(vsMixes().find(g => g.k === src.slice(4))?.ids || [])];
   const it = S.items.find(i => i.id === src);
   if (it) return keys(it);
   const cat = src.startsWith("cat:") ? src.slice(4) : "";
   return S.items.filter(i => !cat || (i.cat || "") === cat).map(i => i.id);
 }
-const vsTitle = src => src.startsWith("mix:") ? `Mezcla: ${vsMixes().find(g => g.k === src.slice(4))?.label || src.slice(4)}` : S.items.find(i => i.id === src)?.title || (src.startsWith("cat:") ? src.slice(4) : "Todas las obras");
+const vsTitle = src => src.startsWith("my:") ? cvsGet(src)?.name || "Versus personalizado" : src.startsWith("mix:") ? `Mezcla: ${vsMixes().find(g => g.k === src.slice(4))?.label || src.slice(4)}` : S.items.find(i => i.id === src)?.title || (src.startsWith("cat:") ? src.slice(4) : "Todas las obras");
 const vsShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function vsStart(src, size, seed) {
   let pool = vsShuffle(vsPool(src));
@@ -2535,28 +2611,33 @@ function versusHTML() {
   const series = S.items.filter(i => i.type === "serie" && keys(i).length >= 4), cats = [...new Set(S.items.map(i => i.cat).filter(Boolean))];
   const eps = series.some(i => i.id === vsCfg.src);
   const mixes = vsMixes();
-  if (!eps && !vsCfg.src.startsWith("cat:") && !vsCfg.src.startsWith("mix:")) vsCfg.src = "cat:";
+  if (!eps && !vsCfg.src.startsWith("cat:") && !vsCfg.src.startsWith("mix:") && !vsCfg.src.startsWith("my:")) vsCfg.src = "cat:";
   if (vsCfg.tab == null) vsCfg.tab = eps ? "eps" : "works";
   if (vsCfg.tab === "eps" && !eps && series[0]) vsCfg.src = series[0].id;
   if (vsCfg.tab === "works" && !vsCfg.src.startsWith("cat:")) vsCfg.src = "cat:";
   if (vsCfg.tab === "mix" && !mixes.some(g => "mix:" + g.k === vsCfg.src)) vsCfg.src = mixes[0] ? "mix:" + mixes[0].k : "mix:";
+  const customs = cvsAll().sort((a, b) => (b.uid === me?.uid) - (a.uid === me?.uid) || b.at - a.at);
+  if (vsCfg.tab === "my" && !customs.some(v => `my:${v.uid}:${v.id}` === vsCfg.src)) vsCfg.src = customs[0] ? `my:${customs[0].uid}:${customs[0].id}` : "my:";
+  const own = vsCfg.tab === "my" && me && cvsGet(vsCfg.src)?.uid === me.uid;
   const total = vsPool(vsCfg.src).length;
   if (vsCfg.size !== "all" && +vsCfg.size > total) vsCfg.size = "all";
   const n = vsCfg.size === "all" ? total : +vsCfg.size;
   const seg = (attr, v, cur, t, off) => `<button type="button" class="${v === cur ? "act" : ""}" ${attr}="${esc(v)}" aria-pressed="${v === cur}" ${off ? "disabled" : ""}>${esc(t)}</button>`;
   const imgsOf = src => [...new Set(vsPool(src).map(id => vsInfo(id)?.img).filter(Boolean))];
   const thumb = img => img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<i></i>`;
-  const opts = vsCfg.tab === "eps" ? series.map(i => [i.id, i.title, keys(i).length, i.img])
+  const opts = vsCfg.tab === "my" ? customs.map(v => [`my:${v.uid}:${v.id}`, v.name, v.items.length, v.img || imgsOf(`my:${v.uid}:${v.id}`)[0]])
+    : vsCfg.tab === "eps" ? series.map(i => [i.id, i.title, keys(i).length, i.img])
     : vsCfg.tab === "mix" ? mixes.map(g => ["mix:" + g.k, g.label, g.ids.length, imgsOf("mix:" + g.k)[0]])
     : [["cat:", "Todas las obras"], ...cats.map(c => ["cat:" + c, c])].map(([v, t]) => [v, t, vsPool(v).length, imgsOf(v)[0]]);
-  const what = vsCfg.tab === "eps" ? "capítulos" : vsCfg.tab === "mix" ? "en la mezcla" : "obras";
-  const covers = imgsOf(vsCfg.src).slice(0, 4);
+  const what = vsCfg.tab === "my" ? "participantes" : vsCfg.tab === "eps" ? "capítulos" : vsCfg.tab === "mix" ? "en la mezcla" : "obras";
+  const covers = vsCfg.tab === "my" && cvsGet(vsCfg.src)?.img ? [cvsGet(vsCfg.src).img] : imgsOf(vsCfg.src).slice(0, 4);
   const list = vsAll().filter(x => !S.vsOnly || x.src === S.vsOnly);
   return `<header class="vsh"><h1>Versus</h1><p>Elegí qué compite y votá de a dos hasta que quede uno. No cambia tus notas.</p></header>
     <div class="vsbox">
       <section class="vsleft">
-        <div class="vstabs" role="group" aria-label="Tipo de torneo">${seg("data-vstab", "eps", vsCfg.tab, "Capítulos")}${seg("data-vstab", "works", vsCfg.tab, "Obras")}${seg("data-vstab", "mix", vsCfg.tab, "Mezclas")}</div>
-        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>`).join("") || `<p class="mut">${vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
+        <div class="vstabs" role="group" aria-label="Tipo de torneo">${seg("data-vstab", "eps", vsCfg.tab, "Capítulos")}${seg("data-vstab", "works", vsCfg.tab, "Obras")}${seg("data-vstab", "mix", vsCfg.tab, "Mezclas")}${seg("data-vstab", "my", vsCfg.tab, "Creados")}</div>
+        ${vsCfg.tab === "my" ? `<button type="button" class="g cvnew" data-cvnew>Crear versus</button>` : ""}
+        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>`).join("") || `<p class="mut">${vsCfg.tab === "my" ? "Todavía no hay ninguno. Creá el primero." : vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
       </section>
       <aside class="vsside">
         <div class="vscov">${covers.map(thumb).join("") || "<i></i>"}</div>
@@ -2566,6 +2647,7 @@ function versusHTML() {
         <label>Cruces</label>
         <div class="vstabs">${seg("data-vsseed", "rand", vsCfg.seed, "Al azar")}${seg("data-vsseed", "notes", vsCfg.seed, "Según mis notas", !me)}</div>
         <button type="button" class="vsgo" data-vsgo ${n < 4 ? "disabled" : ""}>Empezar torneo</button>
+        ${own ? `<button type="button" class="g cvnew" data-cvedit>Editar este versus</button>` : ""}
         <p class="mut">${n < 4 ? "Se necesitan al menos 4 participantes" : `${n} participantes, ${n - 1} duelos`}</p>
       </aside>
     </div>
@@ -2637,7 +2719,8 @@ function bmGet() {
 // busca el tema: primero dentro del álbum con el mismo nombre que la obra; si es música y no está, por nombre (solo si hay uno)
 const bmFind = id => bmHit(id)?.url || "";
 function bmHit(id) {
-  const x = vsInfo(id); if (!x || !bmData) return null;
+  const x = vsInfo(id); if (x?.url) return { url: x.url };
+  if (!x || !bmData) return null;
   const n = bmNorm(x.name), title = bmNorm(x.it.title), same = bmData.songs.filter(c => c.n === n); if (!n || !same.length) return null;
   const albs = bmData.al.filter(a => (bmData.sal >= 0 && a[bmData.sal] && (a[bmData.sal] === x.it.id || bmNorm(a[bmData.sal]) === title)) || bmNorm(a[1]) === title).map(a => a[0]);
   const hit = same.find(c => albs.includes(c.a));
@@ -2774,6 +2857,8 @@ function bindVersus(el) {
   all("[data-vssrc]", n => n.onclick = () => { const y = el.querySelector(".vspick")?.scrollTop || 0; vsCfg.src = n.dataset.vssrc; S.vsOnly = S.items.some(i => i.id === vsCfg.src) ? vsCfg.src : ""; render(); const p = el.querySelector(".vspick"); if (p) p.scrollTop = y; });
   all("[data-vssize]", n => n.onclick = () => { vsCfg.size = n.dataset.vssize; render(); });
   all("[data-vsseed]", n => n.onclick = () => { vsCfg.seed = n.dataset.vsseed; render(); });
+  all("[data-cvnew]", n => n.onclick = () => cvsEdit());
+  all("[data-cvedit]", n => n.onclick = () => cvsEdit(cvsGet(vsCfg.src)));
   all("[data-vsgo]", n => n.onclick = () => vsStart(vsCfg.src, vsCfg.size, vsCfg.seed));
   all("[data-vsback]", n => n.onclick = () => { if (BR && !vsRounds(BR).champ && BR.w.length && !confirm("¿Salir del torneo? Se pierde el avance.")) return; BR = null; vsOpen = null; render(); });
   all("[data-vsopen]", n => n.onclick = () => { const [u, id] = n.dataset.vsopen.split("|"); vsOpen = vsAll().find(x => x.uid === u && x.id === id) || null; render(); scrollTo(0, 0); });
@@ -3886,7 +3971,30 @@ async function toggleFavChar(iid, cid) {
   if (!isFavChar(iid, cid) && favChars(me.uid).filter(fcEnt).length >= MAXFC) { alert(`Podés tener hasta ${MAXFC} personajes favoritos.`); return false; }
   return saveFavChars(arr => { const k = arr.findIndex(e => e.i === iid && e.c === cid); if (k >= 0) arr.splice(k, 1); else arr.push({ i: iid, c: cid }); }, true);
 }
-const chAv = c => c.img ? `<img src="${esc(c.img)}" alt="">` : `<div style="display:grid;place-items:center;height:100%;font-size:2em;font-weight:800;color:var(--mut)">${esc((c.name || "?").charAt(0).toUpperCase())}</div>`;
+// fondos animados para fotos recortadas (PNG sin fondo)
+const CHFX = { salles: "Salles Graph", aura: "Aura", estrellas: "Estrellas" };
+const chBg = fx => fx === "salles" ? `<span class="fxb" aria-hidden="true">${"<s></s>".repeat(7)}</span>` : `<span class="fxb" aria-hidden="true"></span>`;
+const chAv = c => c.img && CHFX[c.fx] ? `<span class="chfx fx-${c.fx}">${chBg(c.fx)}<img src="${esc(c.img)}" alt=""></span>` : c.img ? `<img src="${esc(c.img)}" alt="">` : `<div style="display:grid;place-items:center;height:100%;font-size:2em;font-weight:800;color:var(--mut)">${esc((c.name || "?").charAt(0).toUpperCase())}</div>`;
+// si el archivo tiene transparencia, lo achica sin aplastarlo sobre un fondo; si no, devuelve ""
+async function chCutout(file) {
+  if (!/png|webp/i.test(file.type)) return "";
+  const url = URL.createObjectURL(file), im = await loadImg(url).catch(() => null);
+  if (!im) return "";
+  let out = "";
+  for (let side = 240; side >= 96; side -= 24) {
+    const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = side;
+    const k = Math.min(side / im.width, side / im.height), w = im.width * k, h = im.height * k;
+    x.drawImage(im, (side - w) / 2, side - h, w, h);
+    const d = x.getImageData(0, 0, side, side).data; let clear = 0;
+    for (let n = 3; n < d.length; n += 4) if (d[n] < 20) clear++;
+    if (side === 240) { // el margen que agrega el encuadre no cuenta como transparencia
+      const margin = side * side - Math.round(w) * Math.round(h); if (clear - margin < w * h * .03) break; }
+    out = c.toDataURL("image/webp", .85);
+    if (out.length <= 30000) break;
+  }
+  URL.revokeObjectURL(url);
+  return out.length <= 60000 ? out : "";
+}
 const fcCard = (e, n) => { const v = fcEnt(e); if (!v) return "";
   return `<div class="it" data-item="${esc(v.it.id)}"><div class="po" style="aspect-ratio:1/1;border-radius:50%">${chAv(v.c)}</div><div class="t">${n + 1}. ${esc(v.c.name)}</div><div class="mut" style="font-size:.78em;margin:2px 2px 0">${esc(v.it.title)}</div></div>`; };
 function favCharsHTML(uid, own) {
@@ -3905,7 +4013,7 @@ function openFavChars(tab = "add") {
     if (view === "mine") body = list.length ? list.map((e, n) => { const v = fcEnt(e); return `<div class="lr" style="padding:6px 0"><span class="n" style="width:26px">${n + 1}</span><span class="t">${esc(v.c.name)}<small>${esc(v.it.title)}</small></span><span class="ct"><button class="g" data-fcm="${n}|-1" ${n === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button class="g" data-fcm="${n}|1" ${n === list.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button><button class="g" data-fcx="${n}" aria-label="Quitar">✕</button></span></div>`; }).join("") : `<p class="mut">Todavía no elegiste ninguno.</p>`;
     else if (sel) { const it = S.items.find(i => i.id === sel), cs = it ? charsOf(it) : [];
       body = `<button class="g" data-fcback="1" style="margin-bottom:10px">← Obras</button><div style="font-weight:700;margin-bottom:8px">${esc(it?.title || "")}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px">${cs.map(c => { const on = isFavChar(sel, c.id);
-        return `<button type="button" class="g" data-fcc="${esc(c.id)}" aria-pressed="${on}" style="display:grid;gap:6px;justify-items:center;padding:8px 4px;${on ? "border-color:#ef4444;background:var(--hov)" : ""}"><span style="position:relative;width:72px;height:72px;border-radius:50%;overflow:hidden;display:block;background:var(--card)">${c.img ? `<img src="${esc(c.img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<span style="display:grid;place-items:center;height:100%;font-size:1.6em;font-weight:800;color:var(--mut)">${esc(c.name.charAt(0).toUpperCase())}</span>`}</span><span style="font-size:.8em;line-height:1.15">${on ? "♥ " : ""}${esc(c.name)}</span></button>`; }).join("")}</div>`; }
+        return `<button type="button" class="g" data-fcc="${esc(c.id)}" aria-pressed="${on}" style="display:grid;gap:6px;justify-items:center;padding:8px 4px;${on ? "border-color:#ef4444;background:var(--hov)" : ""}"><span style="position:relative;width:72px;height:72px;border-radius:50%;overflow:hidden;display:block;background:var(--card)" class="chbox">${chAv(c)}</span><span style="font-size:.8em;line-height:1.15">${on ? "♥ " : ""}${esc(c.name)}</span></button>`; }).join("")}</div>`; }
     else { const its = S.items.filter(i => charsOf(i).length);
       body = its.length ? `<input id="fcQ" placeholder="Buscar obra…" style="width:100%;margin-bottom:10px" autocomplete="off"><div id="fcL">${its.map(i => { const n = charsOf(i).length, m = favChars(me.uid).filter(e => e.i === i.id && fcEnt(e)).length;
         return `<button type="button" class="g" data-fci="${esc(i.id)}" data-t="${esc(nzs(i.title))}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px">${i.img ? `<img class="av" src="${esc(i.img)}" alt="" style="width:36px;height:36px;flex:none">` : ""}<span style="flex:1;min-width:0"><b>${esc(i.title)}</b><span class="mut" style="display:block;font-size:.8em">${n} personaje${n === 1 ? "" : "s"}${m ? ` · ${m} elegido${m === 1 ? "" : "s"}` : ""}</span></span></button>`; }).join("")}</div>` : `<p class="mut">Todavía no hay obras con personajes cargados. Los carga el admin desde “Editar graph”.</p>`; }
@@ -4235,18 +4343,20 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
       // si el creador ya existe en la página, se completa su foto sola
       inp.onchange = () => { const i = +inp.dataset.byn, c = creators().get(norm2(inp.value)); bys[i].name = inp.value; if (c?.img && !bys[i].img) { bys[i].img = c.img; byRows(); } }; });
     $("nByAdd").textContent = bys.length ? "+ Agregar otro creador" : "+ Agregar creador"; $("nByAdd").classList.toggle("hide", bys.length >= MAXBY); };
-  let chs = charsOf(pre).map(c => ({ id: c.id, name: c.name, img: c.img || "" })), chIdx = 0;
+  let chs = charsOf(pre).map(c => ({ id: c.id, name: c.name, img: c.img || "", fx: c.fx || "" })), chIdx = 0;
   const chRows = () => { const box = $("nChs"); if (!box) return;
-    box.innerHTML = chs.map((c, i) => `<div class="row" style="gap:10px;flex-wrap:nowrap"><button type="button" class="g" data-chph="${i}" title="Elegir foto" style="padding:0;border-radius:50%;width:46px;height:46px;flex:none;overflow:hidden;display:grid;place-items:center;font-size:1.1em">${c.img ? `<img src="${esc(c.img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "📷"}</button>
+    box.innerHTML = chs.map((c, i) => `<div class="row" style="gap:10px;flex-wrap:nowrap"><button type="button" class="g" data-chph="${i}" title="Elegir foto" style="padding:0;border-radius:50%;width:46px;height:46px;flex:none;overflow:hidden;position:relative;display:grid;place-items:center;font-size:1.1em">${c.img ? chAv(c).replace("<img ", `<img style="width:100%;height:100%;object-fit:cover" `) : "📷"}</button>
       <input data-chn="${i}" maxlength="60" placeholder="Nombre del personaje" value="${esc(c.name)}" style="flex:1;min-width:0">
+      ${c.img ? `<select data-chfx="${i}" aria-label="Fondo animado" title="Fondo animado (para fotos PNG sin fondo)" style="padding:7px 8px;flex:none;max-width:120px"><option value="">Sin fondo</option>${Object.entries(CHFX).map(([k, t]) => `<option value="${k}" ${c.fx === k ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}
       ${c.img ? `<button type="button" class="g" data-chrm="${i}" title="Quitar foto" style="padding:7px 10px;flex:none">Sin foto</button>` : ""}<button type="button" class="g" data-churl="${i}" title="Usar un enlace de imagen" style="padding:7px 10px;flex:none">Enlace</button><button type="button" class="g" data-chdel="${i}" title="Quitar personaje" style="padding:7px 12px;flex:none">✕</button></div>`).join("");
+    box.querySelectorAll("[data-chfx]").forEach(x => x.onchange = () => { chs[+x.dataset.chfx].fx = x.value; chRows(); });
     box.querySelectorAll("[data-chph]").forEach(b => b.onclick = () => { chIdx = +b.dataset.chph; $("nChFile").click(); });
     box.querySelectorAll("[data-churl]").forEach(b => b.onclick = () => { const v = prompt("Pegá el enlace de la foto (sirve también un enlace de Google Drive):"); if (!v || !v.trim()) return; chIdx = +b.dataset.churl; $("nChFile")._url = v.trim(); $("nChFile").dispatchEvent(new Event("change")); });
     box.querySelectorAll("[data-chrm]").forEach(b => b.onclick = () => { chs[+b.dataset.chrm].img = ""; chRows(); });
     box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = () => { chs.splice(+b.dataset.chdel, 1); chRows(); });
     box.querySelectorAll("[data-chn]").forEach(inp => { inp.oninput = () => { chs[+inp.dataset.chn].name = inp.value; }; });
     $("nChAdd").textContent = chs.length ? "+ Agregar otro personaje" : "+ Agregar personaje"; $("nChAdd").classList.toggle("hide", chs.length >= MAXCH); };
-  const chClean = () => { const seen = new Set(); return chs.map(c => ({ id: c.id, name: c.name.trim(), img: c.img || "" })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXCH); };
+  const chClean = () => { const seen = new Set(); return chs.map(c => ({ id: c.id, name: c.name.trim(), img: c.img || "", ...(c.img && c.fx ? { fx: c.fx } : {}) })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXCH); };
   const byClean = () => { const seen = new Set(); return bys.map(c => ({ name: c.name.trim(), img: c.img || "" })).filter(c => { const k = norm2(c.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAXBY); };
   let lgW = "pc";
   const logoPrev = (from) => { const im = $("nLogoPrev"), box = $("nLogoBox"); box.classList.toggle("hide", !logoCur); if (!logoCur) return;
@@ -4372,6 +4482,8 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   $("nBgRm").onclick = () => { bgCur = ""; bgCurO = ""; bgPrev(); };
   if ($("nChAdd")) { $("nChAdd").onclick = () => { if (chs.length < MAXCH) { chs.push({ id: newId(), name: "", img: "" }); chRows(); $("nChs").querySelector(`[data-chn="${chs.length - 1}"]`)?.focus(); } };
     $("nChFile").onchange = async () => { const x = $("nChFile"), f = takePick(x); if (!f || !chs[chIdx]) return;
+      const cut = f instanceof Blob ? await chCutout(f) : "";
+      if (cut && chs[chIdx]) { chs[chIdx].img = cut; chs[chIdx].fx ||= "salles"; return chRows(); }
       const r = await pickImage(f, { W: 240, H: 240, round: true, q: 0.85, maxLen: 14000, title: "Ajustá la foto del personaje" }); if (r && chs[chIdx]) { chs[chIdx].img = r.t; chRows(); } }; }
   $("nByAdd").onclick = () => { if (bys.length < MAXBY) { bys.push({ name: "", img: "" }); byRows(); $("nBys").querySelector(`[data-byn="${bys.length - 1}"]`)?.focus(); } };
   $("nByFile").onchange = async () => { const x = $("nByFile"), f = takePick(x); if (!f || !bys[byIdx]) return;
