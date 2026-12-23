@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Salles Graph</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-title" content="Salles Graph">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -724,9 +728,20 @@ html.light .xc .xp{color:#a16207}
 html{scrollbar-width:thin;scrollbar-color:#8886 transparent}
 html:has(body[data-xmas]:not([data-theme])){scrollbar-color:#c8383b99 transparent}
 html:has(body[data-theme=hungergames]){scrollbar-color:#e8590c80 #0b0706}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.stg button{padding:7px 4px;font-size:.8em}.stg button.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.spz{filter:blur(9px);cursor:pointer;user-select:none}.spw{display:contents}.evi{overflow:hidden}
+#inst{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:4px}
 </style>
 </head>
 <body>
+<script>
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); if (document.getElementById("inst")) return;
+  try { if (localStorage.getItem("sg_noinst")) return; } catch {}
+  const d = document.createElement("div"); d.id = "inst"; d.innerHTML = '<button type="button">Instalar app</button><button type="button" class="g" aria-label="No mostrar">✕</button>';
+  d.firstChild.onclick = () => { e.prompt(); d.remove(); };
+  d.lastChild.onclick = () => { try { localStorage.setItem("sg_noinst", "1"); } catch {} d.remove(); };
+  document.body.appendChild(d); });
+</script>
 <div id="boot" role="status" aria-live="polite">
   <div class="bl lg" role="img" aria-label="Salles Graph">SALLES GRAPH</div>
   <div class="bs"></div>
@@ -1009,8 +1024,16 @@ function restoreF5() {
 const user = uid => uIdx.get(uid) || {};
 const following = () => me ? (user(me.uid).following || []) : [];
 const mine = f => me ? (user(me.uid)[f] || []) : [];
+// estado de cada obra: se guarda como listas de ids en el perfil ("watch" y "finished" ya existían)
+const STATES = [["watch", "Quiero ver"], ["watching", "Viendo"], ["finished", "Terminada"], ["dropped", "Abandonada"]];
+const stateOf = (u, id) => ["finished", "dropped", "watching", "watch"].find(f => (u[f] || []).includes(id)) || "";
+async function setState(id, st) {
+  if (!me) return login();
+  const data = {}; STATES.forEach(([f]) => { data[f] = mine(f).filter(x => x !== id); if (f === st) data[f].push(id); });
+  await saveMe(data);
+}
 // "Continuar puntuando": series con algo puntuado pero incompletas, y que no marcaste como finalizadas
-const isCont = it => { if (!me || it.type !== "serie" || mine("finished").includes(it.id)) return false; const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; };
+const isCont = it => { if (!me || it.type !== "serie" || mine("finished").includes(it.id) || mine("dropped").includes(it.id)) return false; const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; };
 // ---------- insignias: tilde de verificado (admin) y CHAD ----------
 // Opcional: poné acá tu UID (se ve en tu menú) para que nadie pueda hacerse pasar por admin.
 const ADMIN_UIDS = ["xRR8pyEw1kYm2jVVJDNoySit4f42"];
@@ -1579,7 +1602,7 @@ function epListHTML(it, uids) {
   return (it.seasons || []).map((n, s) => `<h3 class="sn">${gName(it, s)} <span>prom. ${one(avg(Array.from({ length: n }, (_, e) => cellAvg(ek(it, s, e), uids))))}</span></h3>` + Array.from({ length: n }, (_, e) => {
     const k = ek(it, s, e), m = epMeta(it, s, e), v = cellAvg(k, uids), votes = uids.filter(u => score(u, k) != null).length, my = me ? score(me.uid, k) : null, bst = bestOf(k);
     const d = m.date ? new Date(m.date + "T12:00:00") : null;
-    return `<div class="el" data-rate="${k}">${m.img || it.img ? `<img src="${esc(m.img || it.img)}" alt="">` : `<span class="ni"></span>`}<div class="b"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div>${bst ? `<div class="bst">★ <b>${esc(user(bst.c.uid).name || bst.c.name || "Anónimo")}</b> · ♥ ${bst.n}<span>${esc(bst.c.text.slice(0, 120))}${bst.c.text.length > 120 ? "…" : ""}</span></div>` : ""}</div></div>`; }).join("")).join("");
+    return `<div class="el" data-rate="${k}">${m.img || it.img ? `<span class="spw"><img class="${spz(it, k)}" src="${esc(m.img || it.img)}" alt=""></span>` : `<span class="ni"></span>`}<div class="b${spz(it, k)}"><div class="tt"><b>${G(it) ? `${esc(G(it)[0])}${s + 1}.` : ""}${esc(U(it)[0])}${e + 1} · ${esc(m.name || `${U(it)} ${e + 1}`)}</b><span>${d && !isNaN(d) ? d.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : ""}</span></div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}<div class="vt"><i ${sty(v)}>${one(v)}</i><span>${votes} ${votes === 1 ? "voto" : "votos"}</span>${my == null ? "" : `<i ${sty(my)}>Vos: ${fmt(my)}</i>`}</div>${bst ? `<div class="bst">★ <b>${esc(user(bst.c.uid).name || bst.c.name || "Anónimo")}</b> · ♥ ${bst.n}<span>${esc(bst.c.text.slice(0, 120))}${bst.c.text.length > 120 ? "…" : ""}</span></div>` : ""}</div></div>`; }).join("")).join("");
 }
 const lgN = (v, a, b, d = 0) => { v = Math.round(+v); return isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
 const tSizeSty = it => { const k = +it?.tSize; return k >= 50 && k <= 300 && k !== 100 ? `;zoom:${k / 100}` : ""; };
@@ -1613,12 +1636,13 @@ function itemHTML() {
   return `${hasB ? `<div class="banner" style="--bi:url('${it.bg || it.img}')"></div>` : ""}
   <div class="top${hasB ? " hasb" : ""}"><div class="side">${it.img ? `<img src="${it.img}" alt=""${sqs(it)}>` : `<div class="po"${sqs(it)}></div>`}
       <button class="rate" id="bEdit">${icon(I.pen)}${mineDone ? "Editar reseña" : "Crear reseña"}</button>
+      <div class="stg" role="group" aria-label="Mi estado">${STATES.filter(([f]) => serie || f !== "watching").map(([f, t]) => { const on = !!me && stateOf(user(me.uid), it.id) === f; return `<button class="g${on ? " on" : ""}" data-state="${f}" aria-pressed="${on}">${!serie && f === "finished" ? "Vista" : t}</button>`; }).join("")}</div>
       <div class="sidei">
         <button class="ib${isFav ? " on" : ""}" id="bFav" title="${isFav ? "Quitar de favoritos" : "Agregar a favoritos"}" aria-label="${isFav ? "Quitar de favoritos" : "Agregar a favoritos"}">${icon(I.watch)}</button>
         <button class="ib" id="bShareI" title="Copiar link" aria-label="Copiar link">${icon(I.share)}</button>
         <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
-      <button class="mo" id="bMore" aria-expanded="${!!S.moreOpen}">··· Más</button>
-      ${S.moreOpen ? `<button class="g mo2" id="bWatch">${isWatch ? "Quitar de “Para ver”" : "Agregar a “Para ver”"}</button>${canFin ? `<button class="g mo2" id="bFin">${isFin ? "Volver a “Continuar puntuando”" : "Dar por finalizada"}</button>` : ""}` : ""}</div>
+      
+      </div>
     <div class="main">${it.logo ? `<h1 class="tlogo" style="margin-bottom:${logoGap(it)}px"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>` : `<h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
@@ -1628,13 +1652,14 @@ function itemHTML() {
         ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("grid", S.layout, "Grid")}${opt("wrapped", S.layout, "Wrapped")}${opt("timeline", S.layout, "Timeline")}${opt("list", S.layout, "Episode List")}</select></span>` : ""}
         ${serie && hasReader(it) ? `<button class="exb" id="bRead" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Leer</button>` : ""}
         ${serie ? `<button class="exb" id="bExport"${hasReader(it) ? ` style="margin-left:0"` : ""}>${icon(I.dl)}Exportar imagen</button>` : ""}
+        ${serie ? `<label class="tg"><span>Anti-spoiler</span><button type="button" class="sw${SPOIL.on ? " on" : ""}" data-nospoil="1" role="switch" aria-checked="${SPOIL.on}" aria-label="Anti-spoiler"></button></label>` : ""}
         ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
   ${charsOf(it).length ? `<h2 style="margin-top:34px">Personajes</h2><div class="rail">${charsOf(it).map(c => { const on = isFavChar(it.id, c.id);
     return `<div class="it" style="cursor:default"><div class="po" style="aspect-ratio:1/1;border-radius:50%">${chAv(c)}</div><div class="t">${esc(c.name)}</div><button class="g ${on ? "hd" : ""}" data-fch="${esc(it.id)}|${esc(c.id)}" style="margin:6px 2px 0;padding:6px 10px;width:calc(100% - 4px);white-space:nowrap">${on ? "♥ Favorito" : "♡ Favorito"}</button></div>`; }).join("")}</div>` : ""}
   ${reviewsBlock}
-  ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button><button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}`;
+  ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button>${serie && !hasReader(it) ? `<button class="g" id="bPages">+ Páginas para leer</button>` : ""}<button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}`;
 }
 
 function rateHTML() {
@@ -1645,7 +1670,7 @@ function rateHTML() {
     const m = serie ? epMeta(it, s, n - 1) : {}, t = m.name || t0, th = m.img || it.img;
     const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
-    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<img src="${th}" alt="">` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
+    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img class="${spz(it, k)}" src="${th}" alt=""></span>` : ""}<span class="t${serie && (m.name || m.desc) ? spz(it, k) : ""}">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
   const gk = `${it.id}_all`, gv = score(me.uid, gk);
   const ov = !serie ? "" : `<div class="row" style="gap:10px;margin:16px 0 4px"><b>Nota general</b><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"></div>`;
   return `<div style="padding-top:30px"><a href="#" data-rback class="mut" style="text-decoration:none">← ${esc(it.title)}</a>
@@ -1928,7 +1953,7 @@ function profileHTML() {
   const going = rated.filter(it => keys(it).some(k => score(id, k) == null)).map(it => { const ks = keys(it), d = ks.filter(k => score(id, k) != null).length;
     return `<div class="pr" data-item="${it.id}"><b>${esc(it.title)}</b><div class="mut">${d}/${ks.length} puntuados</div><progress max="${ks.length}" value="${d}" style="width:100%"></progress></div>`; }).join("");
   const body = S.tab === "charts" ? grid(rated, "Todavía no puntuó nada.")
-    : S.tab === "watch" ? grid(S.items.filter(i => (u.watch || []).includes(i.id)), "La lista está vacía.")
+    : S.tab === "watch" ? (STATES.map(([f, t]) => { const l = S.items.filter(i => stateOf(u, i.id) === f); return l.length ? `<h2>${t} <span class="mut">${l.length}</span></h2>${grid(l, "")}` : ""; }).join("") || `<p class="mut">Todavía no marcó ninguna obra.</p>`)
     : S.tab === "lists" ? listsTab(id, own)
     : S.tab === "reviews" ? ratedRows(id) || `<p class="mut">Todavía no hay notas ni reseñas.</p>`
     : `<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po"${sqs(i)}>${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
@@ -1941,7 +1966,7 @@ function profileHTML() {
       <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button><button class="g" id="bWrap">Wrapped</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button><button class="g" data-cmp="${id}">Comparar</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1 style="${nameSty(u)}">${esc(u.name)}${badges(u)}${badgeArrow(u)}${S.admins.has(id) && !isAdminU(u) ? `<span class="admtag">Admin</span>` : ""}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
       <p><span class="flk" data-fl="followers" data-flu="${id}"><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span></span> &nbsp; <span class="flk" data-fl="following" data-flu="${id}"><b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></span></p>
-      <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Para ver"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
+      <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Estados"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
 }
 
 function openReview(k) {
@@ -2066,7 +2091,7 @@ function encodeFit(cv, q, maxLen) {
 // Sube la imagen ORIGINAL tal cual (mismos bytes, sin recortar ni recomprimir) a Firebase Storage y devuelve su URL.
 // El recorte ya no se guarda: se hace al mostrarla (object-fit: cover en miniaturas y contain en rankings).
 const IMG_MAX = 25 * 1024 * 1024, GIF_INLINE_MAX = 380 * 1024;
-const EP_CROP = { W: 480, H: 270, q: 0.72, maxLen: 18000, keep: true, title: "Ajustá la miniatura del episodio" };
+const EP_CROP = { W: 1280, H: 720, q: 0.92, up: true, keep: true, title: "Ajustá la miniatura del episodio" };
 const takePick = x => { const u = x._url; x._url = null; const f = u || x.files[0]; x.value = ""; return f; };
 // a cada selector de imagen se le agrega una casilla para pegar un enlace
 function addUrlBox(inp) {
@@ -2137,8 +2162,12 @@ async function pickImage(src, o) {
   }
   const t = await (o.page ? openCrop : cropKeep)(cropSrc, o.W, o.H, !!o.round, o.q, o.title, o.maxLen, o.keep ? "Esto solo cambia la miniatura: la imagen original se guarda aparte, sin recortar." : "");
   if (!t) return null;
+  let thumb = t;
+  if (o.up) { // la miniatura en buena calidad va a Storage (en el documento de la obra queda solo el enlace)
+    thumb = await uploadThumb(t); if (!thumb) return null;
+  }
   if (typeof src !== "string" && o.keep) { orig = await uploadOriginal(src); if (orig === null) return null; }
-  return { t, o: o.keep ? orig : "" };
+  return { t: thumb, o: o.keep ? orig : "" };
 }
 function openCrop(src, W, H, round, q = 0.82, title, maxLen, note) {
   return new Promise(res => {
@@ -2281,6 +2310,12 @@ async function saveMe(data, quiet) {
 }
 
 let EV = null;
+// anti-spoiler: difumina lo de los episodios que todavía no puntuaste; con un toque se revela
+const SPOIL = { on: false, seen: new Set() };
+try { SPOIL.on = localStorage.getItem("sg_spoil") === "1"; } catch {}
+const spz = (it, k) => SPOIL.on && it.type === "serie" && !SPOIL.seen.has(k) && !(me && (score(me.uid, k) != null || mine("finished").includes(it.id))) ? ` spz" data-spk="${esc(k)}` : "";
+document.addEventListener("click", e => { const x = e.target.closest?.(".spz"); if (!x) return; e.preventDefault(); e.stopPropagation();
+  const k = x.dataset.spk; SPOIL.seen.add(k); document.querySelectorAll(".spz").forEach(n => { if (n.dataset.spk === k) n.classList.remove("spz"); }); }, true);
 const evFlat = it => (it.seasons || []).flatMap((c, si) => Array.from({ length: c }, (_, e) => [si, e + 1]));
 function evNav(d) { const it = S.items.find(i => i.id === EV?.id); if (!it) return; const f = evFlat(it), i = f.findIndex(([a, b]) => a === EV.s && b === EV.n) + d;
   if (i >= 0 && i < f.length) { EV.s = f[i][0]; EV.n = f[i][1]; S.season = EV.s; epView(); document.querySelector(".evl")?.scrollTo(0, 0); } }
@@ -2313,15 +2348,15 @@ function epView() {
   const date = m.date ? new Date(m.date + "T00:00:00Z").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const meta = [`${G(it) ? `${G(it)} ${s + 1}, ` : ""}${def}`, date, m.min ? `${m.min} min` : ""].filter(Boolean).join(" · ");
   const fb = `${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}`;
-  $("evo").innerHTML = `<div class="evw"><div class="evl"><div class="evi">${th ? `<img src="${th}" alt="">` : ""}</div>
-    <div class="evb"><h2>${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
+  $("evo").innerHTML = `<div class="evw"><div class="evl"><div class="evi">${th ? `<img class="${spz(it, k)}" src="${th}" alt="">` : ""}</div>
+    <div class="evb"><h2 class="${m.name ? spz(it, k) : ""}">${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
         <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
-      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}${isAdmin() ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Editar páginas" : "Subir páginas"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
+      <p class="evd${m.desc ? spz(it, k) : ""}">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}${isAdmin() ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Editar páginas" : "Subir páginas"}</button>` : ""}<div class="${spz(it, k)}">${arenaHTML(it, s, n)}</div></div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
-      <div class="evc">${threadHTML(it, k)}</div>
+      <div class="evc${spz(it, k)}">${threadHTML(it, k)}</div>
       ${fb ? `<div class="evf">${fb}</div>` : ""}</div></div>`;
   bindThreads($("evo"));
 }
@@ -2331,7 +2366,7 @@ function epView() {
 const pagesOf = (it, s, n) => { const v = it?.rd?.[slotAt(it, s, n - 1)]; return Array.isArray(v) ? v : []; };
 const readerEps = it => evFlat(it).filter(([s, n]) => pagesOf(it, s, n).length);
 const pagesOfSlot = (it, slot) => Array.isArray(it?.rd?.[slot]) ? it.rd[slot] : [];
-const hasReader = it => !!it && it.type === "serie" && (readerEps(it).length > 0 || isAdmin());
+const hasReader = it => !!it && it.type === "serie" && readerEps(it).length > 0;
 let RD = null;
 const rdLabel = (it, a, b) => `${G(it) ? `${G(it)} ${a + 1} · ` : ""}${U(it)} ${b}${epMeta(it, a, b - 1).name ? ` – ${epMeta(it, a, b - 1).name}` : ""}`;
 function openReader(it, s, n) {
@@ -3944,6 +3979,8 @@ function bind(el) {
   el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => { S.invert = !S.invert; S.anim = true; render(); });
   el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
   const jump = k => { const i = el.querySelector(`[data-in="${k}"]`) || el.querySelector(`[data-star="${k}"]`); i?.scrollIntoView({ block: "center", behavior: "smooth" }); i?.focus({ preventScroll: true }); };
+  el.querySelectorAll("[data-state]").forEach(b => b.onclick = () => setState(S.sel, me && stateOf(user(me.uid), S.sel) === b.dataset.state ? "" : b.dataset.state));
+  el.querySelectorAll("[data-nospoil]").forEach(b => b.onclick = () => { SPOIL.on = !SPOIL.on; SPOIL.seen.clear(); try { localStorage.setItem("sg_spoil", SPOIL.on ? "1" : ""); } catch {} render(); });
   el.querySelectorAll("[data-rate]").forEach(c => c.onclick = () => { const k = c.dataset.rate, p = posOf(S.items.find(i => i.id === S.sel), k); S.season = p ? p.s : 0; render(); p ? openEpView(S.sel, p.s, p.e + 1) : jump(k); });
   el.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { navPre(); S.season = +b.dataset.season; render(); navPost(); });
   el.querySelectorAll("[data-in]").forEach(i => { i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
@@ -3980,6 +4017,7 @@ function bind(el) {
   on("#bLists", "onclick", () => me ? openPickList(S.sel) : login());
   on("#bWrap", "onclick", () => openWrapped());
   on("#bExport", "onclick", () => openExport(S.sel));
+  on("#bPages", "onclick", () => openReaderUpload(S.items.find(i => i.id === S.sel), 0, 1));
   on("#bRead", "onclick", () => openReader(S.items.find(i => i.id === S.sel)));
   on("#bMore", "onclick", () => { S.moreOpen = !S.moreOpen; render(); });
   on("#bWatch", "onclick", () => me ? saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }) : login());
