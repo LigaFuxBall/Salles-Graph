@@ -735,7 +735,7 @@ html:has(body[data-theme=hungergames]){scrollbar-color:#e8590c80 #0b0706}
 .vsc.po{aspect-ratio:2/3}.vsc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .vsc div{position:relative;padding:44px 14px 12px;background:linear-gradient(transparent,#000d 65%);color:#fff}.vsc b{display:block;font-size:1.1em}.vsc span{font-size:.8em;opacity:.75}
 .vsd .vsc{cursor:pointer}.vsd .vsc:hover,.vsd .vsc:focus-visible{border-color:var(--acc);transform:translateY(-5px)}.vsd .vsc:hover img{transform:scale(1.05)}.vsd .vsc.win{transform:scale(1.06);border-color:var(--acc)}.vsd .vsc.lose{opacity:.2;transform:scale(.92)}
-.vsc .vsplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;padding:12px 20px;border-radius:999px;background:#000b;color:#fff;border:1px solid #fff5;font-size:.82em}.vsc .vsplay.on{background:var(--acc);border-color:var(--acc)}.vsc .vsplay[hidden]{display:none}
+.vsc .vsplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;z-index:2;padding:12px 20px;border-radius:999px;background:#000b;color:#fff;border:1px solid #fff5;font-size:.82em}.vsc .vsplay.on{background:var(--acc);border-color:var(--acc)}.vsc .vsplay[hidden]{display:none}.vsc .vsplay.auto{pointer-events:none}.vsc .vsskip{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:8px 14px;border-radius:999px;background:#000c;color:#fff;border:1px solid #fff8;font-size:.78em;font-weight:800}.vsc .vsskip[hidden],.vsc.win .vsskip,.vsc.lose .vsskip{display:none}
 .vsbar{max-width:420px;height:6px;margin:12px auto;border-radius:9px;background:var(--line);overflow:hidden}.vsbar i{display:block;height:100%;background:var(--acc)}
 @media(max-width:600px){.vsd{gap:8px}.vsd>i{width:38px;height:38px;font-size:.85em;margin:auto}.vsd.ep{grid-template-columns:1fr}.vsd.po .vsc div{padding:30px 8px 8px;font-size:.85em}}
 .vsch{max-width:420px;margin:14px auto;text-align:center}.vsch.po{max-width:250px}.vsch .vsc{border-color:#facc15;box-shadow:0 0 50px #facc1555}.vscr{font-size:2.6em;line-height:1}
@@ -2404,7 +2404,7 @@ function vsRounds(b) {
 const vsRName = n => n === 1 ? "Final" : n === 2 ? "Semifinal" : n === 4 ? "Cuartos" : n === 8 ? "Octavos" : `Ronda de ${n * 2}`;
 function vsCard(id, attr) {
   const x = vsInfo(id); if (!x) return `<div class="vsc"><div><b>Ya no está</b></div></div>`;
-  return `<div class="vsc${x.k ? "" : " po"}" ${attr}>${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<div><b>${esc(x.name)}</b><span>${esc(x.k && (BR || vsOpen)?.src.startsWith("mix:") ? `${x.it.title} · ${x.sub}` : x.sub)}</span></div><button type="button" class="vsplay" data-vstema="${esc(id)}" hidden></button></div>`;
+  return `<div class="vsc${x.k ? "" : " po"}" ${attr}>${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<div><b>${esc(x.name)}</b><span>${esc(x.k && (BR || vsOpen)?.src.startsWith("mix:") ? `${x.it.title} · ${x.sub}` : x.sub)}</span></div><button type="button" class="vsplay" data-vstema="${esc(id)}" hidden></button>${attr.includes("data-vspick") ? `<button type="button" class="vsskip" data-vsskip="${esc(id)}" hidden>SALTEAR ⏭</button>` : ""}</div>`;
 }
 const vsSlot = (id, win) => { const x = id && vsInfo(id); return `<span class="${win ? "w" : ""}" title="${x ? esc(x.name) : ""}">${x?.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}<em>${x ? esc(x.name) : id === "" ? "Pasa directo" : "?"}</em></span>`; };
 function vsTree(b) {
@@ -2427,8 +2427,7 @@ function versusHTML() {
     const r = rounds.findIndex(ms => ms.some(m => m[2] == null)), ms = rounds[r], real = ms.filter(m => m[0] !== "" && m[1] !== ""), j = real.findIndex(m => m[2] == null), [a, c] = real[j];
     return `${back("Salir")}<h1 style="text-align:center">${vsRName(ms.length)}</h1><p class="mut" style="text-align:center">Duelo ${j + 1} de ${real.length} · tocá tu favorito</p>
       <div class="vsbar"><i style="width:${BR.w.length / (BR.e.filter(Boolean).length - 1) * 100}%"></i></div>
-      <div class="vsd ${vsInfo(a)?.k ? "ep" : "po"}">${vsCard(a, `data-vspick="${esc(a)}" role="button" tabindex="0"`)}<i>VS</i>${vsCard(c, `data-vspick="${esc(c)}" role="button" tabindex="0"`)}</div>
-      <div style="text-align:center"><button type="button" class="g" data-vsskip hidden>Saltear ⏭</button></div>`;
+      <div class="vsd ${vsInfo(a)?.k ? "ep" : "po"}">${vsCard(a, `data-vspick="${esc(a)}" role="button" tabindex="0"`)}<i>VS</i>${vsCard(c, `data-vspick="${esc(c)}" role="button" tabindex="0"`)}</div>`;
   }
   const b = vsOpen;
   if (b) return `${back("Versus")}<h1>${esc(vsTitle(b.src))}</h1><div class="mut">Torneo de <b data-prof="${esc(b.uid)}" style="cursor:pointer">${esc(b.u.name || "Anónimo")}</b></div>${vsHero(b)}
@@ -2494,7 +2493,7 @@ async function vsImage(b) {
 }
 // ---------- versus: escuchar los temas desde Bondiolas Music (se emparejan por nombre) ----------
 const BM = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSeiWFIXNf9Xvg2kBMH9VUoQzZzpAAVmcXg2T6PtO-gip5nj0sx2QlTF2LKNHerqqvM2TJZnjLfeGz/pub?single=true&output=tsv&gid=";
-let bmData = null, bmLoad = null, vsNow = null, vsAud = null, vsFr = null, vsPos = 0;
+let bmData = null, bmLoad = null, vsNow = null, vsAud = null, vsFr = null, vsPos = 0, vsBlock = false, vsEl = null;
 const bmNorm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[(\[].*?[)\]]|\s(feat|ft)\b.*$/g, "").replace(/[^\p{L}\p{N}]/gu, "");
 function bmGet() {
   return bmLoad || (bmLoad = Promise.all(["0", "92592278"].map(g => fetch(BM + g).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => t.split(/\r?\n/).map(l => l.split("\t").map(v => v.trim())))))
@@ -2523,16 +2522,22 @@ function bmLink(k) {
   bmGet().then(() => { const a = document.querySelector("#evo [data-bm]"), c = bmHit(k); if (!a || !c || !EV) return;
     a.href = "https://bondiolasmusic.github.io/Bondiolas-Music/?" + new URLSearchParams({ album: c.a, tema: c.t }); a.hidden = false; });
 }
-function vsStop() { vsAud?.pause(); vsAud = null; vsFr?.remove(); vsFr = null; vsNow = null; vsMark(); }
+function vsStop() { vsAud?.pause(); vsAud = null; vsFr?.remove(); vsFr = null; vsNow = null; vsBlock = false; vsMark(); }
 function vsMark() {
   const duel = !!document.querySelector("[data-vspick]");
   document.querySelectorAll("[data-vstema]").forEach(b => { const id = b.dataset.vstema, on = id === vsNow, sec = Math.min(VSMIN, Math.floor(BR?.t?.[id] || 0));
-    b.textContent = !duel ? (on ? "❚❚ Parar" : "▶ Escuchar") : vsHeard(id) ? (on ? "❚❚ ✓ Escuchado" : "✓ Escuchado") : `${on ? "❚❚" : "▶"} 0:${String(sec).padStart(2, "0")} / 1:00`; b.classList.toggle("on", on); });
-  const sk = document.querySelector("[data-vsskip]"); if (sk) sk.hidden = !vsPend().length;
+    if (!duel) b.textContent = on ? "❚❚ Parar" : "▶ Escuchar";
+    else { // en el duelo suena solo: el cartel solo informa (se toca únicamente si el navegador frenó el audio)
+      const tap = on && vsBlock, t = `0:${String(sec).padStart(2, "0")} / 1:00`;
+      b.textContent = tap ? "▶ Activar sonido" : vsHeard(id) ? "✓ Escuchado" : on ? `♪ ${t}` : "En espera";
+      b.classList.toggle("auto", !tap); }
+    b.classList.toggle("on", on); });
+  document.querySelectorAll("[data-vsskip]").forEach(b => b.hidden = !bmFind(b.dataset.vsskip) || vsHeard(b.dataset.vsskip));
 }
 // suma solo lo que de verdad sonó; al llegar al minuto pasa solo al otro tema
 function vsTick(id, pos) {
   if (vsNow !== id) return;
+  if (vsBlock && pos > vsPos) { vsBlock = false; vsMark(); }
   const d = pos - vsPos; vsPos = pos;
   if (!BR?.t || d <= 0 || d > 2 || vsHeard(id) || !document.querySelector("[data-vspick]")) return;
   BR.t[id] = (BR.t[id] || 0) + d;
@@ -2540,12 +2545,13 @@ function vsTick(id, pos) {
   if (next) vsToggle(next); else vsMark();
 }
 // terminó antes del minuto, falló o lo saltearon: cuenta como escuchado
-function vsDone(id) { if (BR?.t) BR.t[id] = VSMIN; const next = vsPend()[0]; vsStop(); if (next) vsToggle(next); }
+function vsDone(id) { if (BR?.t) BR.t[id] = VSMIN; if (vsNow && vsNow !== id) return vsMark(); const next = vsPend()[0]; vsStop(); if (next) vsToggle(next); }
 function vsScApi() {
   return window.SC?.Widget ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://w.soundcloud.com/player/api.js"; sc.onload = ok; sc.onerror = () => { sc.remove(); no(); }; document.head.appendChild(sc); });
 }
 function vsToggle(id) {
   if (vsNow === id) {
+    if (vsBlock) { vsBlock = false; if (vsAud) vsAud.play().catch(() => {}); else vsFr?.w?.play(); return vsMark(); }
     if (vsAud) { if (vsAud.paused) vsAud.play().catch(() => {}); else return vsStop(); }
     else if (vsFr?.w) return vsFr.w.isPaused(p => p ? vsFr.w.play() : vsStop());
     return;
@@ -2563,12 +2569,15 @@ function vsToggle(id) {
       w.bind(E.ERROR, () => vsFr === f && vsDone(id)); }).catch(() => vsFr === f && vsDone(id));
   } else {
     const m = url.match(/(?:id=|\/d\/)([\w-]+)/);
-    const a = vsAud = new Audio(/github|raw/.test(url) || !m ? url : `https://docs.google.com/uc?export=media&id=${m[1]}`);
+    const a = vsAud = vsEl ||= new Audio(); // siempre el mismo reproductor: así el celular lo deja arrancar solo
+    a.src = /github|raw/.test(url) || !m ? url : `https://docs.google.com/uc?export=media&id=${m[1]}`;
     a.ontimeupdate = () => vsAud === a && vsTick(id, a.currentTime);
     a.onended = () => vsAud === a && vsDone(id);
     a.onerror = () => vsAud === a && vsDone(id);
-    a.play().catch(() => {});
+    a.play().catch(e => { if (e.name === "NotAllowedError" && vsNow === id) { vsBlock = true; vsMark(); } });
   }
+  // SoundCloud no avisa si el navegador lo frenó: si en 4 s no avanzó nada, se ofrece activarlo
+  if (vsFr) { const f = vsFr; setTimeout(() => { if (vsFr === f && !vsPos && document.querySelector("[data-vspick]")) { vsBlock = true; vsMark(); } }, 4000); }
   vsMark();
 }
 async function vsTemas(el) {
@@ -2577,8 +2586,7 @@ async function vsTemas(el) {
   if (vsNow && !bs.some(b => b.dataset.vstema === vsNow)) vsStop();
   if (!bs.length) return;
   bs.forEach(b => { b.onclick = e => { e.stopPropagation(); vsToggle(b.dataset.vstema); }; b.onkeydown = e => e.stopPropagation(); });
-  const sk = el.querySelector("[data-vsskip]");
-  if (sk) sk.onclick = () => { const p = vsPend(); if (p.length) vsDone(p.includes(vsNow) ? vsNow : p[0]); };
+  el.querySelectorAll("[data-vsskip]").forEach(b => { b.onclick = e => { e.stopPropagation(); vsDone(b.dataset.vsskip); }; b.onkeydown = e => e.stopPropagation(); });
   await bmGet();
   if (!bs[0].isConnected) return;
   bs.forEach(b => b.hidden = !bmFind(b.dataset.vstema)); vsMark();
