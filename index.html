@@ -2363,13 +2363,23 @@ const vsInfo = id => {
     return { it, k: id, name: m.name || `${U(it)} ${p.e + 1}`, sub: `${G(it) ? `${G(it)} ${p.s + 1} · ` : ""}${U(it)} ${p.e + 1}`, img: m.img || it.img || "" }; } }
   return null;
 };
+// mezclas: junta todas las partes (canciones, servidores...) de todas las obras, según su unidad o categoría
+const vsStem = t => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(es|s)$/, "");
+function vsMixes() {
+  const m = new Map();
+  S.items.forEach(it => { const cat = vsStem(it.cat), unit = it.type === "serie" ? vsStem(U(it)) : "";
+    new Set([cat, unit].filter(Boolean)).forEach(k => { const g = m.get(k) || { k, label: "", ids: [] }; if (k === cat) g.label = it.cat; else g.label ||= U(it); g.ids.push(...keys(it)); m.set(k, g); }); });
+  const seen = new Set();
+  return [...m.values()].filter(g => { const sig = [...g.ids].sort().join(); if (g.ids.length < 4 || seen.has(sig)) return false; seen.add(sig); return true; });
+}
 function vsPool(src) {
+  if (src.startsWith("mix:")) return [...(vsMixes().find(g => g.k === src.slice(4))?.ids || [])];
   const it = S.items.find(i => i.id === src);
   if (it) return keys(it);
   const cat = src.startsWith("cat:") ? src.slice(4) : "";
   return S.items.filter(i => !cat || (i.cat || "") === cat).map(i => i.id);
 }
-const vsTitle = src => S.items.find(i => i.id === src)?.title || (src.startsWith("cat:") ? src.slice(4) : "Todas las obras");
+const vsTitle = src => src.startsWith("mix:") ? `Mezcla: ${vsMixes().find(g => g.k === src.slice(4))?.label || src.slice(4)}` : S.items.find(i => i.id === src)?.title || (src.startsWith("cat:") ? src.slice(4) : "Todas las obras");
 const vsShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function vsStart(src, size, seed) {
   let pool = vsShuffle(vsPool(src));
@@ -2394,7 +2404,7 @@ function vsRounds(b) {
 const vsRName = n => n === 1 ? "Final" : n === 2 ? "Semifinal" : n === 4 ? "Cuartos" : n === 8 ? "Octavos" : `Ronda de ${n * 2}`;
 function vsCard(id, attr) {
   const x = vsInfo(id); if (!x) return `<div class="vsc"><div><b>Ya no está</b></div></div>`;
-  return `<div class="vsc${x.k ? "" : " po"}" ${attr}>${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<div><b>${esc(x.name)}</b><span>${esc(x.sub)}</span></div><button type="button" class="vsplay" data-vstema="${esc(id)}" hidden></button></div>`;
+  return `<div class="vsc${x.k ? "" : " po"}" ${attr}>${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<div><b>${esc(x.name)}</b><span>${esc(x.k && (BR || vsOpen)?.src.startsWith("mix:") ? `${x.it.title} · ${x.sub}` : x.sub)}</span></div><button type="button" class="vsplay" data-vstema="${esc(id)}" hidden></button></div>`;
 }
 const vsSlot = (id, win) => { const x = id && vsInfo(id); return `<span class="${win ? "w" : ""}" title="${x ? esc(x.name) : ""}">${x?.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}<em>${x ? esc(x.name) : id === "" ? "Pasa directo" : "?"}</em></span>`; };
 function vsTree(b) {
@@ -2425,10 +2435,12 @@ function versusHTML() {
     <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button><button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
   const series = S.items.filter(i => i.type === "serie" && keys(i).length >= 4), cats = [...new Set(S.items.map(i => i.cat).filter(Boolean))];
   const eps = series.some(i => i.id === vsCfg.src);
-  if (!eps && !vsCfg.src.startsWith("cat:")) vsCfg.src = "cat:";
+  const mixes = vsMixes();
+  if (!eps && !vsCfg.src.startsWith("cat:") && !vsCfg.src.startsWith("mix:")) vsCfg.src = "cat:";
   if (vsCfg.tab == null) vsCfg.tab = eps ? "eps" : "works";
   if (vsCfg.tab === "eps" && !eps && series[0]) vsCfg.src = series[0].id;
-  if (vsCfg.tab === "works" && eps) vsCfg.src = "cat:";
+  if (vsCfg.tab === "works" && !vsCfg.src.startsWith("cat:")) vsCfg.src = "cat:";
+  if (vsCfg.tab === "mix" && !mixes.some(g => "mix:" + g.k === vsCfg.src)) vsCfg.src = mixes[0] ? "mix:" + mixes[0].k : "mix:";
   const total = vsPool(vsCfg.src).length;
   if (vsCfg.size !== "all" && +vsCfg.size > total) vsCfg.size = "all";
   const n = vsCfg.size === "all" ? total : +vsCfg.size;
@@ -2437,8 +2449,9 @@ function versusHTML() {
   return `<div class="vshero"><h1>⚔️ Versus</h1><p>Duelos de a dos hasta que quede un solo campeón. No cambia tus notas.</p></div>
     <div class="vsbox">
       <div class="vstep"><i>1</i><b>¿Qué compite?</b></div>
-      <div class="vschips">${chip("data-vstab", "eps", vsCfg.tab, "Capítulos de una serie")}${chip("data-vstab", "works", vsCfg.tab, "Obras")}</div>
+      <div class="vschips">${chip("data-vstab", "eps", vsCfg.tab, "Capítulos de una serie")}${chip("data-vstab", "works", vsCfg.tab, "Obras")}${chip("data-vstab", "mix", vsCfg.tab, "🔀 Mezclado")}</div>
       ${vsCfg.tab === "eps" ? `<div class="vspick">${series.map(i => `<button type="button" class="vposter${i.id === vsCfg.src ? " act" : ""}" data-vssrc="${esc(i.id)}" aria-pressed="${i.id === vsCfg.src}">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : `<span></span>`}<em>${esc(i.title)}</em></button>`).join("") || `<p class="mut">No hay series con 4 capítulos o más.</p>`}</div>`
+        : vsCfg.tab === "mix" ? `<div class="vschips" style="margin-top:12px">${mixes.map(g => chip("data-vssrc", "mix:" + g.k, vsCfg.src, `${g.label} (${g.ids.length})`)).join("") || `<span class="mut">Todavía no hay nada para mezclar.</span>`}</div>`
         : `<div class="vschips">${chip("data-vssrc", "cat:", vsCfg.src, "Todas")}${cats.map(c => chip("data-vssrc", "cat:" + c, vsCfg.src, c)).join("")}</div>`}
       <div class="vstep"><i>2</i><b>¿Cuántos?</b></div>
       <div class="vschips">${["8", "16", "32", "all"].map(v => chip("data-vssize", v, vsCfg.size, v === "all" ? `Todos (${total})` : v, v !== "all" && +v > total)).join("")}</div>
@@ -2488,22 +2501,28 @@ function bmGet() {
     .then(([[ha, ...al], [hc, ...ca]]) => {
       const named = hc.findIndex((h, j) => j > 1 && /^(url|link|links|enlace|audio|soundcloud|archivo|mp3)$/i.test(h));
       const u = named > 1 ? named : Math.max(2, hc.findIndex((h, j) => ca.some(c => /^https?:/i.test(c[j] || "")) && j > 1));
-      bmData = { al, sal: ha.findIndex(h => /salles/i.test(h)), songs: ca.map(c => ({ a: c[0], n: bmNorm(c[1]), url: c[u] || "" })).filter(c => c.n && c.url) };
+      bmData = { al, sal: ha.findIndex(h => /salles/i.test(h)), songs: ca.map(c => ({ a: c[0], t: c[1], n: bmNorm(c[1]), url: c[u] || "" })).filter(c => c.n && c.url) };
     }).catch(() => { bmLoad = null; }));
 }
 // busca el tema: primero dentro del álbum con el mismo nombre que la obra; si es música y no está, por nombre (solo si hay uno)
-function bmFind(id) {
-  const x = vsInfo(id); if (!x || !bmData) return "";
-  const n = bmNorm(x.name), title = bmNorm(x.it.title), same = bmData.songs.filter(c => c.n === n); if (!n || !same.length) return "";
+const bmFind = id => bmHit(id)?.url || "";
+function bmHit(id) {
+  const x = vsInfo(id); if (!x || !bmData) return null;
+  const n = bmNorm(x.name), title = bmNorm(x.it.title), same = bmData.songs.filter(c => c.n === n); if (!n || !same.length) return null;
   const albs = bmData.al.filter(a => (bmData.sal >= 0 && a[bmData.sal] && (a[bmData.sal] === x.it.id || bmNorm(a[bmData.sal]) === title)) || bmNorm(a[1]) === title).map(a => a[0]);
   const hit = same.find(c => albs.includes(c.a));
-  if (hit) return hit.url;
-  return /album|álbum|single|disco|canci|música|musica|ep\b/i.test(x.it.cat || "") && same.length === 1 ? same[0].url : "";
+  if (hit) return hit;
+  return /album|álbum|single|disco|canci|música|musica|ep\b/i.test(x.it.cat || "") && same.length === 1 ? same[0] : null;
 }
 const VSMIN = 60; // segundos obligatorios de cada tema antes de votar
 const vsHeard = id => (BR?.t?.[id] || 0) >= VSMIN;
 const vsPend = () => [...document.querySelectorAll("[data-vspick]")].map(c => c.dataset.vspick).filter(id => bmFind(id) && !vsHeard(id));
 const vsLocked = () => (!bmData && !!bmLoad) || vsPend().length > 0;
+// en la ficha del episodio: enlace directo al tema en Bondiolas Music
+function bmLink(k) {
+  bmGet().then(() => { const a = document.querySelector("#evo [data-bm]"), c = bmHit(k); if (!a || !c || !EV) return;
+    a.href = "https://bondiolasmusic.github.io/Bondiolas-Music/?" + new URLSearchParams({ album: c.a, tema: c.t }); a.hidden = false; });
+}
 function vsStop() { vsAud?.pause(); vsAud = null; vsFr?.remove(); vsFr = null; vsNow = null; vsMark(); }
 function vsMark() {
   const duel = !!document.querySelector("[data-vspick]");
@@ -2622,11 +2641,12 @@ function epView() {
   const date = m.date ? new Date(m.date + "T00:00:00Z").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const meta = [`${G(it) ? `${G(it)} ${s + 1}, ` : ""}${def}`, date, m.min ? `${m.min} min` : ""].filter(Boolean).join(" · ");
   const fb = `${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}`;
+  queueMicrotask(() => bmLink(k));
   $("evo").innerHTML = `<div class="evw"><div class="evl"><div class="evi">${th ? `<img src="${th}" alt="">` : ""}</div>
     <div class="evb"><h2 class="">${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
       <div class="row" style="gap:18px;margin:16px 0">${vw ? "" : `<span class="row" style="gap:8px"><span class="evn" ${box(x)}>${x == null ? "–" : one(x)}</span><b class="mut" style="font-size:.75em">NOTA</b></span>`}
         <span class="row" style="gap:8px"><span class="evn" ${box(v)}>${v == null ? "–" : one(v)}</span><b class="mut" style="font-size:.75em">${vw ? "SU NOTA" : "TU NOTA"}</b></span></div>
-      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}${isAdmin() && (canPages(it) || pagesOf(it, s, n).length) ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Editar páginas" : "Subir páginas"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
+      <p class="evd">${m.desc ? esc(m.desc) : `<span class="mut">Sin ${themeOf(it) === "hungergames" ? "resumen" : "descripción"} todavía.</span>`}</p>${themeOf(it) === "hungergames" && (m.script || isAdmin()) ? `<button class="g" data-guion style="margin:0 0 6px">${m.script ? "📜 Leer episodio" : "✍️ Escribir episodio"}</button>` : ""}${pagesOf(it, s, n).length ? `<button class="g" data-readep style="margin:0 0 6px">📖 Leer episodio</button>` : ""}<a data-bm hidden target="_blank" rel="noopener" style="display:inline-block;margin:0 0 6px;padding:10px 18px;border-radius:999px;background:#007a0e;color:#fff;font-weight:700;text-decoration:none">🎧 Escuchar en Bondiolas Music</a>${isAdmin() && (canPages(it) || pagesOf(it, s, n).length) ? `<button class="g" data-readup style="margin:0 0 6px 6px">⬆ ${pagesOf(it, s, n).length ? "Editar páginas" : "Subir páginas"}</button>` : ""}${arenaHTML(it, s, n)}</div></div>
     <div class="evr"><div class="evh"><button class="g" data-evn="-1" aria-label="Anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
         <div style="flex:1;text-align:center;min-width:0"><b>${esc(`${G(it) ? `${G(it)} ${s + 1} · ` : ""}${def}`)}</b><div class="mut" style="font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</div></div>
         <button class="g" data-evn="1" aria-label="Siguiente" ${i >= f.length - 1 ? "disabled" : ""}>›</button><button class="g" data-evx aria-label="Cerrar">✕</button></div>
