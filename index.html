@@ -769,7 +769,7 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 .vsd>i::before{content:"";position:absolute;z-index:-1;left:50%;top:-22px;bottom:-22px;width:3px;transform:skewX(-14deg);background:linear-gradient(transparent,var(--acc) 30%,transparent 46% 54%,var(--acc) 70%,transparent)}
 .vsd .vsc{transition:transform .25s cubic-bezier(.2,.9,.3,1.3),border-color .2s,box-shadow .25s}
 .vsd .vsc:hover,.vsd .vsc:focus-visible{transform:translateY(-8px) scale(1.02);box-shadow:0 0 0 2px var(--acc),0 18px 45px color-mix(in srgb,var(--acc) 45%,transparent)}.vsd .vsc:active{transform:scale(.97)}
-.vsd.in .vsc:first-child{animation:vsL .55s cubic-bezier(.2,.9,.3,1.15) backwards}.vsd.in .vsc:last-child{animation:vsR .55s cubic-bezier(.2,.9,.3,1.15) backwards}.vsd.in>i{animation:vsPop .45s .25s cubic-bezier(.2,.9,.3,1.6) backwards}
+.vsd.in>.vscol:first-child .vsc{animation:vsL .55s cubic-bezier(.2,.9,.3,1.15) backwards}.vsd.in>.vscol:last-child .vsc{animation:vsR .55s cubic-bezier(.2,.9,.3,1.15) backwards}.vsd.in>i{animation:vsPop .45s .25s cubic-bezier(.2,.9,.3,1.6) backwards}
 .vsd .vsc.vsc.win{opacity:1;animation:vsWin .8s cubic-bezier(.2,.9,.3,1.2) forwards;border-color:#fff;z-index:2}.vsd .vsc.vsc.lose{animation:vsLose .6s ease-in forwards;pointer-events:none}
 .vsd .vsc.win::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;z-index:3;font-size:5rem;color:#fff;background:color-mix(in srgb,var(--acc) 35%,transparent);text-shadow:0 4px 20px #000a;animation:vsPop .4s backwards}.vsc.win .vsplay{visibility:hidden}
 .vsd:has(.win)>i{opacity:0;transition:opacity .25s}
@@ -779,6 +779,21 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 @keyframes vsLose{to{opacity:0;filter:grayscale(1);transform:translateY(60px) rotate(5deg) scale(.82)}}
 @media(max-width:600px){.vsd>i{width:auto;height:auto;font-size:2.6rem;margin:2px auto}.vsd>i::before{display:none}}
 @media(prefers-reduced-motion:reduce){.vsd *,.vsd .vsc::after{animation-duration:.01ms!important;animation-delay:0s!important}}
+#sug{position:fixed;z-index:35;max-height:min(420px,55vh);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 16px 40px #000a;text-align:left}
+#sug button,button.sgep{display:flex;align-items:center;gap:10px;width:100%;background:none;border-radius:8px;padding:7px 8px;text-align:left;color:var(--txt);transform:none}
+#sug button:hover,#sug button.on,button.sgep:hover{background:var(--hov)}
+#sug img,#sug i{width:34px;height:42px;flex:none;object-fit:cover;border-radius:5px;background:var(--hov);display:grid;place-items:center;font-style:normal}#sug .r{height:34px;border-radius:50%}
+#sug span{min-width:0}#sug b,#sug span small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sug small{color:var(--mut);font-weight:500}
+#sug button.all{justify-content:space-between;color:var(--mut);border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px}
+.vscol{min-width:0;--vc:var(--acc)}
+.vsvol{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:240px;color:var(--mut);visibility:hidden}.vscol.activo .vsvol{visibility:visible}.vsd:has(.win) .vsvol{visibility:hidden}
+.vsvol input{flex:1;min-width:0;padding:0;background:none;border:0;accent-color:var(--vc)}
+.vsd .vsc.sonando{border-color:var(--vc,var(--acc));animation:vsLatido 1.6s ease-in-out infinite}
+.vsc .vseq{position:absolute;top:12px;left:12px;z-index:2;display:flex;align-items:flex-end;gap:3px;height:30px;padding:6px 8px;border-radius:8px;background:#000b}
+.vseq s{width:4px;height:100%;border-radius:2px;background:var(--vc,var(--acc));text-decoration:none;transform-origin:bottom;animation:vsEq .9s ease-in-out infinite alternate}.vseq s:nth-child(2){animation-duration:.6s;animation-delay:-.3s}.vseq s:nth-child(3){animation-duration:.75s;animation-delay:-.5s}.vseq s:nth-child(4){animation-duration:.5s;animation-delay:-.2s}
+@keyframes vsEq{from{transform:scaleY(.2)}}
+@keyframes vsLatido{0%,100%{box-shadow:0 0 0 1px var(--vc,var(--acc)),0 0 14px var(--vc,var(--acc))}50%{box-shadow:0 0 0 3px var(--vc,var(--acc)),0 0 42px var(--vc,var(--acc))}}
+@media(prefers-reduced-motion:reduce){.vseq s,.vsd .vsc.sonando{animation:none!important;box-shadow:0 0 0 3px var(--vc,var(--acc))}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -888,7 +903,80 @@ $("ov").addEventListener("pointerdown", e => { ovDown = e.target.id === "ov"; })
 $("ov").onclick = e => { if (e.target.id === "ov" && ovDown && !$("sheet").dataset.wide) closeSheet(); ovDown = false; };
 const topLoad = () => { const t = $("topbar"); t.classList.remove("go"); void t.offsetWidth; t.classList.add("go"); };
 document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v, b.dataset.v === "rankings" ? { rk: "" } : undefined); });
-{ const nq = $("nq"); let nqT; nq.oninput = () => { S.q = nq.value; clearTimeout(nqT); nqT = setTimeout(() => { if (S.view === "home") { S.anim = false; render(); } else go("home"); }, 140); }; }
+// ---------- buscador: sugerencias mientras escribís; la página cambia recién con Enter ----------
+const sgN = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+// distancia de q al comienzo más parecido de w (para perdonar errores de tipeo)
+function sgDist(q, w) {
+  let prev = Array.from({ length: w.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= q.length; i++) { const cur = [i];
+    for (let j = 1; j <= w.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (q[i - 1] === w[j - 1] ? 0 : 1));
+    prev = cur; }
+  return Math.min(...prev);
+}
+// 0 = no se parece; cuanto más alto, más parecido
+function sgScore(q, text) {
+  const t = sgN(text); if (!t) return 0;
+  if (t === q) return 100;
+  if (t.startsWith(q)) return 90;
+  if (t.includes(" " + q)) return 80;
+  if (t.includes(q)) return 70;
+  if (q.length < 4) return 0;
+  const max = q.length < 7 ? 1 : 2, d = Math.min(...[t, ...t.split(" ")].map(w => sgDist(q, w.slice(0, q.length + max))));
+  return d <= max ? 60 - d * 10 : 0;
+}
+const sgRank = (list, q, texts) => list.map(x => [Math.max(...texts(x).map(t => sgScore(q, t))), x]).filter(r => r[0]).sort((a, b) => b[0] - a[0]).map(r => r[1]);
+function sgFind(raw) {
+  const q = sgN(raw).replace(/^@/, ""); if (!q) return { its: [], ppl: [], eps: [] };
+  const eps = [];
+  S.items.forEach(it => { if (it.type === "serie") keys(it).forEach(k => { const p = posOf(it, k), name = p && epMeta(it, p.s, p.e).name; if (name) eps.push({ it, p, name }); }); });
+  return { its: sgRank(S.items, q, i => [i.title]), ppl: sgRank(S.users.filter(u => !me || u.uid !== me.uid), q, u => [u.name, u.handle]), eps: sgRank(eps, q, e => [e.name]).slice(0, 20) };
+}
+let sgIn = null, sgList = [], sgHi = -1;
+function sgClose() { document.getElementById("sug")?.remove(); sgIn?.setAttribute("aria-expanded", "false"); sgIn = null; sgList = []; sgHi = -1; }
+function sgPlace() {
+  const box = document.getElementById("sug"); if (!box) return;
+  if (!sgIn?.isConnected || !sgIn.offsetParent) return sgClose();
+  const r = (sgIn.closest(".nsrch,.sb") || sgIn).getBoundingClientRect(), w = Math.min(Math.max(r.width, 320), innerWidth - 16);
+  box.style.cssText = `top:${r.bottom + 6}px;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;width:${w}px`;
+}
+function sgDraw(inp) {
+  const q = inp.value.trim(); if (!q) return sgClose();
+  const f = sgFind(q), pic = (src, name, round) => src ? `<img class="${round ? "r" : ""}" src="${esc(src)}" alt="">` : `<i class="${round ? "r" : ""}">${esc((name || "?").charAt(0).toUpperCase())}</i>`;
+  sgList = [
+    ...f.its.slice(0, 5).map(i => ({ h: pic(i.img, i.title), t: i.title, s: i.cat || "Graph", go: () => { S.viewUid = null; S.mode = "all"; go("item", { sel: i.id, season: 0 }); } })),
+    ...f.ppl.slice(0, 4).map(u => ({ h: pic(u.photo, u.name, true), t: u.name || "Anónimo", s: u.handle ? "@" + u.handle : "Persona", go: () => go("profile", { who: u.uid }) })),
+    ...f.eps.slice(0, 4).map(e => ({ h: pic(epMeta(e.it, e.p.s, e.p.e).img || e.it.img, e.name), t: e.name, s: e.it.title, go: () => openEpView(e.it.id, e.p.s, e.p.e + 1) }))
+  ];
+  let box = document.getElementById("sug");
+  if (!box) { box = document.createElement("div"); box.id = "sug"; box.setAttribute("role", "listbox"); box.onpointerdown = e => e.preventDefault(); document.body.appendChild(box); }
+  sgIn = inp; sgHi = -1; inp.setAttribute("aria-expanded", "true");
+  box.innerHTML = sgList.map((x, n) => `<button type="button" role="option" data-sg="${n}">${x.h}<span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join("") + `<button type="button" class="all" data-sg="all">${sgList.length ? "Ver todos los resultados" : "Sin coincidencias. Buscar igual"}<small>Enter</small></button>`;
+  box.querySelectorAll("[data-sg]").forEach(b => b.onclick = () => b.dataset.sg === "all" ? sgSubmit(inp) : sgPick(+b.dataset.sg));
+  sgPlace();
+}
+function sgClear() { S.q = ""; document.querySelectorAll("#q,#nq").forEach(i => i.value = ""); }
+function sgPick(n) { const x = sgList[n]; if (!x) return; sgClose(); sgClear(); document.activeElement?.blur(); x.go(); }
+function sgSubmit(inp) {
+  const v = inp.value.trim(); sgClose(); inp.blur(); S.q = v;
+  if (S.view === "home") { S.anim = true; render(); scrollTo(0, 0); } else if (v) go("home");
+}
+function sgBind(inp) {
+  if (!inp) return;
+  inp.setAttribute("role", "combobox"); inp.setAttribute("aria-expanded", "false"); inp.setAttribute("enterkeyhint", "search");
+  inp.oninput = () => { if (!inp.value && S.q) { sgClose(); S.q = ""; if (S.view === "home") { render(); document.getElementById(inp.id)?.focus(); } } else sgDraw(inp); };
+  inp.onfocus = () => { if (inp.value.trim() && inp.value.trim() !== S.q) sgDraw(inp); };
+  inp.onblur = () => { if (sgIn === inp) sgClose(); };
+  inp.onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === "Enter") { e.preventDefault(); sgHi >= 0 ? sgPick(sgHi) : sgSubmit(inp); }
+    else if (e.key === "Escape") sgClose();
+    else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && sgList.length) { e.preventDefault();
+      sgHi = (sgHi + (e.key === "ArrowDown" ? 1 : sgHi < 0 ? 0 : -1) + sgList.length) % sgList.length;
+      document.querySelectorAll("#sug [data-sg]").forEach(b => { const on = b.dataset.sg === String(sgHi); b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (on) b.scrollIntoView({ block: "nearest" }); }); }
+  };
+}
+addEventListener("resize", sgPlace); addEventListener("scroll", sgPlace, true);
+sgBind($("nq"));
 
 const followersOf = () => me ? S.users.filter(u => (u.following || []).includes(me.uid) && !mine("blocked").includes(u.uid)) : [];
 function notifList() { const seen = mine("notifSeen"), items = [];
@@ -1461,11 +1549,14 @@ function profileFx() {
 }
 function render() {
   if (S.view !== "versus") vsStop();
-  const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q) nq.value = S.q;
+  const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q && document.activeElement !== nq) nq.value = S.q;
+  const oq = document.activeElement?.id === "q" ? [document.activeElement.value, document.activeElement.selectionStart] : null;
   el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
-  bind(el); initSelMenus(el); S.anim = false; themeFx(); profileFx(); updateXmas();
+  bind(el); initSelMenus(el); S.anim = false;
+  if (sgIn && !sgIn.isConnected) sgClose();
+  const nq2 = oq && $("q"); if (nq2) { nq2.value = oq[0]; nq2.focus(); nq2.setSelectionRange(oq[1], oq[1]); } themeFx(); profileFx(); updateXmas();
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
   saveF5();
 }
@@ -1503,11 +1594,11 @@ function homeHTML() {
   const _ia = new Map(), av = i => { if (!_ia.has(i)) _ia.set(i, itemAvg(i, g)); return _ia.get(i); };
   const search = `<div class="sb"><input id="q" placeholder="Buscar graphs o personas..." value="${esc(S.q)}"></div>`;
   if (q) {
-    const ql = q.replace(/^@/, ""), its = S.items.filter(i => i.title.toLowerCase().includes(q));
-    const ppl = S.users.filter(u => (!me || u.uid !== me.uid) && ((u.name || "").toLowerCase().includes(ql) || (u.handle || "").toLowerCase().includes(ql)));
+    const { its, ppl, eps } = sgFind(q);
     return `<div class="hero" style="padding:40px 0 10px">${search}</div>
       ${ppl.length ? `<h2>Personas</h2>${ppl.map(u => pRow(u)).join("")}` : ""}
-      ${its.length ? `${ppl.length ? "<h2>Graphs</h2>" : ""}<div class="grid">${its.map(i => posterCard(i, av(i))).join("")}</div>` : ppl.length ? "" : "<p class='mut'>No encontré nada.</p>"}`;
+      ${its.length ? `${ppl.length ? "<h2>Graphs</h2>" : ""}<div class="grid">${its.map(i => posterCard(i, av(i))).join("")}</div>` : ppl.length || eps.length ? "" : "<p class='mut'>No encontré nada.</p>"}
+      ${eps.length ? `<h2>Capítulos y temas</h2>${eps.map(e => `<button type="button" class="sgep" data-sgep="${esc(e.it.id)}|${e.p.s}|${e.p.e + 1}"><b>${esc(e.name)}</b><span class="mut">${esc(e.it.title)}</span></button>`).join("")}` : ""}`;
   }
   const series = S.items.filter(i => i.type === "serie");
   const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), byCat = new Map();
@@ -2410,6 +2501,8 @@ function vsCard(id, attr) {
   const x = vsInfo(id); if (!x) return `<div class="vsc"><div><b>Ya no está</b></div></div>`;
   return `<div class="vsc${x.k ? "" : " po"}" ${attr}>${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<div><b>${esc(x.name)}</b><span>${esc(x.k && (BR || vsOpen)?.src.startsWith("mix:") ? `${x.it.title} · ${x.sub}` : x.sub)}</span></div><button type="button" class="vsplay" data-vstema="${esc(id)}" hidden></button>${attr.includes("data-vspick") ? `<button type="button" class="vsskip" data-vsskip="${esc(id)}" hidden>SALTEAR ⏭</button>` : ""}</div>`;
 }
+// en el duelo: la tarjeta y, debajo, su volumen (se ve solo en la que suena)
+const vsCol = id => `<div class="vscol">${vsCard(id, `data-vspick="${esc(id)}" role="button" tabindex="0"`)}<label class="vsvol"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" min="0" max="100" value="${Math.round(vsVol * 100)}" aria-label="Volumen"></label></div>`;
 const vsSlot = (id, win) => { const x = id && vsInfo(id); return `<span class="${win ? "w" : ""}" title="${x ? esc(x.name) : ""}">${x?.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}<em>${x ? esc(x.name) : id === "" ? "Pasa directo" : "?"}</em></span>`; };
 function vsTree(b) {
   const { rounds, champ } = vsRounds(b);
@@ -2434,7 +2527,7 @@ function versusHTML() {
     const r = rounds.findIndex(ms => ms.some(m => m[2] == null)), ms = rounds[r], real = ms.filter(m => m[0] !== "" && m[1] !== ""), j = real.findIndex(m => m[2] == null), [a, c] = real[j];
     return `${back("Salir")}<h1 style="text-align:center">${vsRName(ms.length)}</h1><p class="mut" style="text-align:center">Duelo ${j + 1} de ${real.length} · tocá tu favorito</p>
       <div class="vsbar"><i style="width:${BR.w.length / (BR.e.filter(Boolean).length - 1) * 100}%"></i></div>
-      <div class="vsd ${vsInfo(a)?.k ? "ep" : "po"}">${vsCard(a, `data-vspick="${esc(a)}" role="button" tabindex="0"`)}<i>VS</i>${vsCard(c, `data-vspick="${esc(c)}" role="button" tabindex="0"`)}</div>`;
+      <div class="vsd ${vsInfo(a)?.k ? "ep" : "po"}">${vsCol(a)}<i>VS</i>${vsCol(c)}</div>`;
   }
   const b = vsOpen;
   if (b) return `${back("Versus")}<h1>${esc(vsTitle(b.src))}</h1><div class="mut">Torneo de <b data-prof="${esc(b.uid)}" style="cursor:pointer">${esc(b.u.name || "Anónimo")}</b></div>${vsHero(b)}
@@ -2512,6 +2605,25 @@ async function vsImage(b) {
 // ---------- versus: escuchar los temas desde Bondiolas Music (se emparejan por nombre) ----------
 const BM = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSeiWFIXNf9Xvg2kBMH9VUoQzZzpAAVmcXg2T6PtO-gip5nj0sx2QlTF2LKNHerqqvM2TJZnjLfeGz/pub?single=true&output=tsv&gid=";
 let bmData = null, bmLoad = null, vsNow = null, vsAud = null, vsFr = null, vsPos = 0, vsBlock = false, vsRun = 0;
+let vsVol = 1;
+try { const v = parseFloat(localStorage.getItem("sg_vsvol")); if (v >= 0 && v <= 1) vsVol = v; } catch {}
+function vsSetVol(v) {
+  vsVol = v; if (vsAud) vsAud.volume = v; vsFr?.w?.setVolume(v * 100);
+  document.querySelectorAll(".vsvol input").forEach(i => i.value = Math.round(v * 100));
+  try { localStorage.setItem("sg_vsvol", v); } catch {}
+}
+// color propio de cada tema: el más vivo de su portada (si la imagen no deja leerlo, queda el de la página)
+const vsColors = new Map();
+function vsColor(card, src) {
+  if (!src) return;
+  if (!vsColors.has(src)) vsColors.set(src, new Promise(ok => { const im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = () => { try { const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 16; x.drawImage(im, 0, 0, 16, 16);
+        const d = x.getImageData(0, 0, 16, 16).data; let best = 0, col = "";
+        for (let i = 0; i < d.length; i += 4) { const hi = Math.max(d[i], d[i + 1], d[i + 2]), lo = Math.min(d[i], d[i + 1], d[i + 2]), v = (hi - lo) * hi; if (v > best) { best = v; col = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; } }
+        ok(col); } catch { ok(""); } };
+    im.onerror = () => ok(""); im.src = src; }));
+  vsColors.get(src).then(col => { if (col) (card.closest(".vscol") || card).style.setProperty("--vc", col); });
+}
 const vsCache = new Map(); // url -> reproductor ya cargado
 const bmNorm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[(\[].*?[)\]]|\s(feat|ft)\b.*$/g, "").replace(/[^\p{L}\p{N}]/gu, "");
 function bmGet() {
@@ -2596,7 +2708,11 @@ function vsMark() {
     if (!duel) b.textContent = on ? "❚❚ Parar" : "▶ Escuchar";
     else { // en el duelo suena solo: el botón aparece únicamente si el navegador frenó el audio
       b.textContent = "▶ Activar sonido"; b.hidden = !(on && vsBlock); b.classList.remove("auto"); }
-    b.classList.toggle("on", on); });
+    b.classList.toggle("on", on);
+    const card = b.closest(".vsc"), live = on && !vsBlock;
+    if (live && !card.querySelector(".vseq")) { card.insertAdjacentHTML("beforeend", `<i class="vseq" aria-label="Sonando"><s></s><s></s><s></s><s></s></i>`); vsColor(card, card.querySelector("img")?.getAttribute("src")); }
+    if (!live) card.querySelector(".vseq")?.remove();
+    card.classList.toggle("sonando", live); card.closest(".vscol")?.classList.toggle("activo", on); });
   document.querySelectorAll("[data-vsskip]").forEach(b => b.hidden = b.dataset.vsskip !== vsNow || vsHeard(vsNow));
 }
 // suma solo lo que de verdad sonó; al llegar al minuto pasa solo al otro tema
@@ -2625,12 +2741,12 @@ function vsToggle(id) {
   const p = vsLoad(url), run = vsRun;
   if (p.bad) return vsDone(id);
   if (p.a) {
-    const a = vsAud = p.a;
+    const a = vsAud = p.a; a.volume = vsVol;
     if (a.currentTime) a.currentTime = 0;
     a.play().catch(e => { if (e.name === "NotAllowedError" && run === vsRun) { vsBlock = true; vsMark(); } });
   } else {
     vsFr = p;
-    p.ready.then(() => { if (run !== vsRun || p.bad) return; p.w.seekTo(0); p.w.play();
+    p.ready.then(() => { if (run !== vsRun || p.bad) return; p.w.seekTo(0); p.w.setVolume(vsVol * 100); p.w.play();
       // SoundCloud no avisa si el navegador lo frenó: si en 4 s no avanzó nada, se ofrece activarlo
       setTimeout(() => { if (run === vsRun && !vsPos && document.querySelector("[data-vspick]")) { vsBlock = true; vsMark(); } }, 4000); });
   }
@@ -2650,8 +2766,9 @@ async function vsTemas(el) {
 }
 function bindVersus(el) {
   vsTemas(el);
+  el.querySelectorAll(".vsvol input").forEach(i => i.oninput = () => vsSetVol(i.value / 100));
   const duel = el.querySelector(".vsd"); // la entrada se anima una sola vez por duelo
-  if (duel && BR && BR.shown !== BR.w.length) { BR.shown = BR.w.length; duel.classList.add("in"); }
+  if (duel && BR && BR.shown !== BR.w.length) { BR.shown = BR.w.length; duel.classList.add("in"); setTimeout(() => duel.classList.remove("in"), 750); }
   const all = (q, fn) => el.querySelectorAll(q).forEach(n => fn(n));
   all("[data-vstab]", n => n.onclick = () => { vsCfg.tab = n.dataset.vstab; S.vsOnly = ""; render(); });
   all("[data-vssrc]", n => n.onclick = () => { const y = el.querySelector(".vspick")?.scrollTop || 0; vsCfg.src = n.dataset.vssrc; S.vsOnly = S.items.some(i => i.id === vsCfg.src) ? vsCfg.src : ""; render(); const p = el.querySelector(".vspick"); if (p) p.scrollTop = y; });
@@ -4531,8 +4648,8 @@ function bind(el) {
     if (!confirm("¿Borrar esto?")) return;
     try { await deleteDoc(doc(db, "items", b.dataset.del)); await load(["items"]); go("home"); } catch { alert("Solo el admin puede borrar."); }
   });
-  const q = el.querySelector("#q");
-  if (q) { let qt; q.oninput = () => { S.q = q.value; clearTimeout(qt); qt = setTimeout(() => { if (!q.isConnected) return; const p = q.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(p, p); }, 140); }; }
+  sgBind(el.querySelector("#q"));
+  el.querySelectorAll("[data-sgep]").forEach(b => b.onclick = () => { const [id, si, n] = b.dataset.sgep.split("|"); openEpView(id, +si, +n); });
 }
 
 function resize(file, w = 320, fixedH) {
