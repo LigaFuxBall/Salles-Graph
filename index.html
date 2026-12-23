@@ -751,14 +751,18 @@ html:has(body[data-theme=hungergames]){scrollbar-color:#e8590c80 #0b0706}
 .spw{display:contents}
 #inst{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:4px}
 @media(max-width:560px){nav button.n[data-v]{padding:6px 5px;font-size:.74em}}
-.vshero{text-align:center;padding-top:30px}.vshero h1{font-size:2.2em;margin:0}.vshero p{color:var(--mut);margin:6px 0 0}
-.vsbox{max-width:760px;margin:22px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
-.vstep{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.vstep:first-child{margin-top:0}.vstep i{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-style:normal;font-weight:800;font-size:.85em;display:grid;place-items:center}
-.vschips{display:flex;flex-wrap:wrap;gap:8px}button.vchip{background:transparent;border:1px solid var(--line);color:var(--mut)}button.vchip.act{background:var(--acc);border-color:var(--acc);color:#fff}button.vchip:disabled,button.vsgo:disabled{opacity:.35;cursor:default}
-.vspick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:12px;max-height:310px;overflow:auto;padding:3px}
-button.vposter{background:none;padding:0;border-radius:10px;display:flex;flex-direction:column;gap:5px;min-width:0;opacity:.55}button.vposter img,button.vposter>span{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--hov)}button.vposter em{font-style:normal;font-size:.75em;color:var(--txt);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-button.vposter.act{opacity:1}button.vposter.act img,button.vposter.act>span{outline:3px solid var(--acc)}
-button.vsgo{display:block;width:100%;margin-top:26px;padding:14px;border-radius:14px;font-size:1.1em}button.vsgo span{display:block;font-size:.7em;font-weight:500;opacity:.8}
+.vsh{padding:32px 0 18px}.vsh h1{font-size:2em;margin:0}.vsh p{color:var(--mut);margin:4px 0 0}
+.vsbox{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.vsleft,.vsside{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.vstabs{display:flex;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.vstabs button{flex:1;min-width:0;background:none;color:var(--mut);border-radius:7px;padding:8px 6px;font-size:.85em}.vstabs button.act{background:var(--hov);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line),inset 0 -2px 0 var(--acc)}.vstabs button:disabled,button.vsgo:disabled{opacity:.35;cursor:default}
+.vspick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:14px;max-height:420px;overflow:auto;align-content:start}
+button.vopt{display:flex;align-items:center;gap:12px;min-width:0;padding:8px;text-align:left;background:none;border:1px solid var(--line);border-radius:10px;color:var(--txt)}button.vopt:hover{background:var(--hov)}button.vopt.act{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.vopt img,.vopt i{width:44px;height:56px;flex:none;object-fit:cover;border-radius:6px;background:var(--hov)}.vopt span{min-width:0}.vopt b{display:block;font-size:.95em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vopt small{color:var(--mut);font-weight:500}
+.vsside{position:sticky;top:76px}.vsside h3{margin:12px 0 0;font-size:1.1em}.vsside label{display:block;color:var(--mut);font-size:.82em;margin:16px 0 6px}
+.vscov{display:flex;gap:2px;aspect-ratio:16/9;border-radius:10px;overflow:hidden}.vscov img,.vscov i{flex:1;min-width:0;height:100%;object-fit:cover;background:var(--hov)}
+button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:10px;font-size:1em}.vsside>p{margin:8px 0 0;text-align:center;font-size:.82em}
+@media(max-width:760px){.vsbox{grid-template-columns:minmax(0,1fr)}.vsside{position:static}.vspick{grid-template-columns:minmax(0,1fr);max-height:330px}.vscov{display:none}}
 .vsrc{display:flex;gap:12px;align-items:center;cursor:pointer}.vsth{width:120px;aspect-ratio:16/9;flex:none;overflow:hidden;border-radius:8px}.vsth img{width:100%;height:100%;object-fit:cover}
 /* versus: emblema VS, selección y transiciones */
 .vsd>i{position:relative;width:96px;height:120px;border-radius:0;background:none;box-shadow:none;margin:auto;font:400 4.6rem/1 Anton,Impact,sans-serif;font-style:normal;letter-spacing:.02em;color:#fff;transform:skewX(-8deg);text-shadow:4px 4px 0 var(--acc),0 0 34px var(--acc);z-index:1}
@@ -2446,20 +2450,31 @@ function versusHTML() {
   const total = vsPool(vsCfg.src).length;
   if (vsCfg.size !== "all" && +vsCfg.size > total) vsCfg.size = "all";
   const n = vsCfg.size === "all" ? total : +vsCfg.size;
-  const chip = (attr, v, cur, t, off) => `<button type="button" class="vchip${v === cur ? " act" : ""}" ${attr}="${esc(v)}" aria-pressed="${v === cur}" ${off ? "disabled" : ""}>${esc(t)}</button>`;
+  const seg = (attr, v, cur, t, off) => `<button type="button" class="${v === cur ? "act" : ""}" ${attr}="${esc(v)}" aria-pressed="${v === cur}" ${off ? "disabled" : ""}>${esc(t)}</button>`;
+  const imgsOf = src => [...new Set(vsPool(src).map(id => vsInfo(id)?.img).filter(Boolean))];
+  const thumb = img => img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<i></i>`;
+  const opts = vsCfg.tab === "eps" ? series.map(i => [i.id, i.title, keys(i).length, i.img])
+    : vsCfg.tab === "mix" ? mixes.map(g => ["mix:" + g.k, g.label, g.ids.length, imgsOf("mix:" + g.k)[0]])
+    : [["cat:", "Todas las obras"], ...cats.map(c => ["cat:" + c, c])].map(([v, t]) => [v, t, vsPool(v).length, imgsOf(v)[0]]);
+  const what = vsCfg.tab === "eps" ? "capítulos" : vsCfg.tab === "mix" ? "en la mezcla" : "obras";
+  const covers = imgsOf(vsCfg.src).slice(0, 4);
   const list = vsAll().filter(x => !S.vsOnly || x.src === S.vsOnly);
-  return `<div class="vshero"><h1>⚔️ Versus</h1><p>Duelos de a dos hasta que quede un solo campeón. No cambia tus notas.</p></div>
+  return `<header class="vsh"><h1>Versus</h1><p>Elegí qué compite y votá de a dos hasta que quede uno. No cambia tus notas.</p></header>
     <div class="vsbox">
-      <div class="vstep"><i>1</i><b>¿Qué compite?</b></div>
-      <div class="vschips">${chip("data-vstab", "eps", vsCfg.tab, "Capítulos de una serie")}${chip("data-vstab", "works", vsCfg.tab, "Obras")}${chip("data-vstab", "mix", vsCfg.tab, "🔀 Mezclado")}</div>
-      ${vsCfg.tab === "eps" ? `<div class="vspick">${series.map(i => `<button type="button" class="vposter${i.id === vsCfg.src ? " act" : ""}" data-vssrc="${esc(i.id)}" aria-pressed="${i.id === vsCfg.src}">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : `<span></span>`}<em>${esc(i.title)}</em></button>`).join("") || `<p class="mut">No hay series con 4 capítulos o más.</p>`}</div>`
-        : vsCfg.tab === "mix" ? `<div class="vschips" style="margin-top:12px">${mixes.map(g => chip("data-vssrc", "mix:" + g.k, vsCfg.src, `${g.label} (${g.ids.length})`)).join("") || `<span class="mut">Todavía no hay nada para mezclar.</span>`}</div>`
-        : `<div class="vschips">${chip("data-vssrc", "cat:", vsCfg.src, "Todas")}${cats.map(c => chip("data-vssrc", "cat:" + c, vsCfg.src, c)).join("")}</div>`}
-      <div class="vstep"><i>2</i><b>¿Cuántos?</b></div>
-      <div class="vschips">${["8", "16", "32", "all"].map(v => chip("data-vssize", v, vsCfg.size, v === "all" ? `Todos (${total})` : v, v !== "all" && +v > total)).join("")}</div>
-      <div class="vstep"><i>3</i><b>¿Cómo se cruzan?</b></div>
-      <div class="vschips">${chip("data-vsseed", "rand", vsCfg.seed, "🎲 Al azar")}${chip("data-vsseed", "notes", vsCfg.seed, "★ Según mis notas", !me)}</div>
-      <button type="button" class="vsgo" data-vsgo ${n < 4 ? "disabled" : ""}>Empezar torneo<span>${n < 4 ? "Se necesitan al menos 4" : `${n} participantes · ${n - 1} duelos`}</span></button>
+      <section class="vsleft">
+        <div class="vstabs" role="group" aria-label="Tipo de torneo">${seg("data-vstab", "eps", vsCfg.tab, "Capítulos")}${seg("data-vstab", "works", vsCfg.tab, "Obras")}${seg("data-vstab", "mix", vsCfg.tab, "Mezclas")}</div>
+        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>`).join("") || `<p class="mut">${vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
+      </section>
+      <aside class="vsside">
+        <div class="vscov">${covers.map(thumb).join("") || "<i></i>"}</div>
+        <h3>${total ? esc(vsTitle(vsCfg.src)) : "Sin selección"}</h3>
+        <label>Participantes</label>
+        <div class="vstabs">${["8", "16", "32", "all"].map(v => seg("data-vssize", v, vsCfg.size, v === "all" ? "Todos" : v, v !== "all" && +v > total)).join("")}</div>
+        <label>Cruces</label>
+        <div class="vstabs">${seg("data-vsseed", "rand", vsCfg.seed, "Al azar")}${seg("data-vsseed", "notes", vsCfg.seed, "Según mis notas", !me)}</div>
+        <button type="button" class="vsgo" data-vsgo ${n < 4 ? "disabled" : ""}>Empezar torneo</button>
+        <p class="mut">${n < 4 ? "Se necesitan al menos 4 participantes" : `${n} participantes, ${n - 1} duelos`}</p>
+      </aside>
     </div>
     <h2 style="margin-top:34px">${S.vsOnly ? `Torneos de ${esc(vsTitle(S.vsOnly))}` : "Torneos de la gente"}</h2>
     <div class="rgrid">${list.map(x => { const c = vsInfo(vsRounds(x).champ); return `<div class="rc vsrc" data-vsopen="${esc(x.uid)}|${esc(x.id)}">${c?.img ? `<span class="vsth"><img src="${esc(c.img)}" alt="" loading="lazy"></span>` : ""}<div style="min-width:0"><b>${esc(vsTitle(x.src))}</b><div>🏆 ${esc(c?.name || "?")}</div><div class="mut" style="font-size:.8em">${esc(x.u.name || "Anónimo")} · ${x.e.filter(Boolean).length} participantes</div></div></div>`; }).join("") || `<p class="mut">Todavía no hay torneos. Publicá el primero.</p>`}</div>`;
