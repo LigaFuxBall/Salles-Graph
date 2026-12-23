@@ -2449,8 +2449,13 @@ function openCrop(src, W, H, round, q = 0.82, title, maxLen, note, libre) {
   });
 }
 async function cropKeep(src, W, H, round, q, title, maxLen, note, libre) {
-  const saved = [...$("sheet").childNodes], r = await openCrop(src, W, H, round, q, title, maxLen, note, libre);
-  $("sheet").replaceChildren(...saved); $("ov").classList.add("open"); return r;
+  // el recorte usa la misma hoja: se guarda cómo estaba (ancho, pestañas, scroll) para dejarla igual al volver
+  const sh = $("sheet"), saved = [...sh.childNodes], cls = sh.className, css = sh.style.cssText, wide = sh.dataset.wide;
+  const tops = [sh, ...sh.querySelectorAll("[data-scroll]")].map(el => [el, el.scrollTop]);
+  const r = await openCrop(src, W, H, round, q, title, maxLen, note, libre);
+  sh.replaceChildren(...saved); sh.className = cls; sh.style.cssText = css; if (wide) sh.dataset.wide = wide;
+  tops.forEach(([el, y]) => { el.scrollTop = y; });
+  $("ov").classList.add("open"); return r;
 }
 // ---------- buscador de GIFs (KLIPY) para foto de perfil y banner ----------
 // Tenor cerró su API para desarrolladores el 30/6/2026, así que se usa KLIPY.
