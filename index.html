@@ -2583,8 +2583,8 @@ function cvsEdit(old) {
   openSheet(`<h2 style="margin:0 0 12px">${old ? "Editar versus" : "Crear versus"}</h2>
     <div class="cvhead"><label class="cvpic" id="cvCov" title="Cambiar foto del versus"></label><input id="cvName" maxlength="50" placeholder="Nombre del versus" value="${esc(d.name)}"></div>
     <div class="row" style="gap:8px;margin:-6px 0 12px"><small class="mut">Tocá la foto para cambiarla</small><button type="button" class="g" id="cvCovDel">Quitar foto</button></div>
-    <div id="cvList"></div>
-    <input id="cvQ" type="search" autocomplete="off" placeholder="Sumar algo de la página…" style="width:100%;box-sizing:border-box;margin-top:10px"><div id="cvRes"></div>
+    ${old ? `<button type="button" class="g" id="cvMore">Cambiar participantes</button>` : ""}<div id="cvBody"${old ? ` class="hide"` : ""}><div id="cvList"></div>
+    <input id="cvQ" type="search" autocomplete="off" placeholder="Sumar algo de la página…" style="width:100%;box-sizing:border-box;margin-top:10px"><div id="cvRes"></div></div>
     <div class="row" style="gap:8px;margin-top:16px"><button type="button" id="cvSave">Guardar</button><button type="button" class="g" id="cvNo">Cancelar</button>${old ? `<button type="button" class="g dng" id="cvDel">Borrar</button>` : ""}</div>`);
   const sheet = $("sheet"); sheet.dataset.wide = "1"; sheet.style.maxHeight = "92vh"; sheet.style.overflow = "auto"; // no se cierra al tocar afuera
   const pic = img => `${img ? `<img src="${esc(img)}" alt="">` : "<span>Foto</span>"}<input type="file" accept="image/*" class="hide">`;
@@ -2620,9 +2620,10 @@ function cvsEdit(old) {
   };
   $("cvDel")?.addEventListener("click", async () => { if (!confirm("¿Borrar este versus? También desaparecen los torneos publicados que lo usan.")) return;
     if (await saveMe({ customVs: mine("customVs").filter(x => x.id !== d.id) })) closeSheet(); });
+  $("cvMore")?.addEventListener("click", () => { $("cvBody").classList.remove("hide"); $("cvMore").remove(); });
   cover(); draw();
 }
-// ---------- cambios a los versus (solo admin): nombre y foto de cada versus y de cada participante ----------
+// ---------- cambios a los versus (solo admin): nombre y foto de cada versus ----------
 // se guardan en el perfil del admin (users/{uid}.vsEdits) como [{ k, name, img, at }]; k = "s:"+versus o "p:"+participante
 function vsOv(k) {
   let best = null;
@@ -2637,44 +2638,30 @@ const vsInfo = id => {
 function vsEditAny(src, ev) {
   if (!isAdmin()) return;
   const key = "s:" + src, o = ev ? { name: ev.name, img: ev.img } : vsOv(key) || {};
-  const base = ev ? "" : vsBaseTitle(src), d = { name: o.name || base, img: o.img || "" }, ch = new Map();
-  const ids = [...new Set(ev ? ev.e.filter(Boolean) : vsPool(src))];
-  const val = id => ch.get(id) || { name: vsInfo(id)?.name || "", img: vsOv("p:" + id)?.img || "" };
+  const base = ev ? "" : vsBaseTitle(src), d = { name: o.name || base, img: o.img || "" };
+
   openSheet(`<h2 style="margin:0 0 12px">${ev ? "Editar versus global" : "Editar versus"}</h2>
     <div class="cvhead"><label class="cvpic" id="veCov" title="Cambiar foto del versus"></label><input id="veName" maxlength="60" placeholder="Nombre del versus" value="${esc(d.name)}"></div>
-    <div class="row" style="gap:8px;margin:-6px 0 12px"><small class="mut">Tocá una foto para cambiarla</small><button type="button" class="g" id="veCovDel">Quitar foto</button></div>
-    <input id="veQ" type="search" autocomplete="off" placeholder="Buscar participante…" style="width:100%;box-sizing:border-box;margin-bottom:8px"><div id="veList"></div>
+    <div class="row" style="gap:8px;margin:-6px 0 12px"><small class="mut">Tocá la foto para cambiarla</small><button type="button" class="g" id="veCovDel">Quitar foto</button></div>
     <div class="row" style="gap:8px;margin-top:16px"><button type="button" id="veSave">Guardar</button><button type="button" class="g" id="veNo">Cancelar</button></div>`);
   const sheet = $("sheet"); sheet.dataset.wide = "1"; sheet.style.maxHeight = "92vh"; sheet.style.overflow = "auto";
   const pic = img => `${img ? `<img src="${esc(img)}" alt="">` : "<span>Foto</span>"}<input type="file" accept="image/*" class="hide">`;
   const cover = () => { $("veCovDel").classList.toggle("hide", !d.img); $("veCov").innerHTML = pic(d.img);
     $("veCov").querySelector("input").onchange = async e => { const f = e.target.files[0]; if (f) { d.img = await resize(f, 400, 250); cover(); } }; };
   $("veCovDel").onclick = () => { d.img = ""; cover(); };
-  const draw = () => {
-    const q = $("veQ").value.trim().toLowerCase(), hits = ids.filter(id => !q || `${val(id).name} ${vsRaw(id)?.name} ${vsRaw(id)?.sub}`.toLowerCase().includes(q));
-    $("veList").innerHTML = hits.slice(0, 40).map(id => { const v = val(id), r = vsRaw(id);
-      return `<div class="cvrow" data-id="${esc(id)}"><label class="cvpic" title="Cambiar foto">${pic(v.img || r?.img)}</label><div><input data-f="name" maxlength="80" placeholder="${esc(r?.name || "Nombre")}" value="${esc(v.name)}"><small class="mut">${esc(r?.sub || "")}</small></div><button type="button" class="g" data-orig title="Volver al original">↺</button></div>`; }).join("")
-      + (hits.length > 40 ? `<p class="mut">Hay ${hits.length - 40} más: buscalos arriba.</p>` : "");
-    $("veList").querySelectorAll(".cvrow").forEach(row => { const id = row.dataset.id, set = p => ch.set(id, { ...val(id), ...p });
-      row.querySelector("[data-f]").oninput = e => set({ name: e.target.value });
-      row.querySelector("input[type=file]").onchange = async e => { const f = e.target.files[0]; if (f) { set({ img: await resize(f, 240, 150) }); draw(); } };
-      row.querySelector("[data-orig]").onclick = () => { set({ name: vsRaw(id)?.name || "", img: "" }); draw(); }; });
-  };
-  $("veQ").oninput = draw;
   $("veNo").onclick = () => closeSheet();
   $("veSave").onclick = async () => {
     const name = $("veName").value.trim(), at = Date.now();
     if (ev && !name) return alert("Ponele un nombre al versus.");
     const edits = new Map((user(me.uid).vsEdits || []).map(e => [e.k, e]));
     if (!ev) edits.set(key, { k: key, name: name === base ? "" : name, img: d.img, at });
-    ch.forEach((v, id) => { const n = v.name.trim(); edits.set("p:" + id, { k: "p:" + id, name: n === vsRaw(id)?.name ? "" : n, img: v.img, at }); });
     const data = { vsEdits: [...edits.values()] };
     if (ev) data.events = mine("events").map(x => x.id === ev.id ? { ...x, name, img: d.img } : x);
-    if (JSON.stringify([data.vsEdits, data.events || mine("events")]).length > 600000) return alert("Las fotos pesan demasiado. Sacá algunas (↺) y probá de nuevo.");
+    if (JSON.stringify([data.vsEdits, data.events || mine("events")]).length > 600000) return alert("Las fotos pesan demasiado. Quitá la foto de algún versus y probá de nuevo.");
     $("veSave").disabled = true;
     if (await saveMe(data)) closeSheet(); else $("veSave").disabled = false;
   };
-  cover(); draw();
+  cover();
 }
 const vsRaw = id => {
   if (typeof id === "string" && id.startsWith("c:")) return cvsInfo(id);
@@ -2782,7 +2769,7 @@ function gvHTML(ev) {
   const past = rounds.map((ms, r) => ({ r, ms: ms.filter(m => m[0] !== "" && m[1] !== "") })).filter(x => x.ms.length && x.ms.every(m => m[2] != null)).reverse();
   return `<button class="g" data-vsback style="margin-top:24px">← Versus</button><h1 style="text-align:center">${esc(ev.name)}</h1>
     ${n.champ ? vsHero(ev) : `<p class="mut" style="text-align:center">${vsRName(n.size)}: tocá tu favorito en cada duelo. Podés cambiar el voto hasta que se cierre la ronda.</p>${n.ms.map((m, j) => duel(m, n.r, j, true)).join("")}`}
-    ${admin ? `<div class="row" style="justify-content:center;gap:8px;margin:18px 0">${n.champ ? "" : `<button data-gvclose>Cerrar ronda</button>`}<button class="g" data-gvedit>✏️ Editar nombre y fotos</button><button class="g dng" data-gvdel>Borrar evento</button></div>` : ""}
+    ${admin ? `<div class="row" style="justify-content:center;gap:8px;margin:18px 0">${n.champ ? "" : `<button data-gvclose>Cerrar ronda</button>`}<button class="g" data-gvedit>✏️ Editar nombre y foto</button><button class="g dng" data-gvdel>Borrar evento</button></div>` : ""}
     ${past.map(x => `<h2 style="margin-top:30px">${vsRName(rounds[x.r].length)}</h2>${x.ms.map((m, j) => duel(m, x.r, j, false)).join("")}`).join("")}${vsTree(ev)}`;
 }
 async function gvCreate() {
@@ -2848,7 +2835,7 @@ function versusHTML() {
   if (gv) return gvHTML(gv);
   const b = vsOpen;
   if (b) return `${back("Versus")}<h1>${esc(vsTitle(b.src))}</h1><div class="mut">Torneo de <b data-prof="${esc(b.uid)}" style="cursor:pointer">${esc(b.u.name || "Anónimo")}</b></div>${vsHero(b)}
-    <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button>${me && b.src.startsWith(`my:${me.uid}:`) && cvsGet(b.src) ? `<button class="g" data-cvedit="${esc(b.src)}">✏️ Editar versus</button>` : ""}<button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
+    <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button>${me && b.src.startsWith(`my:${me.uid}:`) && cvsGet(b.src) ? `<button class="g" data-cvedit="${esc(b.src)}">✏️ Editar nombre y foto</button>` : ""}${isAdmin() && !b.src.startsWith("my:") ? `<button class="g" data-vsedit="${esc(b.src)}">✏️ Editar nombre y foto</button>` : ""}<button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
   const series = S.items.filter(i => i.type === "serie" && keys(i).length >= 4), cats = [...new Set(S.items.map(i => i.cat).filter(Boolean))];
   const eps = series.some(i => i.id === vsCfg.src);
   const mixes = vsMixes();
@@ -2882,7 +2869,7 @@ function versusHTML() {
       <section class="vsleft">
         <div class="vstabs" role="group" aria-label="Tipo de torneo">${seg("data-vstab", "eps", vsCfg.tab, "Capítulos")}${seg("data-vstab", "works", vsCfg.tab, "Obras")}${seg("data-vstab", "mix", vsCfg.tab, "Mezclas")}${seg("data-vstab", "my", vsCfg.tab, "Creados")}</div>
         ${vsCfg.tab === "my" ? `<button type="button" class="g cvnew" data-cvnew>Crear versus</button>` : ""}
-        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>${own && v === vsCfg.src ? `<button type="button" class="g cvnew cvedit" data-cvedit>✏️ Editar nombre, foto y participantes</button>` : ""}`).join("") || `<p class="mut">${vsCfg.tab === "my" ? "Todavía no hay ninguno. Creá el primero." : vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
+        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>${own && v === vsCfg.src ? `<button type="button" class="g cvnew cvedit" data-cvedit>✏️ Editar nombre y foto</button>` : isAdmin() && vsCfg.tab !== "my" && v === vsCfg.src && total ? `<button type="button" class="g cvnew cvedit" data-vsedit>✏️ Editar nombre y foto</button>` : ""}`).join("") || `<p class="mut">${vsCfg.tab === "my" ? "Todavía no hay ninguno. Creá el primero." : vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
       </section>
       <aside class="vsside">
         <div class="vscov">${covers.map(thumb).join("") || "<i></i>"}</div>
@@ -2893,8 +2880,8 @@ function versusHTML() {
         <div class="vstabs">${seg("data-vsseed", "rand", vsCfg.seed, "Al azar")}${seg("data-vsseed", "notes", vsCfg.seed, "Según mis notas", !me)}</div>
         <button type="button" class="vsgo" data-vsgo ${n < 4 ? "disabled" : ""}>Empezar torneo</button>
         ${isAdmin() ? `<button type="button" class="g cvnew" data-gvnew ${n < 4 ? "disabled" : ""}>Crear versus global</button>` : ""}
-        ${own ? `<button type="button" class="g cvnew" data-cvedit>Editar este versus</button>` : ""}
-        ${isAdmin() && vsCfg.tab !== "my" && total ? `<button type="button" class="g cvnew" data-vsedit>✏️ Editar nombre y fotos</button>` : ""}
+        ${own ? `<button type="button" class="g cvnew" data-cvedit>✏️ Editar nombre y foto</button>` : ""}
+        ${isAdmin() && vsCfg.tab !== "my" && total ? `<button type="button" class="g cvnew" data-vsedit>✏️ Editar nombre y foto</button>` : ""}
         <p class="mut">${n < 4 ? "Se necesitan al menos 4 participantes" : `${n} participantes, ${n - 1} duelos`}</p>
       </aside>
     </div>
@@ -3111,7 +3098,7 @@ function bindVersus(el) {
   all("[data-vsseed]", n => n.onclick = () => { vsCfg.seed = n.dataset.vsseed; render(); });
   all("[data-cvnew]", n => n.onclick = () => cvsEdit());
   all("[data-cvedit]", n => n.onclick = () => cvsEdit(cvsGet(n.dataset.cvedit || vsCfg.src)));
-  all("[data-vsedit]", n => n.onclick = () => vsEditAny(vsCfg.src));
+  all("[data-vsedit]", n => n.onclick = () => vsEditAny(n.dataset.vsedit || vsCfg.src));
   all("[data-vsgo]", n => n.onclick = () => vsStart(vsCfg.src, vsCfg.size, vsCfg.seed));
   all("[data-vsback]", n => n.onclick = () => { BR = null; vsOpen = null; gvOpen = null; render(); });
   gvBind(el);
