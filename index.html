@@ -1559,7 +1559,7 @@ const pbgFxHTML = c => !c ? "" : c.fx === "estrellas" ? `<div class="st">${Array
 const PBVARS = ["--bg", "--txt", "--mut", "--card", "--line", "--hov", "--pill", "--empty"];
 function profileFx() {
   const u = S.view === "profile" ? user(S.who) : null, c = u ? pbgCfg(u) : null, b = document.body, old = document.getElementById("pbg"), g = pbgGrad(c);
-  if (!c) { old?.remove(); PBVARS.forEach(v => b.style.removeProperty(v)); return; }
+  if (!c) { old?.remove(); (S.view === "item" ? ["--pill", "--empty"] : PBVARS).forEach(v => b.style.removeProperty(v)); return; } // en una obra no borra el color que puso themeFx
   const d = old || Object.assign(document.createElement("div"), { id: "pbg" }); if (!old) document.body.appendChild(d);
   const sig = JSON.stringify(c) + (u.uid || ""); if (d.dataset.sig !== sig) { d.dataset.sig = sig; d.style.background = g; d.innerHTML = pbgFxHTML(c); }
   if (!c.t) { PBVARS.forEach(v => b.style.removeProperty(v)); return; }
