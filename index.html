@@ -846,6 +846,8 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); if (document.
   <button class="n" data-v="rankings">Rankings</button>
   <button class="n" data-v="versus">Versus</button>
   <button class="n" data-v="people">Amigos</button>
+  <button class="n" data-v="activity">Actividad</button>
+  <button class="n" data-v="polls">Encuestas</button>
   <button class="n" data-v="badges">Insignias</button>
   <span class="sp"></span>
   <label class="nsrch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="nq" placeholder="Buscar graphs o personas..." autocomplete="off"></label>
@@ -1008,7 +1010,10 @@ const followersOf = () => me ? S.users.filter(u => (u.following || []).includes(
 function notifList() { const seen = mine("notifSeen"), items = [];
   followersOf().forEach(u => items.push({ id: u.uid, kind: "follow", u, to: u.uid }));
   if (me) S.users.filter(a => isStaffU(a) && a.uid !== me.uid).forEach(a => BADGES.forEach(b => { const t = +(a[b.f]?.[me.uid]) || 0; if (t) items.push({ id: `${b.id}:${a.uid}:${t}`, kind: "badge", b, u: a, to: me.uid, t }); }));
-  const un = items.filter(n => !seen.includes(n.id)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const un = items.filter(n => n.kind !== "mention" && !seen.includes(n.id)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const h = me && (user(me.uid).handle || "").toLowerCase();
+  if (h) S.comments.filter(c => c.uid !== me.uid && !mine("blocked").includes(c.uid) && mentionsIn(c.text).includes(h)).forEach(c => { const u = S.users.find(x => x.uid === c.uid), id = `m:${c.id}`; if (u) items.push({ id, kind: "mention", u, to: u.uid, item: c.item, t: cMs(c) }); });
+  items.filter(n => n.kind === "mention" && !seen.includes(n.id)).forEach(n => un.push(n)); un.sort((a, b) => (b.t || 0) - (a.t || 0));
   return { un, all: [...un, ...items.filter(n => seen.includes(n.id)).sort((a, b) => seen.indexOf(b.id) - seen.indexOf(a.id))] }; }
 const badgeTxt = () => { const n = notifList().un.length; return n > 9 ? "9+" : String(n); };
 function updateBadge() { const b = $("bBadge"); if (!b) return; const n = notifList().un.length; b.textContent = badgeTxt(); b.classList.toggle("hide", !n); }
@@ -1017,12 +1022,13 @@ const closeNMenu = () => $("nmenu").classList.add("hide");
 function toggleNMenu() {
   const m = $("nmenu"); if (!m.classList.contains("hide")) return closeNMenu();
   closeMenu(); const { un, all } = notifList(), show = all.slice(0, 4);
-  m.innerHTML = `<div style="padding:10px 12px;font-weight:700">Notificaciones</div>${show.map(n => `<button data-nprof="${n.to}"><img class="av" src="${esc(n.u.photo)}" alt="" style="width:36px;height:36px;flex:none"><span style="flex:1;min-width:0"><b>${esc(n.u.name)}</b>${n.kind === "badge" ? `<span class="vb" data-bdg="admin" data-buid="${n.u.uid}" title="Admin">${VER}</span> <span class="mut">te dio la insignia</span> <b style="color:${n.b.color}">${n.b.name}</b>${badgeSpan(n.b, me.uid)}` : ` <span class="mut">empezó a seguirte</span>`}</span>${un.includes(n) ? `<i style="width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none"></i>` : ""}</button>`).join("") || `<p class="mut" style="padding:8px 14px;margin:0">No hay novedades.</p>`}${all.length > 4 ? `<hr><button data-nmore style="justify-content:center;font-weight:600">Ver más</button>` : ""}`;
+  m.innerHTML = `<div style="padding:10px 12px;font-weight:700">Notificaciones</div>${show.map(n => `<button ${n.kind === "mention" ? `data-nitem="${esc(n.item)}"` : `data-nprof="${n.to}"`}><img class="av" src="${esc(n.u.photo)}" alt="" style="width:36px;height:36px;flex:none"><span style="flex:1;min-width:0"><b>${esc(n.u.name)}</b>${n.kind === "badge" ? `<span class="vb" data-bdg="admin" data-buid="${n.u.uid}" title="Admin">${VER}</span> <span class="mut">te dio la insignia</span> <b style="color:${n.b.color}">${n.b.name}</b>${badgeSpan(n.b, me.uid)}` : n.kind === "mention" ? ` <span class="mut">te mencionó</span>` : ` <span class="mut">empezó a seguirte</span>`}</span>${un.includes(n) ? `<i style="width:9px;height:9px;border-radius:50%;background:#ef4444;flex:none"></i>` : ""}</button>`).join("") || `<p class="mut" style="padding:8px 14px;margin:0">No hay novedades.</p>`}${all.length > 4 ? `<hr><button data-nmore style="justify-content:center;font-weight:600">Ver más</button>` : ""}`;
   m.classList.remove("hide");
   markSeen(show.filter(n => un.includes(n)).map(n => n.id));
 }
 $("nmenu").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.nprof) { closeNMenu(); go("profile", { who: b.dataset.nprof }); } else if (b.dataset.nmore != null) { closeNMenu(); go("notif"); } };
+  if (b.dataset.nitem) { closeNMenu(); go("item", { sel: b.dataset.nitem, season: 0 }); }
+  else if (b.dataset.nprof) { closeNMenu(); go("profile", { who: b.dataset.nprof }); } else if (b.dataset.nmore != null) { closeNMenu(); go("notif"); } };
 
 function navRight() {
   $("navR").innerHTML = me
@@ -1177,7 +1183,7 @@ function restoreF5() {
   const st = f5?.s, y = f5?.y || 0; f5 = null;
   if (!st) return 0;
   const v = st.view;
-  if (!me && ["rate", "watch", "charts", "notif", "blocked", "settings", "mod", "requests", "compare"].includes(v)) return 0;
+  if (!me && ["rate", "watch", "charts", "notif", "blocked", "settings", "mod", "requests", "compare", "activity"].includes(v)) return 0;
   if (["mod", "requests"].includes(v) && !isAdmin()) return 0;
   if (["item", "rate"].includes(v) && !S.items.some(i => i.id === st.sel)) return 0;
   Object.entries(st).forEach(([k, x]) => { if (x !== undefined && x !== null) S[k] = x; });
@@ -1577,7 +1583,7 @@ function render() {
   if (S.view !== "versus") vsStop();
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q && document.activeElement !== nq) nq.value = S.q;
   const oq = document.activeElement?.id === "q" ? [document.activeElement.value, document.activeElement.selectionStart] : null;
-  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : menuHTML());
+  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : S.view === "activity" ? activityHTML() : S.view === "polls" ? pollsHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); initSelMenus(el); S.anim = false;
@@ -1882,7 +1888,7 @@ function cHTML(c, all, depth) {
   const canDel = !c.legacy && !!me && ((c.uid === me.uid && ms && Date.now() - ms < DEL_MS) || isAdmin());
   return `<div class="cm"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><img class="av" style="width:32px;height:32px;flex:none" src="${esc(u.photo || "")}" alt="">
     <div style="min-width:0;flex:1"><div><b data-prof="${c.uid}" style="cursor:pointer">${esc(u.name || c.name || "Anónimo")}</b>${badges(u)}${sc != null ? ` <span class="evn" style="background:${col(sc)[0]};color:${col(sc)[1]};min-width:32px;height:20px;font-size:.75em;border-radius:6px;vertical-align:middle">${one(sc)}</span>` : ""}${ms ? ` <span class="mut" style="font-size:.8em">· ${ago(ms)}</span>` : ""}</div>
-      <div class="ctext">${esc(c.text)}</div>
+      <div class="ctext">${mentionLinks(c.text)}</div>
       <div class="row" style="gap:14px">${likeBtn(c)}${depth < 3 ? `<a href="#" class="lk" data-creply="${esc(c.id)}">Responder</a>` : ""}${canDel ? `<a href="#" class="lk" data-cdel="${esc(c.id)}" title="Se puede borrar hasta 15 minutos después de publicarlo">Borrar</a>` : c.legacy && isAdmin() ? `<a href="#" class="lk" data-ldel="${esc(c.uid)}" data-lk="${esc(c.k)}">Borrar reseña</a>` : ""}${canSanction(c.uid) ? `<a href="#" class="lk" data-ban="${esc(c.uid)}">Sancionar</a>` : ""}</div>
       <div class="rpl"></div>${kids.length ? `<div class="kids">${kids.map(x => cHTML(x, all, depth + 1)).join("")}</div>` : ""}</div></div></div>`;
 }
@@ -1942,7 +1948,7 @@ function menuHTML() {
   const grid = (l, empty) => `<div class="grid">${l.map(i => posterCard(i, itemAvg(i, [me.uid]))).join("") || `<p class="mut">${empty}</p>`}</div>`;
   if (v === "watch") return head("Mi lista para ver") + grid(S.items.filter(i => mine("watch").includes(i.id)), "La lista está vacía.");
   if (v === "charts") return head("Mis gráficos") + grid(S.items.filter(i => itemAvg(i, [me.uid]) != null), "Puntuá algo para ver tu gráfico.");
-  if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "badge" ? `te dio la insignia <b style="color:${n.b.color}">${n.b.name}</b>${badgeSpan(n.b, me.uid)}` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
+  if (v === "notif") { const nl = notifList(); return head("Notificaciones") + (nl.all.map(n => person(n.u, `${nl.un.includes(n) ? `<span style="color:#ef4444">● nuevo</span> · ` : ""}${n.kind === "badge" ? `te dio la insignia <b style="color:${n.b.color}">${n.b.name}</b>${badgeSpan(n.b, me.uid)}` : n.kind === "mention" ? `te mencionó · <a href="#" class="lk" data-item="${esc(n.item)}" onclick="event.preventDefault()">ver</a>` : "te sigue"}`)).join("") || `<p class="mut">No hay novedades.</p>`); }
   if (v === "blocked") return head("Usuarios bloqueados") + `<p class="mut">Sus notas no cuentan en tus promedios.</p>` + S.users.filter(u => u.uid !== me.uid).map(u => person(u, `<button class="g" data-block="${u.uid}">${mine("blocked").includes(u.uid) ? "Desbloquear" : "Bloquear"}</button>`)).join("");
   const u = user(me.uid);
   ensurePFont(u.nf);
@@ -2111,6 +2117,48 @@ function ratedRows(uid) {
     return `<div class="pr"><div class="row"><b data-item="${it.id}">${esc(it.title)}</b><span class="mut">${m ? `${gName(it, m[1] - 1)} ${esc(U(it))} ${m[2]}` : k.endsWith("_all") ? "Nota general" : ""}</span>
       <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${own && (v != null || t) ? `<button class="g" data-review="${k}">Editar</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${esc(t)}${isAdmin() && !own ? ` <a href="#" class="lk" data-rvdel="${esc(k)}" data-rvu="${esc(uid)}">Borrar reseña</a>` : ""}</div>` : ""}${cl}</div>`; }).join("");
 }
+// opinión más polémica (lo que más se aleja del promedio de los demás) y mejores/peores notas
+function tasteHTML(id) {
+  const others = S.users.map(u => u.uid || u.id).filter(u => u !== id && !mine("blocked").includes(u));
+  const list = S.items.flatMap(it => keys(it).map(k => ({ it, k, v: score(id, k) }))).filter(x => x.v != null);
+  if (!list.length) return "";
+  const row = (x, extra) => { const p = posOf(x.it, x.k); return `<div class="pr" data-item="${x.it.id}" style="cursor:pointer"><div class="row"><b>${esc(x.it.title)}</b><span class="mut">${p && x.it.type === "serie" ? `${gName(x.it, p.s)} ${esc(U(x.it))} ${p.e + 1}` : ""}</span><b style="margin-left:auto">${one(x.v)}</b></div>${extra || ""}</div>`; };
+  const hot = list.map(x => { const o = avg(others.map(u => score(u, x.k))); return { ...x, o, d: o == null ? 0 : Math.abs(x.v - o) }; }).filter(x => x.d >= 1).sort((a, b) => b.d - a.d).slice(0, 3);
+  const sorted = [...list].sort((a, b) => b.v - a.v), best = sorted.slice(0, 3), worst = sorted.slice(3).slice(-3).reverse();
+  return `<h2>Opinión más polémica</h2>${hot.map(x => row(x, `<div class="mut">${one(x.d)} puntos ${x.v > x.o ? "arriba" : "abajo"} del resto (${one(x.o)})</div>`)).join("") || `<p class="mut">Por ahora coincide bastante con el resto.</p>`}
+    <div class="cols"><div><h2>Lo mejor</h2>${best.map(x => row(x)).join("")}</div>${worst.length ? `<div><h2>Lo peor</h2>${worst.map(x => row(x)).join("")}</div>` : ""}</div>`;
+}
+// ---------- menciones: @usuario en un comentario ----------
+const mentionsIn = t => [...String(t || "").matchAll(/(?<![\p{L}\p{N}_])@([\p{L}\p{N}_.]+)/gu)].map(m => m[1].replace(/\.+$/, "").toLowerCase());
+const mentionLinks = t => esc(t).replace(/(?<![\p{L}\p{N}_])@([\p{L}\p{N}_.]+)/gu, (all, raw) => { const h = raw.replace(/\.+$/, ""), u = S.users.find(x => (x.handle || "").toLowerCase() === h.toLowerCase()); return u ? `<b data-prof="${esc(u.uid)}" style="cursor:pointer;color:var(--acc)">@${h}</b>${raw.slice(h.length)}` : all; });
+// ---------- actividad de la gente que seguís ----------
+function activityHTML() {
+  const ids = following().filter(u => !mine("blocked").includes(u)), ev = [];
+  S.comments.filter(c => ids.includes(c.uid) && c.text).forEach(c => ev.push({ uid: c.uid, id: c.item, t: cMs(c), txt: "comentó", body: c.text }));
+  ids.forEach(uid => S.items.forEach(it => keys(it).forEach(k => { const t = +rIdx.get(uid)?.times?.[k], v = score(uid, k); if (!t || v == null) return; const p = posOf(it, k);
+    ev.push({ uid, id: it.id, t, txt: `puntuó ${one(v)}`, ep: p && it.type === "serie" ? `${gName(it, p.s)} ${esc(U(it))} ${p.e + 1}` : "", body: review(uid, k) }); })));
+  const rows = ev.sort((a, b) => b.t - a.t).slice(0, 40).map(e => { const u = user(e.uid), it = S.items.find(i => i.id === e.id); return it ? `<div class="pr"><div class="row"><img class="av" src="${esc(u.photo)}" alt=""><b data-prof="${esc(e.uid)}" style="cursor:pointer">${esc(u.name)}</b><span class="mut">${e.txt} · ${ago(e.t)}</span></div><div data-item="${it.id}" style="cursor:pointer;margin-top:6px"><b>${esc(it.title)}</b> <span class="mut">${e.ep || ""}</span></div>${e.body ? `<div class="rv" style="margin-left:0">${mentionLinks(e.body)}</div>` : ""}</div>` : ""; }).join("");
+  return `<h1>Actividad</h1>${rows || `<p class="mut">Todavía no hay nada. Seguí a gente desde Amigos para ver lo que puntúa y comenta.</p>`}`;
+}
+// ---------- encuestas: las crea el admin (users/{uid}.polls); cada voto queda en el perfil de quien vota (users/{uid}.pv) ----------
+const allPolls = () => S.users.filter(isStaffU).flatMap(u => u.polls || []).sort((a, b) => b.at - a.at);
+function pollsHTML() {
+  const list = allPolls().map(p => { const votes = S.users.map(u => u.pv?.[p.id]).filter(v => v != null), my = me ? user(me.uid).pv?.[p.id] : null, show = my != null || p.closed, own = isAdmin() && mine("polls").some(x => x.id === p.id);
+    return `<div class="pr"><h3 style="margin:0 0 8px">${esc(p.q)}</h3>${p.opts.map((o, i) => { const n = votes.filter(v => v === i).length, pct = votes.length ? Math.round(n / votes.length * 100) : 0;
+      return `<button type="button" class="g" data-pvote="${p.id}|${i}" ${p.closed ? "disabled" : ""} style="display:block;width:100%;text-align:left;margin:6px 0;${show ? `background:linear-gradient(90deg, color-mix(in srgb, var(--acc) 30%, transparent) ${pct}%, transparent ${pct}%)` : ""}">${my === i ? "✓ " : ""}${esc(o)}${show ? `<span style="float:right">${pct}% (${n})</span>` : ""}</button>`; }).join("")}
+      <div class="mut">${votes.length} ${votes.length === 1 ? "voto" : "votos"}${p.closed ? " · cerrada" : ""}</div>${own ? `<div class="row" style="gap:8px;margin-top:8px">${p.closed ? "" : `<button class="g" data-pclose="${p.id}">Cerrar</button>`}<button class="g dng" data-pdel="${p.id}">Borrar</button></div>` : ""}</div>`; }).join("");
+  return `<h1>Encuestas</h1>${isAdmin() ? `<button data-pnew>Crear encuesta</button>` : ""}${list || `<p class="mut">Todavía no hay encuestas.</p>`}`;
+}
+function bindPolls(el) {
+  const on = (q, fn) => el.querySelectorAll(q).forEach(n => n.onclick = () => fn(n));
+  on("[data-pvote]", n => { const [id, i] = n.dataset.pvote.split("|"); saveMe({ pv: { [id]: +i } }); });
+  on("[data-pnew]", () => { const q = prompt("Pregunta:")?.trim(); if (!q) return;
+    const opts = (prompt("Opciones separadas por coma (de 2 a 8):") || "").split(",").map(x => x.trim()).filter(Boolean).slice(0, 8); if (opts.length < 2) return alert("Se necesitan al menos 2 opciones.");
+    saveMe({ polls: [{ id: newId(), q, opts, at: Date.now() }, ...mine("polls")].slice(0, 30) }); });
+  on("[data-pclose]", n => saveMe({ polls: mine("polls").map(p => p.id === n.dataset.pclose ? { ...p, closed: true } : p) }));
+  on("[data-pdel]", n => { if (confirm("¿Borrar esta encuesta?")) saveMe({ polls: mine("polls").filter(p => p.id !== n.dataset.pdel) }); });
+}
+
 function profileHTML() {
   const id = S.who, u = user(id), own = me && id === me.uid; ensurePFont(u.nf);
   const rated = S.items.filter(it => itemAvg(it, [id]) != null), favs = (u.favs || []).map(f => S.items.find(i => i.id === f)).filter(Boolean);
@@ -2128,7 +2176,7 @@ function profileHTML() {
       ${favSecsHTML(id, own)}
       <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
         <div class="dist">${dist.map((c, n) => `<div tabindex="0" data-dn="${n + 1}" data-dc="${c}" data-dt="${all.length}"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
-        <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>`;
+        <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>${tasteHTML(id)}`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
       <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button><button class="g" id="bWrap">Wrapped</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button><button class="g" data-cmp="${id}">Comparar</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1 style="${nameSty(u)}">${esc(u.name)}${badges(u)}${badgeArrow(u)}${S.admins.has(id) && !isAdminU(u) ? `<span class="admtag">Admin</span>` : ""}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
@@ -2834,8 +2882,8 @@ function versusHTML() {
   const gv = gvOpen && gvGet();
   if (gv) return gvHTML(gv);
   const b = vsOpen;
-  if (b) return `${back("Versus")}<h1>${esc(vsTitle(b.src))}</h1><div class="mut">Torneo de <b data-prof="${esc(b.uid)}" style="cursor:pointer">${esc(b.u.name || "Anónimo")}</b></div>${vsHero(b)}
-    <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button>${me && b.src.startsWith(`my:${me.uid}:`) && cvsGet(b.src) ? `<button class="g" data-cvedit="${esc(b.src)}">✏️ Editar nombre y foto</button>` : ""}${isAdmin() && !b.src.startsWith("my:") ? `<button class="g" data-vsedit="${esc(b.src)}">✏️ Editar nombre y foto</button>` : ""}<button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
+  if (b) return `${back("Versus")}<h1>${esc(b.name || vsTitle(b.src))}</h1><div class="mut">${b.name ? `${esc(vsTitle(b.src))} · ` : ""}Torneo de <b data-prof="${esc(b.uid)}" style="cursor:pointer">${esc(b.u.name || "Anónimo")}</b></div>${vsHero(b)}
+    <div class="row" style="justify-content:center;gap:8px"><button data-vsplay>Jugar con los mismos</button>${me && b.src.startsWith(`my:${me.uid}:`) && cvsGet(b.src) ? `<button class="g" data-cvedit="${esc(b.src)}">✏️ Editar nombre y foto</button>` : ""}${isAdmin() && !b.src.startsWith("my:") ? `<button class="g" data-vsedit="${esc(b.src)}">✏️ Editar nombre y foto</button>` : ""}<button class="g" data-vsimg>Exportar imagen</button>${me && (b.uid === me.uid) ? `<button class="g" data-vsren>✏️ Nombre del torneo</button><button class="g dng" data-vsdel>Borrar</button>` : ""}</div>${vsTree(b)}`;
   const series = S.items.filter(i => i.type === "serie" && keys(i).length >= 4), cats = [...new Set(S.items.map(i => i.cat).filter(Boolean))];
   const eps = series.some(i => i.id === vsCfg.src);
   const mixes = vsMixes();
@@ -2886,7 +2934,7 @@ function versusHTML() {
       </aside>
     </div>
     <h2 style="margin-top:34px">${S.vsOnly ? `Torneos de ${esc(vsTitle(S.vsOnly))}` : "Torneos de la gente"}</h2>
-    <div class="rgrid">${list.map(x => { const c = vsInfo(vsRounds(x).champ); return `<div class="rc vsrc" data-vsopen="${esc(x.uid)}|${esc(x.id)}">${c?.img ? `<span class="vsth"><img src="${esc(c.img)}" alt="" loading="lazy"></span>` : ""}<div style="min-width:0"><b>${esc(vsTitle(x.src))}</b><div>🏆 ${esc(c?.name || "?")}</div><div class="mut" style="font-size:.8em">${esc(x.u.name || "Anónimo")} · ${x.e.filter(Boolean).length} participantes</div></div></div>`; }).join("") || `<p class="mut">Todavía no hay torneos. Publicá el primero.</p>`}</div>`;
+    <div class="rgrid">${list.map(x => { const c = vsInfo(vsRounds(x).champ); return `<div class="rc vsrc" data-vsopen="${esc(x.uid)}|${esc(x.id)}">${c?.img ? `<span class="vsth"><img src="${esc(c.img)}" alt="" loading="lazy"></span>` : ""}<div style="min-width:0"><b>${esc(x.name || vsTitle(x.src))}</b><div>🏆 ${esc(c?.name || "?")}</div><div class="mut" style="font-size:.8em">${esc(x.u.name || "Anónimo")} · ${x.e.filter(Boolean).length} participantes</div></div></div>`; }).join("") || `<p class="mut">Todavía no hay torneos. Publicá el primero.</p>`}</div>`;
 }
 async function vsImage(b) {
   const { rounds, champ } = vsRounds(b), c = document.createElement("canvas"), x = c.getContext("2d");
@@ -2900,7 +2948,7 @@ async function vsImage(b) {
   const box = (X, Y, w, h, fill, r = 12) => { x.beginPath(); x.roundRect(X, Y, w, h, r); x.fillStyle = fill; x.fill(); };
   const pic = (im, X, Y, w, h, r) => { if (!im) return; const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k; x.save(); x.beginPath(); x.roundRect(X, Y, w, h, r); x.clip(); x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, X, Y, w, h); x.restore(); };
   const ch = vsInfo(champ), mid = c.width / 2, cw = ch?.k ? 400 : 170, ih = 250;
-  x.textAlign = "center"; x.fillStyle = txt; x.font = "800 32px Inter, sans-serif"; x.fillText(fit(vsTitle(b.src), c.width - 40), mid, 50);
+  x.textAlign = "center"; x.fillStyle = txt; x.font = "800 32px Inter, sans-serif"; x.fillText(fit(b.name || vsTitle(b.src), c.width - 40), mid, 50);
   box(mid - cw / 2 - 4, 74, cw + 8, ih + 8, "#facc15", 18); box(mid - cw / 2, 78, cw, ih, card, 14); pic(ims.get(champ), mid - cw / 2, 78, cw, ih, 14);
   x.fillStyle = txt; x.font = "700 24px Inter, sans-serif"; x.fillText(fit(`🏆 ${ch?.name || "?"}`, c.width - 40), mid, 372);
   x.textAlign = "left";
@@ -3115,6 +3163,11 @@ function bindVersus(el) {
   all("[data-vssave]", n => n.onclick = async () => { if (!me) return login(); n.disabled = true;
     const list = [{ id: newId(), src: BR.src, at: Date.now(), e: BR.e, w: BR.w }, ...mine("brackets")].slice(0, 10), b = BR;
     b.saved = true; if (!(await saveMe({ brackets: list }))) { b.saved = false; render(); } });
+  all("[data-vsren]", n => n.onclick = async () => {
+    const t = prompt("Nombre de tu torneo (vacío = nombre original):", vsOpen.name || vsTitle(vsOpen.src)); if (t === null) return;
+    const id = vsOpen.id, name = t.trim().slice(0, 60);
+    const list = mine("brackets").map(x => { if (x.id !== id) return x; const { name: _, ...r } = x; return name && name !== vsTitle(x.src) ? { ...r, name } : r; });
+    if (await saveMe({ brackets: list }, true)) { if (vsOpen?.id === id) vsOpen.name = list.find(x => x.id === id)?.name; render(); } });
   all("[data-vsdel]", n => n.onclick = async () => { if (!confirm("¿Borrar este torneo?")) return; if (await saveMe({ brackets: mine("brackets").filter(x => x.id !== vsOpen.id) }, true)) { vsOpen = null; render(); } });
 }
 
@@ -4840,6 +4893,7 @@ function bind(el) {
   if (S.view === "compare") bindCompare(el);
   if (S.view === "guess") bindGuess(el);
   if (S.view === "versus") bindVersus(el);
+  if (S.view === "polls") bindPolls(el);
   el.querySelectorAll("#sState").forEach(x => x.onchange = () => setState(S.sel, x.value));
   el.querySelectorAll("#bVs").forEach(x => x.onclick = () => { BR = null; vsOpen = null; vsCfg.src = S.sel; go("versus", { vsOnly: S.sel }); });
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
