@@ -473,7 +473,7 @@ button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em
 .lbar select,.lbar button{border:0;border-radius:999px;background:var(--hov);color:var(--txt);font-size:.88em;font-weight:600;padding:6px 12px;cursor:pointer}
 .lbar select,.lbar button.on{background:var(--txt);color:var(--bg)}.lbar button{padding:8px 16px;margin-left:8px}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.pc{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--card);border:1px solid #ffffff1f;cursor:pointer}
+.fcard{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--card);border:1px solid #ffffff1f;cursor:pointer}
 .pc img{width:100%;height:100%;object-fit:cover;display:block}
 .pc .rk{position:absolute;top:2px;left:8px;font-size:1.75em;font-weight:800;color:#fff;text-shadow:0 1px 6px #000c}
 .pc .sc{position:absolute;top:6px;right:6px;padding:2px 6px;border-radius:5px;font-size:.75em;font-weight:700}
@@ -820,6 +820,24 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 .fx-brasas s:nth-child(2){left:22%;animation-delay:-1.3s;animation-duration:3.6s}.fx-brasas s:nth-child(3){left:34%;animation-delay:-2.4s;animation-duration:2.8s}.fx-brasas s:nth-child(4){left:46%;animation-delay:-0.6s;animation-duration:4s}.fx-brasas s:nth-child(5){left:58%;animation-delay:-1.9s;animation-duration:3.2s}.fx-brasas s:nth-child(6){left:68%;animation-delay:-3.1s;animation-duration:3.8s}.fx-brasas s:nth-child(7){left:80%;animation-delay:-0.9s;animation-duration:2.6s}.fx-brasas s:nth-child(8){left:90%;animation-delay:-2.1s;animation-duration:3.4s}
 @keyframes fxAur{to{transform:rotate(40deg) scale(1.15)}}@keyframes fxGrid{to{background-position:0 12px,12px 0,0 0}}@keyframes fxEmber{0%{opacity:0}15%{opacity:1}100%{bottom:100%;opacity:0}}
 @media(prefers-reduced-motion:reduce){.chfx *{animation:none!important}}
+/* amigos, actividad y encuestas */
+.soc{max-width:760px;margin:0 auto;padding-top:30px}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin:14px 0}
+.seg button{flex:1;background:none;color:var(--mut);border-radius:999px;padding:8px}.seg button.on{background:var(--txt);color:var(--bg)}
+.soc input{width:100%;font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.fcard .av{width:68px;height:68px}.fcard .row{margin-top:auto;justify-content:center;gap:6px}
+.meter{width:100%;height:6px;border-radius:9px;background:var(--empty);overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+.day{margin:26px 0 8px;font-size:1em}
+.ev{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ev .body{flex:1;min-width:0;overflow-wrap:anywhere}
+.ev .poster{width:56px;height:80px;border-radius:8px;object-fit:cover;background:var(--empty);cursor:pointer;flex:none}
+.poll{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.poll h3{margin:0 0 12px;font-size:1.25em}
+.opt{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:8px 0;padding:13px 14px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--txt)}
+.opt i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--acc) 28%,transparent)}.opt span{position:relative}
+.opt.mine{border-color:var(--acc)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -1993,13 +2011,16 @@ function suggestions() {
   }).filter(Boolean).sort((a, b) => b.rank - a.rank).slice(0, 6);
 }
 function peopleHTML() {
-  const sug = me ? suggestions() : [];
-  const sugBody = !me ? `<p class="mut">Iniciá sesión y puntuá algo para ver sugerencias.</p>`
-    : !myKeys().length ? `<p class="mut">Puntuá algo para ver gente con gustos parecidos a los tuyos.</p>`
-    : sug.length ? sug.map(x => pRow(x.u, `${x.pct}% de afinidad · ${x.common} ${x.common === 1 ? "graph" : "graphs"} en común`)).join("")
-    : `<p class="mut">Todavía no hay gente nueva con gustos parecidos para sugerirte.</p>`;
-  return `<div style="padding-top:30px"><h1>Amigos</h1></div><h2 style="margin-top:22px">Sugerencias para vos</h2>${sugBody}<h2 style="margin-top:28px">Todos</h2>` +
-    (S.users.filter(u => !me || u.uid !== me.uid).map(u => pRow(u)).join("") || "<p class='mut'>Todavía no entró nadie más.</p>");
+  const others = S.users.filter(u => (!me || u.uid !== me.uid) && !mine("blocked").includes(u.uid)), sug = me ? suggestions() : [], fol = following();
+  const tab = S.ftab || (sug.length ? "sug" : "all");
+  const list = tab === "sug" ? sug.map(x => x.u) : tab === "fol" ? others.filter(u => fol.includes(u.uid)) : others;
+  const card = u => { const f = me ? affinity(me.uid, u.uid) : null, on = fol.includes(u.uid);
+    return `<div class="fcard" data-name="${esc(`${u.name || ""} ${u.handle || ""}`.toLowerCase())}"><img class="av" src="${esc(u.photo)}" alt=""><div><b data-prof="${esc(u.uid)}" style="cursor:pointer">${esc(u.name)}</b>${badges(u)}<div class="mut" style="font-size:.8em">${u.handle ? `@${esc(u.handle)}` : "&nbsp;"}</div></div>
+      ${f ? `<div class="meter"><i style="width:${f.pct}%"></i></div><div class="mut" style="font-size:.8em">${f.pct}% de afinidad, ${f.common} en común</div>` : ""}
+      <div class="row"><button class="${on ? "g" : ""}" data-follow="${esc(u.uid)}">${on ? "Siguiendo" : "Seguir"}</button>${me ? `<button class="g" data-cmp="${esc(u.uid)}">Comparar</button>` : ""}</div></div>`; };
+  const empty = tab === "sug" ? "Puntuá más obras para encontrar gente con gustos parecidos." : tab === "fol" ? "Todavía no seguís a nadie. Buscá en Todos." : "Todavía no entró nadie más.";
+  return `<div class="soc"><h1>Amigos</h1><div class="seg">${[["sug", "Para vos"], ["fol", `Siguiendo ${fol.length}`], ["all", "Todos"]].map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-ftab="${k}">${t}</button>`).join("")}</div>
+    <input data-fq type="search" placeholder="Buscar por nombre o usuario" aria-label="Buscar gente"><div class="pgrid">${list.map(card).join("")}</div>${list.length ? "" : `<p class="mut">${empty}</p>`}</div>`;
 }
 
 // ---------- Comparar con un amigo ----------
@@ -2136,25 +2157,36 @@ function activityHTML() {
   const ids = following().filter(u => !mine("blocked").includes(u)), ev = [];
   S.comments.filter(c => ids.includes(c.uid) && c.text).forEach(c => ev.push({ uid: c.uid, id: c.item, t: cMs(c), txt: "comentó", body: c.text }));
   ids.forEach(uid => S.items.forEach(it => keys(it).forEach(k => { const t = +rIdx.get(uid)?.times?.[k], v = score(uid, k); if (!t || v == null) return; const p = posOf(it, k);
-    ev.push({ uid, id: it.id, t, txt: `puntuó ${one(v)}`, ep: p && it.type === "serie" ? `${gName(it, p.s)} ${esc(U(it))} ${p.e + 1}` : "", body: review(uid, k) }); })));
-  const rows = ev.sort((a, b) => b.t - a.t).slice(0, 40).map(e => { const u = user(e.uid), it = S.items.find(i => i.id === e.id); return it ? `<div class="pr"><div class="row"><img class="av" src="${esc(u.photo)}" alt=""><b data-prof="${esc(e.uid)}" style="cursor:pointer">${esc(u.name)}</b><span class="mut">${e.txt} · ${ago(e.t)}</span></div><div data-item="${it.id}" style="cursor:pointer;margin-top:6px"><b>${esc(it.title)}</b> <span class="mut">${e.ep || ""}</span></div>${e.body ? `<div class="rv" style="margin-left:0">${mentionLinks(e.body)}</div>` : ""}</div>` : ""; }).join("");
-  return `<h1>Actividad</h1>${rows || `<p class="mut">Todavía no hay nada. Seguí a gente desde Amigos para ver lo que puntúa y comenta.</p>`}`;
+    ev.push({ uid, id: it.id, t, v, ep: p && it.type === "serie" ? `${gName(it, p.s)} ${esc(U(it))} ${p.e + 1}` : "", body: review(uid, k) }); })));
+  let last = "";
+  const day = t => { const d = new Date(t), n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return n === 0 ? "Hoy" : n === 1 ? "Ayer" : d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }); };
+  const rows = ev.filter(e => e.t).sort((a, b) => b.t - a.t).slice(0, 40).map(e => { const u = user(e.uid), it = S.items.find(i => i.id === e.id); if (!it) return "";
+    const d = day(e.t), head = d !== last ? `<h2 class="day">${last = d}</h2>` : "";
+    return `${head}<div class="ev"><img class="av" src="${esc(u.photo)}" alt=""><div class="body"><b data-prof="${esc(e.uid)}" style="cursor:pointer">${esc(u.name)}</b> <span class="mut">${e.v != null ? "puntuó" : "comentó en"}</span> <b data-item="${it.id}" style="cursor:pointer">${esc(it.title)}</b><div class="mut" style="font-size:.8em">${e.ep ? `${e.ep}, ` : ""}${ago(e.t)}</div>${e.v != null ? `<div style="margin-top:6px">${cpTile(e.v)}</div>` : ""}${e.body ? `<div style="margin-top:6px">${mentionLinks(e.body)}</div>` : ""}</div>${it.img ? `<img class="poster" data-item="${it.id}" src="${esc(it.img)}" alt="" loading="lazy">` : ""}</div>`; }).join("");
+  return `<div class="soc"><h1>Actividad</h1><p class="mut">Lo último de la gente que seguís.</p>${rows || `<p class="mut">Todavía no hay nada.</p><button data-v="people">Buscar gente para seguir</button>`}</div>`;
 }
 // ---------- encuestas: las crea el admin (users/{uid}.polls); cada voto queda en el perfil de quien vota (users/{uid}.pv) ----------
 const allPolls = () => S.users.filter(isStaffU).flatMap(u => u.polls || []).sort((a, b) => b.at - a.at);
 function pollsHTML() {
-  const list = allPolls().map(p => { const votes = S.users.map(u => u.pv?.[p.id]).filter(v => v != null), my = me ? user(me.uid).pv?.[p.id] : null, show = my != null || p.closed, own = isAdmin() && mine("polls").some(x => x.id === p.id);
-    return `<div class="pr"><h3 style="margin:0 0 8px">${esc(p.q)}</h3>${p.opts.map((o, i) => { const n = votes.filter(v => v === i).length, pct = votes.length ? Math.round(n / votes.length * 100) : 0;
-      return `<button type="button" class="g" data-pvote="${p.id}|${i}" ${p.closed ? "disabled" : ""} style="display:block;width:100%;text-align:left;margin:6px 0;${show ? `background:linear-gradient(90deg, color-mix(in srgb, var(--acc) 30%, transparent) ${pct}%, transparent ${pct}%)` : ""}">${my === i ? "✓ " : ""}${esc(o)}${show ? `<span style="float:right">${pct}% (${n})</span>` : ""}</button>`; }).join("")}
-      <div class="mut">${votes.length} ${votes.length === 1 ? "voto" : "votos"}${p.closed ? " · cerrada" : ""}</div>${own ? `<div class="row" style="gap:8px;margin-top:8px">${p.closed ? "" : `<button class="g" data-pclose="${p.id}">Cerrar</button>`}<button class="g dng" data-pdel="${p.id}">Borrar</button></div>` : ""}</div>`; }).join("");
-  return `<h1>Encuestas</h1>${isAdmin() ? `<button data-pnew>Crear encuesta</button>` : ""}${list || `<p class="mut">Todavía no hay encuestas.</p>`}`;
+  const tab = S.ptab || "open", all = allPolls(), list = all.filter(p => !!p.closed === (tab === "closed"));
+  const cards = list.map(p => { const votes = S.users.map(u => u.pv?.[p.id]).filter(v => v != null), my = me ? user(me.uid).pv?.[p.id] : null, show = my != null || p.closed, own = isAdmin() && mine("polls").some(x => x.id === p.id);
+    return `<div class="poll"><h3>${esc(p.q)}</h3>${p.opts.map((o, i) => { const n = votes.filter(v => v === i).length, pct = votes.length ? Math.round(n / votes.length * 100) : 0;
+      return `<button type="button" class="opt${my === i ? " mine" : ""}" data-pvote="${p.id}|${i}" ${p.closed ? "disabled" : ""}>${show ? `<i style="width:${pct}%"></i>` : ""}<span>${my === i ? "✓ " : ""}${esc(o)}</span>${show ? `<span>${pct}%</span>` : ""}</button>`; }).join("")}
+      <div class="row" style="gap:8px;margin-top:10px"><span class="mut" style="margin-right:auto">${votes.length} ${votes.length === 1 ? "voto" : "votos"}${show ? "" : ". Votá para ver los resultados"}</span>${own ? `${p.closed ? "" : `<button class="g" data-pclose="${p.id}">Cerrar</button>`}<button class="g dng" data-pdel="${p.id}">Borrar</button>` : ""}</div></div>`; }).join("");
+  return `<div class="soc"><div class="row"><h1 style="margin-right:auto">Encuestas</h1>${isAdmin() ? `<button data-pnew>Crear encuesta</button>` : ""}</div>
+    <div class="seg">${[["open", "Abiertas"], ["closed", "Cerradas"]].map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-ptab="${k}">${t}</button>`).join("")}</div>${cards || `<p class="mut">${tab === "open" ? "No hay encuestas abiertas." : "Todavía no se cerró ninguna."}</p>`}</div>`;
 }
 function bindPolls(el) {
   const on = (q, fn) => el.querySelectorAll(q).forEach(n => n.onclick = () => fn(n));
   on("[data-pvote]", n => { const [id, i] = n.dataset.pvote.split("|"); saveMe({ pv: { [id]: +i } }); });
-  on("[data-pnew]", () => { const q = prompt("Pregunta:")?.trim(); if (!q) return;
-    const opts = (prompt("Opciones separadas por coma (de 2 a 8):") || "").split(",").map(x => x.trim()).filter(Boolean).slice(0, 8); if (opts.length < 2) return alert("Se necesitan al menos 2 opciones.");
-    saveMe({ polls: [{ id: newId(), q, opts, at: Date.now() }, ...mine("polls")].slice(0, 30) }); });
+  on("[data-ptab]", n => { S.ptab = n.dataset.ptab; render(); });
+  on("[data-pnew]", () => {
+    openSheet(`<h2 style="margin:0 0 12px">Crear encuesta</h2><div class="soc" style="padding:0;display:grid;gap:8px"><input id="pq" maxlength="120" placeholder="Pregunta">${[1, 2, 3, 4, 5, 6].map(i => `<input class="po_" maxlength="60" placeholder="Opción ${i}${i > 2 ? " (opcional)" : ""}">`).join("")}<div class="row"><button id="pok">Publicar</button><button class="g" id="pcx">Cancelar</button></div></div>`);
+    $("pcx").onclick = closeSheet;
+    $("pok").onclick = () => { const q = $("pq").value.trim(), opts = [...$("sheet").querySelectorAll(".po_")].map(x => x.value.trim()).filter(Boolean);
+      if (!q || opts.length < 2) return alert("Poné la pregunta y al menos 2 opciones.");
+      closeSheet(); S.ptab = "open"; saveMe({ polls: [{ id: newId(), q, opts, at: Date.now() }, ...mine("polls")].slice(0, 30) }); };
+  });
   on("[data-pclose]", n => saveMe({ polls: mine("polls").map(p => p.id === n.dataset.pclose ? { ...p, closed: true } : p) }));
   on("[data-pdel]", n => { if (confirm("¿Borrar esta encuesta?")) saveMe({ polls: mine("polls").filter(p => p.id !== n.dataset.pdel) }); });
 }
@@ -4894,6 +4926,8 @@ function bind(el) {
   if (S.view === "guess") bindGuess(el);
   if (S.view === "versus") bindVersus(el);
   if (S.view === "polls") bindPolls(el);
+  if (S.view === "people") { el.querySelectorAll("[data-ftab]").forEach(b => b.onclick = () => { S.ftab = b.dataset.ftab; render(); });
+    const q = el.querySelector("[data-fq]"); q.oninput = () => el.querySelectorAll(".fcard").forEach(c => c.style.display = c.dataset.name.includes(q.value.trim().toLowerCase()) ? "" : "none"); }
   el.querySelectorAll("#sState").forEach(x => x.onchange = () => setState(S.sel, x.value));
   el.querySelectorAll("#bVs").forEach(x => x.onclick = () => { BR = null; vsOpen = null; vsCfg.src = S.sel; go("versus", { vsOnly: S.sel }); });
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
