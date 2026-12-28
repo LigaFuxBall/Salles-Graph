@@ -1222,7 +1222,13 @@ async function setState(id, st) {
   await saveMe(data);
 }
 // "Continuar puntuando": series con algo puntuado pero incompletas, y que no marcaste como finalizadas
-const isCont = it => { if (!me || it.type !== "serie" || mine("finished").includes(it.id) || mine("dropped").includes(it.id)) return false; const d = keys(it).filter(k => score(me.uid, k) != null).length; return d > 0 && d < keys(it).length; };
+// una entrada por cada pestaña empezada y sin terminar (la principal y las extra)
+const contTabs = it => { if (!me || mine("finished").includes(it.id) || mine("dropped").includes(it.id)) return [];
+  const sc = rIdx.get(me.uid)?.scores || {};
+  return [null, ...(it.crits || [])].flatMap(c => { const v = virt(it, c), sfx = c ? `--${c.id}` : ""; if (v.type !== "serie") return [];
+    const ks = keys(v), done = ks.filter(k => sc[k + sfx] != null).length;
+    return done > 0 && done < ks.length ? [{ c, v, sfx, ks, done, next: ks.find(k => sc[k + sfx] == null) }] : []; }); };
+const isCont = it => contTabs(it).length > 0;
 // ---------- insignias: tilde de verificado (admin) y CHAD ----------
 // Opcional: poné acá tu UID (se ve en tu menú) para que nadie pueda hacerse pasar por admin.
 const ADMIN_UIDS = ["xRR8pyEw1kYm2jVVJDNoySit4f42"];
@@ -1497,7 +1503,8 @@ const ck = k => { const c = critOf(); return c && (k === S.sel || k.startsWith(S
 const critSel = it => it.crits?.length ? `<span class="sel">${icon(I.list)}<select id="sCrit" aria-label="Qué notas ver">${[{ id: "", name: it.critMain || "Nota principal" }, ...it.crits].map(c => `<option value="${esc(c.id)}" ${c.id === critOf() ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></span>` : "";
 // pestañas con lista propia (niveles, jefes...): se arman como una obra "virtual" con sus propias partes
 const tabC = new WeakMap();
-const tabIt = it => { const c = it?.crits?.find(c => c.id === critOf()); if (!c?.own || !c.parts?.length) return it;
+const tabIt = it => virt(it, it?.crits?.find(c => c.id === critOf()));
+const virt = (it, c) => { if (!c?.own || !c.parts?.length) return it;
   let v = tabC.get(c); if (!v || v.base !== it) { v = { ...it, base: it, own: true, type: "serie", unit: c.unit || "Nivel", group: "", seasons: [c.parts.length], slots: [c.parts.map(p => p.id).join(",")], eps: Object.fromEntries(c.parts.map(p => [p.id, it.eps?.[p.id] || { name: p.name }])) }; tabC.set(c, v); } return v; };
 const curIt = id => tabIt(S.items.find(i => i.id === id));
 const score = (uid, k) => rIdx.get(uid)?.scores?.[ck(k)];
@@ -1640,18 +1647,18 @@ const sqs = it => it.shape === "square" ? ' style="aspect-ratio:1/1"' : "", sqw 
 const posterCard = (it, v, n) => `<div class="it" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${it.img}">` : ""}${it.private ? `<span class="privtag">🔒 Privada</span>` : ""}</div>${n ? `<span class="rkn2">${n}</span>` : ""}
   ${v == null ? "" : `<div class="badge" ${sty(v)}>${fmt(v)}</div>`}<div class="t">${esc(it.title)}</div></div>`;
 
-function mini(it, uids) {
-  if (it.type !== "serie") return `<div class="mini"><div class="mr"><i style="background:${col(cellAvg(it.id, uids))[0]};width:18px;height:18px"></i></div></div>`;
+function mini(it, uids, sfx = "") {
+  if (it.type !== "serie") return `<div class="mini"><div class="mr"><i style="background:${col(cellAvg(it.id + sfx, uids))[0]};width:18px;height:18px"></i></div></div>`;
   return `<div class="mini">${(it.seasons || []).map((n, s) => `<div class="mr">${Array.from({ length: n }, (_, e) =>
-    `<i style="background:${col(cellAvg(ek(it, s, e), uids))[0]}"></i>`).join("")}</div>`).join("")}</div>`;
+    `<i style="background:${col(cellAvg(ek(it, s, e) + sfx, uids))[0]}"></i>`).join("")}</div>`).join("")}</div>`;
 }
 function contCard(it) {
-  const ks = keys(it), done = ks.filter(k => score(me.uid, k) != null).length, next = ks.find(k => score(me.uid, k) == null);
-  const p = next && posOf(it, next), m = p && [0, p.s + 1, p.e + 1];
-  return `<div class="cc" data-item="${it.id}"><div class="in">${it.img ? `<img src="${it.img}"${sqw(it)}>` : `<div class="po"${sqw(it)}></div>`}${mini(it, [me.uid])}
+  return contTabs(it).map(({ c, v, sfx, ks, done, next }) => { const p = posOf(v, next), tab = c ? c.name : it.crits?.length ? it.critMain || "Nota principal" : "";
+    return `<div class="cc" data-item="${it.id}" data-tab="${esc(c?.id || "")}"><div class="in">${it.img ? `<img src="${it.img}"${sqw(it)}>` : `<div class="po"${sqw(it)}></div>`}${mini(v, [me.uid], sfx)}
     <div class="pb" style="width:${done / ks.length * 100}%"></div></div>
     <div class="m"><b>${esc(it.title)}</b><span>${done}/${ks.length}</span></div>
-    <div class="nx">Siguiente: ${m ? `${G(it) ? gName(it, m[1] - 1) + ", " : ""}${esc(U(it))} ${m[2]}` : "-"}</div>\n    <button class="g fin" data-fin="${it.id}" title="Sacar de Continuar puntuando">✓ Dar por finalizada</button></div>`;
+    ${tab ? `<div class="mut" style="font-size:.85em">${esc(tab)}</div>` : ""}<div class="nx">Siguiente: ${p ? `${G(v) ? gName(v, p.s) + ", " : ""}${esc(U(v))} ${p.e + 1}` : "-"}</div>
+    <button class="g fin" data-fin="${it.id}" title="Sacar de Continuar puntuando">✓ Dar por finalizada</button></div>`; }).join("");
 }
 const section = (t, sub, inner, cat) => `<section class="sec"><div class="sh"><div><h2${cat ? ` class="ch" data-cat="${esc(cat)}" role="link" tabindex="0" title="Ver todo"` : ""}>${t}${cat ? " ›" : ""}</h2><div class="mut" style="font-size:.85em">${sub}</div></div>
   <div class="ar"><button class="g" data-sc="-1">‹</button><button class="g" data-sc="1">›</button></div></div><div class="rail">${inner}</div></section>`;
@@ -1681,7 +1688,7 @@ function homeHTML() {
   S.items.forEach(i => { const c = (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim(), k = nz(c); if (!byCat.has(k)) byCat.set(k, { k, label: c, items: [] }); byCat.get(k).items.push(i); });
   const catSecs = [...byCat.values()].sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label))
     .map(x => section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, av(i))).join(""), x.k)).join("");
-  const cont = series.filter(isCont);
+  const cont = S.items.filter(isCont);
   const everyone = allUids(), _ga = new Map(), gav = i => { if (!_ga.has(i)) _ga.set(i, itemAvg(i, everyone)); return _ga.get(i); };
   const pop = popularItems(), popSec = pop.rows.length ? section("Populares", popSub(pop.anyRecent), pop.rows.slice(0, 10).map((x, n) => posterCard(x.it, gav(x.it), n + 1)).join(""), "__pop") : "";
   const top = S.items.filter(i => gav(i) != null).sort((a, b) => gav(b) - gav(a)).slice(0, 12);
@@ -4984,6 +4991,7 @@ function bind(el) {
   bindThreads(el);
   el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
   el.querySelectorAll("[data-item]").forEach(c => c.onclick = () => {
+    S.crit = c.dataset.tab || "";
     const ow = S.view === "profile" ? S.who : S.view === "list" ? S.listUid : null;
     if (ow && ow !== me?.uid) { S.viewUid = ow; S.mode = "user"; }
     else { S.viewUid = null; S.mode = S.view === "rankings" ? (me && S.rkScope === "me" ? "me" : "all") : S.view === "home" || S.view === "cat" || !me ? "all" : "me"; }
