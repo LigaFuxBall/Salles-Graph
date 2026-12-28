@@ -838,6 +838,7 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 .opt{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:8px 0;padding:13px 14px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--txt)}
 .opt i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--acc) 28%,transparent)}.opt span{position:relative}
 .opt.mine{border-color:var(--acc)}
+#evo.owntab :is([data-eve],[data-guion],[data-readep],[data-readup],[data-tdie],[data-earena]){display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -1494,6 +1495,11 @@ const keys = it => { let r = kc.get(it); if (!r) { r = it.type === "serie" ? (it
 const critOf = () => { if (S.view !== "item" && S.view !== "rate") return ""; return S.items.find(i => i.id === S.sel)?.crits?.some(c => c.id === S.crit) ? S.crit : ""; };
 const ck = k => { const c = critOf(); return c && (k === S.sel || k.startsWith(S.sel + "_")) && !k.includes("--") ? `${k}--${c}` : k; };
 const critSel = it => it.crits?.length ? `<span class="sel">${icon(I.list)}<select id="sCrit" aria-label="Qué notas ver">${[{ id: "", name: it.critMain || "Nota principal" }, ...it.crits].map(c => `<option value="${esc(c.id)}" ${c.id === critOf() ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></span>` : "";
+// pestañas con lista propia (niveles, jefes...): se arman como una obra "virtual" con sus propias partes
+const tabC = new WeakMap();
+const tabIt = it => { const c = it?.crits?.find(c => c.id === critOf()); if (!c?.own || !c.parts?.length) return it;
+  let v = tabC.get(c); if (!v || v.base !== it) { v = { ...it, base: it, own: true, type: "serie", unit: c.unit || "Nivel", group: "", seasons: [c.parts.length], slots: [c.parts.map(p => p.id).join(",")], eps: Object.fromEntries(c.parts.map(p => [p.id, { name: p.name }])) }; tabC.set(c, v); } return v; };
+const curIt = id => tabIt(S.items.find(i => i.id === id));
 const score = (uid, k) => rIdx.get(uid)?.scores?.[ck(k)];
 const avg = vals => { vals = vals.filter(v => v != null); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; };
 const cellAvg = (k, uids) => avg(uids.map(u => score(u, k)));
@@ -1611,6 +1617,11 @@ function swapCrit() {
   const la = el.querySelector(".main > .legend"), lb = nw.querySelector(".main > .legend");
   if (la && lb) { while (la.nextSibling) la.nextSibling.remove(); while (lb.nextSibling) la.parentNode.appendChild(lb.nextSibling); }
   bind(el); saveF5();
+}
+function changeCrit(v) {
+  const was = curIt(S.sel)?.own; S.crit = v;
+  if (!was && !curIt(S.sel)?.own) return swapCrit();
+  const y = scrollY; S.season = 0; S.anim = false; render(); scrollTo(0, y);
 }
 function render() {
   if (S.view !== "versus") vsStop();
@@ -1816,7 +1827,7 @@ const logoGap = it => it.logoG === undefined || it.logoG === "" || it.logoG === 
 const logoSty = it => { const h = +it.logoH ? lgN(it.logoH, 20, 600, 150) : 0, al = ["center", "right"].includes(it.logoA) ? it.logoA : "left", x = lgN(it.logoX, -800, 800), y = lgN(it.logoY, -400, 400);
   return `${h ? `height:${h}px;width:auto;max-height:none;max-width:100%;` : ""}${al === "center" ? "margin:0 auto;" : al === "right" ? "margin-left:auto;" : ""}object-position:${al} center${x || y ? `;position:relative;left:${x}px;top:${y}px` : ""}`; };
 function itemHTML() {
-  const it = S.items.find(i => i.id === S.sel); if (!it) return ""; ensurePFont(itemFont(it));
+  const it = curIt(S.sel); if (!it) return ""; ensurePFont(itemFont(it));
   if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
   const labels = modeLabels();
   const vw = S.mode === "user" && !!S.viewUid;
@@ -1856,26 +1867,26 @@ function itemHTML() {
       ${vwHead}<p class="rt"><span style="color:#f59e0b">★</span><b>${one(a)}</b><span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>
       <div class="bar">${critSel(it)}${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
         ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("grid", S.layout, "Grid")}${opt("wrapped", S.layout, "Wrapped")}${opt("timeline", S.layout, "Timeline")}${opt("list", S.layout, "Episode List")}</select></span>` : ""}
-        ${serie && hasReader(it) ? `<button class="exb" id="bRead" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Leer</button>` : ""}
-        ${serie ? `<button class="exb" id="bExport"${hasReader(it) ? ` style="margin-left:0"` : ""}>${icon(I.dl)}Exportar imagen</button>` : ""}
+        ${serie && !it.own && hasReader(it) ? `<button class="exb" id="bRead" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Leer</button>` : ""}
+        ${serie && !it.own ? `<button class="exb" id="bExport"${hasReader(it) ? ` style="margin-left:0"` : ""}>${icon(I.dl)}Exportar imagen</button>` : ""}
         ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
   ${charsOf(it).length ? `<h2 style="margin-top:34px">Personajes</h2><div class="rail">${charsOf(it).map(c => { const on = isFavChar(it.id, c.id);
     return `<div class="it" style="cursor:default"><div class="po" style="aspect-ratio:1/1;border-radius:50%">${chAv(c)}</div><div class="t">${esc(c.name)}</div><button class="g ${on ? "hd" : ""}" data-fch="${esc(it.id)}|${esc(c.id)}" style="margin:6px 2px 0;padding:6px 10px;width:calc(100% - 4px);white-space:nowrap">${on ? "♥ Favorito" : "♡ Favorito"}</button></div>`; }).join("")}</div>` : ""}
   ${reviewsBlock}
-  ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button>${serie && canPages(it) && !hasReader(it) ? `<button class="g" id="bPages">+ Páginas para leer</button>` : ""}<button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}`;
+  ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button>${serie && !it.own && canPages(it) && !hasReader(it) ? `<button class="g" id="bPages">+ Páginas para leer</button>` : ""}<button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}`;
 }
 
 function rateHTML() {
-  const it = S.items.find(i => i.id === S.sel); if (!it || !me) return "";
+  const it = curIt(S.sel); if (!it || !me) return "";
   const serie = it.type === "serie", se = serie ? it.seasons || [] : [1], s = Math.min(S.season, se.length - 1);
   const list = serie ? Array.from({ length: se[s] }, (_, e) => [ek(it, s, e), e + 1, `${U(it)} ${e + 1}`]) : [[it.id, 1, it.title]];
   const rows = list.map(([k, n, t0]) => { const v = score(me.uid, k);
     const m = serie ? epMeta(it, s, n - 1) : {}, t = m.name || t0, th = m.img || it.img;
     const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
-    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img src="${th}" alt=""></span>` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
+    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img src="${th}" alt=""></span>` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie && !it.own ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
   const gk = `${it.id}_all`, gv = score(me.uid, gk);
   const ov = !serie ? "" : `<div class="row" style="gap:10px;margin:16px 0 4px"><b>Nota general</b><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"></div>`;
   return `<div style="padding-top:30px"><a href="#" data-rback class="mut" style="text-decoration:none">← ${esc(it.title)}</a>
@@ -3222,7 +3233,7 @@ function bindVersus(el) {
 let EV = null;
 document.addEventListener("click", e => { if (e.target.closest?.('nav [data-v="versus"]')) { BR = null; vsOpen = null; gvOpen = null; S.vsOnly = ""; } }, true);
 const evFlat = it => (it.seasons || []).flatMap((c, si) => Array.from({ length: c }, (_, e) => [si, e + 1]));
-function evNav(d) { const it = S.items.find(i => i.id === EV?.id); if (!it) return; const f = evFlat(it), i = f.findIndex(([a, b]) => a === EV.s && b === EV.n) + d;
+function evNav(d) { const it = curIt(EV?.id); if (!it) return; const f = evFlat(it), i = f.findIndex(([a, b]) => a === EV.s && b === EV.n) + d;
   if (i >= 0 && i < f.length) { EV.s = f[i][0]; EV.n = f[i][1]; S.season = EV.s; epView(); document.querySelector(".evl")?.scrollTo(0, 0); } }
 function closeEpView() { EV = null; $("evo")?.classList.remove("open"); document.body.style.overflow = ""; }
 function openEpView(id, s, n) {
@@ -3231,7 +3242,7 @@ function openEpView(id, s, n) {
   if (!o) { o = document.createElement("div"); o.id = "evo"; document.body.appendChild(o);
     let evDown = false; o.addEventListener("pointerdown", e => { evDown = e.target === o; });
     o.onclick = e => { if (e.target === o) { if (evDown) closeEpView(); evDown = false; return; } const b = e.target.closest("button"); if (!b || !EV) return;
-      const it = S.items.find(i => i.id === EV.id);
+      const it = curIt(EV.id);
       if (b.dataset.evx != null) closeEpView();
       else if (b.dataset.evn) evNav(+b.dataset.evn);
       else if (b.dataset.eva != null) me ? openReview(ek(it, EV.s, EV.n - 1)) : login();
@@ -3246,13 +3257,14 @@ function openEpView(id, s, n) {
   o.classList.add("open"); document.body.style.overflow = "hidden"; epView();
 }
 function epView() {
-  const it = S.items.find(i => i.id === EV?.id); if (!it) return closeEpView();
+  const it = curIt(EV?.id); if (!it) return closeEpView();
   const { s, n } = EV, k = ek(it, s, n - 1), m = epMeta(it, s, n - 1), uids = uidsFor();
   const f = evFlat(it), i = f.findIndex(([a, b]) => a === s && b === n), def = `${U(it)} ${n}`, th = m.img || it.img;
   const vw = S.mode === "user" && !!S.viewUid, x = cellAvg(k, uids), v = vw ? score(S.viewUid, k) : me ? score(me.uid, k) : null, box = z => `style="background:${col(z)[0]};color:${col(z)[1]}"`;
   const date = m.date ? new Date(m.date + "T00:00:00Z").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const meta = [`${G(it) ? `${G(it)} ${s + 1}, ` : ""}${def}`, date, m.min ? `${m.min} min` : ""].filter(Boolean).join(" · ");
   const fb = `${isAdmin() ? `<button class="g" data-eve title="Editar episodio (admin)" aria-label="Editar episodio">✎</button>` : ""}`;
+  $("evo").classList.toggle("owntab", !!it.own);
   queueMicrotask(() => bmLink(k));
   $("evo").innerHTML = `<div class="evw"><div class="evl"><div class="evi">${th ? `<img src="${th}" alt="">` : ""}</div>
     <div class="evb"><h2 class="">${esc(m.name || def)}</h2><div class="mut">${esc(meta)}</div>
@@ -4682,11 +4694,23 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
   let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", logoH = +pre?.logoH || 0, logoA = pre?.logoA || "", logoX = lgN(pre?.logoX, -800, 800), logoY = lgN(pre?.logoY, -400, 400), logoG = logoGap(pre || {}), eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
   let crs = (pre?.crits || []).map(c => ({ ...c }));
-  const crClean = () => crs.map(c => ({ id: c.id, name: c.name.trim() })).filter(c => c.name);
+  const newP = () => ({ id: "p" + Math.random().toString(36).slice(2, 9), name: "" });
+  const crClean = () => crs.map(c => ({ id: c.id, name: c.name.trim(), own: !!c.own, unit: (c.unit || "").trim(), parts: (c.parts || []).map(p => ({ id: p.id, name: p.name.trim() })) })).filter(c => c.name);
   const crRows = () => {
-    $("nCrs").innerHTML = crs.map((c, i) => `<div class="row" style="gap:8px;flex-wrap:nowrap"><input data-crn="${i}" maxlength="30" placeholder="Ej: Música" aria-label="Aspecto ${i + 1}" value="${esc(c.name)}" style="flex:1;min-width:0"><button class="g" type="button" data-crx="${i}" aria-label="Quitar">✕</button></div>`).join("");
-    $("nCrs").querySelectorAll("[data-crn]").forEach(x => x.oninput = () => { crs[+x.dataset.crn].name = x.value; });
-    $("nCrs").querySelectorAll("[data-crx]").forEach(b => b.onclick = () => { crs.splice(+b.dataset.crx, 1); crRows(); });
+    const inp = (at, v, ph) => `<input ${at} maxlength="60" placeholder="${ph}" aria-label="${ph}" value="${esc(v || "")}" style="flex:1;min-width:0">`;
+    const x = at => `<button class="g" type="button" ${at} aria-label="Quitar">✕</button>`, line = h => `<div class="row" style="gap:8px;flex-wrap:nowrap">${h}</div>`;
+    $("nCrs").innerHTML = crs.map((c, i) => `<div style="display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px">
+      ${line(inp(`data-crn="${i}"`, c.name, "Nombre de la pestaña") + x(`data-crx="${i}"`))}
+      <select data-cro="${i}" aria-label="Qué se puntúa en la pestaña"><option value="">Usa lo mismo que la principal</option><option value="1" ${c.own ? "selected" : ""}>Tiene su propia lista</option></select>
+      ${c.own ? inp(`data-cru="${i}"`, c.unit, "¿Cómo se llama cada una? Ej: Nivel") + (c.parts || []).map((p, j) => line(inp(`data-crp="${i}|${j}"`, p.name, `${esc(c.unit || "Nivel")} ${j + 1}`) + x(`data-crd="${i}|${j}"`))).join("") + `<button class="g" type="button" data-cra="${i}" style="justify-self:start">+ Agregar</button>` : ""}</div>`).join("");
+    const each = (a, fn) => $("nCrs").querySelectorAll(`[${a}]`).forEach(el => fn(el, ...el.getAttribute(a).split("|").map(Number)));
+    each("data-crn", (el, i) => el.oninput = () => { crs[i].name = el.value; });
+    each("data-cru", (el, i) => el.oninput = () => { crs[i].unit = el.value; });
+    each("data-crp", (el, i, j) => el.oninput = () => { crs[i].parts[j].name = el.value; });
+    each("data-cro", (el, i) => el.onchange = () => { crs[i].own = !!el.value; if (el.value && !crs[i].parts?.length) crs[i].parts = [newP()]; crRows(); });
+    each("data-cra", (el, i) => el.onclick = () => { crs[i].parts.push(newP()); crRows(); $("nCrs").querySelector(`[data-crp="${i}|${crs[i].parts.length - 1}"]`).focus(); });
+    each("data-crd", (el, i, j) => el.onclick = () => { crs[i].parts.splice(j, 1); crRows(); });
+    each("data-crx", (el, i) => el.onclick = () => { if (confirm("¿Quitar esta pestaña?")) { crs.splice(i, 1); crRows(); } });
   };
   $("nCrMain").value = pre?.critMain || ""; crRows();
   $("nCrAdd").onclick = () => { crs.push({ id: "c" + Date.now().toString(36), name: "" }); crRows(); $("nCrs").lastElementChild.querySelector("input").focus(); };
@@ -4963,7 +4987,7 @@ function bind(el) {
   el.querySelectorAll("[data-layout]").forEach(b => b.onclick = () => { S.layout = b.dataset.layout; S.anim = true; render(); });
   // "Invertido": solo se rearma la grilla (el resto de la página no se toca) y cada casillero se desliza a su lugar nuevo
   el.querySelectorAll("[data-invert]").forEach(b => b.onclick = () => {
-    const it = S.items.find(i => i.id === S.sel), ch = b.closest(".bar")?.parentElement.querySelector(".chart"); if (!it || !ch) return;
+    const it = curIt(S.sel), ch = b.closest(".bar")?.parentElement.querySelector(".chart"); if (!it || !ch) return;
     S.invert = !S.invert; b.classList.toggle("on", S.invert); b.setAttribute("aria-checked", S.invert);
     // todo viaja junto (notas, títulos de fila y columna, y promedios): se identifica cada pieza para saber de dónde sale
     const parts = inv => { const q = x => [...ch.querySelectorAll(x)];
@@ -4993,7 +5017,7 @@ function bind(el) {
   el.querySelectorAll("[data-prof]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.prof }); });
   const jump = k => { const i = el.querySelector(`[data-in="${k}"]`) || el.querySelector(`[data-star="${k}"]`); i?.scrollIntoView({ block: "center", behavior: "smooth" }); i?.focus({ preventScroll: true }); };
   el.querySelectorAll("[data-state]").forEach(b => b.onclick = () => setState(S.sel, me && stateOf(user(me.uid), S.sel) === b.dataset.state ? "" : b.dataset.state));
-  const rateCell = c => () => { const k = c.dataset.rate, p = posOf(S.items.find(i => i.id === S.sel), k); S.season = p ? p.s : 0; render(); p ? openEpView(S.sel, p.s, p.e + 1) : jump(k); };
+  const rateCell = c => () => { const k = c.dataset.rate, p = posOf(curIt(S.sel), k); S.season = p ? p.s : 0; render(); p ? openEpView(S.sel, p.s, p.e + 1) : jump(k); };
   el.querySelectorAll("[data-rate]").forEach(c => c.onclick = rateCell(c));
   el.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { navPre(); S.season = +b.dataset.season; render(); navPost(); });
   el.querySelectorAll("[data-in]").forEach(i => { i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
@@ -5035,7 +5059,7 @@ function bind(el) {
   on("#bMore", "onclick", () => { S.moreOpen = !S.moreOpen; render(); });
   on("#bWatch", "onclick", () => me ? saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }) : login());
   on("#bShareI", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#i=${S.sel}`).then(() => { const h = b.innerHTML; b.innerHTML = icon(I.check); setTimeout(() => { b.innerHTML = h; }, 1400); }, () => alert("No se pudo copiar el link.")));
-  on("#sCrit", "onchange", x => { S.crit = x.value; swapCrit(); });
+  on("#sCrit", "onchange", x => { changeCrit(x.value); });
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
   on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
   el.querySelectorAll("[data-list]").forEach(c => c.onclick = () => { const [u, i] = c.dataset.list.split("."); go("list", { listUid: u, listId: i }); });
