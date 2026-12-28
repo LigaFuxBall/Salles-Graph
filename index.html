@@ -1493,16 +1493,7 @@ const keys = it => { let r = kc.get(it); if (!r) { r = it.type === "serie" ? (it
 // ---------- aspectos extra (los define el admin por obra): las notas van aparte, en "clave--idAspecto" ----------
 const critOf = () => { if (S.view !== "item" && S.view !== "rate") return ""; return S.items.find(i => i.id === S.sel)?.crits?.some(c => c.id === S.crit) ? S.crit : ""; };
 const ck = k => { const c = critOf(); return c && (k === S.sel || k.startsWith(S.sel + "_")) && !k.includes("--") ? `${k}--${c}` : k; };
-const critSel = it => it.crits?.length ? `<span class="sel">${icon(I.list)}<select id="sCrit" aria-label="Qué notas ver">${[{ id: "", name: "Nota principal" }, ...it.crits].map(c => `<option value="${esc(c.id)}" ${c.id === critOf() ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></span>` : "";
-async function editCrits(it) {
-  if (!isAdmin() || !it) return;
-  const old = it.crits || [], txt = prompt("Aspectos extra para puntuar, separados por coma (ej: Animación, Música, Historia).\nVacío = ninguno. Si cambiás un nombre, empieza sin notas.", old.map(c => c.name).join(", "));
-  if (txt === null) return;
-  const names = [...new Set(txt.split(",").map(n => n.trim().slice(0, 30)).filter(Boolean))].slice(0, 8);
-  const crits = names.map((name, i) => old.find(c => c.name.toLowerCase() === name.toLowerCase()) || { id: "c" + Date.now().toString(36) + i, name });
-  try { await setDoc(doc(db, "items", it.id), { crits }, { merge: true }); } catch { return alert("No se pudieron guardar los aspectos."); }
-  await load(["items"]); render();
-}
+const critSel = it => it.crits?.length ? `<span class="sel">${icon(I.list)}<select id="sCrit" aria-label="Qué notas ver">${[{ id: "", name: it.critMain || "Nota principal" }, ...it.crits].map(c => `<option value="${esc(c.id)}" ${c.id === critOf() ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></span>` : "";
 const score = (uid, k) => rIdx.get(uid)?.scores?.[ck(k)];
 const avg = vals => { vals = vals.filter(v => v != null); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; };
 const cellAvg = (k, uids) => avg(uids.map(u => score(u, k)));
@@ -1609,6 +1600,17 @@ function profileFx() {
   const lt = pbgLight(c), V = lt ? { "--bg": c.A, "--txt": "#18181b", "--mut": "#3f3f46", "--card": "#ffffffcc", "--line": "#00000026", "--hov": "#ffffffaa", "--pill": "#ffffffaa", "--empty": "#0000001f" }
     : { "--bg": c.A, "--txt": "#f5f5f5", "--mut": "#b4b4bc", "--card": "#12121599", "--line": "#ffffff26", "--hov": "#ffffff14", "--pill": "#ffffff1f", "--empty": "#ffffff1f" };
   Object.entries(V).forEach(([k, v]) => b.style.setProperty(k, v));
+}
+// al cambiar de aspecto solo se reemplaza lo que depende de las notas (no se mueve el scroll ni se repite ninguna animación)
+function swapCrit() {
+  const el = $("view"), t = document.createElement("template"), anim = S.anim; S.anim = false;
+  t.innerHTML = lazyImgs(S.view === "rate" ? rateHTML() : itemHTML()); S.anim = anim;
+  const nw = t.content;
+  nw.querySelectorAll(".c, .avc").forEach(c => c.classList.add("noanim"));
+  ["#list", "#ovr", ".rt", "#rgw"].forEach(q => { const a = el.querySelector(q), b = nw.querySelector(q); if (a && b) a.replaceWith(b); });
+  const la = el.querySelector(".main > .legend"), lb = nw.querySelector(".main > .legend");
+  if (la && lb) { while (la.nextSibling) la.nextSibling.remove(); while (lb.nextSibling) la.parentNode.appendChild(lb.nextSibling); }
+  bind(el); saveF5();
 }
 function render() {
   if (S.view !== "versus") vsStop();
@@ -1831,7 +1833,7 @@ function itemHTML() {
   const rcard = r => { const v = itemAvg(it, [r.uid]), nn = ks.filter(k => score(r.uid, k) != null).length;
     return `<div class="rc"><div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(user(r.uid).photo || "")}" alt=""><span style="min-width:0"><b data-prof="${r.uid}" style="cursor:pointer">${esc(user(r.uid).name || r.name)}</b>${badges(user(r.uid))}${serie ? `<div class="mut" style="font-size:.8em">${nn}/${ks.length} puntuados</div>` : ""}</span><span class="evn" style="margin-left:auto;background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:32px;font-size:.95em">${v == null ? "–" : one(v)}</span></div>
       ${serie && nn ? `${mini(it, [r.uid])}<div class="row" style="margin-top:10px;gap:8px"><button class="g" data-rpv="${r.uid}">Ver su gráfico</button>${heartBtn(r.uid, it.id)}</div>` : ""}</div>`; };
-  const reviewsBlock = `${raters.length ? `<h2 style="margin-top:34px">Notas y gráficos de la gente</h2><div class="rgrid">${raters.map(rcard).join("")}</div>` : ""}<h2 style="margin-top:34px">Comentarios</h2>${threadHTML(it, serie ? gk : it.id)}`;
+  const reviewsBlock = `<div id="rgw">${raters.length ? `<h2 style="margin-top:34px">Notas y gráficos de la gente</h2><div class="rgrid">${raters.map(rcard).join("")}</div>` : ""}</div><h2 style="margin-top:34px">Comentarios</h2>${threadHTML(it, serie ? gk : it.id)}`;
   const vwU = vw ? user(S.viewUid) : null;
   const vwHead = vw ? `<div class="row" style="gap:8px;margin:12px 0 2px;flex-wrap:nowrap"><span style="font-size:1.1em">Notas de</span><img class="av" style="width:30px;height:30px;flex:none" src="${esc(vwU.photo || "")}" alt=""><b data-prof="${S.viewUid}" style="font-size:1.1em;cursor:pointer">${esc(vwU.name || "esta persona")}</b>${badges(vwU)}${serie ? `<span style="margin-left:auto;padding-left:8px">${heartBtn(S.viewUid, it.id)}</span>` : ""}</div>` : "";
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
@@ -1862,7 +1864,7 @@ function itemHTML() {
   ${charsOf(it).length ? `<h2 style="margin-top:34px">Personajes</h2><div class="rail">${charsOf(it).map(c => { const on = isFavChar(it.id, c.id);
     return `<div class="it" style="cursor:default"><div class="po" style="aspect-ratio:1/1;border-radius:50%">${chAv(c)}</div><div class="t">${esc(c.name)}</div><button class="g ${on ? "hd" : ""}" data-fch="${esc(it.id)}|${esc(c.id)}" style="margin:6px 2px 0;padding:6px 10px;width:calc(100% - 4px);white-space:nowrap">${on ? "♥ Favorito" : "♡ Favorito"}</button></div>`; }).join("")}</div>` : ""}
   ${reviewsBlock}
-  ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button>${serie && canPages(it) && !hasReader(it) ? `<button class="g" id="bPages">+ Páginas para leer</button>` : ""}<button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g" data-crits="${it.id}">+ Aspectos a puntuar</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}`;
+  ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button>${serie && canPages(it) && !hasReader(it) ? `<button class="g" id="bPages">+ Páginas para leer</button>` : ""}<button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}`;
 }
 
 function rateHTML() {
@@ -1877,7 +1879,7 @@ function rateHTML() {
   const gk = `${it.id}_all`, gv = score(me.uid, gk);
   const ov = !serie ? "" : `<div class="row" style="gap:10px;margin:16px 0 4px"><b>Nota general</b><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"></div>`;
   return `<div style="padding-top:30px"><a href="#" data-rback class="mut" style="text-decoration:none">← ${esc(it.title)}</a>
-    <h1 style="margin:10px 0 0">Tus notas</h1><div class="mut">${esc(it.title)}</div><div class="mut" style="font-size:.85em;margin-top:4px">${serie ? "Acá ponés tus notas. Los comentarios van aparte: tocá un episodio para escribir uno." : "Acá ponés tu nota. Los comentarios los escribís en la página de la obra."}</div>${it.crits?.length ? `<div class="bar">${critSel(it)}</div>` : ""}${ov}</div>
+    <h1 style="margin:10px 0 0">Tus notas</h1><div class="mut">${esc(it.title)}</div><div class="mut" style="font-size:.85em;margin-top:4px">${serie ? "Acá ponés tus notas. Los comentarios van aparte: tocá un episodio para escribir uno." : "Acá ponés tu nota. Los comentarios los escribís en la página de la obra."}</div>${it.crits?.length ? `<div class="bar">${critSel(it)}</div>` : ""}<div id="ovr">${ov}</div></div>
     <div id="list"><div class="tabs">${serie ? se.map((n, i) => `<button class="${i === s ? "on" : ""}" data-season="${i}">${gName(it, i) || esc(plural(U(it)))} ${Array.from({ length: n }, (_, e) => ek(it, i, e)).filter(k => score(me.uid, k) != null).length}/${n}</button>`).join("") : ""}</div>
     <p style="text-align:right"><button class="g" id="bStars">${S.stars ? "Usar decimales" : "Usar estrellas"}</button></p>${rows}</div>`;
 }
@@ -4661,6 +4663,10 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
         <div class="row" style="gap:12px;flex-wrap:nowrap"><input id="nTsR" type="range" class="hide" min="50" max="250" step="1" value="100"><span class="mut" style="flex:1;font-size:.85em;min-width:0">Arrastrá la esquina del título en la vista previa de arriba, o escribí el número.</span><input id="nTsN" type="number" min="50" max="250" step="1" value="100" inputmode="numeric" style="width:86px;flex:none"><span class="mut" style="margin-left:-6px">%</span><button class="g" type="button" id="nTsX" style="flex:none">Restablecer</button></div></div>
       <div class="${asSug ? "hide" : ""}">${field("Fuente del título (no se usa si la obra tiene logo)", `<select id="nFont"><option value="">Automática (según la obra)</option><option value="none">Normal (la fuente de siempre)</option>${Object.entries(PFONTS).map(([k, f]) => `<option value="${k}">${f.n}</option>`).join("")}</select>`)}</div>
 `, false, asSug)}
+      ${sec("sCri", "Qué se puntúa", "Nombres y aspectos extra", `
+      ${field("Nombre de la nota principal", `<input id="nCrMain" maxlength="30" placeholder="Nota principal">`)}
+      <div id="nCrs" style="display:grid;gap:8px"></div>
+      <button class="g" type="button" id="nCrAdd" style="justify-self:start">+ Agregar otra cosa para puntuar</button>`, false, asSug)}
       ${sec("sPub", "Visibilidad", "", `
       <div class="${asSug ? "hide" : ""}">${field("Quién la ve", `<select id="nPriv"><option value="">Pública: la ve todo el mundo</option><option value="1">Privada: solo la ven los admins (para revisarla antes)</option></select>`)}</div>
 `, false, asSug)}
@@ -4675,6 +4681,15 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   $("sImg").addEventListener("toggle", () => { if ($("sImg").open) logoPrev(); });
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
   let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", logoH = +pre?.logoH || 0, logoA = pre?.logoA || "", logoX = lgN(pre?.logoX, -800, 800), logoY = lgN(pre?.logoY, -400, 400), logoG = logoGap(pre || {}), eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
+  let crs = (pre?.crits || []).map(c => ({ ...c }));
+  const crClean = () => crs.map(c => ({ id: c.id, name: c.name.trim() })).filter(c => c.name);
+  const crRows = () => {
+    $("nCrs").innerHTML = crs.map((c, i) => `<div class="row" style="gap:8px;flex-wrap:nowrap"><input data-crn="${i}" maxlength="30" placeholder="Ej: Música" aria-label="Aspecto ${i + 1}" value="${esc(c.name)}" style="flex:1;min-width:0"><button class="g" type="button" data-crx="${i}" aria-label="Quitar">✕</button></div>`).join("");
+    $("nCrs").querySelectorAll("[data-crn]").forEach(x => x.oninput = () => { crs[+x.dataset.crn].name = x.value; });
+    $("nCrs").querySelectorAll("[data-crx]").forEach(b => b.onclick = () => { crs.splice(+b.dataset.crx, 1); crRows(); });
+  };
+  $("nCrMain").value = pre?.critMain || ""; crRows();
+  $("nCrAdd").onclick = () => { crs.push({ id: "c" + Date.now().toString(36), name: "" }); crRows(); $("nCrs").lastElementChild.querySelector("input").focus(); };
   let bys = creatorsOf(pre).map(c => ({ name: c.name, img: c.img || "" })), byIdx = 0;
   const norm2 = t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const byRows = () => { cbClose();
@@ -4889,7 +4904,7 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   if (canDraft) $("nDraft").onclick = async () => {
     const title = $("nTitle").value.trim(); if (!title) return alert("Poné al menos el nombre para guardar el borrador.");
     if (!did && mine("drafts").length >= 20) return alert("Podés tener hasta 20 borradores. Borrá alguno para guardar otro.");
-    const d = { id: did || newId(), title, cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, logoH: logoCur ? logoH : 0, logoA: logoCur ? logoA : "", logoX: logoCur ? logoX : 0, logoY: logoCur ? logoY : 0, logoG: logoCur ? logoG : 12, tSize: tSizeVal(), bgC: bgCVal(), tex: nFxVal(), bys: byClean(), ...(asSug ? {} : { chars: chClean() }), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
+    const d = { id: did || newId(), title, crits: crClean(), critMain: $("nCrMain").value.trim(), cat: cap($("nCat").value), type: $("nType").value, unit: unit(), group: grp(), seasons: [...cnt], img: newImg || pre?.img || "", imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", logo: logoCur, logoH: logoCur ? logoH : 0, logoA: logoCur ? logoA : "", logoX: logoCur ? logoX : 0, logoY: logoCur ? logoY : 0, logoG: logoCur ? logoG : 12, tSize: tSizeVal(), bgC: bgCVal(), tex: nFxVal(), bys: byClean(), ...(asSug ? {} : { chars: chClean() }), eps: cleanEps(), slots: slotsFor(grp() ? cnt.map(x => x || 0) : [cnt.reduce((a, b) => a + (b || 0), 0)]).map(a => a.join(",")), updated: Date.now() };
     $("nDraft").disabled = true;
     const ok = await saveDrafts(arr => { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = d; else arr.push(d); }, true);
     if (!ok) { $("nDraft").disabled = false; return; }
@@ -4909,7 +4924,7 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
     $("ok").disabled = true;
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
-    const data = { title, type, cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, logoH: asSug || !logoCur ? 0 : logoH, logoA: asSug || !logoCur ? "" : logoA, logoX: asSug || !logoCur ? 0 : logoX, logoY: asSug || !logoCur ? 0 : logoY, logoG: asSug || !logoCur ? 12 : logoG, tSize: asSug ? 100 : tSizeVal(), bgC: asSug ? "" : bgCVal(), tex: asSug ? "" : nFxVal(), ...(asSug ? {} : { theme: $("nTheme").value, font: $("nFont").value, private: $("nPriv").value === "1" }), bys: byClean(), ...(asSug ? {} : { chars: chClean() }), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const data = { title, type, crits: crClean(), critMain: $("nCrMain").value.trim(), cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, logoH: asSug || !logoCur ? 0 : logoH, logoA: asSug || !logoCur ? "" : logoA, logoX: asSug || !logoCur ? 0 : logoX, logoY: asSug || !logoCur ? 0 : logoY, logoG: asSug || !logoCur ? 12 : logoG, tSize: asSug ? 100 : tSizeVal(), bgC: asSug ? "" : bgCVal(), tex: asSug ? "" : nFxVal(), ...(asSug ? {} : { theme: $("nTheme").value, font: $("nFont").value, private: $("nPriv").value === "1" }), bys: byClean(), ...(asSug ? {} : { chars: chClean() }), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", bgO: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
@@ -5020,7 +5035,7 @@ function bind(el) {
   on("#bMore", "onclick", () => { S.moreOpen = !S.moreOpen; render(); });
   on("#bWatch", "onclick", () => me ? saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }) : login());
   on("#bShareI", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#i=${S.sel}`).then(() => { const h = b.innerHTML; b.innerHTML = icon(I.check); setTimeout(() => { b.innerHTML = h; }, 1400); }, () => alert("No se pudo copiar el link.")));
-  on("#sCrit", "onchange", x => { S.crit = x.value; S.anim = true; render(); });
+  on("#sCrit", "onchange", x => { S.crit = x.value; swapCrit(); });
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
   on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
   el.querySelectorAll("[data-list]").forEach(c => c.onclick = () => { const [u, i] = c.dataset.list.split("."); go("list", { listUid: u, listId: i }); });
@@ -5132,7 +5147,6 @@ function bind(el) {
     b.disabled = true;
     try { await setDoc(doc(db, "items", it.id), { private: mk }, { merge: true }); await load(["items"]); render(); }
     catch { b.disabled = false; alert("No se pudo cambiar. Revisá que sea la cuenta admin."); } });
-  el.querySelectorAll("[data-crits]").forEach(b => b.onclick = () => editCrits(S.items.find(i => i.id === b.dataset.crits)));
   el.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openCreate(S.items.find(i => i.id === b.dataset.edit)));
   el.querySelectorAll("[data-cat]").forEach(h => { h.onclick = () => go("cat", { cat: h.dataset.cat }); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
   el.querySelectorAll("[data-catback]").forEach(a => a.onclick = e => { e.preventDefault(); go("home"); });
