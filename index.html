@@ -838,7 +838,7 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 .opt{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:8px 0;padding:13px 14px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--txt)}
 .opt i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--acc) 28%,transparent)}.opt span{position:relative}
 .opt.mine{border-color:var(--acc)}
-#evo.owntab :is([data-eve],[data-guion],[data-readep],[data-readup],[data-tdie],[data-earena]){display:none!important}
+#evo.owntab :is([data-guion],[data-readep],[data-readup],[data-tdie],[data-earena]){display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -1498,7 +1498,7 @@ const critSel = it => it.crits?.length ? `<span class="sel">${icon(I.list)}<sele
 // pestañas con lista propia (niveles, jefes...): se arman como una obra "virtual" con sus propias partes
 const tabC = new WeakMap();
 const tabIt = it => { const c = it?.crits?.find(c => c.id === critOf()); if (!c?.own || !c.parts?.length) return it;
-  let v = tabC.get(c); if (!v || v.base !== it) { v = { ...it, base: it, own: true, type: "serie", unit: c.unit || "Nivel", group: "", seasons: [c.parts.length], slots: [c.parts.map(p => p.id).join(",")], eps: Object.fromEntries(c.parts.map(p => [p.id, { name: p.name }])) }; tabC.set(c, v); } return v; };
+  let v = tabC.get(c); if (!v || v.base !== it) { v = { ...it, base: it, own: true, type: "serie", unit: c.unit || "Nivel", group: "", seasons: [c.parts.length], slots: [c.parts.map(p => p.id).join(",")], eps: Object.fromEntries(c.parts.map(p => [p.id, it.eps?.[p.id] || { name: p.name }])) }; tabC.set(c, v); } return v; };
 const curIt = id => tabIt(S.items.find(i => i.id === id));
 const score = (uid, k) => rIdx.get(uid)?.scores?.[ck(k)];
 const avg = vals => { vals = vals.filter(v => v != null); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; };
@@ -1886,7 +1886,7 @@ function rateHTML() {
     const m = serie ? epMeta(it, s, n - 1) : {}, t = m.name || t0, th = m.img || it.img;
     const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
-    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img src="${th}" alt=""></span>` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie && !it.own ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
+    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img src="${th}" alt=""></span>` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
   const gk = `${it.id}_all`, gv = score(me.uid, gk);
   const ov = !serie ? "" : `<div class="row" style="gap:10px;margin:16px 0 4px"><b>Nota general</b><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"></div>`;
   return `<div style="padding-top:30px"><a href="#" data-rback class="mut" style="text-decoration:none">← ${esc(it.title)}</a>
@@ -4693,17 +4693,27 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   $("sImg").addEventListener("toggle", () => { if ($("sImg").open) logoPrev(); });
   const cap = t => t.trim().replace(/^./, c => c.toUpperCase());
   let cnt = [0], newImg = null, newImgO = "", bgCur = pre?.bg || "", bgCurO = pre?.bgO || "", logoCur = pre?.logo || "", logoH = +pre?.logoH || 0, logoA = pre?.logoA || "", logoX = lgN(pre?.logoX, -800, 800), logoY = lgN(pre?.logoY, -400, 400), logoG = logoGap(pre || {}), eps = { ...(pre?.eps || {}) }, did = opts.draft || null, epS = 0, epSig = "", slots = parseSlots(pre);
-  let crs = (pre?.crits || []).map(c => ({ ...c }));
+  let crs = (pre?.crits || []).map(c => ({ ...c, parts: (c.parts || []).map(p => ({ ...p, ...(pre.eps?.[p.id] || {}), id: p.id, name: pre.eps?.[p.id]?.name ?? p.name })) }));
+  const crOpen = new Set();
   const newP = () => ({ id: "p" + Math.random().toString(36).slice(2, 9), name: "" });
-  const crClean = () => crs.map(c => ({ id: c.id, name: c.name.trim(), own: !!c.own, unit: (c.unit || "").trim(), parts: (c.parts || []).map(p => ({ id: p.id, name: p.name.trim() })) })).filter(c => c.name);
+  const crClean = () => crs.map(c => ({ id: c.id, name: c.name.trim(), own: !!c.own, unit: (c.unit || "").trim(), parts: (c.parts || []).map(p => ({ id: p.id, name: (p.name || "").trim() })) })).filter(c => c.name);
   const crRows = () => {
     const inp = (at, v, ph) => `<input ${at} maxlength="60" placeholder="${ph}" aria-label="${ph}" value="${esc(v || "")}" style="flex:1;min-width:0">`;
     const x = at => `<button class="g" type="button" ${at} aria-label="Quitar">✕</button>`, line = h => `<div class="row" style="gap:8px;flex-wrap:nowrap">${h}</div>`;
     $("nCrs").innerHTML = crs.map((c, i) => `<div style="display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px">
       ${line(inp(`data-crn="${i}"`, c.name, "Nombre de la pestaña") + x(`data-crx="${i}"`))}
       <select data-cro="${i}" aria-label="Qué se puntúa en la pestaña"><option value="">Usa lo mismo que la principal</option><option value="1" ${c.own ? "selected" : ""}>Tiene su propia lista</option></select>
-      ${c.own ? inp(`data-cru="${i}"`, c.unit, "¿Cómo se llama cada una? Ej: Nivel") + (c.parts || []).map((p, j) => line(inp(`data-crp="${i}|${j}"`, p.name, `${esc(c.unit || "Nivel")} ${j + 1}`) + x(`data-crd="${i}|${j}"`))).join("") + `<button class="g" type="button" data-cra="${i}" style="justify-self:start">+ Agregar</button>` : ""}</div>`).join("");
+      ${c.own ? inp(`data-cru="${i}"`, c.unit, "¿Cómo se llama cada una? Ej: Nivel") + (c.parts || []).map((p, j) => { const at = f => `data-crf="${i}|${j}" data-k="${f}"`, lb = (t, c) => `<label style="display:grid;gap:5px;font-size:.85em">${t}${c}</label>`;
+        return line(inp(`data-crp="${i}|${j}"`, p.name, `${esc(c.unit || "Nivel")} ${j + 1}`) + x(`data-crd="${i}|${j}"`)) + `<details data-crt="${p.id}" ${crOpen.has(p.id) ? "open" : ""}><summary style="cursor:pointer;font-size:.85em">Imagen, descripción y fecha</summary><div style="display:grid;gap:8px;margin-top:8px">
+          ${lb("Descripción", `<textarea ${at("desc")} rows="3" maxlength="600" style="width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(p.desc || "")}</textarea>`)}
+          ${lb("Fecha", `<input type="date" ${at("date")} value="${esc(p.date || "")}">`)}${lb("Minutos", `<input type="number" min="1" max="1000" ${at("min")} value="${p.min || ""}">`)}
+          ${lb("Miniatura", `<input type="file" accept="image/*" data-cri="${i}|${j}">`)}
+          ${p.img ? `<img src="${esc(p.img)}" alt="Miniatura" style="width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px"><button class="g" type="button" data-crq="${i}|${j}" style="justify-self:start">Quitar miniatura</button>` : ""}</div></details>`; }).join("") + `<button class="g" type="button" data-cra="${i}" style="justify-self:start">+ Agregar</button>` : ""}</div>`).join("");
     const each = (a, fn) => $("nCrs").querySelectorAll(`[${a}]`).forEach(el => fn(el, ...el.getAttribute(a).split("|").map(Number)));
+    $("nCrs").querySelectorAll("[data-crt]").forEach(d => d.ontoggle = () => d.open ? crOpen.add(d.dataset.crt) : crOpen.delete(d.dataset.crt));
+    each("data-crf", (el, i, j) => el.oninput = () => { crs[i].parts[j][el.dataset.k] = el.value; });
+    each("data-cri", (el, i, j) => el.onchange = async () => { const p = crs[i].parts[j], f = takePick(el); if (!f) return; const r = await pickImage(f, EP_CROP); if (r) { p.img = r.t; p.imgO = r.o; crRows(); } });
+    each("data-crq", (el, i, j) => el.onclick = () => { const p = crs[i].parts[j]; p.img = p.imgO = ""; crRows(); });
     each("data-crn", (el, i) => el.oninput = () => { crs[i].name = el.value; });
     each("data-cru", (el, i) => el.oninput = () => { crs[i].unit = el.value; });
     each("data-crp", (el, i, j) => el.oninput = () => { crs[i].parts[j].name = el.value; });
@@ -4949,6 +4959,10 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
     if (asSug && S.items.some(i => norm(i.title) === norm(title))) { $("ok").disabled = false; return alert("Esa obra ya está cargada."); }
     const img = newImg || pre?.img || "";
     const data = { title, type, crits: crClean(), critMain: $("nCrMain").value.trim(), cat: cap($("nCat").value) || (parts ? "Serie" : "Otro"), unit: parts ? unit() : "", group: parts ? group : "", seasons, img, imgO: newImg ? newImgO : (pre?.imgO || ""), shape: $("nShape").value === "square" ? "square" : "", bg: bgCur, bgO: bgCur ? bgCurO : "", logo: asSug ? "" : logoCur, logoH: asSug || !logoCur ? 0 : logoH, logoA: asSug || !logoCur ? "" : logoA, logoX: asSug || !logoCur ? 0 : logoX, logoY: asSug || !logoCur ? 0 : logoY, logoG: asSug || !logoCur ? 12 : logoG, tSize: asSug ? 100 : tSizeVal(), bgC: asSug ? "" : bgCVal(), tex: asSug ? "" : nFxVal(), ...(asSug ? {} : { theme: $("nTheme").value, font: $("nFont").value, private: $("nPriv").value === "1" }), bys: byClean(), ...(asSug ? {} : { chars: chClean() }), by: "", byImg: "", slots: slotStr, ...(epsOn && parts ? { eps: cleanEps(seasons) } : {}) };
+    const own = asSug ? [] : crs.filter(c => c.own && c.name.trim()).flatMap(c => c.parts || []);
+    if (own.length) { data.eps = { ...(data.eps || pre?.eps || {}) };
+      own.forEach(p => { const e = { ...(pre?.eps?.[p.id] || {}), name: (p.name || "").trim(), desc: (p.desc || "").trim(), date: p.date || "", min: Math.min(1000, parseInt(p.min) || 0), img: p.img || "", imgO: p.img ? p.imgO || "" : "" }; delete e.id; data.eps[p.id] = e; });
+    }
     if (JSON.stringify(data).length > 900000) { $("ok").disabled = false; return alert("Esto ya casi llena el espacio que tiene un documento. Probá con miniaturas más chicas o sacale miniaturas a algunos episodios."); }
     try {
       if (asSug) { await addDoc(collection(db, "suggestions"), { ...data, bg: "", bgO: "", uid: me.uid, name: me.displayName || me.email || "", created: serverTimestamp() });
@@ -5153,7 +5167,7 @@ function bind(el) {
     S.view = "home"; await signOut(auth); alert("Tu perfil fue borrado.");
   });
   el.querySelectorAll("[data-epview]").forEach(d => d.onclick = e => { if (e.target.closest("input,button,[data-prof]")) return; const [si, n] = d.dataset.epview.split("x").map(Number); openEpView(S.sel, si, n); });
-  el.querySelectorAll("[data-epedit]").forEach(b => b.onclick = () => { const [si, n] = b.dataset.epedit.split("x").map(Number); openEpisode(S.items.find(i => i.id === S.sel), si, n); });
+  el.querySelectorAll("[data-epedit]").forEach(b => b.onclick = () => { const [si, n] = b.dataset.epedit.split("x").map(Number); openEpisode(curIt(S.sel), si, n); });
   el.querySelectorAll("[data-mkadm]").forEach(b => b.onclick = async () => {
     if (!isAdmin()) return;
     const id = b.dataset.mkadm, has = S.admins.has(id), nm = user(id).name || "esta persona";
