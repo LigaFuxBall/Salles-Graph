@@ -428,6 +428,13 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 @media(max-width:600px){.side .rate{font-size:.88em}:root{--cw:44px;--lw:38px}.banner{height:250px;width:auto;margin-left:0}.top.hasb{width:auto;margin-top:-110px}.top.hasb .main{padding-top:8px}.top .main h1{font-size:1.8em}}
 
 #topbar{position:fixed;top:0;left:0;width:40vw;height:3px;z-index:200;pointer-events:none;opacity:0;border-radius:0 3px 3px 0;background:linear-gradient(90deg,transparent,#a78bfa 55%,#ddd6fe);box-shadow:0 0 10px #a78bfa99}
+/* PRUEBA: brillo violeta que gira alrededor de lo que está bajo el mouse (para sacarlo: GLOW = false) */
+@property --ga{syntax:"<angle>";inherits:false;initial-value:0deg}
+.glow{position:fixed;z-index:30;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s;filter:drop-shadow(0 0 6px #a78bfacc)}
+.glow.on{opacity:1;visibility:visible}
+.glow::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ga),transparent 0 55%,#a78bfa 80%,#ddd6fe 92%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gspin 1.8s linear infinite}
+@keyframes gspin{to{--ga:360deg}}
+@media(prefers-reduced-motion:reduce){.glow::before{animation:none;background:#a78bfa}}
 #topbar.go{animation:tbar .6s cubic-bezier(.4,0,.8,.6) forwards}
 @keyframes tbar{0%{transform:translateX(-40vw);opacity:1}85%{opacity:1}100%{transform:translateX(100vw);opacity:0}}
 @media(prefers-reduced-motion:reduce){#topbar.go{animation-duration:.01s}}
@@ -492,7 +499,17 @@ button.albo:hover{background:var(--hov)}button.albo:active{transform:none}
 .badge2{min-width:60px;padding:8px 0;text-align:center;border-radius:9px;font-weight:700}
 @media(max-width:700px){.albh{flex-direction:column;gap:20px}.albi{width:min(260px,70vw);align-self:center}.albm{width:100%}}
 
+/* banner detrás del encabezado del álbum */
+.albv>.banner{margin-top:0;margin-bottom:0}
+.albv>.banner+.albh{position:relative;z-index:1;margin-top:-150px;padding:0 32px}
+.albv>.banner+.albh .albm{padding-top:60px}
+@media(max-width:700px){.albv>.banner+.albh{margin-top:-110px;padding:0}.albv>.banner+.albh .albm{padding-top:0}}
+
 /* página de tema */
+.trk>.banner+.trkh{position:relative;z-index:1;margin-top:-150px;padding:0 32px}
+.trk>.banner+.trkh .albm{padding-top:60px}
+@media(max-width:800px){.trk>.banner+.trkh{margin-top:-110px;padding:0}.trk>.banner+.trkh .albm{padding-top:0}}
+.albw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.albw button.on{background:var(--txt);color:var(--bg)}
 .trkh{display:flex;gap:32px;align-items:flex-start}
 .trki{width:160px;aspect-ratio:1/1;flex:none;object-fit:cover;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .trk .albm h1{font-size:clamp(2em,5vw,4em)}
@@ -512,6 +529,7 @@ button.albmain#trkOk{background:var(--txt);color:var(--bg);padding:12px}
 @media(max-width:800px){.trkh{flex-direction:column;align-items:center;gap:18px}.trkh .albm{width:100%}.trkg{grid-template-columns:1fr;gap:10px}.trkg aside{order:-1}}
 
 /* página de juegos */
+#list.gm{max-width:none;padding:0 0 70px}
 .gmtop{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;position:relative;z-index:1;padding-top:24px}
 .gmtop.hasb{margin-top:-170px;padding:0 32px}
 .gmside{display:grid;gap:8px;align-content:start}.gmposter{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:var(--card);box-shadow:0 12px 36px #0009}
@@ -528,7 +546,7 @@ button.gmlink{background:none;border:0;padding:0;text-align:left;color:var(--acc
 .gmh{margin:18px 0 8px;font-size:1.1em}.gmh span{font-weight:400;font-size:.8em}
 .gmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}
 .gmt .c{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:12px;width:auto;height:auto;min-width:0;padding:8px;border-radius:7px;font-size:1em;text-align:left;cursor:pointer}
-.gmt .c b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85em}.gmt .c span{display:flex;justify-content:space-between;align-items:flex-end}.gmt .c small{font-size:.72em;font-weight:400}.gmt .c strong{font-size:1.15em}
+.gmt .c b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85em}.gmt .c span{display:flex;justify-content:space-between;align-items:flex-end}.gmt .c small{position:static;font-size:.72em;font-weight:400}.gmt .c strong{font-size:1.15em}
 .gms{margin:36px 0 2px}.gms+.mut{font-size:.85em;margin-bottom:12px}
 .gmtop6{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 28px}
 .gmtop6>div{display:flex;align-items:center;gap:16px;cursor:pointer}.gmtop6 em{font-style:normal;font-weight:800;font-size:1.5em;color:var(--mut);min-width:18px}
@@ -643,6 +661,29 @@ html.light .lg{filter:invert(1)}
 .rkc{min-width:0}.rkc .sh{margin-bottom:10px}
 .admtag{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:.38em;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:600px){.rkrow{gap:9px;padding:9px 10px}.rkn{width:24px}}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:14px;padding:22px 14px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(ellipse 55% 60% at 60% 0,rgba(250,204,21,.22),transparent 70%),linear-gradient(transparent,rgba(59,76,170,.2)),var(--card)}
+.pd{flex:1;min-width:0;max-width:150px;text-align:center;cursor:pointer;--m:#cbd5e1;order:1}
+.pd.p1{order:2;max-width:190px;flex:1.3;--m:#facc15}.pd.p3{order:3;--m:#cd8a55}
+.pdf{position:relative;margin-bottom:22px}
+.pdi{display:grid;place-items:center;width:100%;aspect-ratio:2/3;object-fit:contain;box-sizing:border-box;border:2px solid var(--m);border-radius:12px;background:var(--hov);box-shadow:0 12px 24px #0006;font-size:2em;font-weight:800;color:var(--mut);transition:transform .15s}
+.pdi.sq{aspect-ratio:1/1}.pd:hover .pdi{transform:translateY(-3px)}
+.pdf .rkv{position:absolute;right:7px;bottom:8px}
+.pdn{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--m);color:#111;border:3px solid var(--card);font-weight:800}
+.pd>b,.pd>.mut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd>.mut{font-size:.8em}.pd.p1>b{font-size:1.1em}
+.pd:focus-visible,.rkrow:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.rktrk{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:3px}.rktrk i{display:block;height:100%}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;align-items:start}.pgrid .poll{margin:0}
+.pst{display:flex;justify-content:space-between;gap:8px;font-size:.8em;color:var(--mut);margin-bottom:8px}.pst b{color:#22c55e}.pst b.off{color:var(--mut)}
+.poll h3{overflow-wrap:anywhere}.poll .opt i{transition:width .3s}.poll .opt:disabled{cursor:default;opacity:1}
+.poll .opt.win{border-color:#facc15}.poll .opt.win i{background:rgba(250,204,21,.24)}
+.opt .pn{margin-left:auto;white-space:nowrap;font-weight:700}.opt .pn small{color:var(--mut);font-weight:500;margin-right:8px}
+.soc.pw{max-width:1100px}.pw .seg{max-width:420px}
+button:active:not(:disabled){transform:scale(.96)}
+.rkrow:active{transform:scale(.99)}.rkrow{transition:background .2s,transform .2s}
+.rktrk i{transform-origin:left}
+@media(prefers-reduced-motion:no-preference){#sheet>*{animation:entra .5s cubic-bezier(.22,1,.36,1) backwards}
+#sheet>:nth-child(2){animation-delay:.07s}#sheet>:nth-child(3){animation-delay:.14s}#sheet>:nth-child(n+4){animation-delay:.2s}}
+@keyframes entra{from{opacity:0;translate:0 20px}}
 
 .arena{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ah .mut{font-size:.85em}.ah button{margin-left:auto;padding:6px 12px;font-size:.8em}
@@ -869,6 +910,22 @@ html:has(body[data-theme=hungergames]){scrollbar-color:#e8590c80 #0b0706}
 .spw{display:contents}
 #inst{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:4px}
 @media(max-width:560px){nav button.n[data-v]{padding:6px 5px;font-size:.74em}}
+.vshero{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px;min-height:300px;box-sizing:border-box;border-radius:22px;padding:28px;margin-bottom:24px;cursor:pointer;color:#fff;background:linear-gradient(transparent 10%,#000e),var(--i,linear-gradient(#3b1150,#3b1150)) center/cover}
+.vshero h2{margin:8px 0 4px;font-size:clamp(1.8em,5vw,2.6em);overflow-wrap:anywhere}
+.vstag{background:#facc15;color:#000;border-radius:99px;padding:4px 10px;font-size:.72em;font-weight:800}
+.vsbig{background:#fff;color:#000;border-radius:99px;padding:14px 28px;font-weight:700}
+.vsstep{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:1.05em}.vsstep i{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:var(--acc);color:#fff;font-style:normal;font-size:.85em}
+.vsside .vsstep{margin-top:0}
+.vskinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+button.vskind{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:14px;background:var(--card);color:var(--txt);border:2px solid var(--line)}
+button.vskind small{color:var(--mut);font-weight:400;line-height:1.35}button.vskind.act{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.vsleft .vsq{width:100%;box-sizing:border-box;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.vstg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.vstc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer}
+.vstim{position:relative;height:150px;background:var(--hov)}.vstim img{width:100%;height:100%;object-fit:cover;display:block}
+.vstim span{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#000c;color:#facc15;border-radius:99px;padding:4px 10px;font-weight:700;font-size:.8em}
+.vstx{padding:12px 14px;overflow-wrap:anywhere}
+@media(max-width:700px){.vskinds{grid-template-columns:repeat(2,minmax(0,1fr))}.vsleft .vspick{max-height:300px}}
 .vsh{padding:32px 0 18px}.vsh h1{font-size:2em;margin:0}.vsh p{color:var(--mut);margin:4px 0 0}
 .vsbox{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
 .vsleft,.vsside{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -939,6 +996,30 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 @keyframes fxAur{to{transform:rotate(40deg) scale(1.15)}}@keyframes fxGrid{to{background-position:0 12px,12px 0,0 0}}@keyframes fxEmber{0%{opacity:0}15%{opacity:1}100%{bottom:100%;opacity:0}}
 @media(prefers-reduced-motion:reduce){.chfx *{animation:none!important}}
 /* amigos, actividad y encuestas */
+.acc{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.acp{width:84px;height:116px;flex:none;object-fit:cover;border-radius:10px;cursor:pointer}
+.acb{flex:1;min-width:0;overflow-wrap:anywhere}.ach{display:flex;gap:10px}.ach .av{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}.ach [data-prof],.ach [data-item]{cursor:pointer}
+.acns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acn{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}.acn small{color:var(--mut)}
+.act{margin-top:10px;padding:8px 12px;border-left:3px solid var(--acc);border-radius:0 10px 10px 0;background:var(--bg)}
+.acm summary{cursor:pointer;color:var(--mut);font-size:.85em;margin-top:8px}
+@media(max-width:500px){.acp{width:56px;height:78px}}
+.soc.frs{max-width:1100px}
+.frs .seg{max-width:520px}
+.twin{display:flex;align-items:center;gap:22px;border:1px solid var(--line);border-radius:22px;padding:26px;margin-top:14px;color:#fff;background:#102a43 center/cover;box-shadow:inset 0 0 0 999px #0009}
+.twin>.av{width:110px;height:110px;border-radius:50%;object-fit:cover;flex:none;cursor:pointer}
+.twt{flex:1;min-width:0;overflow-wrap:anywhere}.twt small{font-weight:800;color:#a7f3d0}.twt h2{margin:4px 0;font-size:2em;cursor:pointer}
+.twin button.g{color:#fff;border-color:#fff6}
+.afr{display:grid;place-items:center;flex:none;border-radius:50%;background:conic-gradient(var(--c) var(--p),var(--line) 0);color:var(--txt)}
+.afr b{grid-area:1/1;display:grid;place-items:center;width:calc(100% - 10px);height:calc(100% - 10px);border-radius:50%;background:var(--card);font-size:.95em}
+.frg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.frc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.frb{height:86px;background:linear-gradient(120deg,#6d5efc55,#2fb89f33) center/cover}
+.fri{flex:1;display:flex;flex-direction:column;gap:8px;padding:0 16px 16px}
+.frt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:-34px}
+.frt .av{width:68px;height:68px;border-radius:50%;object-fit:cover;border:4px solid var(--card);background:var(--card);cursor:pointer}
+.frl{display:flex;gap:6px}.frl img{width:48px;height:48px;border-radius:8px;object-fit:cover;cursor:pointer}
+.frbt{display:flex;gap:8px;margin-top:auto}.frbt button{flex:1}
+@media(max-width:600px){.twin{flex-wrap:wrap;padding:18px;justify-content:center;text-align:center}.twt{flex-basis:100%;order:1}.twt .row{justify-content:center}}
 .soc{max-width:760px;margin:0 auto;padding-top:30px}
 .seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin:14px 0}
 .seg button{flex:1;background:none;color:var(--mut);border-radius:999px;padding:8px}.seg button.on{background:var(--txt);color:var(--bg)}
@@ -957,6 +1038,19 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 .opt i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--acc) 28%,transparent)}.opt span{position:relative}
 .opt.mine{border-color:var(--acc)}
 #evo.owntab :is([data-guion],[data-readep],[data-readup],[data-tdie],[data-earena]){display:none!important}
+.vsbox{grid-template-columns:minmax(0,1fr)}
+.vsleft .vspick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-height:460px}
+.vsleft .vopt{flex-direction:column;align-items:stretch;text-align:left;gap:8px;padding:8px}
+.vsleft .vopt img,.vsleft .vopt>i{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:10px}
+.vsbox .vsside{position:sticky;top:auto;bottom:10px;z-index:20;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;border-color:var(--acc);box-shadow:0 10px 30px #000a}
+.vsbox .vsside .vsstep,.vsbox .vsside>p{flex-basis:100%;margin:0}
+.vsbox .vsside .vscov{display:flex;width:64px;height:64px;aspect-ratio:1/1;flex:none}
+.vsbox .vsside h3:not(.vsstep){flex:1;min-width:120px;margin:0;align-self:center}
+.vsbox .vsside label{display:none}
+.vsbox .vsside .vstabs{flex:0 1 230px}
+.vsbox .vsside .vsgo{flex:0 0 auto;width:auto;margin:0;padding:12px 26px}
+.vsbox .vsside .cvnew{width:auto;margin:0}
+@media(max-width:700px){.vsleft .vspick{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px}.vsbox .vsside{position:static}.vsbox .vsside .vstabs,.vsbox .vsside .vsgo{flex:1 1 100%}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -976,6 +1070,8 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); if (document.
   <div id="bootHint">Está tardando más de lo normal. Revisá tu conexión, ya casi.</div>
 </div>
 <div id="topbar" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
 <div id="busy" role="status" aria-live="polite"><i></i><span>Procesando…</span></div>
 <script>window.__bootT=setTimeout(function(){var e=document.getElementById("bootHint");if(e)e.classList.add("show")},12000)</script>
 <nav><div class="ni">
@@ -1066,6 +1162,41 @@ const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => a
 let ovDown = false;
 $("ov").addEventListener("pointerdown", e => { ovDown = e.target.id === "ov"; });
 $("ov").onclick = e => { if (e.target.id === "ov" && ovDown && !$("sheet").dataset.wide) closeSheet(); ovDown = false; };
+const GLOW = true, GLOW_ON = ".it[data-item], .it[data-artep], .cc, .pu, .frc, .twin, .vstc, .vshero, .vskind, .vopt, .albs button, .albt, .gmt .c";
+if (GLOW && matchMedia("(hover: hover)").matches) {
+  let cur = null, raf = 0, mx = -1, my = -1, n = 0;
+  // si la tarjeta está cortada (borde de un carrusel, lista con scroll o la barra de arriba), el brillo se corta en el mismo lugar
+  const clipTo = (box, r) => {
+    let t = 0, l = 0, b = innerHeight, rt = innerWidth;
+    for (let n = box.parentElement; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n); if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+      const c = n.getBoundingClientRect(); t = Math.max(t, c.top); l = Math.max(l, c.left); b = Math.min(b, c.bottom); rt = Math.min(rt, c.right);
+    }
+    const nav = document.querySelector("nav"); if (nav && !nav.contains(box) && !box.closest("#sheet, dialog")) t = Math.max(t, nav.getBoundingClientRect().bottom);
+    // lado cortado: se recorta justo ahí; lado entero: se deja lugar para el resplandor
+    const cut = (over, edge) => over > 1 ? edge + "px" : "-14px";
+    return `inset(${cut(t - r.top, t - r.top + 3)} ${cut(r.right - rt, r.right - rt + 3)} ${cut(r.bottom - b, r.bottom - b + 3)} ${cut(l - r.left, l - r.left + 3)})`;
+  };
+  const draw = () => {
+    raf = 0; const gl = document.querySelectorAll(".glow"); if (gl.length < 2) return;
+    const el = document.elementFromPoint(mx, my)?.closest(GLOW_ON) || null;
+    if (!el) { cur = null; gl.forEach(g => g.classList.remove("on")); return; }
+    // al pasar a otra cosa, uno se apaga donde estaba y el otro se prende en la nueva
+    if (el !== cur) { gl[n].classList.remove("on"); n = 1 - n; }
+    const g = gl[n];
+    // en las portadas rodea la imagen, no el texto de abajo
+    const box = el.matches(".it") ? el.querySelector(".po") || el : el.matches(".cc") ? el.querySelector(".in") || el : el;
+    const r = box.getBoundingClientRect(), rad = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 8;
+    Object.assign(g.style, { left: r.left - 3 + "px", top: r.top - 3 + "px", width: r.width + 6 + "px", height: r.height + 6 + "px", borderRadius: getComputedStyle(box).borderTopLeftRadius === "50%" ? "50%" : rad + 3 + "px" });
+    g.style.clipPath = clipTo(box, r);
+    g.classList.add("on"); if (el !== cur) { cur = el; setTimeout(queue, 220); } // vuelve a medir cuando termina el zoom de la tarjeta
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; queue(); }, { passive: true });
+  addEventListener("scroll", queue, { capture: true, passive: true });
+  addEventListener("click", () => setTimeout(queue, 60), true);
+  document.documentElement.addEventListener("pointerleave", () => { mx = my = -1; queue(); });
+}
 const topLoad = () => { const t = $("topbar"); t.classList.remove("go"); void t.offsetWidth; t.classList.add("go"); };
 document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v, b.dataset.v === "rankings" ? { rk: "" } : undefined); });
 // ---------- buscador: sugerencias mientras escribís; la página cambia recién con Enter ----------
@@ -1099,6 +1230,8 @@ function artists() {
   return m;
 }
 const goArtist = k => go("artist", { art: k });
+// cada creador con su propio link al perfil (cuando hay más de uno, se entra a cualquiera por separado)
+const artLinks = (by, sep = ", ") => { const m = artists(); return by.map(c => { const a = m.get(sgN(c.name)); return a ? `<a href="#" data-art="${esc(a.k)}">${esc(c.name)}</a>` : esc(c.name); }).join(sep); };
 const artSub = a => `Artista · ${a.items.length} ${a.items.length === 1 ? "lanzamiento" : "lanzamientos"}`;
 function sgFind(raw) {
   const q = sgN(raw).replace(/^@/, ""); if (!q) return { its: [], ppl: [], eps: [], arts: [] };
@@ -1607,7 +1740,7 @@ const allUids = () => S.ratings.map(r => r.uid).filter(id => !mine("blocked").in
 const group = () => me ? [me.uid, ...following().filter(id => !mine("blocked").includes(id))] : allUids();
 const uidsFor = () => S.mode === "user" && S.viewUid ? [S.viewUid] : S.mode === "me" && me ? [me.uid] : S.mode === "all" ? allUids() : group();
 const U = it => it.unit || "Episodio", G = it => it.group ?? "Temporada";
-const plural = w => w + (/[aeiouáéó]$/i.test(w) ? "s" : "es");
+const plural = w => { const b = w.replace(/ión$/i, "ion"); return b + (/[aeiouáéó]$/i.test(b) ? "s" : "es"); };
 const gName = (it, s) => G(it) ? `${esc(G(it))} ${s + 1}` : "";
 // Cada episodio tiene un id fijo (el "slot") y las notas, comentarios y datos se guardan con ese id, no con la posición.
 // Las obras viejas no tienen "slots": su id es la posición original ("1x3"), así las notas que ya existen siguen valiendo.
@@ -1767,15 +1900,67 @@ function changeCrit(v) {
   if (!was && !curIt(S.sel)?.own) return swapCrit();
   const y = scrollY; S.season = 0; S.anim = false; render(); scrollTo(0, y);
 }
+// al redibujar se guardan las imágenes ya cargadas (no parpadean) y, en la misma pantalla, el scroll de los carruseles y listas
+const KEEP_SCROLL = ".rail, .vspick, .albs, .arw, .cw, .gwrap";
+let lastScreen = "";
+function swapView(el, html) {
+  const screen = [S.view, S.sel, S.art, S.who, S.trk].join("|"), same = screen === lastScreen; lastScreen = screen;
+  const old = new Map(), pos = same ? [...el.querySelectorAll(KEEP_SCROLL)].map(n => [n.scrollLeft, n.scrollTop]) : [];
+  el.querySelectorAll("img[src]").forEach(i => { const k = i.getAttribute("src"); if (!old.has(k)) old.set(k, []); old.get(k).push(i); });
+  const t = document.createElement("template"); t.innerHTML = html;
+  t.content.querySelectorAll("img[src]").forEach(n => {
+    const o = old.get(n.getAttribute("src"))?.shift(); if (!o) return;
+    [...o.attributes].forEach(a => { if (!n.hasAttribute(a.name)) o.removeAttribute(a.name); });
+    [...n.attributes].forEach(a => { if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value); });
+    o.onclick = o.onkeydown = null; n.replaceWith(o);
+  });
+  el.replaceChildren(t.content);
+  if (same) el.querySelectorAll(KEEP_SCROLL).forEach((n, i) => { if (pos[i]) { n.scrollLeft = pos[i][0]; n.scrollTop = pos[i][1]; } });
+}
+// entrada suave: cada bloque aparece en cascada cuando llega a la pantalla
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), EASE = "cubic-bezier(.22,1,.36,1)";
+let enterIO = null, enterT0 = 0, enterWait = 0, enterKey = "";
+const screenKey = () => { let v = ""; try { v = [!!BR, vsOpen?.id, gvOpen]; } catch {} return JSON.stringify([S.view, S.sel, S.art, S.who, S.trk, S.tab, S.ptab, S.rk, S.rkScope, S.listUid, S.listId, v]); };
+const growBars = (root, delay) => root.querySelectorAll(".rktrk i, .opt i").forEach(b => { b.style.transformOrigin = "left"; b.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 800, delay, easing: EASE, fill: "backwards" }); });
+function enter(el) {
+  enterIO?.disconnect(); clearTimeout(enterWait);
+  if (calm.matches || !window.IntersectionObserver) return;
+  const jobs = new Map();
+  enterIO = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
+    const delay = Math.min(i * 90, 720), since = performance.now() - enterT0;
+    jobs.get(e.target).forEach(a => { a.effect.updateTiming({ delay }); if (since < 1600) a.currentTime = since; a.play(); });
+    growBars(e.target, delay + 150); enterIO.unobserve(e.target);
+  }));
+  // sirve para cualquier pantalla: los contenedores altos se abren y cada bloque entra por separado
+  const found = [], walk = (p, depth) => { for (const c of p.children) {
+    if (found.length >= 120) return;
+    const h = c.getBoundingClientRect().height;
+    if (c.children.length && depth < 7 && !c.matches("svg, table, button, select") && (!h || h > innerHeight * .35 || c.matches(".pod, .rklist, .pgrid, .rkgrid"))) walk(c, depth + 1);
+    else if (h) found.push(c);
+  } };
+  walk(el, 0);
+  found.forEach(n => {
+    const a = n.animate([{ opacity: 0, translate: "0 36px", scale: ".94" }, { opacity: 1, translate: "0 0", scale: "1" }], { duration: 750, easing: EASE, fill: "backwards" });
+    a.pause(); jobs.set(n, [a]);
+  });
+  // no arrancar mientras la pantalla de carga tapa la página
+  const start = () => { const boot = document.getElementById("boot");
+    if (boot && !boot.classList.contains("out")) return void (enterWait = setTimeout(start, 100));
+    enterT0 ||= performance.now(); jobs.forEach((_, n) => enterIO.observe(n)); };
+  start();
+}
 function render() {
   if (S.view !== "versus") vsStop();
   if (pv.key && ((S.view !== "item" && S.view !== "track") || S.sel !== pv.item)) pvStop();
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q && document.activeElement !== nq) nq.value = S.q;
   const oq = document.activeElement?.id === "q" ? [document.activeElement.value, document.activeElement.selectionStart] : null;
-  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "artist" ? artistHTML() : S.view === "track" ? trackHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : S.view === "activity" ? activityHTML() : S.view === "polls" ? pollsHTML() : menuHTML());
+  swapView(el, lazyImgs(S.view === "home" ? homeHTML() : S.view === "artist" ? artistHTML() : S.view === "track" ? trackHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : S.view === "activity" ? activityHTML() : S.view === "polls" ? pollsHTML() : menuHTML()));
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
-  bind(el); initSelMenus(el); S.anim = false;
+  bind(el); initSelMenus(el); // si llegan datos y se redibuja en plena entrada, la cascada sigue en vez de cortarse
+  const key = screenKey(), nueva = S.anim || key !== enterKey; enterKey = key;
+  if (nueva) { enterT0 = 0; enter(el); } else if (!enterT0 || performance.now() - enterT0 < 1600) { if (enterIO) enter(el); } S.anim = false;
+  if (S.voted) { const c = el.querySelector(`[data-pvote^="${S.voted}|"]`)?.closest(".poll"); if (c && !calm.matches) growBars(c, 0); S.voted = null; }
   if (sgIn && !sgIn.isConnected) sgClose();
   const nq2 = oq && $("q"); if (nq2) { nq2.value = oq[0]; nq2.focus(); nq2.setSelectionRange(oq[1], oq[1]); } themeFx(); profileFx(); updateXmas();
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
@@ -1824,7 +2009,7 @@ function albumSec(x, uids, avgOf) {
   const card = ({ it, total }, n) => { const v = avgOf(it), by = creatorsOf(it).map(c => c.name).join(", ");
     return `<div class="it" data-item="${it.id}"><div class="po">${it.img ? `<img src="${it.img}" alt="">` : ""}${it.private ? `<span class="privtag">🔒 Privada</span>` : ""}${total ? `<span class="rkn2">${n + 1}</span>` : ""}${v == null ? "" : `<div class="badge" ${sty(v)}>${fmt(v)}</div>`}</div>
       <div class="t" title="${esc(it.title)}">${esc(it.title)}</div>${by ? `<div class="by">${esc(by)}</div>` : ""}</div>`; };
-  return `<section class="sec alb"><div class="sh"><div><h2 class="ch" data-cat="${esc(x.k)}" role="link" tabindex="0" title="Ver todo">Álbumes</h2></div>
+  return `<section class="sec alb"><div class="sh"><div><h2 class="ch" data-cat="${esc(x.k)}" role="link" tabindex="0" title="Ver todo">Álbumes ›</h2></div>
     <div class="ar"><button class="g" data-sc="-1" aria-label="Anterior">‹</button><button class="g" data-sc="1" aria-label="Siguiente">›</button></div></div><div class="rail">${rows.map(card).join("")}</div></section>`;
 }
 function homeHTML() {
@@ -1954,10 +2139,17 @@ function rankData(uids, min = 1) {
 function rankingsHTML() {
   const scope = me && S.rkScope === "me" ? "me" : "all", uids = scope === "me" ? [me.uid] : allUids(), min = scope === "all" ? (S.rkMin || 1) : 1;
   const all = rankData(uids, min);
-  const rkRow = (r, n) => `<div class="rkrow" ${r.ep ? `data-rkep="${esc(r.ep)}"` : `data-item="${esc(r.item)}"`}><b class="rkn">${n + 1}</b>
-    <span class="rkth">${r.img ? `<img class="rkimg${r.sq ? " sq" : ""}" src="${esc(r.img)}" alt="">` : `<span class="rkimg${r.sq ? " sq" : ""}">${esc((r.title || "?").charAt(0).toUpperCase())}</span>`}</span>
-    <span class="rkx"><b>${esc(r.title)}</b>${r.sub ? `<span class="mut">${esc(r.sub)}</span>` : ""}</span>
-    <span class="rkr"><span class="rkv" ${sty(r.v)}>${fmt(r.v)}</span><span class="mut">${r.votes} ${r.votes === 1 ? "voto" : "votos"}</span></span></div>`;
+  const vt = r => scope === "me" ? "" : `${r.votes} ${r.votes === 1 ? "voto" : "votos"}`;
+  const go_ = r => `${r.ep ? `data-rkep="${esc(r.ep)}"` : `data-item="${esc(r.item)}"`} role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"`;
+  const pic = (r, cls) => r.img ? `<img class="${cls}${r.sq ? " sq" : ""}" src="${esc(r.img)}" alt="">` : `<span class="${cls}${r.sq ? " sq" : ""}">${esc((r.title || "?").charAt(0).toUpperCase())}</span>`;
+  const podium = rows => `<div class="pod">${rows.slice(0, 3).map((r, n) => `<div class="pd p${n + 1}" ${go_(r)} title="${esc(r.title)}">
+    <div class="pdf">${pic(r, "pdi")}<span class="rkv" ${sty(r.v)}>${fmt(r.v)}</span><span class="pdn">${n + 1}</span></div>
+    <b>${esc(r.title)}</b><span class="mut">${esc(r.sub || vt(r))}</span></div>`).join("")}</div>`;
+  const rkRow = (r, n) => `<div class="rkrow" ${go_(r)}><b class="rkn mut">${n + 1}</b>
+    <span class="rkth">${pic(r, "rkimg")}</span>
+    <span class="rkx"><b>${esc(r.title)}</b><span class="mut">${esc([r.sub, vt(r)].filter(Boolean).join(" · "))}</span><span class="rktrk"><i style="width:${Math.min(100, r.v * 10)}%;background:${col(r.v)[0]}"></i></span></span>
+    <span class="rkv" ${sty(r.v)}>${fmt(r.v)}</span></div>`;
+  const rest = (rows, max) => rows.length > 3 ? `<div class="rklist">${rows.slice(3, max).map((r, i) => rkRow(r, i + 3)).join("")}</div>` : "";
   const scopeBtns = me ? `<span class="row" style="gap:6px"><button class="g${scope === "all" ? " on" : ""}" data-rkscope="all">Todos</button><button class="g${scope === "me" ? " on" : ""}" data-rkscope="me">Mis notas</button></span>` : "";
   const minSel = scope === "all" ? `<span class="sel"><select id="rkMin" aria-label="Mínimo de votos">${[1, 2, 3, 5].map(n => `<option value="${n}"${n === (S.rkMin || 1) ? " selected" : ""}>${n === 1 ? "Todos los votos" : `Mínimo ${n} votos`}</option>`).join("")}</select></span>` : "";
   const bar = scopeBtns || minSel ? `<div class="rkbar">${scopeBtns}${minSel}</div>` : "";
@@ -1969,12 +2161,12 @@ function rankingsHTML() {
     const MAX = 200, list = cur.rows.slice(0, MAX);
     return `<div style="padding-top:30px"><a href="#" data-rkback class="mut" style="text-decoration:none">← Rankings</a>
       <h1 style="margin:10px 0 4px">${esc(cur.label)}</h1><div class="mut">${cnt(cur)} · ${subTxt}</div>${bar}${chips}</div>
-      <div class="rklist" style="margin-top:14px">${list.map(rkRow).join("")}</div>
+      <div style="max-width:760px;margin:14px auto 0">${podium(list)}${rest(list)}</div>
       ${cur.rows.length > MAX ? `<p class="mut" style="text-align:center">Mostrando los primeros ${MAX} de ${cur.rows.length}.</p>` : ""}`;
   }
   const sec = x => `<section class="rkc"><div class="sh"><div><h2 class="ch" data-rk="${esc(x.key)}" role="link" tabindex="0" title="Ver ranking completo">${esc(x.label)} ›</h2>
     <div class="mut" style="font-size:.85em">${cnt(x)}</div></div></div>
-    <div class="rklist">${x.rows.slice(0, 5).map(rkRow).join("")}</div></section>`;
+    ${podium(x.rows)}${rest(x.rows, 8)}</section>`;
   const empty = scope === "me" ? "Todavía no puntuaste nada, así que no hay rankings para mostrar." : min > 1 ? `Ninguna obra llegó a ${min} votos todavía. Probá con un mínimo menor.` : "Todavía no hay notas suficientes para armar rankings.";
   return `<div style="padding-top:30px"><h1 style="margin:0 0 4px">Rankings</h1>
     <div class="mut">Lo mejor puntuado, ordenado de mayor a menor nota: canciones, episodios, álbumes y más. ${subTxt}</div>${bar}</div>
@@ -2064,7 +2256,7 @@ function bmPaint(el) {
 }
 function albumHTML(it, uids, reviewsBlock, charsBlock) {
   const serie = it.type === "serie", ks = keys(it), vw = S.mode === "user" && !!S.viewUid;
-  const by = creatorsOf(it), artist = (by[0]?.name || "").trim(), a = artist ? artists().get(sgN(artist)) : null;
+  const by = creatorsOf(it), artist = (by[0]?.name || "").trim(), a = artist ? artists().get(sgN((by.find(c => sgN(c.name) === S.art) || by[0]).name)) : null; // el creador elegido (o el primero)
   const everyone = allUids();
   const disco = (a ? a.items.filter(isAlbumPage) : [it]).map(x => { const o = x.id === it.id ? it : x; return { it: o, year: albumYear(o), v: itemAvg(o, everyone) }; })
     .sort((x, y) => (x.year || "9999").localeCompare(y.year || "9999") || (x.it.title || "").localeCompare(y.it.title || ""));
@@ -2082,11 +2274,13 @@ function albumHTML(it, uids, reviewsBlock, charsBlock) {
       <button type="button" class="albo" data-albep="${si}|${e + 1}"><span class="mut">${e + 1}</span><b>${esc(name)}</b><span class="badge2" ${sty(x)}>${x == null ? "–" : fmt(x)}</span><span class="mut" aria-hidden="true">›</span></button></div>`; }).join("")}`).join("");
   return `<div id="list" class="albv">
     <div class="albc">${a ? `<a href="#" data-art="${esc(a.k)}">${esc(a.name)}</a> <span class="mut">›</span> ` : ""}<b>${esc(it.title)}</b></div>
+    ${by.length > 1 && a ? `<div class="albw"><span class="mut">Discografía de</span>${by.map(c => `<button type="button" class="g gsm${sgN(c.name) === a.k ? " on" : ""}" data-disco="${esc(sgN(c.name))}" aria-pressed="${sgN(c.name) === a.k}">${esc(c.name)}</button>`).join("")}</div>` : ""}
     ${disco.length > 1 ? `<div class="albs">${disco.map(x => `<button type="button" class="${x.it.id === it.id ? "on" : ""}" data-item="${x.it.id}" title="${esc(x.it.title)}"><span>${x.it.img ? `<img src="${x.it.img}" alt="">` : ""}${x.v == null ? "" : `<i ${sty(x.v)}>${fmt(x.v)}</i>`}</span><small>${esc(x.it.title)}</small></button>`).join("")}</div>` : ""}
+    ${it.bg || it.img ? `<div class="banner" style="--bi:url('${it.bg || it.img}')"></div>` : ""}
     <div class="albh">${it.img ? `<img class="albi" src="${it.img}" alt="">` : `<div class="albi"></div>`}<div class="albm">
       <div class="mut">${[a && disco.length > 1 ? `Álbum ${pos + 1} de ${disco.length}` : "Álbum", year, serie ? `${ks.length} ${ks.length === 1 ? "tema" : "temas"}` : ""].filter(Boolean).join(" · ")}</div>
       <h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>
-      ${artist ? `<div class="alba">${a ? `<a href="#" data-art="${esc(a.k)}">${esc(by.map(c => c.name).join(", "))}</a>` : esc(by.map(c => c.name).join(", "))}</div>` : ""}
+      ${artist ? `<div class="alba">${artLinks(by)}</div>` : ""}
       ${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="albr">${sc(com, "", `Comunidad · ${notes} ${notes === 1 ? "nota" : "notas"}${rank >= 0 && disco.length > 1 ? ` · #${rank + 1} de ${disco.length}` : ""}`)}
         ${who ? sc(mineV, mineV == null ? "Sin puntuar" : "", `${vw ? esc(user(S.viewUid).name || "Esta persona") : "Vos"}${serie ? ` · ${done} de ${ks.length} puntuados` : ""}`) : ""}</div>
@@ -2109,7 +2303,7 @@ function trackHTML() {
   const k = ek(it, si, n - 1), m = epMeta(it, si, n - 1), name = m.name || `${U(it)} ${n}`, img = m.img || it.img;
   const flat = (it.seasons || []).flatMap((len, a) => Array.from({ length: len }, (_, e) => [a, e + 1]));
   const pos = flat.findIndex(([a, b]) => a === si && b === n);
-  const by = creatorsOf(it), artist = (by[0]?.name || "").trim(), a = artist ? artists().get(sgN(artist)) : null;
+  const by = creatorsOf(it), artist = (by[0]?.name || "").trim(), a = artist ? artists().get(sgN((by.find(c => sgN(c.name) === S.art) || by[0]).name)) : null; // el creador elegido (o el primero)
   const everyone = allUids(), x = cellAvg(k, everyone), votes = everyone.filter(u => score(u, k) != null).length;
   const v = me ? score(me.uid, k) : null, vw = S.mode === "user" && !!S.viewUid, year = albumYear(it);
   const rankOf = list => { const l = list.filter(z => z != null); return x == null ? "—" : `#${1 + l.filter(z => z > x).length} de ${list.length}`; };
@@ -2120,10 +2314,11 @@ function trackHTML() {
   const step = d => { const t = flat[pos + d]; return `<button type="button" class="g gsm" ${t ? `data-albep="${t[0]}|${t[1]}"` : "disabled"} aria-label="${d < 0 ? "Tema anterior" : "Tema siguiente"}">${d < 0 ? "‹" : "›"}</button>`; };
   return `<div class="albv trk">
     <div class="albc row" style="gap:8px">${a ? `<a href="#" data-art="${esc(a.k)}">${esc(a.name)}</a><span class="mut">›</span>` : ""}<a href="#" class="mut" data-trkalb>${esc(it.title)}</a><span class="mut">›</span><b>${esc(name)}</b><span style="margin-left:auto">${step(-1)} ${step(1)}</span></div>
+    ${m.img || it.bg || it.img ? `<div class="banner" style="--bi:url('${m.img || it.bg || it.img}')"></div>` : ""}
     <div class="trkh">${img ? `<img class="trki" src="${img}" alt="">` : `<div class="trki"></div>`}
       <div class="albm"><div class="mut">${[`Tema ${pos + 1} de ${flat.length}`, esc(it.title), year].filter(Boolean).join(" · ")}</div>
         <h1>${esc(name)}</h1>
-        ${artist ? `<div class="alba">${a ? `<a href="#" data-art="${esc(a.k)}">${esc(by.map(c => c.name).join(", "))}</a>` : esc(by.map(c => c.name).join(", "))}</div>` : ""}
+        ${artist ? `<div class="alba">${artLinks(by)}</div>` : ""}
         <div class="albb" style="margin-top:18px"><button type="button" data-pv="${esc(k)}" class="trkpv"><span>${on ? "❚❚" : "▶"}</span> <small>${on ? "Pausar" : "Escuchar"}</small></button>
           <a data-bma="${esc(k)}" hidden target="_blank" rel="noopener">🎧 Abrir en Bondiolas Music</a>
           <button class="g" data-trkshare>Compartir</button><button class="g" id="bLists">Agregar álbum a lista</button>
@@ -2177,7 +2372,7 @@ function gameHTML(it, uids, charsBlock, peopleBlock) {
   const chip = (v, title, sub) => `<div class="gmsc"><b ${sty(v)}>${v == null ? "–" : fmt(v)}</b><span><strong>${title}</strong><span class="mut">${sub}</span></span></div>`;
   const tiles = (it.seasons || []).map((n, si) => { const row = flat.filter(t => t.si === si);
     return `<h3 class="gmh">${many && G(it) ? gName(it, si) : esc(units)} <span class="mut">(prom. ${one(avg(row.map(t => cellAvg(t.k, uids))))})</span></h3><div class="gmt">${row.map(t => { const x = cellAvg(t.k, uids);
-      return `<div class="c noanim" data-rate="${t.k}" data-s="${si}" ${sty(x)} title="${esc(t.name)}"><b>${esc(t.name)}</b><span><small>${nv(t.k)} ${nv(t.k) === 1 ? "nota" : "notas"}</small><strong>${x == null ? "–" : fmt(x)}</strong></span></div>`; }).join("")}</div>`; }).join("");
+      return `<div class="c noanim" data-rate="${t.k}" data-s="${si}" ${sty(x)} title="${esc(t.name)}"><b>${esc(t.name)}</b><span style="justify-content:flex-end"><strong>${x == null ? "–" : fmt(x)}</strong></span></div>`; }).join("")}</div>`; }).join("");
   const chart = !serie ? "" : lay === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : lay === "timeline" ? timelineHTML(it, uids) : lay === "list" ? epListHTML(it, uids) : tiles;
   const top = flat.map((t, i) => ({ ...t, i, v: cellAvg(t.k, uids) })).filter(t => t.v != null).sort((a, b) => b.v - a.v || nv(b.k) - nv(a.k)).slice(0, 6);
   // reseñas: las dos más votadas a la vista, y el resto (con respuestas) al desplegar
@@ -2266,7 +2461,7 @@ function itemHTML() {
       </div>
     <div class="main">${it.logo ? `<h1 class="tlogo" style="margin-bottom:${logoGap(it)}px"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>` : `<h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
-      ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36)}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
+      ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36, isRecord(it))}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${isRecord(it) ? artLinks(creatorsOf(it)) : creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
       ${vwHead}<p class="rt"><span style="color:#f59e0b">★</span><b>${one(a)}</b><span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>
       <div class="bar">${critSel(it)}${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
@@ -2439,17 +2634,35 @@ function suggestions() {
     return { u, common: f.common, pct: f.pct, rank: f.sim * Math.log2(1 + f.sh.length) };
   }).filter(Boolean).sort((a, b) => b.rank - a.rank).slice(0, 6);
 }
+// las obras que más les gustaron a los dos (7 o más de ambos en lo que puntuaron en común)
+function bothLove(a, b, f) {
+  const sh = new Set(f.sh);
+  return S.items.map(it => { const ks = keys(it).filter(k => sh.has(k)); return { it, v: ks.length ? avg(ks.map(k => Math.min(score(a, k), score(b, k)))) : 0 }; })
+    .filter(x => x.v >= 7 && x.it.img).sort((x, y) => y.v - x.v).slice(0, 3).map(x => x.it);
+}
+const affRing = (pct, sz) => `<span class="afr" style="--p:${pct}%;--c:${pct >= 75 ? "#22c55e" : pct >= 55 ? "#facc15" : "#f97316"};width:${sz}px;height:${sz}px" title="${pct}% de afinidad"><b>${pct}%</b></span>`;
 function peopleHTML() {
   const others = S.users.filter(u => (!me || u.uid !== me.uid) && !mine("blocked").includes(u.uid)), sug = me ? suggestions() : [], fol = following();
   const tab = S.ftab || (sug.length ? "sug" : "all");
   const list = tab === "sug" ? sug.map(x => x.u) : tab === "fol" ? others.filter(u => fol.includes(u.uid)) : others;
-  const card = u => { const f = me ? affinity(me.uid, u.uid) : null, on = fol.includes(u.uid);
-    return `<div class="fcard" data-name="${esc(`${u.name || ""} ${u.handle || ""}`.toLowerCase())}"><img class="av" src="${esc(u.photo)}" alt=""><div><b data-prof="${esc(u.uid)}" style="cursor:pointer">${esc(u.name)}</b>${badges(u)}<div class="mut" style="font-size:.8em">${u.handle ? `@${esc(u.handle)}` : "&nbsp;"}</div></div>
-      ${f ? `<div class="meter"><i style="width:${f.pct}%"></i></div><div class="mut" style="font-size:.8em">${f.pct}% de afinidad, ${f.common} en común</div>` : ""}
-      <div class="row"><button class="${on ? "g" : ""}" data-follow="${esc(u.uid)}">${on ? "Siguiendo" : "Seguir"}</button>${me ? `<button class="g" data-cmp="${esc(u.uid)}">Comparar</button>` : ""}</div></div>`; };
+  const aff = new Map(me ? others.map(u => [u.uid, affinity(me.uid, u.uid)]) : []);
+  const followBtn = u => `<button class="${fol.includes(u.uid) ? "g" : ""}" data-follow="${esc(u.uid)}">${fol.includes(u.uid) ? "Siguiendo" : "Seguir"}</button>`;
+  const ban = u => u.banner ? ` style="background-image:url('${esc(u.banner)}')"` : "";
+  const card = u => { const f = aff.get(u.uid), love = f ? bothLove(me.uid, u.uid, f) : [];
+    return `<div class="frc" data-name="${esc(`${u.name || ""} ${u.handle || ""}`.toLowerCase())}"><div class="frb"${ban(u)}></div><div class="fri">
+      <div class="frt"><img class="av" src="${esc(u.photo)}" alt="" data-prof="${esc(u.uid)}">${f ? affRing(f.pct, 56) : ""}</div>
+      <div><b data-prof="${esc(u.uid)}" style="cursor:pointer">${esc(u.name)}</b>${badges(u)}<div class="mut" style="font-size:.8em">${[u.handle ? `@${esc(u.handle)}` : "", f ? `${f.common} en común` : ""].filter(Boolean).join(" · ") || "&nbsp;"}</div></div>
+      ${love.length ? `<div class="mut" style="font-size:.8em">Les gustó a los dos:</div><div class="frl">${love.map(it => `<img src="${it.img}" alt="${esc(it.title)}" title="${esc(it.title)}" data-item="${it.id}">`).join("")}</div>` : ""}
+      <div class="frbt">${followBtn(u)}${me ? `<button class="g" data-cmp="${esc(u.uid)}">Comparar</button>` : ""}</div></div></div>`; };
+  // gemelo de gustos: la mayor afinidad, pesando cuántas notas comparten
+  const twin = others.map(u => ({ u, f: aff.get(u.uid) })).filter(x => x.f && x.f.sh.length >= 3).sort((a, b) => b.f.sim * Math.log2(1 + b.f.sh.length) - a.f.sim * Math.log2(1 + a.f.sh.length))[0];
+  const tLove = twin ? bothLove(me.uid, twin.u.uid, twin.f)[0] : null;
+  const twinHTML = !twin ? "" : `<div class="twin"${ban(twin.u)}><img class="av" src="${esc(twin.u.photo)}" alt="" data-prof="${esc(twin.u.uid)}"><div class="twt"><small>TU GEMELO DE GUSTOS</small>
+    <h2 data-prof="${esc(twin.u.uid)}">${esc(twin.u.name)}</h2><div>${twin.f.sh.length} notas en común${tLove ? ` · a los dos les gustó <b>${esc(tLove.title)}</b>` : ""}</div>
+    <div class="row" style="gap:8px;margin-top:12px">${followBtn(twin.u)}<button class="g" data-cmp="${esc(twin.u.uid)}">Comparar</button></div></div>${affRing(twin.f.pct, 110)}</div>`;
   const empty = tab === "sug" ? "Puntuá más obras para encontrar gente con gustos parecidos." : tab === "fol" ? "Todavía no seguís a nadie. Buscá en Todos." : "Todavía no entró nadie más.";
-  return `<div class="soc"><h1>Amigos</h1><div class="seg">${[["sug", "Para vos"], ["fol", `Siguiendo ${fol.length}`], ["all", "Todos"]].map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-ftab="${k}">${t}</button>`).join("")}</div>
-    <input data-fq type="search" placeholder="Buscar por nombre o usuario" aria-label="Buscar gente"><div class="pgrid">${list.map(card).join("")}</div>${list.length ? "" : `<p class="mut">${empty}</p>`}</div>`;
+  return `<div class="soc frs"><h1>Amigos</h1>${twinHTML}<div class="seg">${[["sug", "Para vos"], ["fol", `Siguiendo ${fol.length}`], ["all", "Todos"]].map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-ftab="${k}">${t}</button>`).join("")}</div>
+    <input data-fq type="search" placeholder="Buscar por nombre o usuario" aria-label="Buscar gente"><div class="frg">${list.map(card).join("")}</div>${list.length ? "" : `<p class="mut">${empty}</p>`}</div>`;
 }
 
 // ---------- Comparar con un amigo ----------
@@ -2583,32 +2796,55 @@ const mentionsIn = t => [...String(t || "").matchAll(/(?<![\p{L}\p{N}_])@([\p{L}
 const mentionLinks = t => esc(t).replace(/(?<![\p{L}\p{N}_])@([\p{L}\p{N}_.]+)/gu, (all, raw) => { const h = raw.replace(/\.+$/, ""), u = S.users.find(x => (x.handle || "").toLowerCase() === h.toLowerCase()); return u ? `<b data-prof="${esc(u.uid)}" style="cursor:pointer;color:var(--acc)">@${h}</b>${raw.slice(h.length)}` : all; });
 // ---------- actividad de la gente que seguís ----------
 function activityHTML() {
-  const ids = following().filter(u => !mine("blocked").includes(u)), ev = [];
-  S.comments.filter(c => ids.includes(c.uid) && c.text).forEach(c => ev.push({ uid: c.uid, id: c.item, t: cMs(c), txt: "comentó", body: c.text }));
-  ids.forEach(uid => S.items.forEach(it => allKeys(it).forEach(k => { const t = +rIdx.get(uid)?.times?.[k], v = score(uid, k); if (!t || v == null) return; const kp = keyPart(it, k);
-    ev.push({ uid, id: it.id, t, v, ep: [esc(kp.sec), kp.label].filter(Boolean).join(" · "), body: review(uid, k) }); })));
-  let last = "";
+  const all = S.actWho === "all", kind = S.actKind || "", blocked = mine("blocked");
+  const ids = (all ? S.users.map(u => u.uid).filter(u => u !== me?.uid) : following()).filter(u => !blocked.includes(u));
+  // todo lo que hizo una persona en una obra el mismo día va en una sola tarjeta
+  const groups = new Map(), byId = new Map(S.items.map(i => [i.id, i]));
+  const add = (uid, id, t) => { if (!t || !byId.has(id)) return null; const k = `${uid}|${id}|${new Date(t).setHours(0, 0, 0, 0)}`;
+    const g = groups.get(k) || { uid, it: byId.get(id), t: 0, notes: [], texts: [] }; g.t = Math.max(g.t, t); groups.set(k, g); return g; };
+  ids.forEach(uid => S.items.forEach(it => allKeys(it).forEach(k => { const v = score(uid, k); if (v == null) return; const g = add(uid, it.id, +rIdx.get(uid)?.times?.[k]); if (!g) return;
+    const kp = keyPart(it, k), name = [kp.sec, kp.label || (k.endsWith("_all") ? "Nota general" : "")].filter(Boolean).join(" · "), body = review(uid, k);
+    g.notes.push({ name, v }); if (body) g.texts.push({ name, body }); })));
+  const who = new Set(ids);
+  S.comments.filter(c => who.has(c.uid) && c.text).forEach(c => add(c.uid, c.item, cMs(c))?.texts.push({ name: "", body: c.text }));
   const day = t => { const d = new Date(t), n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return n === 0 ? "Hoy" : n === 1 ? "Ayer" : d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }); };
-  const rows = ev.filter(e => e.t).sort((a, b) => b.t - a.t).slice(0, 40).map(e => { const u = user(e.uid), it = S.items.find(i => i.id === e.id); if (!it) return "";
-    const d = day(e.t), head = d !== last ? `<h2 class="day">${last = d}</h2>` : "";
-    return `${head}<div class="ev"><img class="av" src="${esc(u.photo)}" alt=""><div class="body"><b data-prof="${esc(e.uid)}" style="cursor:pointer">${esc(u.name)}</b> <span class="mut">${e.v != null ? "puntuó" : "comentó en"}</span> <b data-item="${it.id}" style="cursor:pointer">${esc(it.title)}</b><div class="mut" style="font-size:.8em">${e.ep ? `${e.ep}, ` : ""}${ago(e.t)}</div>${e.v != null ? `<div style="margin-top:6px">${cpTile(e.v)}</div>` : ""}${e.body ? `<div style="margin-top:6px">${mentionLinks(e.body)}</div>` : ""}</div>${it.img ? `<img class="poster" data-item="${it.id}" src="${esc(it.img)}" alt="" loading="lazy">` : ""}</div>`; }).join("");
-  return `<div class="soc"><h1>Actividad</h1><p class="mut">Lo último de la gente que seguís.</p>${rows || `<p class="mut">Todavía no hay nada.</p><button data-v="people">Buscar gente para seguir</button>`}</div>`;
+  const chip = n => `<span class="acn">${n.name ? `<small>${esc(n.name)}</small>` : ""}${cpTile(n.v)}</span>`;
+  const text = x => `<div class="act">${x.name ? `<small class="mut">${esc(x.name)}</small>` : ""}<div>${mentionLinks(x.body)}</div></div>`;
+  const more = (list, n, fn, label, cls) => `<div class="${cls}">${list.slice(0, n).map(fn).join("")}</div>${list.length > n ? `<details class="acm"><summary>${label(list.length - n)}</summary><div class="${cls}">${list.slice(n).map(fn).join("")}</div></details>` : ""}`;
+  let last = "";
+  const rows = [...groups.values()].filter(g => kind === "notes" ? g.notes.length : kind === "text" ? g.texts.length : true).sort((a, b) => b.t - a.t).slice(0, 40).map(g => {
+    const u = user(g.uid), it = g.it, d = day(g.t), head = d !== last ? `<h2 class="day">${last = d}</h2>` : "", c = g.notes.length;
+    const unit = it.type === "serie" ? (c === 1 ? U(it) : plural(U(it))).toLowerCase() : "";
+    const verb = !c ? "comentó en" : it.type !== "serie" || (c === 1 && g.notes[0].name === "Nota general") ? "puntuó" : `puntuó ${c} ${unit} de`;
+    const showNotes = kind !== "text" && c, showText = kind !== "notes" && g.texts.length;
+    return `${head}<article class="acc">${it.img ? `<img class="acp" data-item="${it.id}" src="${esc(it.img)}" alt="" loading="lazy">` : ""}<div class="acb">
+      <div class="ach"><img class="av" src="${esc(u.photo)}" alt="" data-prof="${esc(g.uid)}"><span><b data-prof="${esc(g.uid)}">${esc(u.name)}</b> <span class="mut">${verb}</span> <b data-item="${it.id}">${esc(it.title)}</b><div class="mut" style="font-size:.8em">${ago(g.t)}${c > 1 ? ` · promedio ${one(avg(g.notes.map(n => n.v)))}` : ""}</div></span></div>
+      ${showNotes ? more(g.notes, 6, chip, n => `Ver ${n} más`, "acns") : ""}${showText ? more(g.texts, 2, text, n => `Ver ${n} comentarios más`, "acts") : ""}</div></article>`; }).join("");
+  const seg = (attr, cur, opts) => `<div class="seg">${opts.map(([k, t]) => `<button class="${cur === k ? "on" : ""}" ${attr}="${k}" aria-pressed="${cur === k}">${t}</button>`).join("")}</div>`;
+  return `<div class="soc"><h1>Actividad</h1>${seg("data-actw", all ? "all" : "fol", [["fol", "Siguiendo"], ["all", "Todos"]])}${seg("data-actk", kind, [["", "Todo"], ["notes", "Notas"], ["text", "Comentarios"]])}
+    ${rows || `<p class="mut">Todavía no hay nada.</p>${all ? "" : `<button data-v="people">Buscar gente para seguir</button>`}`}</div>`;
 }
 // ---------- encuestas: las crea el admin (users/{uid}.polls); cada voto queda en el perfil de quien vota (users/{uid}.pv) ----------
 const allPolls = () => S.users.filter(isStaffU).flatMap(u => u.polls || []).sort((a, b) => b.at - a.at);
 function pollsHTML() {
   const tab = S.ptab || "open", all = allPolls(), list = all.filter(p => !!p.closed === (tab === "closed"));
-  const cards = list.map(p => { const votes = S.users.map(u => u.pv?.[p.id]).filter(v => v != null), my = me ? user(me.uid).pv?.[p.id] : null, show = my != null || p.closed, own = isAdmin() && mine("polls").some(x => x.id === p.id);
-    return `<div class="poll"><h3>${esc(p.q)}</h3>${p.opts.map((o, i) => { const n = votes.filter(v => v === i).length, pct = votes.length ? Math.round(n / votes.length * 100) : 0;
-      return `<button type="button" class="opt${my === i ? " mine" : ""}" data-pvote="${p.id}|${i}" ${p.closed ? "disabled" : ""}>${show ? `<i style="width:${pct}%"></i>` : ""}<span>${my === i ? "✓ " : ""}${esc(o)}</span>${show ? `<span>${pct}%</span>` : ""}</button>`; }).join("")}
-      <div class="row" style="gap:8px;margin-top:10px"><span class="mut" style="margin-right:auto">${votes.length} ${votes.length === 1 ? "voto" : "votos"}${show ? "" : ". Votá para ver los resultados"}</span>${own ? `${p.closed ? "" : `<button class="g" data-pclose="${p.id}">Cerrar</button>`}<button class="g dng" data-pdel="${p.id}">Borrar</button>` : ""}</div></div>`; }).join("");
-  return `<div class="soc"><div class="row"><h1 style="margin-right:auto">Encuestas</h1>${isAdmin() ? `<button data-pnew>Crear encuesta</button>` : ""}</div>
-    <div class="seg">${[["open", "Abiertas"], ["closed", "Cerradas"]].map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-ptab="${k}">${t}</button>`).join("")}</div>${cards || `<p class="mut">${tab === "open" ? "No hay encuestas abiertas." : "Todavía no se cerró ninguna."}</p>`}</div>`;
+  const uid = me?.uid, voted = p => uid ? user(uid).pv?.[p.id] : null;
+  const pending = all.filter(p => !p.closed && voted(p) == null).length;
+  const cards = list.map(p => { const votes = S.users.map(u => u.pv?.[p.id]).filter(v => v != null), my = voted(p), show = my != null || p.closed, own = isAdmin() && mine("polls").some(x => x.id === p.id);
+    const ns = p.opts.map((_, i) => votes.filter(v => v === i).length), top = Math.max(...ns);
+    const status = p.closed ? `<b class="off">Cerrada</b>` : my != null ? `<b class="off">Ya votaste</b>` : `<b>Falta tu voto</b>`;
+    return `<div class="poll"><div class="pst">${status}<span>${new Date(p.at).toLocaleDateString("es-AR", { day: "numeric", month: "short" })}</span></div><h3>${esc(p.q)}</h3>${p.opts.map((o, i) => { const pct = votes.length ? Math.round(ns[i] / votes.length * 100) : 0;
+      return `<button type="button" class="opt${my === i ? " mine" : ""}${show && top && ns[i] === top ? " win" : ""}" data-pvote="${p.id}|${i}" ${p.closed ? "disabled" : ""}>${show ? `<i style="width:${pct}%"></i>` : ""}<span>${my === i ? "✓ " : ""}${esc(o)}</span>${show ? `<span class="pn"><small>${ns[i]}</small>${pct}%</span>` : ""}</button>`; }).join("")}
+      <div class="row" style="gap:8px;margin-top:10px"><span class="mut" style="margin-right:auto;font-size:.85em">${votes.length} ${votes.length === 1 ? "voto" : "votos"}${p.closed ? "" : show ? ". Tocá otra opción para cambiar" : ". Votá para ver los resultados"}</span>${own ? `${p.closed ? "" : `<button class="g" data-pclose="${p.id}">Cerrar</button>`}<button class="g dng" data-pdel="${p.id}">Borrar</button>` : ""}</div></div>`; }).join("");
+  const count = c => all.filter(p => !!p.closed === c).length;
+  return `<div class="soc pw"><div class="row"><h1 style="margin-right:auto">Encuestas</h1>${isAdmin() ? `<button data-pnew>Crear encuesta</button>` : ""}</div>
+    ${uid && pending ? `<div class="mut">Te ${pending === 1 ? "falta votar 1 encuesta" : `faltan votar ${pending} encuestas`}.</div>` : ""}
+    <div class="seg">${[["open", "Abiertas", count(false)], ["closed", "Cerradas", count(true)]].map(([k, t, n]) => `<button class="${tab === k ? "on" : ""}" data-ptab="${k}">${t} (${n})</button>`).join("")}</div>${cards ? `<div class="pgrid">${cards}</div>` : `<p class="mut">${tab === "open" ? "No hay encuestas abiertas." : "Todavía no se cerró ninguna."}</p>`}</div>`;
 }
 function bindPolls(el) {
   const on = (q, fn) => el.querySelectorAll(q).forEach(n => n.onclick = () => fn(n));
-  on("[data-pvote]", n => { const [id, i] = n.dataset.pvote.split("|"); saveMe({ pv: { [id]: +i } }); });
-  on("[data-ptab]", n => { S.ptab = n.dataset.ptab; render(); });
+  on("[data-pvote]", n => { const [id, i] = n.dataset.pvote.split("|"); S.voted = id; saveMe({ pv: { [id]: +i } }); });
+  on("[data-ptab]", n => { S.ptab = n.dataset.ptab; S.anim = true; render(); });
   on("[data-pnew]", () => {
     openSheet(`<h2 style="margin:0 0 12px">Crear encuesta</h2><div class="soc" style="padding:0;display:grid;gap:8px"><input id="pq" maxlength="120" placeholder="Pregunta">${[1, 2, 3, 4, 5, 6].map(i => `<input class="po_" maxlength="60" placeholder="Opción ${i}${i > 2 ? " (opcional)" : ""}">`).join("")}<div class="row"><button id="pok">Publicar</button><button class="g" id="pcx">Cancelar</button></div></div>`);
     $("pcx").onclick = closeSheet;
@@ -3200,7 +3436,12 @@ function vsPool(src) {
   return S.items.filter(i => !cat || (i.cat || "") === cat).map(i => i.id);
 }
 const vsTitle = src => (!src.startsWith("my:") && vsOv("s:" + src)?.name) || vsBaseTitle(src);
-const vsBaseTitle = src => src.startsWith("my:") ? cvsGet(src)?.name || "Versus personalizado" : src.startsWith("mix:") ? `Mezcla: ${vsMixes().find(g => g.k === src.slice(4))?.label || src.slice(4)}` : S.items.find(i => i.id === src)?.title || (src.startsWith("cat:") ? src.slice(4) : "Todas las obras");
+const vsBaseTitle = src => src.startsWith("my:") ? cvsGet(src)?.name || "Versus personalizado" : src.startsWith("mix:") ? (g => g ? `Todo junto: ${vsMixName(g)}` : src.slice(4))(vsMixes().find(g => g.k === src.slice(4))) : S.items.find(i => i.id === src)?.title || (src.startsWith("cat:") ? src.slice(4) : "Todas las obras");
+// nombre claro para "todo junto": qué partes son y, si son de una sola categoría, de cuál
+const vsMixName = g => { const its = [...g.its], units = [...new Set(its.map(i => i.type === "serie" ? U(i) : i.cat))], cats = [...new Set(its.map(i => i.cat).filter(Boolean))];
+  const what = units.length === 1 ? plural(units[0]) : plural(g.label);
+  return cats.length === 1 && vsStem(cats[0]) !== vsStem(units[0]) ? `${what} de ${plural(cats[0]).toLowerCase()}` : what; };
+let vsQ = "";
 const vsShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // el torneo en curso queda guardado en este navegador para seguirlo después
 function vsLast() {
@@ -3264,9 +3505,17 @@ function gvNow(ev) {
   const { rounds, champ } = vsRounds(ev), r = rounds.findIndex(ms => ms.some(m => m[2] == null));
   return { champ, r, size: rounds[r]?.length, ms: r < 0 ? [] : rounds[r].filter(m => m[0] !== "" && m[1] !== "") };
 }
+// el primer versus global (los abiertos van primero) se muestra bien grande arriba
+function gvHeroHTML() {
+  const v = gvAll()[0]; if (!v) return "";
+  const n = gvNow(v), c = n.champ && vsInfo(n.champ), img = v.img || c?.img || vsInfo(v.e.find(Boolean))?.img;
+  const who = S.users.filter(u => u.evVotes?.[v.id]).length;
+  return `<div class="vshero"${img ? ` style="--i:url('${esc(img)}')"` : ""} data-gvopen="${esc(v.id)}" role="button" tabindex="0"><div><span class="vstag">VERSUS GLOBAL</span><h2>${esc(v.name)}</h2>
+    <div>${c ? `🏆 Ganó ${esc(c.name)}` : `Votación abierta: ${vsRName(n.size)}`} · ${who} ${who === 1 ? "persona votó" : "personas votaron"}</div></div><span class="vsbig">${c ? "Ver resultado" : "Votar ahora"}</span></div>`;
+}
 function gvListHTML() {
-  const l = gvAll(); if (!l.length) return "";
-  return `<h2>Versus global</h2><div class="rgrid">${l.map(v => { const n = gvNow(v), c = n.champ && vsInfo(n.champ), img = c?.img || vsInfo(v.e.find(Boolean))?.img;
+  const l = gvAll().slice(1); if (!l.length) return "";
+  return `<h2>Más versus globales</h2><div class="rgrid">${l.map(v => { const n = gvNow(v), c = n.champ && vsInfo(n.champ), img = c?.img || vsInfo(v.e.find(Boolean))?.img;
     const who = S.users.filter(u => u.evVotes?.[v.id]).length, cover = v.img || img;
     return `<div class="rc vsrc" data-gvopen="${esc(v.id)}" role="button" tabindex="0">${cover ? `<span class="vsth"><img src="${esc(cover)}" alt=""></span>` : ""}<div style="min-width:0"><b>${esc(v.name)}</b><div>${c ? `🏆 ${esc(c.name)}` : `Votación abierta: ${vsRName(n.size)}`}</div><div class="mut" style="font-size:.8em">${who} ${who === 1 ? "persona votó" : "personas votaron"}</div></div></div>`; }).join("")}</div>`;
 }
@@ -3365,8 +3614,8 @@ function versusHTML() {
   const thumb = img => img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<i></i>`;
   const opts = vsCfg.tab === "my" ? customs.map(v => [`my:${v.uid}:${v.id}`, v.name, v.items.length, v.img || imgsOf(`my:${v.uid}:${v.id}`)[0]])
     : vsCfg.tab === "eps" ? series.map(i => [i.id, i.title, keys(i).length, i.img])
-    : vsCfg.tab === "mix" ? mixes.map(g => ["mix:" + g.k, g.label, g.ids.length, imgsOf("mix:" + g.k)[0]])
-    : [["cat:", "Todas las obras"], ...cats.map(c => ["cat:" + c, c])].map(([v, t]) => [v, t, vsPool(v).length, imgsOf(v)[0]]);
+    : vsCfg.tab === "mix" ? mixes.filter((g, i) => "mix:" + g.k === vsCfg.src || !mixes.slice(0, i).some(o => o.ids.join() === g.ids.join()) && !mixes.some(o => "mix:" + o.k === vsCfg.src && o.ids.join() === g.ids.join())).map(g => ["mix:" + g.k, vsMixName(g), g.ids.length, imgsOf("mix:" + g.k)[0]])
+    : [["cat:", "Todas las obras"], ...cats.map(c => ["cat:" + c, plural(c)])].map(([v, t]) => [v, t, vsPool(v).length, imgsOf(v)[0]]);
   if (vsCfg.tab !== "my") opts.forEach(o => { const e = vsOv("s:" + o[0]); if (e?.name) o[1] = e.name; if (e?.img) o[3] = e.img; });
   const what = vsCfg.tab === "my" ? "participantes" : vsCfg.tab === "eps" ? "capítulos" : vsCfg.tab === "mix" ? "en la mezcla" : "obras";
   const cov = vsCfg.tab === "my" ? cvsGet(vsCfg.src)?.img : vsOv("s:" + vsCfg.src)?.img;
@@ -3374,19 +3623,26 @@ function versusHTML() {
   const list = vsAll().filter(x => !S.vsOnly || x.src === S.vsOnly);
   return `<header class="vsh"><h1>Versus</h1><p>Elegí qué compite y votá de a dos hasta que quede uno. No cambia tus notas.</p></header>
     ${vsResumeHTML()}
+    ${gvHeroHTML()}
     ${gvListHTML()}
+    <h2>Armá tu torneo</h2>
+    <h3 class="vsstep"><i>1</i>¿Qué querés enfrentar?</h3>
+    <div class="vskinds" role="group" aria-label="Qué enfrentar">${[["works", "Obras enteras", "Una serie contra otra, un álbum contra otro"], ["eps", "Partes de una obra", "Los temas o capítulos de una sola"], ["mix", "Todo junto", "Temas o capítulos de todas mezclados"], ["my", "De la gente", "Listas armadas por usuarios"]]
+      .map(([k, t, d]) => `<button type="button" class="vskind${vsCfg.tab === k ? " act" : ""}" data-vstab="${k}" aria-pressed="${vsCfg.tab === k}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
     <div class="vsbox">
       <section class="vsleft">
-        <div class="vstabs" role="group" aria-label="Tipo de torneo">${seg("data-vstab", "eps", vsCfg.tab, "Capítulos")}${seg("data-vstab", "works", vsCfg.tab, "Obras")}${seg("data-vstab", "mix", vsCfg.tab, "Mezclas")}${seg("data-vstab", "my", vsCfg.tab, "Creados")}</div>
+
         ${vsCfg.tab === "my" ? `<button type="button" class="g cvnew" data-cvnew>Crear versus</button>` : ""}
+        <input type="search" class="vsq" data-vsq placeholder="Buscar en la lista..." aria-label="Buscar en la lista" value="${esc(vsQ)}">
         <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>${own && v === vsCfg.src ? `<button type="button" class="g cvnew cvedit" data-cvedit>✏️ Editar nombre y foto</button>` : isAdmin() && vsCfg.tab !== "my" && v === vsCfg.src && total ? `<button type="button" class="g cvnew cvedit" data-vsedit>✏️ Editar nombre y foto</button>` : ""}`).join("") || `<p class="mut">${vsCfg.tab === "my" ? "Todavía no hay ninguno. Creá el primero." : vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
       </section>
       <aside class="vsside">
+        <h3 class="vsstep"><i>2</i>Empezar</h3>
         <div class="vscov">${covers.map(thumb).join("") || "<i></i>"}</div>
-        <h3>${total ? esc(vsTitle(vsCfg.src)) : "Sin selección"}</h3>
-        <label>Participantes</label>
+        <h3>${total ? esc(vsTitle(vsCfg.src)) : "Elegí algo de la lista"}</h3>
+        <label>¿Cuántos compiten?</label>
         <div class="vstabs">${["8", "16", "32", "all"].map(v => seg("data-vssize", v, vsCfg.size, v === "all" ? "Todos" : v, v !== "all" && +v > total)).join("")}</div>
-        <label>Cruces</label>
+        <label>¿Cómo se cruzan?</label>
         <div class="vstabs">${seg("data-vsseed", "rand", vsCfg.seed, "Al azar")}${seg("data-vsseed", "notes", vsCfg.seed, "Según mis notas", !me)}</div>
         <button type="button" class="vsgo" data-vsgo ${n < 4 ? "disabled" : ""}>Empezar torneo</button>
         ${isAdmin() ? `<button type="button" class="g cvnew" data-gvnew ${n < 4 ? "disabled" : ""}>Crear versus global</button>` : ""}
@@ -3396,7 +3652,7 @@ function versusHTML() {
       </aside>
     </div>
     <h2 style="margin-top:34px">${S.vsOnly ? `Torneos de ${esc(vsTitle(S.vsOnly))}` : "Torneos de la gente"}</h2>
-    <div class="rgrid">${list.map(x => { const c = vsInfo(vsRounds(x).champ); return `<div class="rc vsrc" data-vsopen="${esc(x.uid)}|${esc(x.id)}">${c?.img ? `<span class="vsth"><img src="${esc(c.img)}" alt="" loading="lazy"></span>` : ""}<div style="min-width:0"><b>${esc(x.name || vsTitle(x.src))}</b><div>🏆 ${esc(c?.name || "?")}</div><div class="mut" style="font-size:.8em">${esc(x.u.name || "Anónimo")} · ${x.e.filter(Boolean).length} participantes</div></div></div>`; }).join("") || `<p class="mut">Todavía no hay torneos. Publicá el primero.</p>`}</div>`;
+    <div class="vstg">${list.map(x => { const c = vsInfo(vsRounds(x).champ); return `<div class="vstc" data-vsopen="${esc(x.uid)}|${esc(x.id)}" role="button" tabindex="0"><div class="vstim">${c?.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : ""}<span>🏆 ${esc(c?.name || "?")}</span></div><div class="vstx"><b>${esc(x.name || vsTitle(x.src))}</b><div class="mut" style="font-size:.8em">${esc(x.u.name || "Anónimo")} · ${x.e.filter(Boolean).length} participantes</div></div></div>`; }).join("") || `<p class="mut">Todavía no hay torneos. Publicá el primero.</p>`}</div>`;
 }
 async function vsImage(b) {
   const { rounds, champ } = vsRounds(b), c = document.createElement("canvas"), x = c.getContext("2d");
@@ -3602,7 +3858,9 @@ function bindVersus(el) {
   const duel = el.querySelector(".vsd"); // la entrada se anima una sola vez por duelo
   if (duel && BR && BR.shown !== BR.w.length) { BR.shown = BR.w.length; duel.classList.add("in"); setTimeout(() => duel.classList.remove("in"), 750); }
   const all = (q, fn) => el.querySelectorAll(q).forEach(n => fn(n));
-  all("[data-vstab]", n => n.onclick = () => { vsCfg.tab = n.dataset.vstab; S.vsOnly = ""; render(); });
+  const vq = el.querySelector("[data-vsq]");
+  if (vq) { const f = () => { vsQ = vq.value; const q = cmpNorm(vsQ.trim()); el.querySelectorAll(".vopt").forEach(o => o.style.display = cmpNorm(o.querySelector("b").textContent).includes(q) ? "" : "none"); }; vq.oninput = f; f(); }
+  all("[data-vstab]", n => n.onclick = () => { vsQ = ""; vsCfg.tab = n.dataset.vstab; S.vsOnly = ""; render(); });
   all("[data-vssrc]", n => n.onclick = () => { const y = el.querySelector(".vspick")?.scrollTop || 0; vsCfg.src = n.dataset.vssrc; S.vsOnly = S.items.some(i => i.id === vsCfg.src) ? vsCfg.src : ""; render(); const p = el.querySelector(".vspick"); if (p) p.scrollTop = y; });
   all("[data-vssize]", n => n.onclick = () => { vsCfg.size = n.dataset.vssize; render(); });
   all("[data-vsseed]", n => n.onclick = () => { vsCfg.seed = n.dataset.vsseed; render(); });
@@ -4949,7 +5207,7 @@ function creators() {
 }
 const byAv = (c, sz, ring) => { const st = `width:${sz}px;height:${sz}px;flex:none${ring ? ";box-shadow:0 0 0 2px var(--bg)" : ""}`;
   return c.img ? `<img class="av" src="${c.img}" alt="${esc(c.name)}" title="${esc(c.name)}" style="${st}">` : `<span class="av" title="${esc(c.name)}" style="${st};display:grid;place-items:center;font-weight:700;font-size:${Math.round(sz * .45)}px;background:var(--hov);color:var(--mut)">${esc((c.name || "?").trim().charAt(0).toUpperCase())}</span>`; };
-const byStack = (list, sz) => `<span style="display:inline-flex;flex:none">${list.map((c, i) => `<span style="display:inline-flex;margin-left:${i ? -Math.round(sz * .3) : 0}px;position:relative;z-index:${list.length - i}">${byAv(c, sz, true)}</span>`).join("")}</span>`;
+const byStack = (list, sz, link) => `<span style="display:inline-flex;flex:none">${list.map((c, i) => `<span${link ? ` data-art="${esc(sgN(c.name))}" title="${esc(c.name)}"` : ""} style="display:inline-flex;margin-left:${i ? -Math.round(sz * .3) : 0}px;position:relative;z-index:${list.length - i}${link ? ";cursor:pointer" : ""}">${byAv(c, sz, true)}</span>`).join("")}</span>`;
 // corazones a los gráficos de la gente: se guardan en el perfil de quien da el corazón como "uidDueño|obra"
 const heartKey = (owner, id) => `${owner}|${id}`;
 const heartCount = (owner, id) => S.users.filter(u => (u.hearts || []).includes(heartKey(owner, id))).length;
@@ -5400,7 +5658,7 @@ function bind(el) {
   if (S.view === "versus") bindVersus(el);
   if (S.view === "polls") bindPolls(el);
   if (S.view === "people") { el.querySelectorAll("[data-ftab]").forEach(b => b.onclick = () => { S.ftab = b.dataset.ftab; render(); });
-    const q = el.querySelector("[data-fq]"); q.oninput = () => el.querySelectorAll(".fcard").forEach(c => c.style.display = c.dataset.name.includes(q.value.trim().toLowerCase()) ? "" : "none"); }
+    const q = el.querySelector("[data-fq]"); q.oninput = () => el.querySelectorAll(".frc").forEach(c => c.style.display = c.dataset.name.includes(q.value.trim().toLowerCase()) ? "" : "none"); }
   el.querySelectorAll("#sState").forEach(x => x.onchange = () => setState(S.sel, x.value));
   el.querySelectorAll("#bVs").forEach(x => x.onclick = () => { BR = null; vsOpen = null; vsCfg.src = S.sel; go("versus", { vsOnly: S.sel }); });
   el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; render(); });
@@ -5604,7 +5862,7 @@ function bind(el) {
       navPost(); }
     else go("rankings", { rk: h.dataset.rk }); }; h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } }; });
   el.querySelectorAll("[data-rkback]").forEach(a => a.onclick = e => { e.preventDefault(); go("rankings", { rk: "" }); });
-  el.querySelectorAll("[data-rkscope]").forEach(b => b.onclick = () => { S.rkScope = b.dataset.rkscope; render(); });
+  el.querySelectorAll("[data-rkscope]").forEach(b => b.onclick = () => { S.rkScope = b.dataset.rkscope; S.anim = true; render(); });
   el.querySelectorAll("#rkMin").forEach(x => x.onchange = () => { S.rkMin = +x.value; render(); });
   el.querySelectorAll("[data-rkep]").forEach(c => c.onclick = () => { const [id, si, n] = c.dataset.rkep.split("|");
     S.viewUid = null; S.mode = me && S.rkScope === "me" ? "me" : "all"; go("item", { sel: id, season: +si }); openEpView(id, +si, +n); });
@@ -5615,6 +5873,9 @@ function bind(el) {
   el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
     const r = b.closest("section").querySelector(".rail"); r.scrollBy({ left: Number(b.dataset.sc) * r.clientWidth * .8, behavior: "smooth" }); });
   el.querySelectorAll("[data-art]").forEach(b => b.onclick = e => { e.preventDefault(); sgClear(); goArtist(b.dataset.art); });
+  el.querySelectorAll("[data-actw]").forEach(b => b.onclick = () => { S.actWho = b.dataset.actw; render(); });
+  el.querySelectorAll("[data-actk]").forEach(b => b.onclick = () => { S.actKind = b.dataset.actk; render(); });
+  el.querySelectorAll("[data-disco]").forEach(b => b.onclick = () => { S.art = b.dataset.disco; render(); });
   el.querySelectorAll("[data-arthome]").forEach(b => b.onclick = e => { e.preventDefault(); go("home"); });
   el.querySelectorAll("[data-artscope]").forEach(b => b.onclick = () => { S.artScope = b.dataset.artscope; render(); });
   el.querySelectorAll("[data-artep]").forEach(b => b.onclick = () => { const [id, si, n] = b.dataset.artep.split("|");
