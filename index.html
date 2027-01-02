@@ -613,6 +613,11 @@ html.light ::selection{color:#18181b}
 html.light .lg{filter:invert(1)}
 .logo.lg{height:20px;letter-spacing:0}#boot .bl.lg{height:26px}
 @media(max-width:560px){.logo.lg{height:14px}}
+/* el logo no se achica nunca: si no entra todo en una fila, los botones pasan abajo */
+.logo.lg{flex:none;max-width:100%}
+@media(max-width:1100px){.ni{flex-wrap:wrap;height:auto!important;row-gap:6px}.ni>.sp{display:none}.ni>*{order:3}.ni>.logo{order:0}.ni>.nsrch{order:1;margin-left:auto}.ni>span:last-child{order:1;margin-left:auto}.ni>.nsrch~span:last-child{margin-left:0}.ni::after{content:"";order:2;flex-basis:100%;margin-bottom:-6px}}
+@media(max-width:860px){.ni>.nsrch~span:last-child{margin-left:auto}}
+@media(max-width:560px){.logo.lg{height:16px}}
 /* rankings */
 .rklist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .rkrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
