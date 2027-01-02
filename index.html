@@ -5741,7 +5741,7 @@ ${sec("sDat", "Datos", "Nombre, categoría y creadores", `
   const cleanEps = seasons => { const out = {}, ok = seasons ? new Set(slotsFor(seasons).flat()) : null;
     Object.entries(eps).forEach(([k, m]) => { if (ok && !ok.has(k)) return;
       const v = {}, name = (m.name || "").trim(), desc = (m.desc || "").trim(), min = Math.min(1000, parseInt(m.min) || 0);
-      if (name) v.name = name; if (desc) v.desc = desc; if (m.script) v.script = m.script; if (Array.isArray(m.dead) && m.dead.length) v.dead = m.dead; if (m.img) { v.img = m.img; if (m.imgO) v.imgO = m.imgO; } if (m.date) v.date = m.date; if (min) v.min = min;
+      if (name) v.name = name; if (desc) v.desc = desc; if (m.script) v.script = m.script; if (Array.isArray(m.dead) && m.dead.length) v.dead = m.dead; if (m.img) { v.img = m.img; if (m.imgO) v.imgO = m.imgO; } if (m.date) v.date = m.date; if (min) v.min = min; if (m.video) v.video = m.video;
       if (Object.keys(v).length) out[k] = v; });
     return out; };
   if (canDraft) $("nDraft").onclick = async () => {
