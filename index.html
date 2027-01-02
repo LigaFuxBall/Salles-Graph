@@ -666,7 +666,7 @@ html.light .lg{filter:invert(1)}
 .pd.p1{order:2;max-width:190px;flex:1.3;--m:#facc15}.pd.p3{order:3;--m:#cd8a55}
 .pdf{position:relative;margin-bottom:22px}
 .pdi{display:grid;place-items:center;width:100%;aspect-ratio:2/3;object-fit:contain;box-sizing:border-box;border:2px solid var(--m);border-radius:12px;background:var(--hov);box-shadow:0 12px 24px #0006;font-size:2em;font-weight:800;color:var(--mut);transition:transform .15s}
-.pdi.sq{aspect-ratio:1/1}.pd:hover .pdi{transform:translateY(-3px)}
+.pdi.sq{aspect-ratio:1/1}.pdf{transition:transform .2s}.pd:hover .pdf{transform:translateY(-4px)}
 .pdf .rkv{position:absolute;right:7px;bottom:8px}
 .pdn{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--m);color:#111;border:3px solid var(--card);font-weight:800}
 .pd>b,.pd>.mut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd>.mut{font-size:.8em}.pd.p1>b{font-size:1.1em}
@@ -1062,6 +1062,18 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 .vctl{display:flex;align-items:center;gap:10px;color:#fff;font-size:.85em}.vctl button{background:var(--acc);color:#fff;min-width:44px}
 .vctl input{flex:1;min-width:0;padding:0;border:0;background:transparent;accent-color:var(--vc,var(--acc))}
 .vpl .vx{color:#fff}
+/* versus: diseño más limpio */
+.vsh{text-align:center;padding:40px 0 14px}.vsh h1{font-size:2.6em;letter-spacing:-.04em}
+.vsh~h2{text-align:center;margin-top:44px}.vsh~.vsstep{justify-content:center}
+.vskinds{max-width:820px;margin:0 auto 24px;gap:6px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.vskinds .vskind{border:0;background:transparent;border-radius:13px;text-align:center}
+.vskinds .vskind.act{background:var(--acc);color:#fff}.vskinds .vskind.act small{color:#fffd}
+.vsbox{gap:24px}.vsbox .vsleft{background:none;border:0;padding:0}
+.vsbox .vsleft .vsq{border-radius:999px;padding:12px 18px;background:var(--card)}
+.vsbox .vsleft .vspick{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;max-height:560px;padding:3px}
+.vsbox .vsleft .vopt{flex-direction:column;align-items:stretch;text-align:left;gap:8px;padding:8px;border-radius:14px}
+.vsbox .vsleft .vopt img,.vsbox .vsleft .vopt>i{width:100%;height:auto;aspect-ratio:1/1;border-radius:10px}
+.vsbox .vsside{border-radius:20px;padding:20px}.vsbox .vsgo{border-radius:999px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -1902,8 +1914,19 @@ function swapCrit() {
   const nw = t.content;
   nw.querySelectorAll(".c, .avc").forEach(c => c.classList.add("noanim"));
   ["#list", "#ovr", ".rt", "#rgw"].forEach(q => { const a = el.querySelector(q), b = nw.querySelector(q); if (a && b) a.replaceWith(b); });
-  const la = el.querySelector(".main > .legend"), lb = nw.querySelector(".main > .legend");
+  const la = el.querySelector(".main > .legend, .gmbody > .legend"), lb = nw.querySelector(".main > .legend, .gmbody > .legend");
   if (la && lb) { while (la.nextSibling) la.nextSibling.remove(); while (lb.nextSibling) la.parentNode.appendChild(lb.nextSibling); }
+  bind(el); saveF5();
+}
+function swapLayout() {
+  const el = $("view"), t = document.createElement("template"), anim = S.anim; S.anim = false;
+  t.innerHTML = lazyImgs(itemHTML()); S.anim = anim;
+  const la = el.querySelector(".main > .legend, .gmbody > .legend"), lb = t.content.querySelector(".main > .legend, .gmbody > .legend");
+  if (!la || !lb) return render();
+  while (la.nextSibling) la.nextSibling.remove();
+  while (lb.nextSibling) la.parentNode.appendChild(lb.nextSibling);
+  const bar = la.previousElementSibling, ntg = lb.previousElementSibling?.querySelector(".tg");
+  bar?.querySelector(".tg")?.remove(); if (bar && ntg) bar.appendChild(ntg);
   bind(el); saveF5();
 }
 function changeCrit(v) {
@@ -2200,44 +2223,44 @@ document.addEventListener("click", e => {
 function openVideo(play, file, color) {
   const o = document.createElement("div"); o.className = "vpl";
   o.innerHTML = `<button class="vx" aria-label="Cerrar video">✕</button><div class="vbox"></div>`;
-  const box = o.querySelector(".vbox"), close = () => { o.remove(); document.removeEventListener("keydown", key); };
+  const box = o.querySelector(".vbox"), close = () => { o.querySelector("video")?.pause(); o.remove(); document.removeEventListener("keydown", key); };
   const key = e => { if (e.key === "Escape") close(); };
-  const frame = () => { box.innerHTML = `<iframe allow="autoplay; fullscreen" allowfullscreen></iframe>`; box.firstChild.src = play; };
+  const frame = () => { box.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen" allowfullscreen></iframe>`; box.firstChild.src = play; };
   o.onclick = e => { if (e.target === o || e.target.closest(".vx")) close(); };
   document.addEventListener("keydown", key);
   document.body.appendChild(o);
   if (!file) return frame();
-  box.innerHTML = `<video playsinline preload="auto"></video><div class="vctl"><button data-p aria-label="Reproducir o pausar">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Posición"><span>0:00</span><button data-f aria-label="Pantalla completa">⛶</button></div>`;
-  const v = box.querySelector("video"), [pb, fs] = box.querySelectorAll("button"), r = box.querySelector("input"), t = box.querySelector("span");
+  box.innerHTML = `<div class="vctl"><button data-p aria-label="Reproducir o pausar">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Posición"><span>0:00</span><button data-f aria-label="Pantalla completa">⛶</button></div>`;
+  const v = videoEl(file); box.prepend(v);
+  const [pb, fs] = box.querySelectorAll("button"), r = box.querySelector("input"), t = box.querySelector("span");
   if (color) r.style.setProperty("--vc", color);
   const mmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
   const toggle = () => v.paused ? v.play().catch(() => {}) : v.pause();
   // si el archivo no se puede leer directo (pasa con Drive), se usa su reproductor
   const fail = () => { if (v.isConnected && !v.readyState) frame(); };
+  if (v.error) return frame();
   v.onerror = fail; setTimeout(fail, 12000);
   v.onplay = () => pb.textContent = "❚❚"; v.onpause = () => pb.textContent = "▶";
   v.ontimeupdate = () => { if (!v.duration) return; r.value = v.currentTime / v.duration * 1000; t.textContent = `${mmss(v.currentTime)} / ${mmss(v.duration)}`; };
   r.oninput = () => { if (v.duration) v.currentTime = r.value / 1000 * v.duration; };
   pb.onclick = v.onclick = toggle;
   fs.onclick = () => box.requestFullscreen ? box.requestFullscreen() : v.webkitEnterFullscreen?.();
-  v.src = file; toggle();
+  v.currentTime = 0; toggle();
 }
-function addChoicerButton(el) {
-  if (S.view !== "home" || !isAdmin() || el.querySelector("#bChoicer") || (S.itemsAll || []).some(i => /choicer voicer/i.test(i.title || ""))) return;
-  const btn = document.createElement("button");
-  btn.id = "bChoicer"; btn.textContent = "Crear The Choicer Voicer"; btn.style.cssText = "display:block;margin:20px auto;color:#fff";
-  btn.onclick = async () => {
-    btn.disabled = true;
-    const vids = [["Shane vs. Rick (The Walking Dead)", "1XmaNAl7P-qq_rCRZIrGiwdoWFnxVpA2f"], ["Los Avengers discutiendo", "1fnaCCg9A_bGS3R9KPd60_wDoCxo3YKkK"],
-      ["GTA 5", "12xonnG6xO6Rxt6GOqPxE4oXylIsENowo"], ["Angry Birds", "161QEaLec34PtERyAYleeQUVxx7bHkkw6"]];
-    const eps = Object.fromEntries(vids.map(([name, id], i) => [`1x${i + 1}`, { name, video: `https://drive.google.com/open?id=${id}` }]));
-    try {
-      await addDoc(collection(db, "items"), { title: "The Choicer Voicer", type: "serie", cat: "Serie", unit: "Episodio", group: "Temporada", seasons: [vids.length], eps,
-        img: `https://drive.google.com/thumbnail?id=${vids[0][1]}&sz=w640`, private: true, created: serverTimestamp() });
-      await load(["items"]); render();
-    } catch { btn.disabled = false; alert("No se pudo crear. Revisá que sea la cuenta admin."); }
-  };
-  el.prepend(btn);
+// precarga miniaturas y videos apenas están los datos
+const vCache = new Map(), tCache = new Map();
+function videoEl(file) {
+  let v = vCache.get(file);
+  if (!v) { v = document.createElement("video"); v.playsInline = true; v.preload = "auto"; v.oncontextmenu = e => e.preventDefault(); v.src = file; vCache.set(file, v); }
+  return v;
+}
+function preloadVideos() {
+  (S.itemsAll || []).forEach(it => Object.values(it.eps || {}).forEach(m => {
+    const vi = vidInfo(m.video); if (!vi) return;
+    const th = m.img || vi.thumb;
+    if (th && !tCache.has(th)) { const im = new Image(); im.src = th; tCache.set(th, im); }
+    if (vi.file) videoEl(vi.file);
+  }));
 }
 function chartHTML(it, uids) {
   const vid = Object.values(it.eps || {}).some(e => vidInfo(e.video));
@@ -2246,7 +2269,7 @@ function chartHTML(it, uids) {
   const sAvg = s => avg(Array.from({ length: se[s] }, (_, e) => v(s, e)));
   const mk = (s, e, i) => { const x = v(s, e); if (x === undefined) return `<div></div>`;
     if (vid) { const m = epMeta(it, s, e), vi = vidInfo(m.video), th = m.img || vi?.thumb || it.img;
-      const pic = th ? `<img src="${esc(th)}" alt="" loading="lazy">` : "";
+      const pic = th ? `<img src="${esc(th)}" alt="">` : "";
       return `<div class="vc">${vi ? `<button class="vth" data-vplay="${esc(vi.play)}" data-vfile="${esc(vi.file || "")}" aria-label="Ver T${s + 1} E${e + 1}">${pic}<span>▶</span></button>` : `<div class="vth">${pic}</div>`}<div class="vbar" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" title="${x == null ? "Sin nota" : fmt(x)}"${x == null ? "" : ` style="background:${col(x)[0]}"`}></div></div>`; }
     return `<div class="c ${x == null ? "q " : ""}${anim ? "" : "noanim"}" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" style="${x == null ? "" : `background:${col(x)[0]};color:${col(x)[1]};`}--d:${i * 14}ms">${x == null ? "?" : fmt(x)}</div>`; };
   const av = (x, i) => `<div class="avc ${anim ? "" : "noanim"}" style="--d:${i * 14}ms"><b>${x == null ? "" : fmt(x)}</b><i${x == null ? "" : ` style="background:${col(x)[0]}"`}></i></div>`;
@@ -4571,7 +4594,49 @@ const imgCache = new Map();
 const loadImg = src => { if (!src) return Promise.resolve(null); if (!imgCache.has(src)) imgCache.set(src, new Promise(res => { const im = new Image(); if (!src.startsWith("data:")) im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })); return imgCache.get(src); };
 const rrect = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
 const LOGO_SRC = () => (getComputedStyle(document.documentElement).getPropertyValue("--logo").match(/url\(["']?([^"')]+)/) || [])[1] || "";
+// álbumes y juegos: la imagen copia lo que muestra su página (lista de temas / casillas con nombre)
+function drawPageExport(cv, it, uids, o, poster, album) {
+  const dark = o.theme === "dark", bg = dark ? "#111111" : "#fafafa", tx = dark ? "#f5f5f5" : "#18181b", mu = dark ? "#8c8c8c" : "#63636b", ln = dark ? "#262626" : "#e4e4e7";
+  const F = "Inter, system-ui, sans-serif", P = 44, W = 820, RH = album ? 54 : 74, cols = album ? 1 : 3, ph = album || it.shape === "square" ? 200 : 280;
+  const many = (it.seasons || []).length > 1 && G(it);
+  const groups = (it.seasons || []).map((n, s) => ({ s, rows: Array.from({ length: n }, (_, e) => { const k = ek(it, s, e); return { n: e + 1, name: epMeta(it, s, e).name || `${U(it)} ${e + 1}`, v: cellAvg(k, uids) }; }) }));
+  const gy = P + ph + 44, H = gy + groups.reduce((a, g) => a + (many || !album ? 40 : 0) + Math.ceil(g.rows.length / cols) * RH, 0) + P;
+  const k = Math.max(0.25, Math.min(2, 16000 / H, Math.sqrt(15000000 / (W * H))));
+  cv.width = Math.round(W * k); cv.height = Math.round(H * k); const c = cv.getContext("2d"); c.scale(k, k);
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const text = (t, x, y, font, color, mw, al = "left") => { c.font = `${font} ${F}`; c.fillStyle = color; c.textAlign = al; t = String(t);
+    if (mw && c.measureText(t).width > mw) { while (t.length > 1 && c.measureText(t + "…").width > mw) t = t.slice(0, -1); t += "…"; } c.fillText(t, x, y); };
+  c.save(); rrect(c, P, P, 200, ph, 12); c.fillStyle = ln; c.fill(); c.clip();
+  if (poster) { const r = Math.max(200 / poster.width, ph / poster.height), w = poster.width * r, h = poster.height * r; c.drawImage(poster, P + (200 - w) / 2, P + (ph - h) / 2, w, h); }
+  c.restore();
+  const x = P + 232, mw = W - x - P, total = keys(it).length;
+  text(`${album ? "Álbum" : it.cat || "Juego"} · ${total} ${album ? "temas" : plural(U(it).toLowerCase())}`, x, P + 24, "500 16px", mu, mw);
+  text(it.title, x, P + 66, "800 36px", tx, mw);
+  text(creatorsOf(it).map(q => q.name).join(", "), x, P + 96, "600 17px", tx, mw);
+  const a = itemAvg(it, uids), who = o.mode === "me" ? "Mis notas" : o.mode === "user" ? `Notas de ${user(S.viewUid).name || ""}` : "Comunidad";
+  text(a == null ? "—" : fmt(a), x, P + 162, "800 52px", a == null ? mu : col(a)[0]);
+  text(who, x, P + 188, "500 15px", mu, mw);
+  let y = gy;
+  groups.forEach(g => {
+    if (many || !album) { text(many ? gName(it, g.s) : album ? "Temas" : plural(U(it)), P, y + 22, "700 19px", tx); y += 40; }
+    g.rows.forEach((t, i) => {
+      if (album) {
+        const ry = y + i * RH; c.fillStyle = ln; c.fillRect(P, ry, W - 2 * P, 1);
+        text(t.n, P + 8, ry + 33, "500 15px", mu); text(t.name, P + 46, ry + 33, "600 17px", tx, W - 2 * P - 130);
+        rrect(c, W - P - 58, ry + 11, 52, 32, 8); c.fillStyle = t.v == null ? ln : col(t.v)[0]; c.fill();
+        text(t.v == null ? "–" : fmt(t.v), W - P - 32, ry + 33, "700 16px", t.v == null ? mu : col(t.v)[1], 0, "center");
+      } else {
+        const cw = (W - 2 * P - 16) / 3, cx = P + (i % 3) * (cw + 8), ry = y + Math.floor(i / 3) * RH, fg = t.v == null ? tx : col(t.v)[1];
+        rrect(c, cx, ry, cw, RH - 8, 8); c.fillStyle = t.v == null ? ln : col(t.v)[0]; c.fill();
+        text(t.name, cx + 12, ry + 24, "700 14px", fg, cw - 24); text(t.v == null ? "–" : fmt(t.v), cx + cw - 12, ry + 55, "800 24px", fg, 0, "right");
+      }
+    });
+    y += Math.ceil(g.rows.length / cols) * RH;
+  });
+}
 function drawExport(cv, it, uids, o, poster, logo, eimgs) {
+  if (ALBUM_VIEW && isAlbumPage(it)) return drawPageExport(cv, it, uids, o, poster, true);
+  if (isGamePage(it) && o.layout === "wrapped") return drawPageExport(cv, it, uids, o, poster, false);
   const dark = o.theme === "dark", bg = dark ? "#111111" : "#fafafa", tx = dark ? "#f5f5f5" : "#18181b", mu = dark ? "#8c8c8c" : "#63636b", emp = dark ? "#262626" : "#e4e4e7";
   const lay = o.layout, wr = lay === "wrapped", tlm = lay === "timeline", lst = lay === "list", se = it.seasons || [], maxE = Math.max(0, ...se);
   const cw = wr ? 77 : 55, ch = wr ? 48 : 38, gp = 7, lw = 54, P = 44, F = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
@@ -4666,13 +4731,13 @@ function drawExport(cv, it, uids, o, poster, logo, eimgs) {
 function openExport(id) {
   const it = S.items.find(i => i.id === id); if (!it || it.type !== "serie") return;
   const labels = modeLabels(), modes = Object.keys(labels), LAYS = { grid: "Grid", wrapped: "Wrapped", timeline: "Timeline", list: "Episode List" };
-  const o = { theme: document.documentElement.classList.contains("light") ? "light" : "dark", inv: !!S.invert, layout: LAYS[S.layout] ? S.layout : "grid", mode: modes.includes(S.mode) ? S.mode : modes[0] };
+  const o = { theme: document.documentElement.classList.contains("light") ? "light" : "dark", inv: !!S.invert, layout: isGamePage(it) ? S.gameLay || "wrapped" : LAYS[S.layout] ? S.layout : "grid", mode: modes.includes(S.mode) ? S.mode : modes[0] };
   const uidsOf = md => md === "user" && S.viewUid ? [S.viewUid] : md === "me" && me ? [me.uid] : md === "all" ? allUids() : group();
   openSheet(`<b style="font-size:1.1em">Exportar como imagen</b>
     <p class="mut" style="font-size:.85em;margin:6px 0 12px">Elegí el diseño, de quién son las notas y cómo querés que quede.</p>
     <div class="exp"><canvas id="exC"></canvas></div>
     <div class="row" style="gap:14px;margin:14px 0">
-      <span class="sel">${icon(I.grid)}<select id="exL" aria-label="Diseño">${Object.entries(LAYS).map(([k, n]) => `<option value="${k}" ${o.layout === k ? "selected" : ""}>${n}</option>`).join("")}</select></span>
+      <span class="sel${ALBUM_VIEW && isAlbumPage(it) ? " hide" : ""}">${icon(I.grid)}<select id="exL" aria-label="Diseño">${Object.entries(LAYS).map(([k, n]) => `<option value="${k}" ${o.layout === k ? "selected" : ""}>${n}</option>`).join("")}</select></span>
       ${modes.length > 1 ? `<span class="sel">${icon(I.globe)}<select id="exM" aria-label="Notas de">${modes.map(k => `<option value="${k}" ${o.mode === k ? "selected" : ""}>${esc(labels[k])}</option>`).join("")}</select></span>` : ""}
       <span class="sel">${icon(I.moon)}<select id="exT"><option value="dark" ${o.theme === "dark" ? "selected" : ""}>Fondo oscuro</option><option value="light" ${o.theme === "light" ? "selected" : ""}>Fondo claro</option></select></span>
       <label class="tg${o.layout === "grid" ? "" : " hide"}" id="exIL" style="margin:0"><span>Invertido</span><button type="button" class="sw${o.inv ? " on" : ""}" id="exI" role="switch" aria-checked="${o.inv}" aria-label="Invertido"></button></label></div>
@@ -5809,10 +5874,10 @@ function bind(el) {
   on("#bWatch", "onclick", () => me ? saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }) : login());
   on("#bShareI", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#i=${S.sel}`).then(() => { const h = b.innerHTML; b.innerHTML = icon(I.check); setTimeout(() => { b.innerHTML = h; }, 1400); }, () => alert("No se pudo copiar el link.")));
   on("#sCrit", "onchange", x => { changeCrit(x.value); });
-  on("#sGLay", "onchange", x => { S.gameLay = x.value; render(); });
+  on("#sGLay", "onchange", x => { S.gameLay = x.value; swapLayout(); });
   el.querySelectorAll(".gmall").forEach(d => d.ontoggle = () => { S.revOpen = d.open ? S.sel : ""; });
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
-  on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
+  on("#sLay", "onchange", x => { S.layout = x.value; swapLayout(); });
   el.querySelectorAll("[data-list]").forEach(c => c.onclick = () => { const [u, i] = c.dataset.list.split("."); go("list", { listUid: u, listId: i }); });
   el.querySelectorAll("[data-rp]").forEach(d => d.onclick = () => openPersonRatings(d.dataset.rp));
   el.querySelectorAll("[data-lback]").forEach(a => a.onclick = e => { e.preventDefault(); go("profile", { who: a.dataset.lback, tab: "lists" }); });
@@ -5972,7 +6037,7 @@ function bind(el) {
     try { await deleteDoc(doc(db, "items", b.dataset.del)); await load(["items"]); go("home"); } catch { alert("Solo el admin puede borrar."); }
   });
   sgBind(el.querySelector("#q"));
-  addChoicerButton(el);
+  preloadVideos();
   el.querySelectorAll("[data-sgep]").forEach(b => b.onclick = () => { const [id, si, n] = b.dataset.sgep.split("|"); openEpView(id, +si, +n); });
 }
 
