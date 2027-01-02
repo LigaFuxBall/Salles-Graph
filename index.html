@@ -1762,8 +1762,11 @@ document.addEventListener("click", e => { const b = e.target.closest?.("[data-bd
 const allUids = () => S.ratings.map(r => r.uid).filter(id => !mine("blocked").includes(id));
 const group = () => me ? [me.uid, ...following().filter(id => !mine("blocked").includes(id))] : allUids();
 const uidsFor = () => S.mode === "user" && S.viewUid ? [S.viewUid] : S.mode === "me" && me ? [me.uid] : S.mode === "all" ? allUids() : group();
-const U = it => it.unit || "Episodio", G = it => it.group ?? "Temporada";
-const plural = w => { const b = w.replace(/ión$/i, "ion"); return b + (/[aeiouáéó]$/i.test(b) ? "s" : "es"); };
+const U = it => isVideoCat(it) ? "Video" : it.unit || "Episodio", G = it => isVideoCat(it) ? "" : it.group ?? "Temporada";
+// categoría Videos: sin temporadas, una sola tanda ordenada por fecha (los sin fecha van al final)
+const vidList = it => (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => ({ s, e, d: epMeta(it, s, e).date || "9999" }))).sort((a, b) => a.d.localeCompare(b.d));
+const isVideoCat = it => /^videos?$/.test(sgN(it?.cat));
+const plural = w => { if (/[^áéíóú]s$/i.test(w)) return w; const b = w.replace(/ión$/i, "ion"); return b + (/[aeiouáéó]$/i.test(b) ? "s" : "es"); };
 const gName = (it, s) => G(it) ? `${esc(G(it))} ${s + 1}` : "";
 // Cada episodio tiene un id fijo (el "slot") y las notas, comentarios y datos se guardan con ese id, no con la posición.
 // Las obras viejas no tienen "slots": su id es la posición original ("1x3"), así las notas que ya existen siguen valiendo.
@@ -2263,17 +2266,19 @@ function preloadVideos() {
   }));
 }
 function chartHTML(it, uids) {
-  const vid = Object.values(it.eps || {}).some(e => vidInfo(e.video));
+  const vid = isVideoCat(it) || Object.values(it.eps || {}).some(e => vidInfo(e.video));
   const se = it.seasons || [], maxE = Math.max(0, ...se), anim = S.anim;
   const v = (s, e) => e < se[s] ? cellAvg(ek(it, s, e), uids) : undefined;
   const sAvg = s => avg(Array.from({ length: se[s] }, (_, e) => v(s, e)));
   const mk = (s, e, i) => { const x = v(s, e); if (x === undefined) return `<div></div>`;
     if (vid) { const m = epMeta(it, s, e), vi = vidInfo(m.video), th = m.img || vi?.thumb || it.img;
       const pic = th ? `<img src="${esc(th)}" alt="">` : "";
-      return `<div class="vc">${vi ? `<button class="vth" data-vplay="${esc(vi.play)}" data-vfile="${esc(vi.file || "")}" aria-label="Ver T${s + 1} E${e + 1}">${pic}<span>▶</span></button>` : `<div class="vth">${pic}</div>`}<div class="vbar" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" title="${x == null ? "Sin nota" : fmt(x)}"${x == null ? "" : ` style="background:${col(x)[0]}"`}></div></div>`; }
+      return `<div class="vc">${vi ? `<button class="vth" data-vplay="${esc(vi.play)}" data-vfile="${esc(vi.file || "")}" aria-label="Ver video">${pic}<span>▶</span></button>` : `<div class="vth">${pic}</div>`}<div class="vbar" data-rate="${ek(it, s, e)}" data-lab="${isVideoCat(it) ? esc(epMeta(it, s, e).name || `Video ${i + 1}`) : `T${s + 1} · E${e + 1}`}" title="${x == null ? "Sin nota" : fmt(x)}"${x == null ? "" : ` style="background:${col(x)[0]}"`}></div></div>`; }
     return `<div class="c ${x == null ? "q " : ""}${anim ? "" : "noanim"}" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" style="${x == null ? "" : `background:${col(x)[0]};color:${col(x)[1]};`}--d:${i * 14}ms">${x == null ? "?" : fmt(x)}</div>`; };
+  if (isVideoCat(it)) return `<div style="display:flex;flex-wrap:wrap;gap:16px 10px">` + vidList(it).map(({ s, e }, i) => { const name = epMeta(it, s, e).name || `Video ${i + 1}`;
+    return `<div style="width:150px">${mk(s, e, i)}<div style="font-size:.8em;margin-top:5px;overflow-wrap:anywhere">${esc(name)}</div></div>`; }).join("") + `</div>`;
   const av = (x, i) => `<div class="avc ${anim ? "" : "noanim"}" style="--d:${i * 14}ms"><b>${x == null ? "" : fmt(x)}</b><i${x == null ? "" : ` style="background:${col(x)[0]}"`}></i></div>`;
-  if (S.layout === "wrapped")
+  if (S.layout === "wrapped" && !isVideoCat(it))
     return se.map((n, s) => `<div class="wr"><div class="mut" style="font-size:.8em;margin-bottom:4px">Temporada ${s + 1} · prom. ${fmt(sAvg(s))}</div>` +
       Array.from({ length: n }, (_, e) => mk(s, e, e)).join("") + `</div>`).join("");
   let h;
@@ -2461,7 +2466,7 @@ function gameHTML(it, uids, charsBlock, peopleBlock) {
   const flat = serie ? (it.seasons || []).flatMap((n, si) => Array.from({ length: n }, (_, e) => ({ si, e, k: ek(it, si, e), name: epMeta(it, si, e).name || `${U(it)} ${e + 1}` }))) : [];
   const many = (it.seasons || []).length > 1, unit = U(it), units = plural(unit);
   const nv = k => uids.filter(u => score(u, k) != null).length;
-  const lay = S.gameLay || "wrapped", labels = modeLabels(), opt = (v, cur, t) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`;
+  const lay = S.gameLay || (Object.values(it.eps || {}).some(e => vidInfo(e.video)) ? "grid" : "wrapped"), labels = modeLabels(), opt = (v, cur, t) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`;
   const chip = (v, title, sub) => `<div class="gmsc"><b ${sty(v)}>${v == null ? "–" : fmt(v)}</b><span><strong>${title}</strong><span class="mut">${sub}</span></span></div>`;
   const tiles = (it.seasons || []).map((n, si) => { const row = flat.filter(t => t.si === si);
     return `<h3 class="gmh">${many && G(it) ? gName(it, si) : esc(units)} <span class="mut">(prom. ${one(avg(row.map(t => cellAvg(t.k, uids))))})</span></h3><div class="gmt">${row.map(t => { const x = cellAvg(t.k, uids);
@@ -2518,6 +2523,7 @@ function itemHTML() {
   const it = curIt(S.sel); if (!it) return ""; ensurePFont(itemFont(it));
   if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
   const labels = modeLabels();
+  const lay = isVideoCat(it) ? "grid" : S.layout;
   const vw = S.mode === "user" && !!S.viewUid;
   const serie = it.type === "serie", uids = uidsFor(), ks = keys(it), a = itemAvg(it, uids);
   const count = ks.filter(k => cellAvg(k, uids) != null).length, se = serie ? it.seasons || [] : [1];
@@ -2558,12 +2564,12 @@ function itemHTML() {
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
       ${vwHead}<p class="rt"><span style="color:#f59e0b">★</span><b>${one(a)}</b><span class="mut">(${count} ${serie ? "puntuados" : "puntuada"})</span></p>
       <div class="bar">${critSel(it)}${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
-        ${serie ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("grid", S.layout, "Grid")}${opt("wrapped", S.layout, "Wrapped")}${opt("timeline", S.layout, "Timeline")}${opt("list", S.layout, "Episode List")}</select></span>` : ""}
+        ${serie && !isVideoCat(it) ? `<span class="sel">${icon(I.grid)}<select id="sLay">${opt("grid", S.layout, "Grid")}${opt("wrapped", S.layout, "Wrapped")}${opt("timeline", S.layout, "Timeline")}${opt("list", S.layout, "Episode List")}</select></span>` : ""}
         ${serie && !it.own && hasReader(it) ? `<button class="exb" id="bRead" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Leer</button>` : ""}
         ${serie && !it.own ? `<button class="exb" id="bExport"${hasReader(it) ? ` style="margin-left:0"` : ""}>${icon(I.dl)}Exportar imagen</button>` : ""}
-        ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
+        ${serie && lay === "grid" && !isVideoCat(it) ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
-      ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
+      ${!serie ? "" : lay === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : lay === "timeline" ? timelineHTML(it, uids) : lay === "list" ? epListHTML(it, uids) : tiles}</div></div>
   ${charsBlock}
   ${reviewsBlock}
   ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button>${serie && !it.own && canPages(it) && !hasReader(it) ? `<button class="g" id="bPages">+ Páginas para leer</button>` : ""}<button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}`;
@@ -2572,17 +2578,18 @@ function itemHTML() {
 function rateHTML() {
   const it = curIt(S.sel); if (!it || !me) return "";
   const serie = it.type === "serie", se = serie ? it.seasons || [] : [1], s = Math.min(S.season, se.length - 1);
-  const list = serie ? Array.from({ length: se[s] }, (_, e) => [ek(it, s, e), e + 1, `${U(it)} ${e + 1}`]) : [[it.id, 1, it.title]];
-  const rows = list.map(([k, n, t0]) => { const v = score(me.uid, k);
-    const m = serie ? epMeta(it, s, n - 1) : {}, t = m.name || t0, th = m.img || it.img;
+  const vids = isVideoCat(it);
+  const list = vids && serie ? vidList(it).map((p, i) => [ek(it, p.s, p.e), i + 1, `Video ${i + 1}`, p.s, p.e + 1]) : serie ? Array.from({ length: se[s] }, (_, e) => [ek(it, s, e), e + 1, `${U(it)} ${e + 1}`, s, e + 1]) : [[it.id, 1, it.title]];
+  const rows = list.map(([k, n, t0, ps, pn]) => { const v = score(me.uid, k);
+    const m = serie ? epMeta(it, ps, pn - 1) : {}, t = m.name || t0, th = m.img || it.img;
     const ctl = S.stars ? `<span class="stars">${[1,2,3,4,5,6,7,8,9,10].map(i => `<button class="${v >= i - .5 ? "f" : ""}" data-star="${k}" data-n="${i}" aria-label="${i} de 10">★</button>`).join("")}</span>`
       : `<input data-in="${k}" inputmode="decimal" aria-label="Tu nota, ${esc(t)}" placeholder="–" value="${v == null ? "" : String(v).replace(".", ",")}" style="${v == null ? "" : `border-color:${col(v)[0]}`}">`;
-    return `<div class="ep" ${serie ? `data-epview="${s}x${n}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img src="${th}" alt=""></span>` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${s}x${n}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
+    return `<div class="ep" ${serie ? `data-epview="${ps}x${pn}"` : ""}><span class="n">${n}</span>${th ? `<span class="spw"><img src="${th}" alt=""></span>` : ""}<span class="t">${esc(t)}${m.name ? ` <span class="mut" style="font-weight:400;font-size:.8em">· ${esc(t0)}</span>` : ""}${m.desc ? `<div class="mut" style="font-weight:400;font-size:.85em;margin-top:3px;white-space:pre-wrap">${esc(m.desc)}</div>` : ""}</span>${ctl}<span class="mut">/10</span>${isAdmin() && serie ? `<button class="g" data-epedit="${ps}x${pn}" title="Editar nombre, descripción y miniatura (admin)" aria-label="Editar episodio">✎</button>` : ""}</div>`; }).join("");
   const gk = `${it.id}_all`, gv = score(me.uid, gk);
   const ov = !serie ? "" : `<div class="row" style="gap:10px;margin:16px 0 4px"><b>Nota general</b><input data-in="${gk}" inputmode="decimal" aria-label="Tu nota general" placeholder="–" value="${gv == null ? "" : String(gv).replace(".", ",")}" style="width:70px;text-align:center;font-weight:700;${gv == null ? "" : `border-color:${col(gv)[0]}`}"></div>`;
   return `<div style="padding-top:30px"><a href="#" data-rback class="mut" style="text-decoration:none">← ${esc(it.title)}</a>
     <h1 style="margin:10px 0 0">Tus notas</h1><div class="mut">${esc(it.title)}</div><div class="mut" style="font-size:.85em;margin-top:4px">${serie ? "Acá ponés tus notas. Los comentarios van aparte: tocá un episodio para escribir uno." : "Acá ponés tu nota. Los comentarios los escribís en la página de la obra."}</div>${it.crits?.length ? `<div class="bar">${critSel(it)}</div>` : ""}<div id="ovr">${ov}</div></div>
-    <div id="list"><div class="tabs">${serie ? se.map((n, i) => `<button class="${i === s ? "on" : ""}" data-season="${i}">${gName(it, i) || esc(plural(U(it)))} ${Array.from({ length: n }, (_, e) => ek(it, i, e)).filter(k => score(me.uid, k) != null).length}/${n}</button>`).join("") : ""}</div>
+    <div id="list"><div class="tabs">${serie && !vids ? se.map((n, i) => `<button class="${i === s ? "on" : ""}" data-season="${i}">${gName(it, i) || esc(plural(U(it)))} ${Array.from({ length: n }, (_, e) => ek(it, i, e)).filter(k => score(me.uid, k) != null).length}/${n}</button>`).join("") : ""}</div>
     <p style="text-align:right"><button class="g" id="bStars">${S.stars ? "Usar decimales" : "Usar estrellas"}</button></p>${rows}</div>`;
 }
 
@@ -4599,7 +4606,7 @@ function drawPageExport(cv, it, uids, o, poster, album) {
   const dark = o.theme === "dark", bg = dark ? "#111111" : "#fafafa", tx = dark ? "#f5f5f5" : "#18181b", mu = dark ? "#8c8c8c" : "#63636b", ln = dark ? "#262626" : "#e4e4e7";
   const F = "Inter, system-ui, sans-serif", P = 44, W = 820, RH = album ? 54 : 74, cols = album ? 1 : 3, ph = album || it.shape === "square" ? 200 : 280;
   const many = (it.seasons || []).length > 1 && G(it);
-  const groups = (it.seasons || []).map((n, s) => ({ s, rows: Array.from({ length: n }, (_, e) => { const k = ek(it, s, e); return { n: e + 1, name: epMeta(it, s, e).name || `${U(it)} ${e + 1}`, v: cellAvg(k, uids) }; }) }));
+  const groups = isVideoCat(it) ? [{ s: 0, rows: vidList(it).map(({ s, e }, i) => ({ n: i + 1, name: epMeta(it, s, e).name || `Video ${i + 1}`, v: cellAvg(ek(it, s, e), uids) })) }] : (it.seasons || []).map((n, s) => ({ s, rows: Array.from({ length: n }, (_, e) => { const k = ek(it, s, e); return { n: e + 1, name: epMeta(it, s, e).name || `${U(it)} ${e + 1}`, v: cellAvg(k, uids) }; }) }));
   const gy = P + ph + 44, H = gy + groups.reduce((a, g) => a + (many || !album ? 40 : 0) + Math.ceil(g.rows.length / cols) * RH, 0) + P;
   const k = Math.max(0.25, Math.min(2, 16000 / H, Math.sqrt(15000000 / (W * H))));
   cv.width = Math.round(W * k); cv.height = Math.round(H * k); const c = cv.getContext("2d"); c.scale(k, k);
@@ -4636,7 +4643,7 @@ function drawPageExport(cv, it, uids, o, poster, album) {
 }
 function drawExport(cv, it, uids, o, poster, logo, eimgs) {
   if (ALBUM_VIEW && isAlbumPage(it)) return drawPageExport(cv, it, uids, o, poster, true);
-  if (isGamePage(it) && o.layout === "wrapped") return drawPageExport(cv, it, uids, o, poster, false);
+  if (isVideoCat(it) || (isGamePage(it) && o.layout === "wrapped")) return drawPageExport(cv, it, uids, o, poster, false);
   const dark = o.theme === "dark", bg = dark ? "#111111" : "#fafafa", tx = dark ? "#f5f5f5" : "#18181b", mu = dark ? "#8c8c8c" : "#63636b", emp = dark ? "#262626" : "#e4e4e7";
   const lay = o.layout, wr = lay === "wrapped", tlm = lay === "timeline", lst = lay === "list", se = it.seasons || [], maxE = Math.max(0, ...se);
   const cw = wr ? 77 : 55, ch = wr ? 48 : 38, gp = 7, lw = 54, P = 44, F = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
@@ -4731,16 +4738,16 @@ function drawExport(cv, it, uids, o, poster, logo, eimgs) {
 function openExport(id) {
   const it = S.items.find(i => i.id === id); if (!it || it.type !== "serie") return;
   const labels = modeLabels(), modes = Object.keys(labels), LAYS = { grid: "Grid", wrapped: "Wrapped", timeline: "Timeline", list: "Episode List" };
-  const o = { theme: document.documentElement.classList.contains("light") ? "light" : "dark", inv: !!S.invert, layout: isGamePage(it) ? S.gameLay || "wrapped" : LAYS[S.layout] ? S.layout : "grid", mode: modes.includes(S.mode) ? S.mode : modes[0] };
+  const o = { theme: document.documentElement.classList.contains("light") ? "light" : "dark", inv: !!S.invert, layout: isVideoCat(it) ? "grid" : isGamePage(it) ? S.gameLay || "wrapped" : LAYS[S.layout] ? S.layout : "grid", mode: modes.includes(S.mode) ? S.mode : modes[0] };
   const uidsOf = md => md === "user" && S.viewUid ? [S.viewUid] : md === "me" && me ? [me.uid] : md === "all" ? allUids() : group();
   openSheet(`<b style="font-size:1.1em">Exportar como imagen</b>
     <p class="mut" style="font-size:.85em;margin:6px 0 12px">Elegí el diseño, de quién son las notas y cómo querés que quede.</p>
     <div class="exp"><canvas id="exC"></canvas></div>
     <div class="row" style="gap:14px;margin:14px 0">
-      <span class="sel${ALBUM_VIEW && isAlbumPage(it) ? " hide" : ""}">${icon(I.grid)}<select id="exL" aria-label="Diseño">${Object.entries(LAYS).map(([k, n]) => `<option value="${k}" ${o.layout === k ? "selected" : ""}>${n}</option>`).join("")}</select></span>
+      <span class="sel${(ALBUM_VIEW && isAlbumPage(it)) || isVideoCat(it) ? " hide" : ""}">${icon(I.grid)}<select id="exL" aria-label="Diseño">${Object.entries(LAYS).map(([k, n]) => `<option value="${k}" ${o.layout === k ? "selected" : ""}>${n}</option>`).join("")}</select></span>
       ${modes.length > 1 ? `<span class="sel">${icon(I.globe)}<select id="exM" aria-label="Notas de">${modes.map(k => `<option value="${k}" ${o.mode === k ? "selected" : ""}>${esc(labels[k])}</option>`).join("")}</select></span>` : ""}
       <span class="sel">${icon(I.moon)}<select id="exT"><option value="dark" ${o.theme === "dark" ? "selected" : ""}>Fondo oscuro</option><option value="light" ${o.theme === "light" ? "selected" : ""}>Fondo claro</option></select></span>
-      <label class="tg${o.layout === "grid" ? "" : " hide"}" id="exIL" style="margin:0"><span>Invertido</span><button type="button" class="sw${o.inv ? " on" : ""}" id="exI" role="switch" aria-checked="${o.inv}" aria-label="Invertido"></button></label></div>
+      <label class="tg${o.layout === "grid" && !isVideoCat(it) ? "" : " hide"}" id="exIL" style="margin:0"><span>Invertido</span><button type="button" class="sw${o.inv ? " on" : ""}" id="exI" role="switch" aria-checked="${o.inv}" aria-label="Invertido"></button></label></div>
     <div class="row"><button id="exD">${icon(I.dl)} Descargar PNG</button><button class="g" id="cx" style="margin-left:auto">Cerrar</button></div>`);
   let tok = 0;
   const draw = async () => { const cv = $("exC"); if (!cv) return; const my = ++tok;
