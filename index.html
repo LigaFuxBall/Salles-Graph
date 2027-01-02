@@ -277,6 +277,30 @@ html.light nav button.n[data-v]{border-color:#c4c4cc}
 html.light nav button.n[data-v]:hover{border-color:var(--txt)}
 .cover{aspect-ratio:5/1;min-height:120px;max-height:240px;border-radius:0 0 16px 16px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ctext x='10' y='28' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3Ctext x='46' y='64' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3C/svg%3E")}
 .ph{display:flex;justify-content:space-between;align-items:flex-end;margin:-65px 24px 0;flex-wrap:wrap;gap:10px}.ph img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid var(--bg);background:transparent}.ph img.noring,.pv .pvb img.noring{border-color:transparent}
+/* perfil: opiniones polémicas, lo mejor y lo peor */
+.tc{position:relative;overflow:hidden;isolation:isolate;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:16px;transition:transform .25s,border-color .25s,box-shadow .25s;animation:tentra .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*90ms)}
+.tc:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 10px 28px -10px var(--c)}
+@keyframes tentra{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){.tc{animation:none;transition:none}}
+.tbg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(22px) saturate(1.4);opacity:.28;z-index:-1}
+span.tbg{display:none}
+.tth,.tcv{flex:none;object-fit:cover;background:var(--hov);display:grid;place-items:center;font-weight:800}
+.tth{width:46px;height:46px;border-radius:10px}.tcv{width:92px;height:92px;border-radius:12px;font-size:2em;box-shadow:0 8px 20px #0008}
+.tc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tc .tx>b,.tc .tx>.mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc .tx>.mut{font-size:.85em}
+.tnota{flex:none;min-width:48px;padding:7px 6px;text-align:center;border-radius:10px;font-weight:800}
+.thots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+.thot{padding:14px}.thd{display:flex;align-items:center;gap:12px}
+.tver{margin:14px 0 2px;font-weight:700}
+.tregla{position:relative;height:6px;margin:12px 8px;border-radius:9px;background:#8883}
+.tregla i{position:absolute;top:50%;translate:0 -50%;font-style:normal}
+.tregla .tramo{height:6px;background:var(--c);opacity:.65}
+.tregla .tresto,.tregla .tyo{width:14px;height:14px;margin-left:-7px;border-radius:50%;box-sizing:border-box}
+.tregla .tresto{border:3px solid var(--mut);background:var(--bg)}.tregla .tyo{background:var(--c);box-shadow:0 0 0 3px #fff,0 0 14px var(--c)}
+.tpie{display:flex;justify-content:space-between;gap:8px;font-size:.85em}
+.thero{display:flex;align-items:center;gap:16px;padding:16px;margin-bottom:8px}.thero .tx>b{font-size:1.25em}.thero .tnota{font-size:1.5em;min-width:64px;padding:12px 8px}
+.thero .tbg{opacity:.45}
+.tfila{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px}.tn{width:16px;text-align:center;color:var(--mut)}
+.tbar{height:4px;margin-top:4px;border-radius:9px;background:#8883;overflow:hidden}.tbar i{display:block;height:100%;background:var(--c)}
 .pf{padding:0 24px}.pf h1{font-size:2.1em;margin-top:14px}.cols{display:flex;gap:30px;flex-wrap:wrap}.cols>div{flex:1;min-width:280px}
 .dist{display:flex;align-items:flex-end;gap:4px;height:110px}.dist div{flex:1;text-align:center;font-size:.7em;color:var(--mut)}.dist i{display:block;border-radius:3px 3px 0 0;min-height:2px}
 .dist div{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;cursor:default;outline:0}.dist div:hover i,.dist div:focus i{filter:brightness(1.25)}.dist div:hover,.dist div:focus{color:var(--txt)}
@@ -490,11 +514,12 @@ button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em
 .albth{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:44px 0 14px}.albth h2{margin:0}
 .albls{background:var(--card);border-radius:18px;overflow:hidden}
 .albd{padding:12px 16px 4px}
-.albt{display:flex;align-items:stretch}.albt+.albt{border-top:1px solid var(--line)}
+.albt{display:flex;align-items:stretch;position:relative;border-radius:12px;transition:background .2s}.albt:first-child{border-top-left-radius:18px;border-top-right-radius:18px}.albt:last-child{border-bottom-left-radius:18px;border-bottom-right-radius:18px}
+.albt+.albt::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line);pointer-events:none}.albt:hover{background:var(--hov)}
 button.albp,button.albo{background:none;border-radius:0;color:var(--txt)}
 button.albp{width:66px;flex:none;padding:10px 0;color:var(--mut)}.albp span,.albp small{display:block;font-size:.75em}.albp small{margin-top:4px;font-weight:400}
 button.albo{flex:1;min-width:0;display:flex;align-items:center;gap:16px;text-align:left;padding:18px 18px 18px 4px;font-size:1em}
-button.albo:hover{background:var(--hov)}button.albo:active{transform:none}
+button.albo:hover{background:none}button.albo:active{transform:none}
 .albo>span:first-child{min-width:18px;text-align:right}.albo b{flex:1;min-width:0;font-weight:500}
 .badge2{min-width:60px;padding:8px 0;text-align:center;border-radius:9px;font-weight:700}
 @media(max-width:700px){.albh{flex-direction:column;gap:20px}.albi{width:min(260px,70vw);align-self:center}.albm{width:100%}}
@@ -808,11 +833,14 @@ body[data-theme]:not([data-theme=hungergames]) nav{background:var(--bg);border-b
 .spx{display:inline-block;filter:blur(6px);cursor:pointer;user-select:none}.spx a{pointer-events:none}.spx.ver{filter:none;cursor:auto;user-select:text;display:inline}.spx.ver a{pointer-events:auto}
 .mini-w{opacity:0}
 /* el tema que estás escuchando */
-[data-pv].sonando{background:linear-gradient(120deg,#22d3ee,#a855f7,#34d399,#22d3ee)!important;background-size:300% 100%!important;color:#05080c!important;border-color:transparent!important;font-variant-numeric:tabular-nums;animation:pvola 3s linear infinite}
-.albt.sonando{position:relative;border-radius:12px;background:color-mix(in srgb,#22d3ee 12%,transparent);box-shadow:inset 0 0 0 1.5px #22d3ee99,0 0 24px -4px #a855f7aa;animation:pvlate 1.6s ease-in-out infinite}
-@keyframes pvola{to{background-position:300% 0}}
-@keyframes pvlate{50%{box-shadow:inset 0 0 0 1.5px #a855f7,0 0 34px -2px #22d3eeaa}}
-@media(prefers-reduced-motion:reduce){[data-pv].sonando,.albt.sonando{animation:none}}
+[data-pv].sonando{font-variant-numeric:tabular-nums;transition:--pvr .3s linear}
+.albt.sonando{background:color-mix(in srgb,#a78bfa 16%,transparent)}
+/* círculo con lo que falta del tema, alrededor del botón de pausa */
+@property --pvr{syntax:"<number>";inherits:true;initial-value:1}
+[data-pv].sonando>span{position:relative;display:grid;place-items:center;width:34px;height:34px;font-size:.65em;letter-spacing:-1px}
+[data-pv].sonando>span::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--txt) calc(var(--pvr)*1turn),color-mix(in srgb,var(--txt) 22%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px))}
+button.albp.sonando{color:var(--txt);padding:8px 0}.albp.sonando>span{margin:0 auto}.albp.sonando small{color:var(--txt)}
+.albb>button.trkpv.sonando{display:inline-flex;align-items:center;gap:8px;padding:4px 16px 4px 6px;background:color-mix(in srgb,#a78bfa 24%,var(--card))}
 #bRnd{display:inline-flex;align-items:center;gap:6px;flex:none;background:none;border:0;color:var(--mut);font-weight:500;padding:8px 12px;border-radius:999px;transition:color .2s,background .2s}
 #bRnd:hover{color:var(--txt);background:var(--hov)}
 #bRnd svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1315,7 +1343,7 @@ const login = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => a
 let ovDown = false;
 $("ov").addEventListener("pointerdown", e => { ovDown = e.target.id === "ov"; });
 $("ov").onclick = e => { if (e.target.id === "ov" && ovDown && !$("sheet").dataset.wide) closeSheet(); ovDown = false; };
-const GLOW = true, GLOW_ON = ".it[data-item], .it[data-artep], .cc, .pu, .frc, .twin, .vstc, .vshero, .vskind, .vopt, .albs button, .albt, .gmt .c";
+const GLOW = true, GLOW_ON = ".it[data-item], .it[data-artep], .cc, .pu, .frc, .twin, .vstc, .vshero, .vskind, .vopt, .albs button, .albt, .gmt .c, .tc";
 if (GLOW && matchMedia("(hover: hover)").matches) {
   let cur = null, raf = 0, mx = -1, my = -1, n = 0;
   // si la tarjeta está cortada (borde de un carrusel, lista con scroll o la barra de arriba), el brillo se corta en el mismo lugar
@@ -1338,9 +1366,12 @@ if (GLOW && matchMedia("(hover: hover)").matches) {
     if (el !== cur) { gl[n].classList.remove("on"); n = 1 - n; }
     const g = gl[n];
     // en las portadas rodea la imagen, no el texto de abajo
-    const box = el.matches(".it") ? el.querySelector(".po") || el : el.matches(".cc") ? el.querySelector(".in") || el : el;
-    const r = box.getBoundingClientRect(), rad = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 8;
-    Object.assign(g.style, { left: r.left - 3 + "px", top: r.top - 3 + "px", width: r.width + 6 + "px", height: r.height + 6 + "px", borderRadius: getComputedStyle(box).borderTopLeftRadius === "50%" ? "50%" : rad + 3 + "px" });
+    const box = el.matches(".it") ? el.querySelector(".po") || el : el.matches(".cc") ? el.querySelector(".in") || el : el.matches(".albs button") ? el.querySelector("span") || el : el;
+    const r = box.getBoundingClientRect(), cs = getComputedStyle(box);
+    // en las filas de canciones el marco va justo sobre la fila; cada esquina copia la suya
+    const o = box.matches(".albt") ? 0 : 3, rads = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map(c => cs[`border${c}Radius`]);
+    const radio = rads.map(v => v.endsWith("%") ? v : (parseFloat(v) || 8) + o + "px").join(" ");
+    Object.assign(g.style, { left: r.left - o + "px", top: r.top - o + "px", width: r.width + 2 * o + "px", height: r.height + 2 * o + "px", borderRadius: radio });
     g.style.clipPath = clipTo(box, r);
     g.classList.add("on"); if (el !== cur) { cur = el; setTimeout(queue, 220); } // vuelve a medir cuando termina el zoom de la tarjeta
   };
@@ -2608,20 +2639,23 @@ const ALBUM_VIEW = true;
 const isAlbumPage = it => /^album(es)?$/.test(sgN(it?.cat));
 const albumYear = it => it.type !== "serie" ? "" : (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => (epMeta(it, s, e).date || "").slice(0, 4))).filter(Boolean).sort()[0] || "";
 // escuchar: el audio sale solo de Bondiolas Music (se empareja por nombre, igual que en los versus)
-const pv = { p: null, key: "", item: "" };
+const pv = { p: null, key: "", item: "", frac: 1 };
 const pvId = key => key.split("--")[0];
 const bmLinkTo = c => "https://bondiolasmusic.github.io/Bondiolas-Music/?" + new URLSearchParams({ album: c.a, tema: c.t });
 function pvPaint() {
   document.querySelectorAll("[data-pv]").forEach(b => { const on = b.dataset.pv === pv.key, no = !!bmData && !bmFind(pvId(b.dataset.pv));
-    b.disabled = no; b.firstElementChild.textContent = on ? "❚❚" : "▶"; b.lastElementChild.textContent = no ? "No está" : on ? pv.left || "Cargando…" : "Escuchar";
+    b.disabled = no; b.firstElementChild.textContent = on ? "❚❚" : "▶"; b.lastElementChild.textContent = no ? "No está" : on ? pv.left || "…" : "Escuchar";
+    if (on) b.style.setProperty("--pvr", pv.frac); else b.style.removeProperty("--pvr");
     b.classList.toggle("sonando", on); b.closest(".albt")?.classList.toggle("sonando", on); });
 }
-function pvStop() { pv.p?.a?.pause(); pv.p?.w?.pause(); pv.p = null; pv.key = ""; pv.left = ""; clearInterval(pv.tick); pvPaint(); }
+function pvStop() { pv.p?.a?.pause(); pv.p?.w?.pause(); pv.p = null; pv.key = ""; pv.left = ""; pv.frac = 1; clearInterval(pv.tick); pvPaint(); }
 // cada cuarto de segundo: cuánto le queda al tema que suena
 function pvReloj() { clearInterval(pv.tick); const p = pv.p;
-  const pintar = seg => { if (pv.p !== p || !isFinite(seg) || seg < 0) return; const t = Math.ceil(seg), txt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; if (txt !== pv.left) { pv.left = txt; pvPaint(); } };
+  const pintar = (seg, total) => { if (pv.p !== p || !isFinite(seg) || seg < 0) return;
+    if (total > 0 && isFinite(total)) { pv.frac = Math.min(1, seg / total); document.querySelectorAll("[data-pv].sonando").forEach(b => b.style.setProperty("--pvr", pv.frac)); }
+    const t = Math.ceil(seg), txt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; if (txt !== pv.left) { pv.left = txt; pvPaint(); } };
   pv.tick = setInterval(() => { if (pv.p !== p) return clearInterval(pv.tick);
-    if (p.a) pintar(p.a.duration - p.a.currentTime); else p.w.getDuration(d => p.w.getPosition(x => d > 0 && pintar((d - x) / 1000))); }, 250); }
+    if (p.a) pintar(p.a.duration - p.a.currentTime, p.a.duration); else p.w.getDuration(d => p.w.getPosition(x => d > 0 && pintar((d - x) / 1000, d / 1000))); }, 250); }
 async function pvPlay(b) {
   const key = b.dataset.pv; if (pv.key === key) return pvStop();
   pvStop(); vsStop(); pv.key = key; pv.item = S.sel; pvPaint();
@@ -3182,11 +3216,27 @@ function tasteHTML(id) {
   const others = S.users.map(u => u.uid || u.id).filter(u => u !== id && !mine("blocked").includes(u));
   const list = S.items.flatMap(it => allKeys(it).map(k => ({ it, k, v: score(id, k) }))).filter(x => x.v != null);
   if (!list.length) return "";
-  const row = (x, extra) => { const kp = keyPart(x.it, x.k); return `<div class="pr" data-item="${x.it.id}" style="cursor:pointer"><div class="row"><b>${esc(x.it.title)}</b><span class="mut">${[esc(kp.sec), kp.label].filter(Boolean).join(" · ")}</span><b style="margin-left:auto">${one(x.v)}</b></div>${extra || ""}</div>`; };
+  const sub = x => { const kp = keyPart(x.it, x.k); return [esc(kp.sec), kp.label].filter(Boolean).join(" · "); };
+  const pic = (x, cls) => x.it.img ? `<img class="${cls}" src="${esc(x.it.img)}" alt="" loading="lazy">` : `<span class="${cls}">${esc((x.it.title || "?").charAt(0).toUpperCase())}</span>`;
+  const abre = x => `data-item="${x.it.id}" role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"`;
   const hot = list.map(x => { const o = avg(others.map(u => score(u, x.k))); return { ...x, o, d: o == null ? 0 : Math.abs(x.v - o) }; }).filter(x => x.d >= 1).sort((a, b) => b.d - a.d).slice(0, 3);
   const sorted = [...list].sort((a, b) => b.v - a.v), best = sorted.slice(0, 3), worst = sorted.slice(3).slice(-3).reverse();
-  return `<h2>Opinión más polémica</h2>${hot.map(x => row(x, `<div class="mut">${one(x.d)} puntos ${x.v > x.o ? "arriba" : "abajo"} del resto (${one(x.o)})</div>`)).join("") || `<p class="mut">Por ahora coincide bastante con el resto.</p>`}
-    <div class="cols"><div><h2>Lo mejor</h2>${best.map(x => row(x)).join("")}</div>${worst.length ? `<div><h2>Lo peor</h2>${worst.map(x => row(x)).join("")}</div>` : ""}</div>`;
+  // polémica: una regla del 1 al 10 con su nota y la del resto, para ver de un vistazo cuánto se separan
+  const pos = v => Math.max(0, Math.min(100, (v - 1) / 9 * 100));
+  const polemica = (x, n) => { const up = x.v > x.o;
+    return `<div class="tc thot" ${abre(x)} style="--c:${col(x.v)[0]};--i:${n}">${pic(x, "tbg")}
+      <div class="thd">${pic(x, "tth")}<div class="tx"><b>${esc(x.it.title)}</b><span class="mut">${sub(x)}</span></div><span class="tnota" ${sty(x.v)}>${one(x.v)}</span></div>
+      <div class="tver">${up ? "▲ Lo banca más que el resto" : "▼ No le entró como al resto"}</div>
+      <div class="tregla"><i class="tramo" style="left:${pos(Math.min(x.v, x.o))}%;width:${pos(Math.max(x.v, x.o)) - pos(Math.min(x.v, x.o))}%"></i><i class="tresto" style="left:${pos(x.o)}%"></i><i class="tyo" style="left:${pos(x.v)}%"></i></div>
+      <div class="tpie"><span>${one(x.d)} puntos ${up ? "arriba" : "abajo"}</span><span class="mut">○ resto ${one(x.o)}</span></div></div>`; };
+  // podio: el primero en grande con la portada de fondo, los otros dos en fila
+  const grande = x => `<div class="tc thero" ${abre(x)} style="--c:${col(x.v)[0]}">${pic(x, "tbg")}${pic(x, "tcv")}
+    <div class="tx"><b>${esc(x.it.title)}</b><span class="mut">${sub(x)}</span></div><span class="tnota" ${sty(x.v)}>${one(x.v)}</span></div>`;
+  const fila = (x, n) => `<div class="tc tfila" ${abre(x)} style="--c:${col(x.v)[0]};--i:${n}"><b class="tn">${n + 1}</b>${pic(x, "tth")}
+    <div class="tx"><b>${esc(x.it.title)}</b><span class="mut">${sub(x)}</span><span class="tbar"><i style="width:${Math.min(100, x.v * 10)}%"></i></span></div><span class="tnota" ${sty(x.v)}>${one(x.v)}</span></div>`;
+  const podio = (titulo, rows, cls) => `<div class="${cls}"><h2>${titulo}</h2>${rows.map((x, n) => n ? fila(x, n) : grande(x)).join("")}</div>`;
+  return `<h2>Opinión más polémica</h2>${hot.length ? `<div class="thots">${hot.map(polemica).join("")}</div>` : `<p class="mut">Por ahora coincide bastante con el resto.</p>`}
+    <div class="cols">${podio("Lo mejor", best, "tmejor")}${worst.length ? podio("Lo peor", worst, "tpeor") : ""}</div>`;
 }
 // ---------- menciones: @usuario en un comentario ----------
 const mentionsIn = t => [...String(t || "").matchAll(/(?<![\p{L}\p{N}_])@([\p{L}\p{N}_.]+)/gu)].map(m => m[1].replace(/\.+$/, "").toLowerCase());
