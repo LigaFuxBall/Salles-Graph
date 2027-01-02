@@ -821,14 +821,15 @@ body[data-theme]:not([data-theme=hungergames]) nav{background:var(--bg);border-b
 /* ---------- aurora de fondo en toda la web ---------- */
 #aubg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #aubg i{position:absolute;left:0;width:80vw;height:26vh;border-radius:50%;opacity:.24;background:radial-gradient(closest-side,var(--c),color-mix(in srgb,var(--c) 40%,transparent) 50%,transparent);animation:aubg 16s linear infinite}
-#aubg i:nth-child(1){--c:#22d3ee;top:6vh;--g:14deg}
-#aubg i:nth-child(2){--c:#a855f7;top:40vh;--g:-16deg;animation-direction:reverse;animation-duration:21s;animation-delay:-8s}
-#aubg i:nth-child(3){--c:#34d399;top:70vh;--g:9deg;animation-duration:26s;animation-delay:-17s}
+#aubg i:nth-child(1){--c:var(--au1,#22d3ee);top:6vh;--g:14deg}
+#aubg i:nth-child(2){--c:var(--au2,#a855f7);top:40vh;--g:-16deg;animation-direction:reverse;animation-duration:21s;animation-delay:-8s}
+#aubg i:nth-child(3){--c:var(--au3,#34d399);top:70vh;--g:9deg;animation-duration:26s;animation-delay:-17s}
 #aubg canvas{position:absolute;left:0;top:0;width:calc(100% + 12px);height:calc(100% + 12px)}
 @keyframes aubg{from{transform:translateX(-85vw) rotate(var(--g))}to{transform:translateX(105vw) rotate(var(--g))}}
 html.light #aubg i{opacity:.16}
 /* se ve en todas las páginas: los fondos propios van una capa más abajo. Se apaga desde el menú del perfil */
 html.sinmar #aubg{display:none}
+body.tinte:not([data-theme]) #aubg i{opacity:.34}
 body[data-theme] #aubg i:nth-child(n){--c:var(--acc);opacity:.13}
 body[data-theme] #aubg i:nth-child(2){--c:var(--t1,#f5c542)}
 body[data-theme] #aubg canvas{opacity:.65}
@@ -841,9 +842,9 @@ body[data-theme] #aubg canvas{opacity:.65}
 :is(#pbg,#ifx,.pbgx) .gr{position:absolute;inset:0;background-image:linear-gradient(#ffffff17 1px,transparent 1px),linear-gradient(90deg,#ffffff17 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(#000 20%,transparent 95%);mask-image:linear-gradient(#000 20%,transparent 95%)}
 :is(#pbg,#ifx,.pbgx) .au{position:absolute;inset:0}
 :is(#pbg,#ifx,.pbgx) .au i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.32;animation:pbdr 16s ease-in-out infinite alternate}
-:is(#pbg,#ifx,.pbgx) .au i:nth-child(1){background:#22d3ee;left:-18vmax;top:-22vmax}
-:is(#pbg,#ifx,.pbgx) .au i:nth-child(2){background:#a855f7;right:-20vmax;top:10vmax;animation-delay:-5s}
-:is(#pbg,#ifx,.pbgx) .au i:nth-child(3){background:#34d399;left:10vmax;bottom:-30vmax;animation-delay:-9s}
+:is(#pbg,#ifx,.pbgx) .au i:nth-child(1){background:var(--au1,#22d3ee);left:-18vmax;top:-22vmax}
+:is(#pbg,#ifx,.pbgx) .au i:nth-child(2){background:var(--au2,#a855f7);right:-20vmax;top:10vmax;animation-delay:-5s}
+:is(#pbg,#ifx,.pbgx) .au i:nth-child(3){background:var(--au3,#34d399);left:10vmax;bottom:-30vmax;animation-delay:-9s}
 #pv .pbgx .au i{width:230px;height:230px;filter:blur(40px)}
 #pv .pbgx .au i:nth-child(1){left:-40px;top:-70px}#pv .pbgx .au i:nth-child(2){right:-60px;left:auto;top:10px}#pv .pbgx .au i:nth-child(3){left:30%;bottom:-120px;top:auto}
 @keyframes pbdr{to{transform:translate(10vw,7vh) scale(1.18)}}
@@ -1038,7 +1039,13 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 .twt{flex:1;min-width:0;overflow-wrap:anywhere}.twt small{font-weight:800;color:#a7f3d0}.twt h2{margin:4px 0;font-size:2em;cursor:pointer}
 .twin button.g{color:#fff;border-color:#fff6}
 .afr{display:grid;place-items:center;flex:none;border-radius:50%;background:conic-gradient(var(--c) var(--p),var(--line) 0);color:var(--txt)}
-.afr b{grid-area:1/1;display:grid;place-items:center;width:calc(100% - 10px);height:calc(100% - 10px);border-radius:50%;background:var(--card);font-size:.95em}
+.afr{position:relative}
+.afr::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(transparent 5%,var(--c),#22d3ee,#a855f7,transparent 85%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 2.5px));animation:afGira 5s linear infinite;pointer-events:none}
+.afr::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 16px -2px var(--c);animation:afLate 3s ease-in-out infinite;pointer-events:none}
+.afr b{position:absolute;inset:var(--g,5px);display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card);font-size:var(--f,.95em);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.afr b small{font-size:.55em;margin-left:1px;opacity:.75}
+@keyframes afGira{to{rotate:1turn}}@keyframes afLate{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.afr::before,.afr::after{animation:none}}
 .frg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
 .frc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .frb{height:86px;background:linear-gradient(120deg,#6d5efc55,#2fb89f33) center/cover}
@@ -1117,6 +1124,44 @@ button.vsgo{background:linear-gradient(120deg,#22d3ee,#a855f7);color:#06070a;fon
 .vsd,.vsd.po{max-width:940px;gap:22px}
 .vsd .vsc{border-radius:20px;overflow:hidden}
 @media(max-width:600px){.vsd,.vsd.po{gap:8px}.vsbox .vsleft .vspick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:420px}}
+/* versus: más claro, selección que se nota y el paso 2 sin tapar la lista */
+.vsbox .vsside{position:static;scroll-margin-bottom:16px}
+.vscomo{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;list-style:none;margin:0 auto 22px;padding:0;max-width:900px;counter-reset:vc}
+.vscomo li{counter-increment:vc;flex:1 1 220px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:center;font-size:.88em;color:var(--mut)}
+.vscomo li::before{content:counter(vc);display:grid;place-items:center;width:28px;height:28px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(120deg,#22d3ee,#a855f7);color:#06070a;font-weight:900}
+.vscomo b{display:block;color:var(--txt);font-size:1.1em}
+.vsque{text-align:center;color:var(--mut);margin:-12px 0 18px}
+.vsmarco{position:fixed;z-index:6;pointer-events:none;box-sizing:border-box;border:4px solid #22d3ee;border-radius:18px;box-shadow:0 0 34px #22d3eeaa,inset 0 0 18px #22d3ee55}
+.vsbox .vsleft .vopt:active{scale:.93}
+.vsbox .vsleft .vspick:has(.vopt.act) .vopt:not(.act) img{filter:brightness(.5) saturate(.7)}
+.vsbox .vsleft .vopt img{transition:filter .25s}
+.vsbox .vsleft .vopt.act{border-color:#22d3ee;box-shadow:0 0 0 4px #22d3ee,0 0 34px #22d3ee88}
+.vsbox .vsleft .vopt.act span::before{content:"✓ Elegido";display:table;margin-bottom:6px;padding:3px 10px;border-radius:99px;background:#22d3ee;color:#04222a;font-size:.75em;font-weight:900}
+/* perfil: números arriba, últimas notas y en progreso */
+.pnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:480px;margin-top:16px}
+.pnums div{padding:14px 10px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pnums b{display:block;font-size:2em;line-height:1.1;letter-spacing:-.03em}.pnums span{color:var(--mut);font-size:.82em}
+.ult .po{position:relative}.ulv{position:absolute;right:6px;bottom:6px;padding:3px 9px;border-radius:8px;font-weight:800;box-shadow:0 2px 10px #000a}
+.ult>.mut{font-size:.75em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgl{display:grid;gap:10px;max-height:420px;overflow:auto;align-content:start;padding:2px}
+.pgc{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .2s}
+.pgc:hover,.pgc:focus-visible{border-color:var(--acc)}
+.pgc>img,.pgc>i{width:52px;height:68px;flex:none;object-fit:cover;border-radius:8px;background:var(--hov)}
+.pgc>div{flex:1;min-width:130px;display:grid;gap:4px}.pgc .mut{font-size:.82em}
+.pgb{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.pgb i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a855f7)}
+.pgc em{font-style:normal;font-size:.8em;font-weight:700;padding:7px 12px;border-radius:99px;background:var(--txt);color:var(--bg)}
+/* perfil: pestañas */
+.pfb{min-height:80vh;padding-top:6px}
+.pfc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.pfc button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:.85em}
+.pfc button span{color:var(--mut)}.pfc button.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}.pfc button.on span{color:var(--bg);opacity:.6}
+.pfe{padding-left:12px;border-left:4px solid var(--acc);margin-top:28px}.pfe-watching{border-color:#22d3ee}.pfe-finished{border-color:#22c55e}.pfe-dropped{border-color:#ef4444}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;align-items:start;margin-top:14px}
+.lgrid>p{grid-column:1/-1;margin:0}.lgrid>.pr{margin:0;padding:16px;border-radius:18px;transition:translate .2s,border-color .2s}
+.lgrid>.pr span>img,.lgrid>.pr span>span{width:62px!important;height:92px!important}
+.lgrid>.pr:hover{translate:0 -4px;border-color:var(--acc)}
+.pr.nr{display:flex;gap:14px;align-items:flex-start}.nri{width:54px;height:76px;flex:none;object-fit:cover;border-radius:8px;background:var(--hov);cursor:pointer}
+.nrx{flex:1;min-width:0}.nrx .rv{margin-left:0}.nrv{margin-left:auto;min-width:42px;text-align:center;padding:4px 10px;border-radius:8px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -1156,7 +1201,7 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); if (document.
       if (d <= 2 && X > 0 && Y > 0 && X < w - 1 && Y < h - 1) a[Y * w + X] += f * (1 - d / 3); } }
   function paso(t) { raf = requestAnimationFrame(paso); if (t - t0 < 30) return; t0 = t;
     const light = document.documentElement.classList.contains("light"), d = img.data; let max = 0;
-    const acc = document.body.dataset.theme ? /^#([0-9a-f]{6})$/i.exec(getComputedStyle(document.body).getPropertyValue("--acc").trim()) : null, n = acc ? parseInt(acc[1], 16) : null;
+    const acc = document.body.dataset.theme ? /^#([0-9a-f]{6})$/i.exec(getComputedStyle(document.body).getPropertyValue("--acc").trim()) : null, n = acc ? parseInt(acc[1], 16) : box.dataset.tinte ? +box.dataset.tinte : null;
     for (let y = 1; y < h - 1; y++) for (let x = 1, k = y * w + 1; x < w - 1; x++, k++) {
       const v = ((a[k - 1] + a[k + 1] + a[k - w] + a[k + w]) / 2 - b[k]) * 0.965; b[k] = v; if (Math.abs(v) > max) max = Math.abs(v); }
     [a, b] = [b, a];
@@ -1352,18 +1397,59 @@ if (!matchMedia("(prefers-reduced-motion:reduce)").matches && window.Intersectio
     const k = clave(el); if (k && minisVistas.has(k)) return; el.classList.add("mini-w"); ojo.observe(el); });
   new MutationObserver(buscar).observe(document.body, { childList: true, subtree: true }); buscar();
 }
-// al cambiar de ranking, solo el podio y la lista entran deslizando desde el costado; el encabezado queda quieto
+// al cambiar de ranking, solo el podio y la lista se mueven: lo viejo se va pieza por pieza hacia un lado
+// y lo nuevo entra en cascada desde el lado donde está lo que elegiste. El encabezado queda quieto.
+let rkFin = 0;
+const rkPiezas = root => [...root.querySelectorAll(".pod, .rkrow, :scope > p")]
+  .filter(n => { const r = n.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).slice(0, 20);
+const RK_SUAVE = "cubic-bezier(.16,1,.3,1)";
+function rkSale(foto, dir) {
+  const arriba = document.querySelector("nav")?.getBoundingClientRect(), tope = Math.max(0, foto.tope, arriba && arriba.top <= 5 && arriba.bottom < innerHeight / 3 ? arriba.bottom : 0);
+  const caja = document.createElement("div"), copia = foto.copia;
+  caja.className = "rkfantasma"; caja.setAttribute("aria-hidden", "true"); caja.inert = true;
+  caja.style.cssText = `position:fixed;left:0;right:0;top:${tope}px;bottom:0;overflow:hidden;pointer-events:none;z-index:5`;
+  copia.style.cssText = `position:absolute;left:${foto.left}px;top:${foto.top - tope}px;width:${foto.width}px`;
+  caja.append(copia); document.body.append(caja);
+  // se desvanece todo junto (así no quedan cajas vacías) mientras cada pieza se corre un poquito
+  copia.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-out", fill: "forwards" });
+  rkPiezas(copia).forEach((n, i) => n.animate([{ translate: "0 0" }, { translate: `${-dir * 70}px 0` }], { duration: 260, delay: Math.min(i * 18, 100), easing: "ease-in", fill: "forwards" }));
+  setTimeout(() => caja.remove(), 300);
+}
+function rkEntra(body, dir) {
+  const anim = (n, desde, delay, duration = 600) => n.animate([desde, { translate: "0 0", opacity: 1 }], { duration, delay, easing: RK_SUAVE, fill: "backwards" });
+  let lista = body.querySelector(".rklist"); // la caja de la lista aparece junto con su primera fila, no antes
+  let t = 130;
+  rkPiezas(body).forEach(n => {
+    anim(n, { translate: `${dir * 90}px 0`, opacity: 0 }, t);
+    if (n.matches(".pod")) {
+      // las tarjetas suben una atrás de otra: 3º, 2º y 1º
+      [".p3", ".p2", ".p1"].forEach((c, i) => { const x = n.querySelector(c); if (x) anim(x, { translate: "0 34px", opacity: 0 }, t + 90 + i * 80, 650); });
+      t += 230;
+    } else {
+      if (lista && lista.contains(n)) { anim(lista, { opacity: 0 }, t, 450); lista = null; }
+      const barra = n.querySelector(".rktrk i");
+      if (barra) barra.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 700, delay: t + 150, easing: RK_SUAVE, fill: "backwards" });
+      t += 45;
+    }
+  });
+  return t + 700;
+}
 document.addEventListener("click", e => {
   const b = e.target.closest?.("#view [data-rk], #view [data-rkback], #view [data-rkscope]");
   if (!b || S.view !== "rankings" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   const orden = [...document.querySelectorAll("#view .rkchips [data-rk]")].map(x => x.dataset.rk);
   const dir = b.hasAttribute("data-rkback") ? -1 : b.hasAttribute("data-rkscope") ? (b.dataset.rkscope === "me" ? 1 : -1) : orden.length && orden.indexOf(b.dataset.rk) < orden.indexOf(S.rk || "") ? -1 : 1;
   const antes = (S.rk || "") + "|" + (S.rkScope || "all");
+  const viejo = document.querySelector("#view .rkbody[data-cat]"); if (!viejo) return; // en el menú de rankings no va
+  const r = viejo.getBoundingClientRect(), chips = document.querySelector("#view .rkchips"); // foto de lo que hay ahora, antes de redibujar
+  const foto = { copia: viejo.cloneNode(true), left: r.left, top: r.top, width: r.width, tope: chips ? chips.getBoundingClientRect().bottom : r.top };
   setTimeout(() => { if ((S.rk || "") + "|" + (S.rkScope || "all") === antes) return;
-    const body = document.querySelector("#view .rkbody"); if (!body) return;
+    const body = document.querySelector("#view .rkbody[data-cat]"); if (!body) return;
     const main = $("view").parentElement; main.style.overflowX = "clip";
-    body.animate([{ translate: `${dir * 45}vw 0`, opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" })
-      .onfinish = () => { main.style.overflowX = ""; }; }, 0);
+    document.querySelectorAll(".rkfantasma").forEach(x => x.remove());
+    rkSale(foto, dir);
+    clearTimeout(rkFin); rkFin = setTimeout(() => { main.style.overflowX = ""; }, rkEntra(body, dir));
+  }, 0);
 }, true);
 document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v, b.dataset.v === "rankings" ? { rk: "" } : undefined); });
 // ---------- buscador: sugerencias mientras escribís; la página cambia recién con Enter ----------
@@ -2044,6 +2130,22 @@ const pbgLight = c => { const L = h => { const n = parseInt(h.slice(1), 16); ret
 const pbgFxHTML = c => !c ? "" : c.fx === "estrellas" ? `<div class="st">${Array.from({ length: 70 }, () => { const z = 1 + Math.random() * 2; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-delay:-${(Math.random() * 6).toFixed(1)}s;animation-duration:${(2 + Math.random() * 4).toFixed(1)}s"></i>`; }).join("")}</div>`
   : c.fx === "aurora" ? `<div class="au"><i></i><i></i><i></i></div>` : c.fx === "grilla" ? `<div class="gr"></div>` : c.fx === "brasas" ? THEMBERS : "";
 const PBVARS = ["--bg", "--txt", "--mut", "--card", "--line", "--hov", "--pill", "--empty"];
+// las ondas y la aurora del fondo toman los tonos del color de fondo que esté puesto (obra o perfil); sin color, los de siempre
+const hslHex = h => { const n = parseInt(h.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m;
+  const H = !d ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: H * 60, s: M ? d / M : 0, l: 0.299 * r + 0.587 * g + 0.114 * b }; };
+const hexHsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }; return `#${f(0)}${f(8)}${f(4)}`; };
+function olasFx() {
+  const it = S.view === "item" ? S.items.find(i => i.id === S.sel) : null, u = S.view === "profile" ? user(S.who) : null, c = u ? pbgCfg(u) : null;
+  const colores = (c?.t ? [c.A, c.B] : [it?.bgC]).filter(x => /^#[0-9a-f]{6}$/i.test(x || "")), box = document.getElementById("aubg"), b = document.body;
+  b.classList.toggle("tinte", !!colores.length);
+  if (!colores.length) { ["--au1", "--au2", "--au3"].forEach(k => b.style.removeProperty(k)); delete box.dataset.tinte; return; }
+  const base = colores.map(hslHex).sort((x, y) => y.s - x.s), claro = base.reduce((n, x) => n + x.l, 0) / base.length > 0.6, L = claro ? 0.42 : 0.64;
+  const gris = base[0].s < 0.15, S1 = gris ? 0 : 0.85, h = base[0].h, h2 = base[1] && base[1].s >= 0.15 ? base[1].h : h + 35;
+  const tonos = [hexHsl((h + 325) % 360, S1, L), hexHsl(h2 % 360, S1, gris ? L - 0.14 : L), hexHsl(h % 360, S1, Math.min(0.85, L + 0.14))];
+  tonos.forEach((x, i) => b.style.setProperty(`--au${i + 1}`, x));
+  box.dataset.tinte = parseInt(tonos[2].slice(1), 16);
+}
 function profileFx() {
   const u = S.view === "profile" ? user(S.who) : null, c = u ? pbgCfg(u) : null, b = document.body, old = document.getElementById("pbg"), g = pbgGrad(c);
   if (!c) { old?.remove(); (S.view === "item" ? ["--pill", "--empty"] : PBVARS).forEach(v => b.style.removeProperty(v)); return; } // en una obra no borra el color que puso themeFx
@@ -2136,24 +2238,51 @@ function vsBarAnim(el) {
   const to = parseFloat(i.style.width) || 0, from = BR.bar || 0; BR.bar = to;
   if (to !== from && !calm.matches) i.animate([{ width: `${from}%` }, { width: `${to}%` }], { duration: 700, easing: EASE });
 }
+function vsElegido(el, antes) {
+  navigator.vibrate?.(25);
+  const n = el.querySelector(".vopt.act"); if (!n || calm.matches) return;
+  document.querySelectorAll(".vsmarco").forEach(x => x.remove());
+  const VIAJE = 420, r = n.getBoundingClientRect(), cambia = antes?.src !== n.dataset.vssrc;
+  const caja = x => ({ left: `${x.left}px`, top: `${x.top}px`, width: `${x.width}px`, height: `${x.height}px` });
+  // si no había otra elegida, el marco se cierra desde afuera
+  const desde = antes && cambia ? antes.r : { left: r.left - 18, top: r.top - 18, width: r.width + 36, height: r.height + 36 };
+  const m = document.createElement("div"); m.className = "vsmarco"; m.setAttribute("aria-hidden", "true"); document.body.append(m);
+  m.animate([{ ...caja(desde), opacity: antes && cambia ? 1 : 0 }, { ...caja(r), opacity: 1 }], { duration: VIAJE, easing: "cubic-bezier(.3,.8,.25,1)", fill: "forwards" }).onfinish = () => m.remove();
+  // mientras viaja, la tarjeta nueva todavía no tiene su marco; al llegar se enciende y rebota
+  const sin = { borderColor: "transparent", boxShadow: "0 0 0 0 #22d3ee00" };
+  n.animate([sin, sin], { duration: VIAJE });
+  n.animate([{ scale: "1" }, { scale: "1.07", offset: .45 }, { scale: "1" }], { duration: 380, delay: VIAJE - 60, easing: EASE });
+  n.querySelector("span")?.animate([{ scale: "0", opacity: 0 }, { scale: "1", opacity: 1 }], { duration: 300, delay: VIAJE - 60, easing: "cubic-bezier(.3,1.6,.5,1)", fill: "backwards", pseudoElement: "::before" });
+  if (antes && cambia) {
+    const luz = "brightness(1) saturate(1)", sombra = "brightness(.5) saturate(.7)", vieja = [...el.querySelectorAll(".vopt")].find(o => o.dataset.vssrc === antes.src);
+    vieja?.querySelector("img")?.animate([{ filter: luz }, { filter: sombra }], { duration: VIAJE });
+    n.querySelector("img")?.animate([{ filter: sombra }, { filter: luz }], { duration: VIAJE });
+  }
+  const paso = el.querySelector(".vsside"); if (!paso) return;
+  setTimeout(() => { if (!paso.isConnected) return; paso.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    paso.animate([{ boxShadow: "0 0 0 0 #22d3ee" }, { boxShadow: "0 0 0 5px #22d3ee, 0 0 40px #22d3ee88", offset: .4 }, { boxShadow: "0 0 0 0 transparent" }], { duration: 900 }); }, VIAJE + 150);
+}
 function render() {
   if (S.view !== "versus") vsStop();
   if (pv.key && ((S.view !== "item" && S.view !== "track") || S.sel !== pv.item)) pvStop();
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q && document.activeElement !== nq) nq.value = S.q;
   const oq = document.activeElement?.id === "q" ? [document.activeElement.value, document.activeElement.selectionStart] : null;
-  const enRk = !!el.querySelector(".rkbody"); // ya estabas en rankings
-  swapView(el, lazyImgs(S.view === "home" ? homeHTML() : S.view === "artist" ? artistHTML() : S.view === "track" ? trackHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : S.view === "activity" ? activityHTML() : S.view === "polls" ? pollsHTML() : menuHTML()));
+  const enRk = !!el.querySelector(".rkbody[data-cat]"); // ya estabas dentro de un ranking
+  const html = lazyImgs(S.view === "home" ? homeHTML() : S.view === "artist" ? artistHTML() : S.view === "track" ? trackHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : S.view === "activity" ? activityHTML() : S.view === "polls" ? pollsHTML() : menuHTML());
+  if (S.view === "profile" && pfParcial(el, html)) { closeSelMenu(); enterIO?.disconnect(); enterIO = null; clearTimeout(enterWait); enterKey = screenKey(); S.anim = false; el.classList.remove("fade"); themeFx(); profileFx(); olasFx(); saveF5(); return; }
+  if (S.view !== "profile") pfCab = "";
+  swapView(el, html);
   closeSelMenu();
-  const rkSwap = enRk && S.view === "rankings" && screenKey() !== enterKey;
+  const rkSwap = enRk && S.view === "rankings" && !!el.querySelector(".rkbody[data-cat]") && screenKey() !== enterKey;
   if (rkSwap) el.classList.remove("fade"); else if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); initSelMenus(el); // si llegan datos y se redibuja en plena entrada, la cascada sigue en vez de cortarse
   const key = screenKey(), nueva = S.anim || key !== enterKey; enterKey = key;
-  if (rkSwap) { enterIO?.disconnect(); enterIO = null; clearTimeout(enterWait); if (!calm.matches) growBars(el, 250); }
+  if (rkSwap) { enterIO?.disconnect(); enterIO = null; clearTimeout(enterWait); }
   else if (nueva) { enterT0 = 0; enter(el); } else if (!enterT0 || performance.now() - enterT0 < 1600) { if (enterIO) enter(el); } S.anim = false;
   vsBarAnim(el);
   if (S.voted) { const c = el.querySelector(`[data-pvote^="${S.voted}|"]`)?.closest(".poll"); if (c && !calm.matches) growBars(c, 0); S.voted = null; }
   if (sgIn && !sgIn.isConnected) sgClose();
-  const nq2 = oq && $("q"); if (nq2) { nq2.value = oq[0]; nq2.focus(); nq2.setSelectionRange(oq[1], oq[1]); } themeFx(); profileFx(); updateXmas();
+  const nq2 = oq && $("q"); if (nq2) { nq2.value = oq[0]; nq2.focus(); nq2.setSelectionRange(oq[1], oq[1]); } themeFx(); profileFx(); olasFx(); updateXmas();
   if (S.view === "notif" && me) markSeen(notifList().un.map(n => n.id));
   saveF5();
 }
@@ -2352,7 +2481,7 @@ function rankingsHTML() {
     const MAX = 200, list = cur.rows.slice(0, MAX);
     return `<div style="padding-top:30px"><a href="#" data-rkback class="mut" style="text-decoration:none">← Rankings</a>
       <h1 style="margin:10px 0 4px">${esc(cur.label)}</h1><div class="mut">${cnt(cur)} · ${subTxt}</div>${bar}${chips}</div>
-      <div class="rkbody"><div style="max-width:760px;margin:14px auto 0">${podium(list)}${rest(list)}</div>
+      <div class="rkbody" data-cat><div style="max-width:760px;margin:14px auto 0">${podium(list)}${rest(list)}</div>
       ${cur.rows.length > MAX ? `<p class="mut" style="text-align:center">Mostrando los primeros ${MAX} de ${cur.rows.length}.</p>` : ""}</div>`;
   }
   const sec = x => `<section class="rkc"><div class="sh"><div><h2 class="ch" data-rk="${esc(x.key)}" role="link" tabindex="0" title="Ver ranking completo">${esc(x.label)} ›</h2>
@@ -2907,7 +3036,7 @@ function bothLove(a, b, f) {
   return S.items.map(it => { const ks = keys(it).filter(k => sh.has(k)); return { it, v: ks.length ? avg(ks.map(k => Math.min(score(a, k), score(b, k)))) : 0 }; })
     .filter(x => x.v >= 7 && x.it.img).sort((x, y) => y.v - x.v).slice(0, 3).map(x => x.it);
 }
-const affRing = (pct, sz) => `<span class="afr" style="--p:${pct}%;--c:${pct >= 75 ? "#22c55e" : pct >= 55 ? "#facc15" : "#f97316"};width:${sz}px;height:${sz}px" title="${pct}% de afinidad"><b>${pct}%</b></span>`;
+const affRing = (pct, sz) => `<span class="afr" style="--p:${pct}%;--c:${pct >= 75 ? "#22c55e" : pct >= 55 ? "#facc15" : "#f97316"};width:${sz}px;height:${sz}px;--f:${Math.round(sz * .29)}px;--g:${Math.max(5, Math.round(sz * .07))}px" title="${pct}% de afinidad"><b>${pct}<small>%</small></b></span>`;
 function peopleHTML() {
   const others = S.users.filter(u => (!me || u.uid !== me.uid) && !mine("blocked").includes(u.uid)), sug = me ? suggestions() : [], fol = following();
   const tab = S.ftab || (sug.length ? "sug" : "all");
@@ -3033,19 +3162,20 @@ document.addEventListener("focusin", e => distTip(e.target.closest?.(".dist > di
 addEventListener("scroll", () => distTip(null), true);
 
 const review = (uid, k) => rIdx.get(uid)?.reviews?.[k];
-function ratedRows(uid) {
+function ratedRows(uid, filtro) {
   // una fila por episodio/obra: nota + reseña (vieja) + comentarios escritos por esa persona; lo más reciente arriba
   const rows = new Map(), mk = (it, k) => { const id = it.id + "|" + k; if (!rows.has(id)) { const ks = [...allKeys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])];
     rows.set(id, { it, k, idx: ks.indexOf(k), v: score(uid, k), t: review(uid, k), cs: [] }); } return rows.get(id); };
   S.items.forEach(it => [...allKeys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])].forEach(k => { if (score(uid, k) != null || review(uid, k)) mk(it, k); }));
   S.comments.filter(c => c.uid === uid && c.text).forEach(c => { const it = S.items.find(i => i.id === c.item) || S.items.find(i => typeof c.k === "string" && c.k.startsWith(i.id + "_")) || S.items.find(i => i.id === c.k); if (it) mk(it, c.k).cs.push(c); });
   const list = [...rows.values()].map(r => ({ ...r, ms: Math.max(cMs(r.it), ...r.cs.map(cMs)) }))
-    .sort((a, b) => b.ms - a.ms || (a.it.id < b.it.id ? -1 : a.it.id > b.it.id ? 1 : 0) || b.idx - a.idx);
+    .sort((a, b) => b.ms - a.ms || (a.it.id < b.it.id ? -1 : a.it.id > b.it.id ? 1 : 0) || b.idx - a.idx)
+    .filter(r => filtro === "rv" ? r.t || r.cs.length : filtro === "top" ? r.v != null && r.v >= 9 : filtro === "low" ? r.v != null && r.v < 6 : true);
   return list.map(({ it, k, v, t, cs }) => {
     const kp = keyPart(it, k), own = me?.uid === uid;
     const cl = [...cs].sort((a, b) => cMs(b) - cMs(a)).map(c => `<div class="rv" style="margin-left:0">${c.parent ? `<span class="mut" style="font-size:.8em">Respuesta · </span>` : ""}${spoil(c.text)}${cMs(c) ? ` <span class="mut" style="font-size:.8em">· ${ago(cMs(c))}</span>` : ""}${isAdmin() && !own ? ` <a href="#" class="lk" data-pcdel="${esc(c.id)}">Borrar</a>` : ""}</div>`).join("");
-    return `<div class="pr"><div class="row"><b data-item="${it.id}">${esc(it.title)}</b><span class="mut">${[esc(kp.sec), kp.label || (k.endsWith("_all") ? "Nota general" : "")].filter(Boolean).join(" · ")}</span>
-      <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${own && (v != null || t) ? `<button class="g" data-review="${k}">Editar</button><button class="g" data-shr="${esc(k)}">Imagen</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${spoil(t)}${isAdmin() && !own ? ` <a href="#" class="lk" data-rvdel="${esc(k)}" data-rvu="${esc(uid)}">Borrar reseña</a>` : ""}</div>` : ""}${cl}</div>`; }).join("");
+    return `<div class="pr nr">${it.img ? `<img class="nri" src="${esc(it.img)}" alt="" loading="lazy" data-item="${it.id}">` : `<i class="nri" data-item="${it.id}"></i>`}<div class="nrx"><div class="row"><b data-item="${it.id}">${esc(it.title)}</b><span class="mut">${[esc(kp.sec), kp.label || (k.endsWith("_all") ? "Nota general" : "")].filter(Boolean).join(" · ")}</span>
+      ${v == null ? `<b style="margin-left:auto"></b>` : `<b class="nrv" ${sty(v)}>${fmt(v)}</b>`}${own && (v != null || t) ? `<button class="g" data-review="${k}">Editar</button><button class="g" data-shr="${esc(k)}">Imagen</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${spoil(t)}${isAdmin() && !own ? ` <a href="#" class="lk" data-rvdel="${esc(k)}" data-rvu="${esc(uid)}">Borrar reseña</a>` : ""}</div>` : ""}${cl}</div></div>`; }).join("");
 }
 // opinión más polémica (lo que más se aleja del promedio de los demás) y mejores/peores notas
 function tasteHTML(id) {
@@ -3125,6 +3255,63 @@ function bindPolls(el) {
   on("[data-pdel]", n => { if (confirm("¿Borrar esta encuesta?")) saveMe({ polls: mine("polls").filter(p => p.id !== n.dataset.pdel) }); });
 }
 
+// lo último que puntuó: cada nota guarda su momento en "times"; las viejas solo tienen el de la obra
+const hace = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)), h = Math.round(m / 60), d = Math.round(h / 24);
+  return m < 2 ? "recién" : m < 60 ? `hace ${m} min` : h < 24 ? `hace ${h} h` : d < 31 ? `hace ${d} ${d === 1 ? "día" : "días"}` : new Date(ms).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" }); };
+function ultimasHTML(id, rated) {
+  const times = rIdx.get(id)?.times || {};
+  const list = rated.flatMap(it => {
+    const porNota = [...allKeys(it), `${it.id}_all`].map(k => ({ it, k, v: score(id, k), ms: times[ck(k)] })).filter(x => x.v != null && x.ms);
+    return porNota.length ? porNota : times[it.id] ? [{ it, k: null, v: itemAvg(it, [id]), ms: times[it.id] }] : [];
+  }).sort((a, b) => b.ms - a.ms).slice(0, 14);
+  if (!list.length) return "";
+  return `<h2>Lo último que puntuó</h2><div class="rail">${list.map(({ it, k, v, ms }) => { const kp = k && !k.endsWith("_all") ? keyPart(it, k) : null, parte = kp && it.type === "serie" ? [kp.sec, kp.label].filter(Boolean).join(" · ") : "";
+    return `<div class="it ult" data-item="${it.id}"><div class="po"${sqs(it)}>${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : ""}<span class="ulv" ${sty(v)}>${fmt(v)}</span></div><div class="t">${esc(it.title)}</div><div class="mut">${esc([parte, hace(ms)].filter(Boolean).join(" · "))}</div></div>`; }).join("")}</div>`;
+}
+const PF_TABS = (id, rated) => [["profile", "Perfil"], ["charts", `Gráficos ${rated.length}`], ["watch", "Estados"], ["lists", `Listas ${listsOf(id).length}`], ["reviews", "Notas y reseñas"]];
+const pfChips = (grupo, actual, ops) => `<div class="pfc">${ops.map(([k, t, n]) => `<button type="button" class="${k === actual ? "on" : ""}" data-pff="${grupo}" data-v2="${esc(k)}" aria-pressed="${k === actual}">${esc(t)}${n == null ? "" : ` <span>${n}</span>`}</button>`).join("")}</div>`;
+function pfCharts(id, rated) {
+  if (!rated.length) return `<p class="mut">Todavía no puntuó nada.</p>`;
+  const F = S.pfF || {}, cat = it => (it.cat || (it.type === "serie" ? "Serie" : "Otro")).trim();
+  const cats = [...new Set(rated.map(cat))].sort((a, b) => a.localeCompare(b)), cur = cats.includes(F.cat) ? F.cat : "";
+  const orden = F.orden || "rec", times = rIdx.get(id)?.times || {};
+  const list = rated.filter(it => !cur || cat(it) === cur).map(it => ({ it, v: itemAvg(it, [id]) }))
+    .sort((a, b) => orden === "az" ? a.it.title.localeCompare(b.it.title) : orden === "nota" ? (b.v ?? -1) - (a.v ?? -1) : (times[b.it.id] || 0) - (times[a.it.id] || 0));
+  return pfChips("cat", cur, [["", "Todas", rated.length], ...cats.map(c => [c, c, rated.filter(it => cat(it) === c).length])])
+    + pfChips("orden", orden, [["rec", "Recientes"], ["nota", "Mejor nota"], ["az", "A-Z"]])
+    + `<div class="grid">${list.map(x => posterCard(x.it, x.v)).join("")}</div>`;
+}
+function pfStates(u, grid) {
+  const g = STATES.map(([f, t]) => [f, t, S.items.filter(i => stateOf(u, i.id) === f)]).filter(x => x[2].length);
+  if (!g.length) return `<p class="mut">Todavía no marcó ninguna obra.</p>`;
+  const cur = g.some(x => x[0] === S.pfF?.est) ? S.pfF.est : "";
+  return pfChips("est", cur, [["", "Todos", g.reduce((n, x) => n + x[2].length, 0)], ...g.map(([f, t, l]) => [f, t, l.length])])
+    + g.filter(x => !cur || x[0] === cur).map(([f, t, l]) => `<h2 class="pfe pfe-${f}">${t} <span class="mut">${l.length}</span></h2>${grid(l, "")}`).join("");
+}
+// si la cabecera del perfil no cambió, se redibuja solo el contenido de abajo
+let pfCab = "", pfTab = "";
+function pfParcial(el, html) {
+  const t = document.createElement("template"); t.innerHTML = html;
+  const nueva = t.content.querySelector(".pfb"), vieja = el.querySelector(".pfb");
+  if (!nueva) { pfCab = ""; return false; }
+  const adentro = nueva.innerHTML; nueva.innerHTML = "";
+  t.content.querySelectorAll("[data-tab]").forEach(b => b.removeAttribute("class"));
+  const box = document.createElement("div"); box.append(t.content);
+  const cab = S.who + "|" + box.innerHTML, igual = !!vieja && cab === pfCab, antes = pfTab, tab = S.tab || "profile";
+  pfCab = cab; pfTab = tab;
+  if (!igual) return false;
+  swapView(vieja, adentro);
+  el.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  bind(vieja); initSelMenus(vieja);
+  const filtro = JSON.stringify(S.pfF || {});
+  if ((antes !== tab || pfParcial.filtro !== filtro)) {
+    const orden = [...el.querySelectorAll("[data-tab]")].map(b => b.dataset.tab), dir = orden.indexOf(tab) < orden.indexOf(antes) ? -1 : 1;
+    if (!calm.matches) [...vieja.querySelectorAll(antes !== tab ? ".pfc, h2, .it, .pr, .pgc, .dist" : ".it, .pr, h2")].filter(n => n.getBoundingClientRect().top < innerHeight).slice(0, 24)
+      .forEach((n, i) => n.animate([{ opacity: 0, translate: antes !== tab ? `${dir * 36}px 0` : "0 16px" }, { opacity: 1, translate: "0 0" }], { duration: 450, delay: Math.min(i * 28, 280), easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
+  }
+  pfParcial.filtro = filtro;
+  return true;
+}
 function profileHTML() {
   const id = S.who, u = user(id), own = me && id === me.uid; ensurePFont(u.nf);
   const rated = S.items.filter(it => itemAvg(it, [id]) != null || allKeys(it).some(k => score(id, k) != null)), favs = (u.favs || []).map(f => S.items.find(i => i.id === f)).filter(Boolean);
@@ -3132,22 +3319,25 @@ function profileHTML() {
   const dist = [1,2,3,4,5,6,7,8,9,10].map(n => all.filter(v => Math.min(10, Math.round(v)) === n).length), max = Math.max(1, ...dist);
   const grid = (l, e) => `<div class="grid">${l.map(i => posterCard(i, itemAvg(i, [id]))).join("") || `<p class="mut">${e}</p>`}</div>`;
   const going = rated.filter(it => keys(it).some(k => score(id, k) != null) && keys(it).some(k => score(id, k) == null)).map(it => { const ks = keys(it), d = ks.filter(k => score(id, k) != null).length;
-    return `<div class="pr" data-item="${it.id}"><b>${esc(it.title)}</b><div class="mut">${d}/${ks.length} puntuados</div><progress max="${ks.length}" value="${d}" style="width:100%"></progress></div>`; }).join("");
-  const body = S.tab === "charts" ? grid(rated, "Todavía no puntuó nada.")
-    : S.tab === "watch" ? (STATES.map(([f, t]) => { const l = S.items.filter(i => stateOf(u, i.id) === f); return l.length ? `<h2>${t} <span class="mut">${l.length}</span></h2>${grid(l, "")}` : ""; }).join("") || `<p class="mut">Todavía no marcó ninguna obra.</p>`)
-    : S.tab === "lists" ? listsTab(id, own)
-    : S.tab === "reviews" ? ratedRows(id) || `<p class="mut">Todavía no hay notas ni reseñas.</p>`
-    : `<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po"${sqs(i)}>${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
+    return `<div class="pgc" data-item="${it.id}" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : `<i></i>`}
+      <div><b>${esc(it.title)}</b><span class="mut">${d} de ${ks.length} puntuados</span><span class="pgb"><i style="width:${d / ks.length * 100}%"></i></span></div>${own ? `<em>Seguir puntuando</em>` : ""}</div>`; }).join("");
+  const F = S.pfF || {};
+  const body = S.tab === "charts" ? pfCharts(id, rated)
+    : S.tab === "watch" ? pfStates(u, grid)
+    : S.tab === "lists" ? `<div class="lgrid">${listsTab(id, own)}</div>`
+    : S.tab === "reviews" ? pfChips("rev", F.rev || "", [["", "Todas"], ["rv", "Con reseña"], ["top", "9 o más"], ["low", "Menos de 6"]]) + (ratedRows(id, F.rev) || `<p class="mut">No hay notas para mostrar acá.</p>`)
+    : `${ultimasHTML(id, rated)}<h2>Favoritos</h2>${favs.length ? `<div class="rail">${favs.map((i, n) => `<div class="it" data-item="${i.id}"><div class="po"${sqs(i)}>${i.img ? `<img src="${i.img}" alt="">` : ""}</div><div class="t">${n + 1}. ${esc(i.title)}</div></div>`).join("")}</div>` : `<p class="mut">Sin favoritos todavía. Se agregan desde la página de cada graph.</p>`}
       ${favCharsHTML(id, own)}
       ${favSecsHTML(id, own)}
-      <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
+      <div class="cols"><div><h2>Estadísticas</h2>
         <div class="dist">${dist.map((c, n) => `<div tabindex="0" data-dn="${n + 1}" data-dc="${c}" data-dt="${all.length}"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
-        <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>${tasteHTML(id)}`;
+        <div><h2>En progreso</h2><div class="pgl">${going || `<p class="mut">Nada pendiente.</p>`}</div></div></div>${tasteHTML(id)}`;
   return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img class="${u.noRing ? "noring" : ""}" src="${esc(u.photo)}" alt="">
       <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button><button class="g" id="bWrap">Wrapped</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button><button class="g" data-cmp="${id}">Comparar</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1 style="${nameSty(u)}">${esc(u.name)}${badges(u)}${badgeArrow(u)}${S.admins.has(id) && !isAdminU(u) ? `<span class="admtag">Admin</span>` : ""}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
       <p><span class="flk" data-fl="followers" data-flu="${id}"><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span></span> &nbsp; <span class="flk" data-fl="following" data-flu="${id}"><b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></span></p>
-      <div class="tabs">${[["profile","Perfil"],["charts",`Gráficos ${rated.length}`],["watch","Estados"],["lists",`Listas ${listsOf(id).length}`],["reviews","Notas y reseñas"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>${body}</div>`;
+      <div class="pnums">${[[all.length, "Notas"], [rated.length, "Graphs"], [one(avg(all)), "Promedio"]].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("")}</div>
+      <div class="tabs">${PF_TABS(id, rated).map(([k, t]) => `<button class="${(S.tab || "profile") === k ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div><div class="pfb">${body}</div></div>`;
 }
 
 function openReview(k) {
@@ -3891,6 +4081,7 @@ function versusHTML() {
   const covers = cov ? [cov] : imgsOf(vsCfg.src).slice(0, 4);
   const list = vsAll().filter(x => !S.vsOnly || x.src === S.vsOnly);
   return `<header class="vsh"><h1>Versus</h1><p>Elegí qué compite y votá de a dos hasta que quede uno. No cambia tus notas.</p></header>
+    <ol class="vscomo"><li><b>Elegí qué compite</b>Tocá una tarjeta de la lista.</li><li><b>Votá de a dos</b>Aparecen dos y tocás tu favorito.</li><li><b>Sale un campeón</b>El que gana avanza hasta que queda uno.</li></ol>
     ${vsResumeHTML()}
     ${gvHeroHTML()}
     ${gvListHTML()}
@@ -3898,15 +4089,16 @@ function versusHTML() {
     <h3 class="vsstep"><i>1</i>¿Qué querés enfrentar?</h3>
     <div class="vskinds" role="group" aria-label="Qué enfrentar">${[["works", "Obras enteras", "Una serie contra otra, un álbum contra otro"], ["eps", "Partes de una obra", "Los temas o capítulos de una sola"], ["mix", "Todo junto", "Temas o capítulos de todas mezclados"], ["my", "De la gente", "Listas armadas por usuarios"]]
       .map(([k, t, d]) => `<button type="button" class="vskind${vsCfg.tab === k ? " act" : ""}" data-vstab="${k}" aria-pressed="${vsCfg.tab === k}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
+    <p class="vsque">${({ works: "Compiten obras completas: una serie contra otra, un álbum contra otro.", eps: "Compiten los temas o capítulos de una sola obra.", mix: "Compiten temas o capítulos de varias obras, mezclados.", my: "Listas armadas por otras personas (o por vos)." })[vsCfg.tab]}</p>
     <div class="vsbox">
       <section class="vsleft">
 
         ${vsCfg.tab === "my" ? `<button type="button" class="g cvnew" data-cvnew>Crear versus</button>` : ""}
         <input type="search" class="vsq" data-vsq placeholder="Buscar en la lista..." aria-label="Buscar en la lista" value="${esc(vsQ)}">
-        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>${own && v === vsCfg.src ? `<button type="button" class="g cvnew cvedit" data-cvedit>✏️ Editar nombre y foto</button>` : isAdmin() && vsCfg.tab !== "my" && v === vsCfg.src && total ? `<button type="button" class="g cvnew cvedit" data-vsedit>✏️ Editar nombre y foto</button>` : ""}`).join("") || `<p class="mut">${vsCfg.tab === "my" ? "Todavía no hay ninguno. Creá el primero." : vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
+        <div class="vspick">${opts.map(([v, t, c, img]) => `<button type="button" class="vopt${v === vsCfg.src ? " act" : ""}" data-vssrc="${esc(v)}" aria-pressed="${v === vsCfg.src}">${thumb(img)}<span><b>${esc(t)}</b><small>${c} ${what}</small></span></button>`).join("") || `<p class="mut">${vsCfg.tab === "my" ? "Todavía no hay ninguno. Creá el primero." : vsCfg.tab === "eps" ? "No hay series con 4 capítulos o más." : "Todavía no hay nada para mezclar."}</p>`}</div>
       </section>
       <aside class="vsside">
-        <h3 class="vsstep"><i>2</i>Empezar</h3>
+        <h3 class="vsstep"><i>2</i>Ajustá y empezá</h3>
         <div class="vscov">${covers.map(thumb).join("") || "<i></i>"}</div>
         <h3>${total ? esc(vsTitle(vsCfg.src)) : "Elegí algo de la lista"}</h3>
         <label>¿Cuántos compiten?</label>
@@ -3917,7 +4109,7 @@ function versusHTML() {
         ${isAdmin() ? `<button type="button" class="g cvnew" data-gvnew ${n < 4 ? "disabled" : ""}>Crear versus global</button>` : ""}
         ${own ? `<button type="button" class="g cvnew" data-cvedit>✏️ Editar nombre y foto</button>` : ""}
         ${isAdmin() && vsCfg.tab !== "my" && total ? `<button type="button" class="g cvnew" data-vsedit>✏️ Editar nombre y foto</button>` : ""}
-        <p class="mut">${n < 4 ? "Se necesitan al menos 4 participantes" : `${n} participantes, ${n - 1} duelos`}</p>
+        <p class="mut">${n < 4 ? "Se necesitan al menos 4 participantes" : `${n} participantes, ${n - 1} duelos hasta que quede 1 campeón`}</p>
       </aside>
     </div>
     <h2 style="margin-top:34px">${S.vsOnly ? `Torneos de ${esc(vsTitle(S.vsOnly))}` : "Torneos de la gente"}</h2>
@@ -4131,7 +4323,7 @@ function bindVersus(el) {
   const vq = el.querySelector("[data-vsq]");
   if (vq) { const f = () => { vsQ = vq.value; const q = cmpNorm(vsQ.trim()); el.querySelectorAll(".vopt").forEach(o => o.style.display = cmpNorm(o.querySelector("b").textContent).includes(q) ? "" : "none"); }; vq.oninput = f; f(); }
   all("[data-vstab]", n => n.onclick = () => { vsQ = ""; vsCfg.tab = n.dataset.vstab; S.vsOnly = ""; render(); });
-  all("[data-vssrc]", n => n.onclick = () => { const y = el.querySelector(".vspick")?.scrollTop || 0; vsCfg.src = n.dataset.vssrc; S.vsOnly = S.items.some(i => i.id === vsCfg.src) ? vsCfg.src : ""; render(); const p = el.querySelector(".vspick"); if (p) p.scrollTop = y; });
+  all("[data-vssrc]", n => n.onclick = () => { const y = el.querySelector(".vspick")?.scrollTop || 0, ant = el.querySelector(".vopt.act"), antes = ant && { src: ant.dataset.vssrc, r: ant.getBoundingClientRect() }; vsCfg.src = n.dataset.vssrc; S.vsOnly = S.items.some(i => i.id === vsCfg.src) ? vsCfg.src : ""; render(); const p = el.querySelector(".vspick"); if (p) p.scrollTop = y; vsElegido(el, antes); });
   all("[data-vssize]", n => n.onclick = () => { vsCfg.size = n.dataset.vssize; render(); });
   all("[data-vsseed]", n => n.onclick = () => { vsCfg.seed = n.dataset.vsseed; render(); });
   all("[data-cvnew]", n => n.onclick = () => cvsEdit());
@@ -6041,6 +6233,7 @@ function bind(el) {
   el.querySelectorAll("[data-rvdel]").forEach(a => a.onclick = async e => { e.preventDefault(); if (await adminDelReview(a.dataset.rvu, a.dataset.rvdel)) { await load(["ratings"]); render(); } });
   el.querySelectorAll("[data-pcdel]").forEach(a => a.onclick = async e => { e.preventDefault(); if (!isAdmin() || !confirm("¿Borrar este comentario?")) return;
     try { await deleteDoc(doc(db, "comments", a.dataset.pcdel)); } catch { return alert("No se pudo borrar."); } await load(["comments"]); render(); });
+  el.querySelectorAll("[data-pff]").forEach(b => b.onclick = () => { S.pfF = { ...S.pfF, [b.dataset.pff]: b.dataset.v2 }; render(); });
   el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { navPre(); S.tab = b.dataset.tab; render(); navPost(); });
   on("#bShare", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#u=${S.who}`).then(() => b.textContent = "Link copiado", () => alert("No se pudo copiar el link.")));
   on("#bLists", "onclick", () => me ? openPickList(S.sel) : login());
