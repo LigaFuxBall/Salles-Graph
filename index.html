@@ -2216,7 +2216,7 @@ function vidInfo(u) {
   let m = /(?:youtu\.be\/|[?&]v=|youtube\.com\/(?:shorts|embed)\/)([\w-]{11})/.exec(u || "");
   if (m) return { play: `https://www.youtube.com/embed/${m[1]}?autoplay=1`, thumb: `https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg` };
   m = /drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{20,})/.exec(u || "");
-  return m ? { file: `https://drive.usercontent.google.com/download?id=${m[1]}&export=download&confirm=t`, play: `https://drive.google.com/file/d/${m[1]}/preview`, thumb: `https://drive.google.com/thumbnail?id=${m[1]}&sz=w640` } : null;
+  return m ? { play: `https://drive.google.com/file/d/${m[1]}/preview`, thumb: `https://drive.google.com/thumbnail?id=${m[1]}&sz=w640` } : null;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-vplay]"); if (!b) return;
