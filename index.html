@@ -276,7 +276,7 @@ nav button.n[data-v]:hover{border-color:var(--txt);opacity:1}
 html.light nav button.n[data-v]{border-color:#c4c4cc}
 html.light nav button.n[data-v]:hover{border-color:var(--txt)}
 .cover{aspect-ratio:5/1;min-height:120px;max-height:240px;border-radius:0 0 16px 16px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ctext x='10' y='28' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3Ctext x='46' y='64' font-size='30' font-weight='800' font-family='Arial' fill='%23888' opacity='.22'%3ES%3C/text%3E%3C/svg%3E")}
-.ph{display:flex;justify-content:space-between;align-items:flex-end;margin:-65px 24px 0;flex-wrap:wrap;gap:10px}.ph img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid var(--bg);background:transparent}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;margin:-65px 24px 0;flex-wrap:wrap;gap:10px}.ph img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid var(--bg);background:transparent}.ph img.noring,.pv .pvb img.noring{border-color:transparent}
 .pf{padding:0 24px}.pf h1{font-size:2.1em;margin-top:14px}.cols{display:flex;gap:30px;flex-wrap:wrap}.cols>div{flex:1;min-width:280px}
 .dist{display:flex;align-items:flex-end;gap:4px;height:110px}.dist div{flex:1;text-align:center;font-size:.7em;color:var(--mut)}.dist i{display:block;border-radius:3px 3px 0 0;min-height:2px}
 .dist div{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;cursor:default;outline:0}.dist div:hover i,.dist div:focus i{filter:brightness(1.25)}.dist div:hover,.dist div:focus{color:var(--txt)}
@@ -2707,6 +2707,7 @@ function menuHTML() {
         <div class="acts"><button type="button" class="g" id="bPicGo">Cambiar foto</button><button type="button" class="g" id="bPicGif">Elegir GIF</button><button type="button" class="g" id="bPicUrl">Foto con enlace</button></div>
         <div class="acts"><button type="button" class="g" id="bBanGo">Cambiar banner</button><button type="button" class="g" id="bBanGif">Banner GIF</button><button type="button" class="g" id="bBanUrl">Banner con enlace</button>${u.banner ? `<button type="button" class="g" id="bRmBanner">Quitar banner</button>` : ""}</div>
         <div class="acts"><button type="button" class="g" id="bPicAj">Ajustar foto</button><button type="button" class="g" id="bBanAj">Ajustar banner</button></div>
+        <label style="display:flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="picRing" ${u.noRing ? "" : "checked"} style="width:auto;margin:0">Mostrar borde en la foto</label>
         <input id="pic" class="hide" type="file" accept="image/*"><input id="banner" class="hide" type="file" accept="image/*"></div>
       <div class="pec"><b>Datos</b>
         <label>Nombre<input id="nick" maxlength="40" value="${esc(u.name)}"></label>
@@ -2976,7 +2977,7 @@ function profileHTML() {
       <div class="cols"><div><h2>Estadísticas</h2><p><b>${all.length}</b> notas, <b>${rated.length}</b> graphs, promedio <b>${one(avg(all))}</b></p>
         <div class="dist">${dist.map((c, n) => `<div tabindex="0" data-dn="${n + 1}" data-dc="${c}" data-dt="${all.length}"><i style="height:${c / max * 90}px;background:${col(n + 1)[0]}"></i>${n + 1}</div>`).join("")}</div></div>
         <div><h2>En progreso</h2>${going || `<p class="mut">Nada pendiente.</p>`}</div></div>${tasteHTML(id)}`;
-  return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img src="${esc(u.photo)}" alt="">
+  return `<div class="cover" ${u.banner ? `style="background-image:url('${esc(u.banner)}');background-size:cover;background-position:center"` : ""}></div><div class="ph"><img class="${u.noRing ? "noring" : ""}" src="${esc(u.photo)}" alt="">
       <div class="row">${own ? `<button class="g" data-v="settings">Editar perfil</button><button class="g" id="bWrap">Wrapped</button>` : `<button data-follow="${id}">${following().includes(id) ? "Siguiendo" : "Seguir"}</button><button class="g" data-cmp="${id}">Comparar</button>`}${isAdmin() ? `<button class="g" data-bdgs="${id}">Insignias</button>` : ""}${canSanction(id) ? `<button class="g hd" data-ban="${id}">${banOn(S.bans.get(id)) ? "Sancionado" : "Sancionar"}</button>` : ""}${isAdmin() && !own && !isAdminU(u) ? `<button class="g" data-mkadm="${id}">${S.admins.has(id) ? "Quitar rol de admin" : "Dar rol de admin"}</button>` : ""}<button class="g" id="bShare">Compartir</button></div></div>
     <div class="pf"><h1 style="${nameSty(u)}">${esc(u.name)}${badges(u)}${badgeArrow(u)}${S.admins.has(id) && !isAdminU(u) ? `<span class="admtag">Admin</span>` : ""}</h1>${u.handle ? `<div class="mut">@${esc(u.handle)}</div>` : ""}${badgePanel(u, own)}<p>${esc(u.bio)}</p>
       <p><span class="flk" data-fl="followers" data-flu="${id}"><b>${S.users.filter(x => (x.following || []).includes(id)).length}</b> <span class="mut">seguidores</span></span> &nbsp; <span class="flk" data-fl="following" data-flu="${id}"><b>${(u.following || []).length}</b> <span class="mut">siguiendo</span></span></p>
@@ -5919,6 +5920,7 @@ function bind(el) {
     const u0 = user(me.uid), $$ = q => el.querySelector(q);
     P.nf = PFONTS[u0.nf] && fontOK(u0.nf, me.uid) ? u0.nf : ""; P.nc = HEX.test(u0.nc || "") ? u0.nc : ""; P.pbT = u0.pbT === "custom" || PBGS[u0.pbT] ? u0.pbT : ""; P.pbA = HEX.test(u0.pbA || "") ? u0.pbA : "#111111"; P.pbB = HEX.test(u0.pbB || "") ? u0.pbB : "#3b2a6b";
     P.pbD = lgN(u0.pbD, 0, 360, 160); P.pbFx = PFX[u0.pbFx] ? u0.pbFx : "";
+    P.noRing = !!u0.noRing;
     Object.keys(PFONTS).forEach(ensurePFont);
     const pv = () => { const nm = $$("#nick").value.trim() || "Tu nombre", h = $$("#handle").value.trim().replace(/[^\w.]/g, "");
       $$("#pvName").textContent = nm; $$("#pvName").style.cssText = nameSty(P); $$("#pvHandle").textContent = h ? "@" + h : ""; $$("#pvBio").textContent = $$("#bio").value;
@@ -5929,6 +5931,7 @@ function bind(el) {
       $$("#pcS").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.pc || "") === P.nc));
       $$("#pbT").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.pb || "") === P.pbT));
       $$("#pfxR").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.fx || "") === P.pbFx));
+      $$("#picPrev").classList.toggle("noring", P.noRing);
       $$("#pbC").classList.toggle("hide", P.pbT !== "custom"); $$("#pbDv").textContent = P.pbD; };
     $$("#pfG").innerHTML = `<button type="button" data-pf="">Aa Predeterminada<small>La de siempre</small></button>` + Object.entries(PFONTS).map(([k, f]) => { const ok = fontOK(k, me.uid); return `<button type="button" data-pf="${k}" ${ok ? "" : `data-lock="${esc(UNL[f.unl].t)}" style="opacity:.5"`} ${ok ? `style="font-family:${f.f};font-weight:${f.w}"` : ""}>${ok ? esc((user(me.uid).name || "Nombre").slice(0, 14)) : "🔒 " + f.n}<small>${ok ? (f.sub || f.n) : UNL[f.unl].t + " para desbloquearla"}</small></button>`; }).join("");
     $$("#pcS").innerHTML = `<button type="button" data-pc="" title="Automático" style="background:linear-gradient(135deg,#fff 50%,#111 50%)"></button>` + ["#ffffff", "#ff5a5f", "#ff9f1c", "#ffd60a", "#4ade80", "#22d3ee", "#60a5fa", "#c084fc", "#f472b6"].map(c => `<button type="button" data-pc="${c}" style="background:${c}" title="${c}"></button>`).join("") + `<input type="color" id="pcI" value="${P.nc || "#ffffff"}" title="Color a gusto">`;
@@ -5944,6 +5947,7 @@ function bind(el) {
     $$("#pbA").oninput = () => { P.pbA = $$("#pbA").value; pv(); }; $$("#pbB").oninput = () => { P.pbB = $$("#pbB").value; pv(); }; $$("#pbD").oninput = () => { P.pbD = +$$("#pbD").value; pv(); };
     ["#nick", "#handle", "#bio"].forEach(q => $$(q).addEventListener("input", pv));
     const urlFor = (inp, msg) => { const v = (prompt(msg) || "").trim(); if (!v) return; inp._url = v; inp.dispatchEvent(new Event("change", { bubbles: true })); };
+    $$("#picRing").onchange = () => { P.noRing = !$$("#picRing").checked; pv(); };
     $$("#bPicGo").onclick = () => $$("#pic").click(); $$("#bBanGo").onclick = () => $$("#banner").click();
     $$("#bPicGif").onclick = () => openGifPicker($$("#pic"), "pic"); $$("#bBanGif").onclick = () => openGifPicker($$("#banner"), "banner");
     $$("#bPicAj").onclick = async () => { const r = await ajAsk(pend.pic || user(me.uid).photo, { ratio: 1, round: true });
@@ -5963,7 +5967,7 @@ function bind(el) {
       await load(["users"]);
       if (S.users.some(x => x.uid !== me.uid && (x.handle || "").toLowerCase() === handle.toLowerCase())) { b.disabled = false; return alert(`@${handle} ya lo usa otra persona. Elegí otro.`); }
     }
-    const ok = await saveMe({ nick, bio, handle, ...(pic ? { pic, picO: pend.picO || "" } : {}), ...(banner ? { banner, bannerO: pend.bannerO || "" } : {}), nf: fontOK(P.nf, me.uid) ? P.nf || "" : "", nc: P.nc || "", pbT: P.pbT || "", pbA: P.pbA || "", pbB: P.pbB || "", pbD: P.pbD ?? 160, pbFx: P.pbFx || "" }, true);
+    const ok = await saveMe({ nick, bio, handle, ...(pic ? { pic, picO: pend.picO || "" } : {}), ...(banner ? { banner, bannerO: pend.bannerO || "" } : {}), nf: fontOK(P.nf, me.uid) ? P.nf || "" : "", nc: P.nc || "", pbT: P.pbT || "", pbA: P.pbA || "", pbB: P.pbB || "", pbD: P.pbD ?? 160, pbFx: P.pbFx || "", noRing: !!P.noRing }, true);
     if (!ok) { b.disabled = false; return; }
     navRight(); go("profile", { who: me.uid });
   });
