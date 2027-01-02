@@ -2261,7 +2261,7 @@ function preloadVideos() {
   (S.itemsAll || []).forEach(it => Object.values(it.eps || {}).forEach(m => {
     const vi = vidInfo(m.video); if (!vi) return;
     const th = m.img || vi.thumb;
-    if (th && !tCache.has(th)) { const im = new Image(); im.src = th; tCache.set(th, im); }
+    if (th && !tCache.has(th)) { const im = new Image(); im.referrerPolicy = "no-referrer"; im.src = th; tCache.set(th, im); }
     if (vi.file) videoEl(vi.file);
   }));
 }
@@ -2274,7 +2274,7 @@ function chartHTML(it, uids) {
   const sAvg = s => avg(Array.from({ length: se[s] }, (_, e) => v(s, e)));
   const mk = (s, e, i) => { const x = v(s, e); if (x === undefined) return `<div></div>`;
     if (vid) { const m = epMeta(it, s, e), vi = vidInfo(m.video), th = m.img || (isVideoCat(it) ? frameOf(vi) : vi?.thumb);
-      const pic = !th && vi?.file ? `<video src="${esc(vi.file)}#t=1" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;pointer-events:none"></video>` : th || it.img ? `<img src="${esc(th || it.img)}" alt="">` : "";
+      const pic = !th && vi?.file ? `<video src="${esc(vi.file)}#t=1" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;pointer-events:none"></video>` : th || it.img ? `<img referrerpolicy="no-referrer" src="${esc(th || it.img)}" alt=""${it.img && th && th !== it.img ? ` data-fb="${esc(it.img)}" onerror="this.onerror=null;this.src=this.dataset.fb"` : ""}>` : "";
       return `<div class="vc">${vi ? `<button class="vth" data-vplay="${esc(vi.play)}" data-vfile="${esc(vi.file || "")}" aria-label="Ver video">${pic}<span>▶</span></button>` : `<div class="vth">${pic}</div>`}<div class="vbar" data-rate="${ek(it, s, e)}" data-lab="${isVideoCat(it) ? esc(epMeta(it, s, e).name || `Video ${i + 1}`) : `T${s + 1} · E${e + 1}`}" title="${x == null ? "Sin nota" : fmt(x)}"${x == null ? "" : ` style="background:${col(x)[0]}"`}></div></div>`; }
     return `<div class="c ${x == null ? "q " : ""}${anim ? "" : "noanim"}" data-rate="${ek(it, s, e)}" data-lab="T${s + 1} · E${e + 1}" style="${x == null ? "" : `background:${col(x)[0]};color:${col(x)[1]};`}--d:${i * 14}ms">${x == null ? "?" : fmt(x)}</div>`; };
   if (isVideoCat(it)) return `<div style="display:flex;flex-wrap:wrap;gap:16px 10px">` + vidList(it).map(({ s, e }, i) => { const name = epMeta(it, s, e).name || `Video ${i + 1}`;
