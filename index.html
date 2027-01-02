@@ -1102,6 +1102,21 @@ button.vsgo{display:block;width:100%;margin-top:20px;padding:13px;border-radius:
 .vsbox .vsleft .vopt{flex-direction:column;align-items:stretch;text-align:left;gap:8px;padding:8px;border-radius:14px}
 .vsbox .vsleft .vopt img,.vsbox .vsleft .vopt>i{width:100%;height:auto;aspect-ratio:1/1;border-radius:10px}
 .vsbox .vsside{border-radius:20px;padding:20px}.vsbox .vsgo{border-radius:999px}
+/* ---------- Versus: formato nuevo ---------- */
+.vskinds{background:none;border:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.vskinds .vskind{border:1px solid var(--line);border-radius:999px;padding:10px 20px;display:flex;align-items:center;justify-content:center;margin:0;translate:none;transform:none}.vskinds .vskind small{display:none}
+.vskinds .vskind.act{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.vsbox .vsleft .vspick{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:16px;max-height:600px;padding:6px}
+.vsbox .vsleft .vopt{position:relative;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);transition:translate .2s,box-shadow .2s}
+.vsbox .vsleft .vopt img,.vsbox .vsleft .vopt>i{width:100%;height:auto;aspect-ratio:2/3;border-radius:0}
+.vsbox .vsleft .vopt span{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 12px;background:linear-gradient(transparent,#000d);color:#fff}.vsbox .vsleft .vopt small{color:#ccc}
+.vsbox .vsleft .vopt:hover{translate:0 -4px}
+.vsbox .vsleft .vopt.act{border-color:#22d3ee;box-shadow:0 0 0 2px #22d3ee,0 0 28px #22d3ee66}
+button.vsgo{background:linear-gradient(120deg,#22d3ee,#a855f7);color:#06070a;font-weight:800;border:0}
+.vsbar{max-width:940px}.vsbar i{background:linear-gradient(90deg,#22d3ee,#a855f7);transition:width .4s}
+.vsd,.vsd.po{max-width:940px;gap:22px}
+.vsd .vsc{border-radius:20px;overflow:hidden}
+@media(max-width:600px){.vsd,.vsd.po{gap:8px}.vsbox .vsleft .vspick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:420px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 </head>
@@ -1337,7 +1352,7 @@ if (!matchMedia("(prefers-reduced-motion:reduce)").matches && window.Intersectio
     const k = clave(el); if (k && minisVistas.has(k)) return; el.classList.add("mini-w"); ojo.observe(el); });
   new MutationObserver(buscar).observe(document.body, { childList: true, subtree: true }); buscar();
 }
-// al cambiar de ranking, todo entra deslizando desde el costado hacia donde vas
+// al cambiar de ranking, solo el podio y la lista entran deslizando desde el costado; el encabezado queda quieto
 document.addEventListener("click", e => {
   const b = e.target.closest?.("#view [data-rk], #view [data-rkback], #view [data-rkscope]");
   if (!b || S.view !== "rankings" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -1345,8 +1360,9 @@ document.addEventListener("click", e => {
   const dir = b.hasAttribute("data-rkback") ? -1 : b.hasAttribute("data-rkscope") ? (b.dataset.rkscope === "me" ? 1 : -1) : orden.length && orden.indexOf(b.dataset.rk) < orden.indexOf(S.rk || "") ? -1 : 1;
   const antes = (S.rk || "") + "|" + (S.rkScope || "all");
   setTimeout(() => { if ((S.rk || "") + "|" + (S.rkScope || "all") === antes) return;
+    const body = document.querySelector("#view .rkbody"); if (!body) return;
     const main = $("view").parentElement; main.style.overflowX = "clip";
-    $("view").animate([{ translate: `${dir * 45}vw 0`, opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" })
+    body.animate([{ translate: `${dir * 45}vw 0`, opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" })
       .onfinish = () => { main.style.overflowX = ""; }; }, 0);
 }, true);
 document.querySelectorAll("nav [data-v]").forEach(b => b.onclick = () => { if (b.classList.contains("logo")) topLoad(); S.q = ""; go(b.dataset.v, b.dataset.v === "rankings" ? { rk: "" } : undefined); });
@@ -2114,17 +2130,27 @@ function enter(el) {
     enterT0 ||= performance.now(); jobs.forEach((_, n) => enterIO.observe(n)); };
   start();
 }
+// la pantalla se redibuja en cada duelo, así que la barra se anima a mano desde el valor anterior
+function vsBarAnim(el) {
+  const i = el.querySelector("#vsPb"); if (!i || !BR) return;
+  const to = parseFloat(i.style.width) || 0, from = BR.bar || 0; BR.bar = to;
+  if (to !== from && !calm.matches) i.animate([{ width: `${from}%` }, { width: `${to}%` }], { duration: 700, easing: EASE });
+}
 function render() {
   if (S.view !== "versus") vsStop();
   if (pv.key && ((S.view !== "item" && S.view !== "track") || S.sel !== pv.item)) pvStop();
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q && document.activeElement !== nq) nq.value = S.q;
   const oq = document.activeElement?.id === "q" ? [document.activeElement.value, document.activeElement.selectionStart] : null;
+  const enRk = !!el.querySelector(".rkbody"); // ya estabas en rankings
   swapView(el, lazyImgs(S.view === "home" ? homeHTML() : S.view === "artist" ? artistHTML() : S.view === "track" ? trackHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : S.view === "activity" ? activityHTML() : S.view === "polls" ? pollsHTML() : menuHTML()));
   closeSelMenu();
-  if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
+  const rkSwap = enRk && S.view === "rankings" && screenKey() !== enterKey;
+  if (rkSwap) el.classList.remove("fade"); else if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); initSelMenus(el); // si llegan datos y se redibuja en plena entrada, la cascada sigue en vez de cortarse
   const key = screenKey(), nueva = S.anim || key !== enterKey; enterKey = key;
-  if (nueva) { enterT0 = 0; enter(el); } else if (!enterT0 || performance.now() - enterT0 < 1600) { if (enterIO) enter(el); } S.anim = false;
+  if (rkSwap) { enterIO?.disconnect(); enterIO = null; clearTimeout(enterWait); if (!calm.matches) growBars(el, 250); }
+  else if (nueva) { enterT0 = 0; enter(el); } else if (!enterT0 || performance.now() - enterT0 < 1600) { if (enterIO) enter(el); } S.anim = false;
+  vsBarAnim(el);
   if (S.voted) { const c = el.querySelector(`[data-pvote^="${S.voted}|"]`)?.closest(".poll"); if (c && !calm.matches) growBars(c, 0); S.voted = null; }
   if (sgIn && !sgIn.isConnected) sgClose();
   const nq2 = oq && $("q"); if (nq2) { nq2.value = oq[0]; nq2.focus(); nq2.setSelectionRange(oq[1], oq[1]); } themeFx(); profileFx(); updateXmas();
@@ -2326,8 +2352,8 @@ function rankingsHTML() {
     const MAX = 200, list = cur.rows.slice(0, MAX);
     return `<div style="padding-top:30px"><a href="#" data-rkback class="mut" style="text-decoration:none">← Rankings</a>
       <h1 style="margin:10px 0 4px">${esc(cur.label)}</h1><div class="mut">${cnt(cur)} · ${subTxt}</div>${bar}${chips}</div>
-      <div style="max-width:760px;margin:14px auto 0">${podium(list)}${rest(list)}</div>
-      ${cur.rows.length > MAX ? `<p class="mut" style="text-align:center">Mostrando los primeros ${MAX} de ${cur.rows.length}.</p>` : ""}`;
+      <div class="rkbody"><div style="max-width:760px;margin:14px auto 0">${podium(list)}${rest(list)}</div>
+      ${cur.rows.length > MAX ? `<p class="mut" style="text-align:center">Mostrando los primeros ${MAX} de ${cur.rows.length}.</p>` : ""}</div>`;
   }
   const sec = x => `<section class="rkc"><div class="sh"><div><h2 class="ch" data-rk="${esc(x.key)}" role="link" tabindex="0" title="Ver ranking completo">${esc(x.label)} ›</h2>
     <div class="mut" style="font-size:.85em">${cnt(x)}</div></div></div>
@@ -2335,7 +2361,7 @@ function rankingsHTML() {
   const empty = scope === "me" ? "Todavía no puntuaste nada, así que no hay rankings para mostrar." : min > 1 ? `Ninguna obra llegó a ${min} votos todavía. Probá con un mínimo menor.` : "Todavía no hay notas suficientes para armar rankings.";
   return `<div style="padding-top:30px"><h1 style="margin:0 0 4px">Rankings</h1>
     <div class="mut">Lo mejor puntuado, ordenado de mayor a menor nota: canciones, episodios, álbumes y más. ${subTxt}</div>${bar}</div>
-    ${all.length ? `<div class="rkgrid">${all.map(sec).join("")}</div>` : `<p class="mut" style="margin-top:30px">${empty}</p>`}`;
+    <div class="rkbody">${all.length ? `<div class="rkgrid">${all.map(sec).join("")}</div>` : `<p class="mut" style="margin-top:30px">${empty}</p>`}</div>`;
 }
 
 // videos de episodios: Google Drive o YouTube
@@ -3830,7 +3856,7 @@ function versusHTML() {
       <div class="row" style="justify-content:center;gap:8px">${BR.saved ? `<span class="mut">✓ Publicado</span>` : `<button data-vssave>Publicar mi torneo</button>`}<button class="g" data-vsimg>Exportar imagen</button></div>${vsTree(BR)}`;
     const r = rounds.findIndex(ms => ms.some(m => m[2] == null)), ms = rounds[r], real = ms.filter(m => m[0] !== "" && m[1] !== ""), j = real.findIndex(m => m[2] == null), [a, c] = real[j];
     return `${back("Salir")}<h1 style="text-align:center">${vsRName(ms.length)}</h1><p class="mut" style="text-align:center">Duelo ${j + 1} de ${real.length} · tocá tu favorito</p>
-      <div class="vsbar"><i style="width:${BR.w.length / (BR.e.filter(Boolean).length - 1) * 100}%"></i></div>
+      <div class="vsbar"><i id="vsPb" style="width:${BR.w.length / (BR.e.filter(Boolean).length - 1) * 100}%"></i></div>
       <div class="vsd ${vsInfo(a)?.k ? "ep" : "po"}">${vsCol(a)}<i>VS</i>${vsCol(c)}</div>`;
   }
   const gv = gvOpen && gvGet();
@@ -4026,6 +4052,7 @@ async function vsPrep(b) {
   const worker = async () => { while (queue.length && BR === b && b.load) await one(queue.shift()); };
   // los archivos de audio arrancan todos ya (dentro del toque, para el celu); SoundCloud de a 4 para no trabar la página
   await Promise.all([...urls.filter(u => !queue.includes(u)).map(one), worker(), worker(), worker(), worker()]);
+  await new Promise(ok => setTimeout(ok, 600));
   if (BR === b && b.load) { delete b.load; if (S.view === "versus") render(); }
 }
 function vsMark() {
