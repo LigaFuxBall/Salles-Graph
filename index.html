@@ -406,7 +406,7 @@ nav #bNew,nav #bReq{background:var(--pill);border:0;color:var(--txt)}
 .side .mo{background:none;color:var(--mut);font-weight:500;margin-top:8px}.side .mo:hover{color:var(--txt)}
 .side .mo2{margin-top:2px}
 .top .main h1{font-size:2.3em;letter-spacing:-.03em;line-height:1.1;margin:0 0 8px}
-.top .main h1.tlogo{margin:0 0 12px;line-height:0}.tlogo img{display:block;max-width:min(100%,440px);max-height:150px;object-fit:contain;object-position:left center}
+.top .main h1.tlogo{margin:0 0 12px;line-height:0}.albm h1.tlogo,.gmbody h1.tlogo{line-height:0}.tlogo img{display:block;max-width:min(100%,440px);max-height:150px;object-fit:contain;object-position:left center}
 .rt{display:flex;align-items:center;gap:6px;margin:14px 0 6px}
 .bar{align-items:center;gap:10px;margin:16px 0 14px}
 .sel{position:relative;display:inline-flex;align-items:center}
@@ -2318,6 +2318,8 @@ const tSizeSty = it => { const k = +it?.tSize; return k >= 50 && k <= 300 && k !
 const logoGap = it => it.logoG === undefined || it.logoG === "" || it.logoG === null ? 12 : lgN(it.logoG, 0, 200, 12);
 const logoSty = it => { const h = +it.logoH ? lgN(it.logoH, 20, 600, 150) : 0, al = ["center", "right"].includes(it.logoA) ? it.logoA : "left", x = lgN(it.logoX, -800, 800), y = lgN(it.logoY, -400, 400);
   return `${h ? `height:${h}px;width:auto;max-height:none;max-width:100%;` : ""}${al === "center" ? "margin:0 auto;" : al === "right" ? "margin-left:auto;" : ""}object-position:${al} center${x || y ? `;position:relative;left:${x}px;top:${y}px` : ""}`; };
+// título de la obra: el logo si tiene, si no el texto con su fuente (lo usan las páginas de obra, álbum y juego)
+const titleH1 = it => it.logo ? `<h1 class="tlogo" style="margin-bottom:${logoGap(it)}px"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>` : `<h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>`;
 // ---------- página nueva de ÁLBUM (de prueba: poné ALBUM_VIEW en false para volver a la anterior) ----------
 const ALBUM_VIEW = true;
 const isAlbumPage = it => /^album(es)?$/.test(sgN(it?.cat));
@@ -2379,7 +2381,7 @@ function albumHTML(it, uids, reviewsBlock, charsBlock) {
     ${it.bg || it.img ? `<div class="banner" style="--bi:url('${it.bg || it.img}')"></div>` : ""}
     <div class="albh">${it.img ? `<img class="albi" src="${it.img}" alt="">` : `<div class="albi"></div>`}<div class="albm">
       <div class="mut">${[a && disco.length > 1 ? `Álbum ${pos + 1} de ${disco.length}` : "Álbum", year, serie ? `${ks.length} ${ks.length === 1 ? "tema" : "temas"}` : ""].filter(Boolean).join(" · ")}</div>
-      <h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>
+      ${titleH1(it)}
       ${artist ? `<div class="alba">${artLinks(by)}</div>` : ""}
       ${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="albr">${sc(com, "", `Comunidad · ${notes} ${notes === 1 ? "nota" : "notas"}${rank >= 0 && disco.length > 1 ? ` · #${rank + 1} de ${disco.length}` : ""}`)}
@@ -2494,7 +2496,7 @@ function gameHTML(it, uids, charsBlock, peopleBlock) {
         ${me ? `<div class="gmbox"><h3>Tus notas</h3><div class="row" style="justify-content:space-between;gap:8px"><span>${serie ? `${ks.filter(k => score(me.uid, k) != null).length} de ${ks.length}` : score(me.uid, mainK) == null ? "Sin puntuar" : "Puntuado"}</span>${itemAvg(it, [me.uid]) == null ? "" : `<i ${sty(itemAvg(it, [me.uid]))}>${fmt(itemAvg(it, [me.uid]))}</i>`}</div><button type="button" class="gmlink" data-review="${esc(mainK)}">${review(me.uid, mainK) ? "Editar reseña" : "Escribir reseña"}</button></div>` : ""}
       </div>
       <div class="gmbody">
-        <h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>
+        ${titleH1(it)}
         <div class="mut">${[year, esc(it.cat), creatorsOf(it).map(c => esc(c.name)).join(", ")].filter(Boolean).join(" · ")}</div>
         ${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
         <div class="gmscs">${chip(com, "Comunidad", `${votes} ${votes === 1 ? "nota" : "notas"}`)}${who ? chip(mine_, vw ? esc(user(S.viewUid).name || "Esta persona") : "Vos", serie ? `${done} de ${ks.length}` : mine_ == null ? "Sin puntuar" : "Puntuado") : ""}</div>
@@ -2560,7 +2562,7 @@ function itemHTML() {
         <button class="ib" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
       
       </div>
-    <div class="main">${it.logo ? `<h1 class="tlogo" style="margin-bottom:${logoGap(it)}px"><img src="${esc(it.logo)}" alt="${esc(it.title)}" style="${logoSty(it)}"></h1>` : `<h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>`}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
+    <div class="main">${titleH1(it)}${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
       <div class="mut">${serie ? `${esc(it.cat || "Serie")}, ${G(it) ? `${se.length} ${esc(plural(G(it).toLowerCase()))}, ` : ""}${ks.length} ${esc(plural(U(it).toLowerCase()))}` : esc(it.cat || "Película / otro")}</div>
       ${creatorsOf(it).length ? `<div class="row" style="gap:12px;margin:10px 0 0;flex-wrap:nowrap">${byStack(creatorsOf(it), 36, isRecord(it))}<span style="min-width:0"><span class="mut" style="font-size:.8em">${creatorsOf(it).length > 1 ? "Creadores" : "Creador"}</span><div style="font-weight:600">${isRecord(it) ? artLinks(creatorsOf(it)) : creatorsOf(it).map(c => esc(c.name)).join(", ")}</div></span></div>` : ""}
       ${!vw && me && serie && S.mode === "me" && heartCount(me.uid, it.id) ? `<p class="mut" style="margin:10px 0 0">♥ ${heartCount(me.uid, it.id)} ${heartCount(me.uid, it.id) === 1 ? "persona le dio" : "personas le dieron"} corazón a tu gráfico</p>` : ""}
