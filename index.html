@@ -447,6 +447,119 @@ button.gsm,.gtr select{padding:6px 11px;font-size:.82em}
 button.cpr{background:var(--card);color:var(--txt);font-weight:400;font-size:1em;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}button.cpr:hover{border-color:var(--acc);opacity:1}.cpr b{font-weight:600}.cpcols{display:grid;grid-template-columns:1fr 1fr;gap:0;--cw:46px;--lw:34px}.cpcols>div{min-width:0;padding:0 6px}.cpcols>div+div{border-left:1px solid var(--line)}.cpcols .cg{gap:5px}.cpcols .cg .c{height:46px;font-size:1em;border-radius:9px}.cpcols .h{font-size:.78em}.cpcols .chart{padding:4px 0 14px}@media(max-width:600px){.cpcols{--cw:40px;--lw:30px}.cpcols .cg .c{height:40px;font-size:.92em}}
 
 .rail{padding-top:10px}
+/* álbumes del inicio: carrusel con ranking semanal */
+.sec.alb .sh{align-items:center}
+.alb .sh .ch:hover{transform:none}
+.alb .ar button:disabled{opacity:.3;cursor:default;transform:none}
+.alb .it{width:170px}
+.alb .it .po{aspect-ratio:1/1;border-radius:8px}
+.alb .it .rkn2{top:6px;left:8px}
+.alb .it .badge{top:auto;bottom:6px;right:6px}
+.alb .it .t,.alb .it .by{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.alb .it .t{margin-top:12px;font-weight:500;font-size:1em;line-height:1.3}
+.alb .it .by{font-size:.78em;color:var(--mut);line-height:1.4}
+@media(max-width:600px){.alb .it{width:138px}}
+/* página de álbum */
+.albv{padding-top:18px}
+.albv a{color:inherit;text-decoration:none}.albv a:hover{text-decoration:underline}
+.albc{font-size:.9em;margin-bottom:22px}.albc a{color:var(--mut)}
+.albs{display:flex;gap:12px;overflow-x:auto;padding:3px 3px 6px;margin-bottom:30px}
+.albs button{flex:none;width:74px;padding:0;background:none;border-radius:10px;color:var(--mut)}
+.albs button>span{display:block;position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;background:var(--card);border:2px solid transparent;box-sizing:border-box}
+.albs button.on>span{border-color:var(--txt)}.albs button.on{color:var(--txt)}
+.albs img{width:100%;height:100%;object-fit:cover;display:block}
+.albs i{position:absolute;right:3px;bottom:3px;padding:0 5px;border-radius:5px;font-style:normal;font-size:.75em}
+.albs small{display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.albh{display:flex;gap:48px;align-items:flex-start}
+.albi{width:280px;aspect-ratio:1/1;flex:none;object-fit:cover;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 40px #0008}
+.albm{min-width:0;flex:1}
+.albm h1{margin:6px 0 8px;font-size:clamp(2.2em,6.5vw,4.8em);line-height:1.05;letter-spacing:-.03em;overflow-wrap:anywhere}
+.alba{font-size:1.25em;color:var(--mut)}
+.albr{display:flex;flex-wrap:wrap;gap:20px 48px;margin:24px 0}
+.albr .mut{font-size:.9em;margin-top:3px}.albn{font-size:3.8em;line-height:1.1}.albl{font-weight:600}
+.albb{display:flex;flex-wrap:wrap;gap:8px}
+.albb>button,.albb>a{padding:10px 16px;border-radius:999px;border:0;background:var(--hov);color:var(--txt);font-weight:600;font-size:.95em}
+.albb>button.albmain{background:var(--txt);color:var(--bg)}
+.albth{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:44px 0 14px}.albth h2{margin:0}
+.albls{background:var(--card);border-radius:18px;overflow:hidden}
+.albd{padding:12px 16px 4px}
+.albt{display:flex;align-items:stretch}.albt+.albt{border-top:1px solid var(--line)}
+button.albp,button.albo{background:none;border-radius:0;color:var(--txt)}
+button.albp{width:66px;flex:none;padding:10px 0;color:var(--mut)}.albp span,.albp small{display:block;font-size:.75em}.albp small{margin-top:4px;font-weight:400}
+button.albo{flex:1;min-width:0;display:flex;align-items:center;gap:16px;text-align:left;padding:18px 18px 18px 4px;font-size:1em}
+button.albo:hover{background:var(--hov)}button.albo:active{transform:none}
+.albo>span:first-child{min-width:18px;text-align:right}.albo b{flex:1;min-width:0;font-weight:500}
+.badge2{min-width:60px;padding:8px 0;text-align:center;border-radius:9px;font-weight:700}
+@media(max-width:700px){.albh{flex-direction:column;gap:20px}.albi{width:min(260px,70vw);align-self:center}.albm{width:100%}}
+
+/* página de tema */
+.trkh{display:flex;gap:32px;align-items:flex-start}
+.trki{width:160px;aspect-ratio:1/1;flex:none;object-fit:cover;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.trk .albm h1{font-size:clamp(2em,5vw,4em)}
+.albb>a[hidden]{display:none}
+.trkpv small{font-size:1em}
+.trkc{text-align:center;flex:none}.trkc>b{display:block;min-width:120px;margin:6px 0;padding:8px 16px;border-radius:12px;font-size:3em;line-height:1.15}
+.trkg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;margin-top:44px;align-items:start}
+.trkg h2{margin:0 0 14px}
+.trkr .thr>.mut:first-child{display:none}
+.trkbox{background:var(--card);border-radius:18px;padding:22px;display:grid;gap:12px;margin-bottom:22px}
+#trkN{width:100%;box-sizing:border-box;background:none;border:0;text-align:center;font-size:3.4em;font-weight:800;padding:12px 0}
+.trks{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.trks button{padding:8px 0;background:none;border-radius:0;border-top:5px solid var(--empty);color:var(--mut);font-size:.8em;font-weight:400}
+.trks button.f{color:var(--txt)}
+button.albmain#trkOk{background:var(--txt);color:var(--bg);padding:12px}
+.trkrk>div{display:flex;justify-content:space-between;gap:12px}.trkrk>div+div{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:800px){.trkh{flex-direction:column;align-items:center;gap:18px}.trkh .albm{width:100%}.trkg{grid-template-columns:1fr;gap:10px}.trkg aside{order:-1}}
+
+/* página de juegos */
+.gmtop{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;position:relative;z-index:1;padding-top:24px}
+.gmtop.hasb{margin-top:-170px;padding:0 32px}
+.gmside{display:grid;gap:8px;align-content:start}.gmposter{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:var(--card);box-shadow:0 12px 36px #0009}
+button.gmmain{background:var(--txt);color:var(--bg);padding:10px}
+.gmib{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gmbox{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0}.gmbox h3{margin:0;font-size:1em}
+.gm i{font-style:normal;font-weight:700}
+.gmbox .row>i,.gmrv i,.gmtop6 i{padding:3px 10px;border-radius:7px;font-size:.85em}.gmrv i{margin-left:auto}
+button.gmlink{background:none;border:0;padding:0;text-align:left;color:var(--acc)}
+.gmbody{min-width:0;padding-top:40px}.gmbody h1{margin:0 0 4px;font-size:clamp(1.8em,4vw,2.6em);overflow-wrap:anywhere}
+.gmscs{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0}
+.gmsc{display:flex;gap:10px;align-items:center}.gmsc>b{min-width:52px;padding:8px 0;text-align:center;border-radius:9px;font-size:1.25em}
+.gmsc strong,.gmsc .mut{display:block;font-size:.9em}
+.gmh{margin:18px 0 8px;font-size:1.1em}.gmh span{font-weight:400;font-size:.8em}
+.gmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}
+.gmt .c{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:12px;width:auto;height:auto;min-width:0;padding:8px;border-radius:7px;font-size:1em;text-align:left;cursor:pointer}
+.gmt .c b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85em}.gmt .c span{display:flex;justify-content:space-between;align-items:flex-end}.gmt .c small{font-size:.72em;font-weight:400}.gmt .c strong{font-size:1.15em}
+.gms{margin:36px 0 2px}.gms+.mut{font-size:.85em;margin-bottom:12px}
+.gmtop6{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 28px}
+.gmtop6>div{display:flex;align-items:center;gap:16px;cursor:pointer}.gmtop6 em{font-style:normal;font-weight:800;font-size:1.5em;color:var(--mut);min-width:18px}
+.gmtop6 span{flex:1;min-width:0}.gmtop6 b,.gmtop6 small{display:block;overflow-wrap:anywhere}
+.gmrvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.gmrv{background:var(--card);padding:16px;min-width:0}.gmrv p{margin:8px 0;overflow-wrap:anywhere}
+.gmall{margin-top:12px}.gmall summary{cursor:pointer;font-weight:600;padding:12px 16px;background:var(--card);border-radius:12px}.gmall .thr>.mut:first-child{display:none}
+.gmst{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.gmsh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.gmrow{border-top:1px solid var(--line);padding-top:8px}
+.gmbars{display:flex;align-items:flex-end;gap:3px;height:130px}.gmbars i{flex:1;border-radius:3px 3px 0 0}
+@media(max-width:700px){.gmtop,.gmtop.hasb{grid-template-columns:1fr;padding:0;gap:12px}.gmtop.hasb{margin-top:-110px}.gmside{width:min(240px,75vw);justify-self:center}.gmbody{padding-top:8px}}
+
+/* página de artista */
+.arhd{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin:20px 0 28px}
+.arhd>.av{border-radius:50%;object-fit:cover}
+.arhd h1{margin:2px 0 6px;font-size:clamp(2em,7vw,4em);letter-spacing:-.03em;line-height:1.05;overflow-wrap:anywhere}
+.arsc{margin-left:auto}.arsc b{display:block;font-size:3.6em;line-height:1.1}
+.arbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.arlg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85em}
+.arlg i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-2px}
+.arw{overflow-x:auto;padding-bottom:8px}
+.art{border-collapse:separate;border-spacing:12px 9px;margin-left:-12px}
+.art th{padding:0;font-weight:400;vertical-align:top}
+.art tbody th{position:sticky;left:0;background:var(--bg);color:var(--mut);font-size:.8em;vertical-align:middle;min-width:24px;text-align:right}
+button.arh{display:block;width:96px;padding:0;background:none;border-radius:8px;color:var(--txt);text-align:center}
+.arh img,.arh i{display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;background:var(--card);border:1px solid var(--line);box-sizing:border-box}
+.arh b,.arh span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85em}
+.arh b{margin-top:7px}.arh span{color:var(--mut);font-weight:400}
+.art tfoot th{position:sticky;left:0;background:var(--bg);color:var(--mut);font-size:.75em;font-weight:700;vertical-align:middle;text-align:right}
+.art tfoot td{padding:6px 0 0}.arav{display:block;padding-bottom:6px;border-bottom:4px solid;border-radius:3px;font-size:1.7em;text-align:center;box-sizing:border-box}
+button.arc{display:block;width:96px;height:44px;padding:0;border-radius:8px;font-size:1.4em}
 .cg .c.q{background:#bdbdbd;color:#2b2b2b}
 .avc{width:var(--cw);height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;animation:pop .4s both;animation-delay:var(--d,0ms)}
 .avc.noanim{animation:none}
@@ -869,7 +982,7 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); if (document.
   <button class="n" data-v="polls">Encuestas</button>
   <button class="n" data-v="badges">Insignias</button>
   <span class="sp"></span>
-  <label class="nsrch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="nq" placeholder="Buscar graphs o personas..." autocomplete="off"></label>
+  <label class="nsrch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="nq" placeholder="Buscar graphs, artistas o personas..." autocomplete="off"></label>
   <span id="navR"></span>
 </div></nav>
 <main><div id="view"></div></main>
@@ -972,11 +1085,21 @@ function sgScore(q, text) {
   return d <= max ? 60 - d * 10 : 0;
 }
 const sgRank = (list, q, texts) => list.map(x => [Math.max(...texts(x).map(t => sgScore(q, t))), x]).filter(r => r[0]).sort((a, b) => b[0] - a[0]).map(r => r[1]);
+// artistas: salen de los creadores de los álbumes, EPs y singles
+const isRecord = it => /^(album|ep\b|single|disco|mixtape)/.test(sgN(it?.cat));
+function artists() {
+  const m = new Map();
+  S.items.filter(isRecord).forEach(it => creatorsOf(it).forEach(c => { const name = (c.name || "").trim(), k = sgN(name); if (!k) return;
+    const a = m.get(k) || { k, name, img: "", items: [] }; if (c.img && !a.img) a.img = c.img; if (!a.items.includes(it)) a.items.push(it); m.set(k, a); }));
+  return m;
+}
+const goArtist = k => go("artist", { art: k });
+const artSub = a => `Artista · ${a.items.length} ${a.items.length === 1 ? "lanzamiento" : "lanzamientos"}`;
 function sgFind(raw) {
-  const q = sgN(raw).replace(/^@/, ""); if (!q) return { its: [], ppl: [], eps: [] };
+  const q = sgN(raw).replace(/^@/, ""); if (!q) return { its: [], ppl: [], eps: [], arts: [] };
   const eps = [];
   S.items.forEach(it => { if (it.type === "serie") keys(it).forEach(k => { const p = posOf(it, k), name = p && epMeta(it, p.s, p.e).name; if (name) eps.push({ it, p, name }); }); });
-  return { its: sgRank(S.items, q, i => [i.title]), ppl: sgRank(S.users.filter(u => !me || u.uid !== me.uid), q, u => [u.name, u.handle]), eps: sgRank(eps, q, e => [e.name]).slice(0, 20) };
+  return { arts: sgRank([...artists().values()], q, a => [a.name]).slice(0, 12), its: sgRank(S.items, q, i => [i.title]), ppl: sgRank(S.users.filter(u => !me || u.uid !== me.uid), q, u => [u.name, u.handle]), eps: sgRank(eps, q, e => [e.name]).slice(0, 20) };
 }
 let sgIn = null, sgList = [], sgHi = -1;
 function sgClose() { document.getElementById("sug")?.remove(); sgIn?.setAttribute("aria-expanded", "false"); sgIn = null; sgList = []; sgHi = -1; }
@@ -990,6 +1113,7 @@ function sgDraw(inp) {
   const q = inp.value.trim(); if (!q) return sgClose();
   const f = sgFind(q), pic = (src, name, round) => src ? `<img class="${round ? "r" : ""}" src="${esc(src)}" alt="">` : `<i class="${round ? "r" : ""}">${esc((name || "?").charAt(0).toUpperCase())}</i>`;
   sgList = [
+    ...f.arts.slice(0, 3).map(a => ({ h: pic(a.img, a.name, true), t: a.name, s: artSub(a), go: () => goArtist(a.k) })),
     ...f.its.slice(0, 5).map(i => ({ h: pic(i.img, i.title), t: i.title, s: i.cat || "Graph", go: () => { S.viewUid = null; S.mode = "all"; go("item", { sel: i.id, season: 0 }); } })),
     ...f.ppl.slice(0, 4).map(u => ({ h: pic(u.photo, u.name, true), t: u.name || "Anónimo", s: u.handle ? "@" + u.handle : "Persona", go: () => go("profile", { who: u.uid }) })),
     ...f.eps.slice(0, 4).map(e => ({ h: pic(epMeta(e.it, e.p.s, e.p.e).img || e.it.img, e.name), t: e.name, s: e.it.title, go: () => openEpView(e.it.id, e.p.s, e.p.e + 1) }))
@@ -1004,7 +1128,9 @@ function sgDraw(inp) {
 function sgClear() { S.q = ""; document.querySelectorAll("#q,#nq").forEach(i => i.value = ""); }
 function sgPick(n) { const x = sgList[n]; if (!x) return; sgClose(); sgClear(); document.activeElement?.blur(); x.go(); }
 function sgSubmit(inp) {
-  const v = inp.value.trim(); sgClose(); inp.blur(); S.q = v;
+  const v = inp.value.trim(); sgClose(); inp.blur();
+  if (artists().has(sgN(v))) { sgClear(); return goArtist(sgN(v)); }
+  S.q = v;
   if (S.view === "home") { S.anim = true; render(); scrollTo(0, 0); } else if (v) go("home");
 }
 function sgBind(inp) {
@@ -1103,7 +1229,7 @@ onAuthStateChanged(auth, async u => {
   pre.admins = !u ? { docs: [] } : warm ? (pre0.admins || fetchCol("admins")) : fetchCol("admins");
   if (u) { const wr = setDoc(doc(db, "users", u.uid), { name: u.displayName || u.email, photo: u.photoURL || "", ...(ADMIN_EMAILS.includes((u.email || "").toLowerCase()) ? { admin: true } : {}) }, { merge: true }).catch(() => {}); if (!warm) await wr; }
   S.admins = new Set((await pre.admins).docs.map(d => d.id)); if (isAdmin()) { if (!warm) { pre.suggestions = fetchCol("suggestions"); pre.bans = fetchCol("bans"); } else { pre.suggestions = pre.suggestions || fetchCol("suggestions"); pre.bans = pre.bans || fetchCol("bans"); } } else S.bans = new Map();
-  if (location.hash) f5 = null; await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } const backY = restoreF5(); S.anim = true; render(); if (backY) scrollTo(0, backY); booted = true; saveF5(); startLive(); claimNav(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
+  if (location.hash) f5 = null; await load(undefined, pre); bootMsg("Armando la pantalla…"); navRight(); const h = location.hash.match(/^#u=(\w+)$/), hl = location.hash.match(/^#l=(\w+)\.(\w+)$/), hi = location.hash.match(/^#i=(\w+)$/); if (h) { S.view = "profile"; S.who = h[1]; history.replaceState(null, "", location.pathname); } else if (hl) { S.view = "list"; S.listUid = hl[1]; S.listId = hl[2]; history.replaceState(null, "", location.pathname); } else if (hi && S.items.some(i => i.id === hi[1])) { S.view = "item"; S.sel = hi[1]; S.viewUid = null; S.mode = me ? "me" : "all"; history.replaceState(null, "", location.pathname); } const ht = location.hash.match(/^#t=(\w+)\.(\d+)\.(\d+)$/); if (ht && S.items.some(i => i.id === ht[1])) { S.view = "track"; S.sel = ht[1]; S.trk = `${ht[2]}|${ht[3]}`; S.viewUid = null; S.mode = "all"; history.replaceState(null, "", location.pathname); } const backY = restoreF5(); S.anim = true; render(); if (backY) scrollTo(0, backY); booted = true; saveF5(); startLive(); claimNav(); if (!navMarker && !navBusy) history.replaceState({ n: snap() }, "");
   } finally { await hideBoot(); }
 });
 
@@ -1165,7 +1291,7 @@ async function load(only, pre) {
   updateBadge();
 }
 // ---------- historial: el botón "atrás" del navegador vuelve a la pantalla anterior en vez de salir de la página ----------
-const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "catSort", "rk", "rkScope", "rkMin", "modItem", "cmpUid", "cmpItem", "cmpF"];
+const NAV_KEYS = ["view", "who", "tab", "sel", "season", "listUid", "listId", "viewUid", "mode", "layout", "q", "cat", "art", "artScope", "trk", "gameLay", "catSort", "rk", "rkScope", "rkMin", "modItem", "cmpUid", "cmpItem", "cmpF"];
 const snap = () => Object.fromEntries(NAV_KEYS.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const anyOpen = () => !!($("ov")?.classList.contains("open") || $("evo")?.classList.contains("open"));
 let navMarker = false, navBusy = false; const navQ = [];
@@ -1204,7 +1330,7 @@ function restoreF5() {
   const v = st.view;
   if (!me && ["rate", "watch", "charts", "notif", "blocked", "settings", "mod", "requests", "compare", "activity"].includes(v)) return 0;
   if (["mod", "requests"].includes(v) && !isAdmin()) return 0;
-  if (["item", "rate"].includes(v) && !S.items.some(i => i.id === st.sel)) return 0;
+  if (["item", "rate", "track"].includes(v) && !S.items.some(i => i.id === st.sel)) return 0;
   Object.entries(st).forEach(([k, x]) => { if (x !== undefined && x !== null) S[k] = x; });
   return y;
 }
@@ -1274,7 +1400,7 @@ function crownInfo() {
   (S.ratings || []).forEach(r => {
     const u = uIdx.get(r.uid); if (!u || !u.name) return;
     let notas = 0, obras = 0;
-    (S.items || []).forEach(it => { const n = keys(it).filter(k => r.scores?.[k] != null).length; if (n) { notas += n; obras++; } });
+    (S.items || []).forEach(it => { const n = allKeys(it).filter(k => r.scores?.[k] != null).length; if (n) { notas += n; obras++; } });
     if (!notas) return;
     if (!best || notas > best.notas || (notas === best.notas && obras > best.obras)) { best = { notas, obras }; c.uids = new Set([r.uid]); }
     else if (notas === best.notas && obras === best.obras) c.uids.add(r.uid);
@@ -1498,12 +1624,18 @@ const posOf = (it, k) => { if (!it || typeof k !== "string" || !k.startsWith(it.
 const kc = new WeakMap();
 const keys = it => { let r = kc.get(it); if (!r) { r = it.type === "serie" ? (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => ek(it, s, e))) : [it.id]; kc.set(it, r); } return r; };
 // ---------- aspectos extra (los define el admin por obra): las notas van aparte, en "clave--idAspecto" ----------
-const critOf = () => { if (S.view !== "item" && S.view !== "rate") return ""; return S.items.find(i => i.id === S.sel)?.crits?.some(c => c.id === S.crit) ? S.crit : ""; };
+const critOf = () => { if (S.view !== "item" && S.view !== "rate" && S.view !== "track") return ""; return S.items.find(i => i.id === S.sel)?.crits?.some(c => c.id === S.crit) ? S.crit : ""; };
 const ck = k => { const c = critOf(); return c && (k === S.sel || k.startsWith(S.sel + "_")) && !k.includes("--") ? `${k}--${c}` : k; };
 const critSel = it => it.crits?.length ? `<span class="sel">${icon(I.list)}<select id="sCrit" aria-label="Qué notas ver">${[{ id: "", name: it.critMain || "Nota principal" }, ...it.crits].map(c => `<option value="${esc(c.id)}" ${c.id === critOf() ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></span>` : "";
 // pestañas con lista propia (niveles, jefes...): se arman como una obra "virtual" con sus propias partes
 const tabC = new WeakMap();
 const tabIt = it => virt(it, it?.crits?.find(c => c.id === critOf()));
+// notas principales + las de las secciones extra ("clave--idSeccion"): para todo lo que CUENTA o LISTA notas.
+// Los promedios de cada obra siguen usando solo la nota principal (keys).
+const allKeys = it => [...keys(it), ...(it.crits || []).flatMap(c => keys(virt(it, c)).map(k => `${k}--${c.id}`))];
+// de una clave de nota a su sección (si es extra) y su parte
+const keyPart = (it, k) => { const [base, cid] = String(k).split("--"), c = cid ? it.crits?.find(x => x.id === cid) : null, v = c ? virt(it, c) : it, p = posOf(v, base);
+  return { sec: c ? c.name : "", p, label: p && v.type === "serie" ? `${gName(v, p.s)} ${esc(U(v))} ${p.e + 1}`.trim() : "" }; };
 const virt = (it, c) => { if (!c?.own || !c.parts?.length) return it;
   let v = tabC.get(c); if (!v || v.base !== it) { v = { ...it, base: it, own: true, type: "serie", unit: c.unit || "Nivel", group: "", seasons: [c.parts.length], slots: [c.parts.map(p => p.id).join(",")], eps: Object.fromEntries(c.parts.map(p => [p.id, it.eps?.[p.id] || { name: p.name }])) }; tabC.set(c, v); } return v; };
 const curIt = id => tabIt(S.items.find(i => i.id === id));
@@ -1516,7 +1648,7 @@ const POP_DAYS = 30;
 function popularItems() {
   const uids = allUids(), since = Date.now() - POP_DAYS * 864e5;
   const rows = S.items.map(it => {
-    const ks = keys(it), serie = it.type === "serie"; let total = 0, recent = 0;
+    const ks = allKeys(it), serie = it.type === "serie"; let total = 0, recent = 0;
     uids.forEach(u => { if (ks.some(k => score(u, k) != null) || (serie && score(u, `${it.id}_all`) != null)) { total++; if ((rIdx.get(u)?.times?.[it.id] || 0) >= since) recent++; } });
     return { it, total, recent };
   }).filter(x => x.total).sort((a, b) => b.recent - a.recent || b.total - a.total || (a.it.title || "").localeCompare(b.it.title || ""));
@@ -1632,9 +1764,10 @@ function changeCrit(v) {
 }
 function render() {
   if (S.view !== "versus") vsStop();
+  if (pv.key && ((S.view !== "item" && S.view !== "track") || S.sel !== pv.item)) pvStop();
   const el = $("view"), nq = $("nq"); if (nq && nq.value !== S.q && document.activeElement !== nq) nq.value = S.q;
   const oq = document.activeElement?.id === "q" ? [document.activeElement.value, document.activeElement.selectionStart] : null;
-  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : S.view === "activity" ? activityHTML() : S.view === "polls" ? pollsHTML() : menuHTML());
+  el.innerHTML = lazyImgs(S.view === "home" ? homeHTML() : S.view === "artist" ? artistHTML() : S.view === "track" ? trackHTML() : S.view === "item" ? itemHTML() : S.view === "rate" ? rateHTML() : S.view === "requests" ? requestsHTML() : S.view === "mod" ? modHTML() : S.view === "badges" ? badgesHTML() : S.view === "people" ? peopleHTML() : S.view === "profile" ? profileHTML() : S.view === "list" ? listHTML() : S.view === "cat" ? catHTML() : S.view === "rankings" ? rankingsHTML() : S.view === "compare" ? compareHTML() : S.view === "guess" ? guessHTML() : S.view === "versus" ? versusHTML() : S.view === "activity" ? activityHTML() : S.view === "polls" ? pollsHTML() : menuHTML());
   closeSelMenu();
   if (S.anim) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
   bind(el); initSelMenus(el); S.anim = false;
@@ -1666,28 +1799,46 @@ const section = (t, sub, inner, cat) => `<section class="sec"><div class="sh"><d
 // top de usuarios que más puntuaron (notas totales y obras distintas)
 function topUsersAll() {
   return allUids().map(uid => { const u = uIdx.get(uid); if (!u || !u.name) return null; let notas = 0, obras = 0;
-    S.items.forEach(it => { const n = keys(it).filter(k => score(uid, k) != null).length; if (n) { notas += n; obras++; } });
+    S.items.forEach(it => { const n = allKeys(it).filter(k => score(uid, k) != null).length; if (n) { notas += n; obras++; } });
     return notas ? { u, notas, obras } : null; }).filter(Boolean).sort((a, b) => b.notas - a.notas || b.obras - a.obras);
 }
 const puCard = (x, n) => `<div class="pu"><a href="#" class="pa" data-prof="${x.u.uid}" aria-label="${esc(x.u.name)}">${x.u.photo ? `<img class="av" src="${esc(x.u.photo)}" alt="">` : `<span class="ph">${esc((x.u.name || "?").trim().charAt(0).toUpperCase())}</span>`}<span class="rn">${n + 1}</span></a>
     <div class="pnr"><a href="#" class="pn" data-prof="${x.u.uid}">${esc(x.u.name)}</a>${badges(x.u)}</div>${x.u.handle ? `<div class="mut">@${esc(x.u.handle)}</div>` : ""}
     <div class="mut">${x.notas} ${x.notas === 1 ? "nota" : "notas"}</div><div class="mut">${x.obras} ${x.obras === 1 ? "obra" : "obras"}</div></div>`;
+// álbumes del inicio: primero los que más gente puntuó en los últimos 7 días (desempata por total de votantes)
+function albumOrder(items, uids) {
+  const since = Date.now() - 7 * 864e5;
+  return items.map(it => {
+    const ks = allKeys(it), serie = it.type === "serie"; let total = 0, recent = 0;
+    uids.forEach(u => { if (ks.some(k => score(u, k) != null) || (serie && score(u, `${it.id}_all`) != null)) { total++; if ((rIdx.get(u)?.times?.[it.id] || 0) >= since) recent++; } });
+    return { it, total, recent };
+  }).sort((a, b) => b.recent - a.recent || b.total - a.total || (a.it.title || "").localeCompare(b.it.title || ""));
+}
+function albumSec(x, uids, avgOf) {
+  const rows = albumOrder(x.items, uids);
+  const card = ({ it, total }, n) => { const v = avgOf(it), by = creatorsOf(it).map(c => c.name).join(", ");
+    return `<div class="it" data-item="${it.id}"><div class="po">${it.img ? `<img src="${it.img}" alt="">` : ""}${it.private ? `<span class="privtag">🔒 Privada</span>` : ""}${total ? `<span class="rkn2">${n + 1}</span>` : ""}${v == null ? "" : `<div class="badge" ${sty(v)}>${fmt(v)}</div>`}</div>
+      <div class="t" title="${esc(it.title)}">${esc(it.title)}</div>${by ? `<div class="by">${esc(by)}</div>` : ""}</div>`; };
+  return `<section class="sec alb"><div class="sh"><div><h2 class="ch" data-cat="${esc(x.k)}" role="link" tabindex="0" title="Ver todo">Álbumes</h2></div>
+    <div class="ar"><button class="g" data-sc="-1" aria-label="Anterior">‹</button><button class="g" data-sc="1" aria-label="Siguiente">›</button></div></div><div class="rail">${rows.map(card).join("")}</div></section>`;
+}
 function homeHTML() {
   const q = S.q.trim().toLowerCase(), g = allUids();
   const _ia = new Map(), av = i => { if (!_ia.has(i)) _ia.set(i, itemAvg(i, g)); return _ia.get(i); };
-  const search = `<div class="sb"><input id="q" placeholder="Buscar graphs o personas..." value="${esc(S.q)}"></div>`;
+  const search = `<div class="sb"><input id="q" placeholder="Buscar graphs, artistas o personas..." value="${esc(S.q)}"></div>`;
   if (q) {
-    const { its, ppl, eps } = sgFind(q);
+    const { its, ppl, eps, arts } = sgFind(q);
     return `<div class="hero" style="padding:40px 0 10px">${search}</div>
+      ${arts.length ? `<h2>Artistas</h2>${arts.map(a => `<button type="button" class="pr row cpr" data-art="${esc(a.k)}" style="width:100%;text-align:left;gap:12px;flex-wrap:nowrap">${byAv(a, 44)}<span><b>${esc(a.name)}</b><div class="mut" style="font-size:.8em">${artSub(a)}</div></span></button>`).join("")}` : ""}
       ${ppl.length ? `<h2>Personas</h2>${ppl.map(u => pRow(u)).join("")}` : ""}
-      ${its.length ? `${ppl.length ? "<h2>Graphs</h2>" : ""}<div class="grid">${its.map(i => posterCard(i, av(i))).join("")}</div>` : ppl.length || eps.length ? "" : "<p class='mut'>No encontré nada.</p>"}
+      ${its.length ? `${ppl.length ? "<h2>Graphs</h2>" : ""}<div class="grid">${its.map(i => posterCard(i, av(i))).join("")}</div>` : ppl.length || eps.length || arts.length ? "" : "<p class='mut'>No encontré nada.</p>"}
       ${eps.length ? `<h2>Capítulos y temas</h2>${eps.map(e => `<button type="button" class="sgep" data-sgep="${esc(e.it.id)}|${e.p.s}|${e.p.e + 1}"><b>${esc(e.name)}</b><span class="mut">${esc(e.it.title)}</span></button>`).join("")}` : ""}`;
   }
   const series = S.items.filter(i => i.type === "serie");
   const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), byCat = new Map();
   S.items.forEach(i => { const c = (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim(), k = nz(c); if (!byCat.has(k)) byCat.set(k, { k, label: c, items: [] }); byCat.get(k).items.push(i); });
   const catSecs = [...byCat.values()].sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label))
-    .map(x => section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, av(i))).join(""), x.k)).join("");
+    .map(x => /^album(es)?$/.test(x.k) ? albumSec(x, g, av) : section(esc(plural(x.label)), `${x.items.length} ${x.items.length === 1 ? "obra" : "obras"}.`, x.items.map(i => posterCard(i, av(i))).join(""), x.k)).join("");
   const cont = S.items.filter(isCont);
   const everyone = allUids(), _ga = new Map(), gav = i => { if (!_ga.has(i)) _ga.set(i, itemAvg(i, everyone)); return _ga.get(i); };
   const pop = popularItems(), popSec = pop.rows.length ? section("Populares", popSub(pop.anyRecent), pop.rows.slice(0, 10).map((x, n) => posterCard(x.it, gav(x.it), n + 1)).join(""), "__pop") : "";
@@ -1707,6 +1858,41 @@ function homeHTML() {
     ${S.items.length ? "" : `<p class="mut" style="text-align:center">Todavía no hay nada cargado. Iniciá sesión con la cuenta admin y tocá “+ Crear”.</p>`}`;
 }
 
+// página de un artista: discografía en grilla (un álbum por columna) y sus mejores canciones
+function artistHTML() {
+  const a = artists().get(S.art);
+  const back = `<div style="padding-top:30px"><a href="#" data-arthome class="mut" style="text-decoration:none">← Inicio</a>`;
+  if (!a) return `${back}<p class="mut">No encontré ese artista.</p></div>`;
+  const mineOnly = !!me && S.artScope === "me", uids = mineOnly ? [me.uid] : allUids();
+  const albums = a.items.map(it => {
+    const tracks = it.type !== "serie" ? [] : (it.seasons || []).flatMap((len, si) => Array.from({ length: len }, (_, e) => {
+      const k = ek(it, si, e), m = epMeta(it, si, e);
+      return { it, si, n: e + 1, k, name: m.name || `${U(it)} ${e + 1}`, img: m.img || it.img, date: m.date || "", v: cellAvg(k, uids), votes: uids.filter(u => score(u, k) != null).length };
+    }));
+    tracks.forEach((t, i) => t.pos = i + 1);
+    const year = tracks.map(t => t.date.slice(0, 4)).filter(Boolean).sort()[0] || "";
+    return { it, tracks, year, v: itemAvg(it, uids) };
+  }).sort((x, y) => (x.year || "9999").localeCompare(y.year || "9999") || (x.it.title || "").localeCompare(y.it.title || ""));
+  const all = albums.flatMap(x => x.tracks), total = avg(albums.map(x => x.v));
+  const notes = albums.reduce((n, x) => n + keys(x.it).reduce((m, k) => m + uids.filter(u => score(u, k) != null).length, 0), 0);
+  const years = albums.map(x => x.year).filter(Boolean), span = years.length ? [...new Set([years[0], years[years.length - 1]])].join("–") : "";
+  const rows = Math.max(0, ...albums.map(x => x.tracks.length));
+  const cell = (t, i) => t ? `<td><button type="button" class="arc" data-artep="${esc(t.it.id)}|${t.si}|${t.n}" title="${esc(t.name)}" aria-label="${esc(t.name)}: ${t.v == null ? "sin nota" : fmt(t.v)}" ${sty(t.v)}>${t.v == null ? "–" : fmt(t.v)}</button></td>` : "<td></td>";
+  const grid = `<div class="arw"><table class="art"><thead><tr><th></th>${albums.map(x => `<th><button type="button" class="arh" data-item="${x.it.id}" title="${esc(x.it.title)}">${x.it.img ? `<img src="${x.it.img}" alt="">` : "<i></i>"}<b>${esc(x.it.title)}</b><span>${x.year || "&nbsp;"}</span></button></th>`).join("")}</tr></thead>
+    <tbody>${Array.from({ length: rows }, (_, i) => `<tr><th scope="row">${i + 1}</th>${albums.map(x => cell(x.tracks[i], i)).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Prom.</th>${albums.map(x => `<td><b class="arav" style="border-color:${x.v == null ? "var(--empty)" : col(x.v)[0]}">${x.v == null ? "–" : fmt(x.v)}</b></td>`).join("")}</tr></tfoot></table></div>`;
+  const top = all.filter(t => t.v != null).sort((x, y) => y.v - x.v || y.votes - x.votes || x.name.localeCompare(y.name)).slice(0, 20);
+  const topSec = !top.length ? "" : `<section class="sec alb"><div class="sh"><div><h2>Mejor puntuadas</h2><div class="mut" style="font-size:.85em">Las canciones de este artista con la nota más alta</div></div>
+    <div class="ar"><button class="g" data-sc="-1" aria-label="Anterior">‹</button><button class="g" data-sc="1" aria-label="Siguiente">›</button></div></div><div class="rail">${top.map((t, n) => `<div class="it" data-artep="${esc(t.it.id)}|${t.si}|${t.n}"><div class="po">${t.img ? `<img src="${t.img}" alt="">` : ""}<span class="rkn2">${n + 1}</span><div class="badge" ${sty(t.v)}>${fmt(t.v)}</div></div>
+      <div class="t" title="${esc(t.name)}">${esc(t.name)}</div><div class="by">${esc(t.it.title)} · Pista ${t.pos}</div></div>`).join("")}</div></section>`;
+  return `${back}
+    <div class="arhd">${byAv({ name: a.name, img: a.img || albums[0]?.it.img }, 120)}<div style="min-width:0">${span ? `<div class="mut">${span}</div>` : ""}<h1>${esc(a.name)}</h1><div class="mut">${albums.length} ${albums.length === 1 ? "lanzamiento" : "lanzamientos"} · ${all.length} ${all.length === 1 ? "tema" : "temas"}</div></div>
+      <div class="arsc"><div class="mut">Nota de álbumes</div><b>${total == null ? "–" : fmt(total)}</b><div class="mut">${notes} ${notes === 1 ? "nota" : "notas"}</div></div></div>
+    <div class="arbar">${me ? `<span class="row" style="gap:6px"><button class="g${mineOnly ? "" : " on"}" data-artscope="all">Comunidad</button><button class="g${mineOnly ? " on" : ""}" data-artscope="me">Mis notas</button></span>` : "<span></span>"}
+      <div class="arlg">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div></div>
+    ${grid}${topSec}</div>`;
+}
+
 function catHTML() {
   const k = S.cat || "", g = allUids(), everyone = g;
   if (k === "__users") { const tu = topUsersAll();
@@ -1715,7 +1901,7 @@ function catHTML() {
       <div class="grid" style="gap:18px 10px">${tu.map(puCard).join("") || `<p class="mut">Todavía no hay nada acá.</p>`}</div>`; }
   const nz = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const lab = i => (i.cat || (i.type === "serie" ? "Serie" : "Otro")).trim();
-  let title, sub, its, val = i => itemAvg(i, g), cards, sortSel = "";
+  let title, sub, its, val = i => itemAvg(i, g), cards, sortSel = "", trend = false;
   if (k === "__top") { title = "Mejor puntuadas"; sub = "Promedio de todos los usuarios de la página."; val = i => itemAvg(i, everyone);
     its = S.items.filter(i => val(i) != null).sort((a, b) => val(b) - val(a)); }
   else if (k === "__pop") { const p = popularItems(); title = "Populares"; sub = popSub(p.anyRecent); val = i => itemAvg(i, everyone); its = p.rows.map(x => x.it); }
@@ -1723,9 +1909,11 @@ function catHTML() {
     its = S.items.filter(isCont); }
   else { its = S.items.filter(i => nz(lab(i)) === k); title = its.length ? plural(lab(its[0])) : "Categoría"; sub = "";
     const m = new Map(its.map(i => [i.id, val(i)]));
+    const isAl = /^album(es)?$/.test(k); trend = isAl && S.catSort !== "az" && S.catSort !== "top";
+    if (trend) its = albumOrder(its, g).map(r => r.it);
     if (S.catSort === "top") its = [...its].sort((a, b) => (m.get(b.id) ?? -1) - (m.get(a.id) ?? -1));
-    sortSel = `<div class="bar"><select id="sCat"><option value="az" ${S.catSort !== "top" ? "selected" : ""}>Orden A–Z</option><option value="top" ${S.catSort === "top" ? "selected" : ""}>Mejor puntuadas primero</option></select></div>`; }
-  cards = k === "__cont" ? its.map(contCard).join("") : its.map((i, n) => posterCard(i, val(i), k === "__pop" ? n + 1 : 0)).join("");
+    sortSel = `<div class="bar"><select id="sCat">${isAl ? `<option value="" ${trend ? "selected" : ""}>En tendencia</option>` : ""}<option value="az" ${S.catSort !== "top" && !trend ? "selected" : ""}>Orden A–Z</option><option value="top" ${S.catSort === "top" ? "selected" : ""}>Mejor puntuadas primero</option></select></div>`; }
+  cards = k === "__cont" ? its.map(contCard).join("") : its.map((i, n) => posterCard(i, val(i), k === "__pop" || trend ? n + 1 : 0)).join("");
   return `<div style="padding-top:30px"><a href="#" data-catback class="mut" style="text-decoration:none">← Inicio</a>
     <h1 style="margin:10px 0 4px">${esc(title)}</h1><div class="mut">${its.length} ${its.length === 1 ? "obra" : "obras"}${sub ? ` · ${sub}` : ""}</div>${sortSel}</div>
     <div class="grid">${cards || `<p class="mut">Todavía no hay nada acá.</p>`}</div>`;
@@ -1833,6 +2021,206 @@ const tSizeSty = it => { const k = +it?.tSize; return k >= 50 && k <= 300 && k !
 const logoGap = it => it.logoG === undefined || it.logoG === "" || it.logoG === null ? 12 : lgN(it.logoG, 0, 200, 12);
 const logoSty = it => { const h = +it.logoH ? lgN(it.logoH, 20, 600, 150) : 0, al = ["center", "right"].includes(it.logoA) ? it.logoA : "left", x = lgN(it.logoX, -800, 800), y = lgN(it.logoY, -400, 400);
   return `${h ? `height:${h}px;width:auto;max-height:none;max-width:100%;` : ""}${al === "center" ? "margin:0 auto;" : al === "right" ? "margin-left:auto;" : ""}object-position:${al} center${x || y ? `;position:relative;left:${x}px;top:${y}px` : ""}`; };
+// ---------- página nueva de ÁLBUM (de prueba: poné ALBUM_VIEW en false para volver a la anterior) ----------
+const ALBUM_VIEW = true;
+const isAlbumPage = it => /^album(es)?$/.test(sgN(it?.cat));
+const albumYear = it => it.type !== "serie" ? "" : (it.seasons || []).flatMap((n, s) => Array.from({ length: n }, (_, e) => (epMeta(it, s, e).date || "").slice(0, 4))).filter(Boolean).sort()[0] || "";
+// escuchar: el audio sale solo de Bondiolas Music (se empareja por nombre, igual que en los versus)
+const pv = { p: null, key: "", item: "" };
+const pvId = key => key.split("--")[0];
+const bmLinkTo = c => "https://bondiolasmusic.github.io/Bondiolas-Music/?" + new URLSearchParams({ album: c.a, tema: c.t });
+function pvPaint() {
+  document.querySelectorAll("[data-pv]").forEach(b => { const on = b.dataset.pv === pv.key, no = !!bmData && !bmFind(pvId(b.dataset.pv));
+    b.disabled = no; b.firstElementChild.textContent = on ? "❚❚" : "▶"; b.lastElementChild.textContent = no ? "No está" : on ? "Pausar" : "Escuchar"; });
+}
+function pvStop() { pv.p?.a?.pause(); pv.p?.w?.pause(); pv.p = null; pv.key = ""; pvPaint(); }
+async function pvPlay(b) {
+  const key = b.dataset.pv; if (pv.key === key) return pvStop();
+  pvStop(); vsStop(); pv.key = key; pv.item = S.sel; pvPaint();
+  const fail = t => { if (pv.key !== key) return; pvStop(); b.lastElementChild.textContent = t; };
+  if (!bmData) await bmGet();
+  if (pv.key !== key) return;
+  if (!bmData) return fail("Falló");
+  const url = bmFind(pvId(key)); if (!url) return pvStop();
+  const p = vsLoad(url); await p.ready;
+  if (pv.key !== key) return;
+  if (p.bad) { vsDrop(url); return fail("Falló"); }
+  pv.p = p;
+  try {
+    if (p.a) { p.a.volume = vsVol; p.a.addEventListener("ended", () => { if (pv.p === p) pvStop(); }, { once: true }); await p.a.play(); }
+    else { if (!p.pvEnd) { p.pvEnd = true; p.w.bind("finish", () => { if (pv.p === p) pvStop(); }); } p.w.setVolume(vsVol * 100); p.w.play(); }
+  } catch { fail("Tocá de nuevo"); }
+}
+// al dibujar la página: marca los temas que no están y completa los enlaces a Bondiolas Music
+function bmPaint(el) {
+  if (!el.querySelector("[data-pv],[data-bma]")) return;
+  bmGet().then(() => { pvPaint();
+    el.querySelectorAll("[data-bma]").forEach(a => { const c = a.dataset.bma.split(",").map(k => bmHit(pvId(k))).find(x => x?.a); if (c) { a.href = bmLinkTo(c); a.hidden = false; } }); });
+}
+function albumHTML(it, uids, reviewsBlock, charsBlock) {
+  const serie = it.type === "serie", ks = keys(it), vw = S.mode === "user" && !!S.viewUid;
+  const by = creatorsOf(it), artist = (by[0]?.name || "").trim(), a = artist ? artists().get(sgN(artist)) : null;
+  const everyone = allUids();
+  const disco = (a ? a.items.filter(isAlbumPage) : [it]).map(x => { const o = x.id === it.id ? it : x; return { it: o, year: albumYear(o), v: itemAvg(o, everyone) }; })
+    .sort((x, y) => (x.year || "9999").localeCompare(y.year || "9999") || (x.it.title || "").localeCompare(y.it.title || ""));
+  const pos = disco.findIndex(x => x.it.id === it.id), year = albumYear(it);
+  const ranked = disco.filter(x => x.v != null).sort((x, y) => y.v - x.v), rank = ranked.findIndex(x => x.it.id === it.id);
+  const gk = `${it.id}_all`, com = itemAvg(it, everyone);
+  const notes = [...ks, ...(serie ? [gk] : [])].reduce((n, k) => n + everyone.filter(u => score(u, k) != null).length, 0);
+  const who = vw ? S.viewUid : me?.uid, mineV = who ? itemAvg(it, [who]) : null, done = who ? ks.filter(k => score(who, k) != null).length : 0;
+  const mineDone = !!me && (ks.some(k => score(me.uid, k) != null) || score(me.uid, gk) != null);
+  const sc = (v, label, sub) => `<div><b class="albn"${v == null ? "" : ` style="color:${col(v)[0]}"`}>${v == null ? "—" : fmt(v)}</b><div class="albl">${label || (v == null ? "Sin notas todavía" : SCALE.find(x => v >= x[0])[3])}</div><div class="mut">${sub}</div></div>`;
+  const isFav = mine("favs").includes(it.id), labels = modeLabels();
+  const tracks = !serie ? "" : (it.seasons || []).map((len, si) => `${(it.seasons || []).length > 1 && G(it) ? `<div class="albd mut">${gName(it, si)}</div>` : ""}${Array.from({ length: len }, (_, e) => {
+    const k = ek(it, si, e), m = epMeta(it, si, e), name = m.name || `${U(it)} ${e + 1}`, x = cellAvg(k, uids), on = pv.key === k;
+    return `<div class="albt"><button type="button" class="albp" data-pv="${esc(k)}" aria-label="Escuchar ${esc(name)}"><span>${on ? "❚❚" : "▶"}</span><small>${on ? "Pausar" : "Escuchar"}</small></button>
+      <button type="button" class="albo" data-albep="${si}|${e + 1}"><span class="mut">${e + 1}</span><b>${esc(name)}</b><span class="badge2" ${sty(x)}>${x == null ? "–" : fmt(x)}</span><span class="mut" aria-hidden="true">›</span></button></div>`; }).join("")}`).join("");
+  return `<div id="list" class="albv">
+    <div class="albc">${a ? `<a href="#" data-art="${esc(a.k)}">${esc(a.name)}</a> <span class="mut">›</span> ` : ""}<b>${esc(it.title)}</b></div>
+    ${disco.length > 1 ? `<div class="albs">${disco.map(x => `<button type="button" class="${x.it.id === it.id ? "on" : ""}" data-item="${x.it.id}" title="${esc(x.it.title)}"><span>${x.it.img ? `<img src="${x.it.img}" alt="">` : ""}${x.v == null ? "" : `<i ${sty(x.v)}>${fmt(x.v)}</i>`}</span><small>${esc(x.it.title)}</small></button>`).join("")}</div>` : ""}
+    <div class="albh">${it.img ? `<img class="albi" src="${it.img}" alt="">` : `<div class="albi"></div>`}<div class="albm">
+      <div class="mut">${[a && disco.length > 1 ? `Álbum ${pos + 1} de ${disco.length}` : "Álbum", year, serie ? `${ks.length} ${ks.length === 1 ? "tema" : "temas"}` : ""].filter(Boolean).join(" · ")}</div>
+      <h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>
+      ${artist ? `<div class="alba">${a ? `<a href="#" data-art="${esc(a.k)}">${esc(by.map(c => c.name).join(", "))}</a>` : esc(by.map(c => c.name).join(", "))}</div>` : ""}
+      ${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
+      <div class="albr">${sc(com, "", `Comunidad · ${notes} ${notes === 1 ? "nota" : "notas"}${rank >= 0 && disco.length > 1 ? ` · #${rank + 1} de ${disco.length}` : ""}`)}
+        ${who ? sc(mineV, mineV == null ? "Sin puntuar" : "", `${vw ? esc(user(S.viewUid).name || "Esta persona") : "Vos"}${serie ? ` · ${done} de ${ks.length} puntuados` : ""}`) : ""}</div>
+      <div class="albb"><button class="albmain" id="bEdit">${mineDone ? "Editar mis notas" : "Puntuar este álbum"}</button>
+        <button class="g" id="bShareI">Compartir</button><button class="g" id="bLists">Agregar a lista</button>
+        <button class="g${isFav ? " on" : ""}" id="bFav">${isFav ? "♥ Favorito" : "♡ Favorito"}</button>
+        <a data-bma="${esc(ks.join(","))}" hidden target="_blank" rel="noopener">🎧 Abrir en Bondiolas Music</a></div>
+      <div class="row" style="gap:10px;margin-top:12px"><span class="sel stsel">${icon(I.watch)}<select id="sState" aria-label="Mi estado">${[["", "Sin marcar"], ...STATES].filter(([f]) => serie || f !== "watching").map(([f, t]) => `<option value="${f}" ${(me ? stateOf(user(me.uid), it.id) : "") === f ? "selected" : ""}>${t}</option>`).join("")}</select></span>${serie && !it.own ? `<button class="g" id="bExport">Exportar imagen</button>` : ""}</div>
+    </div></div>
+    ${serie ? `<div class="albth"><h2>Temas</h2><div class="row" style="gap:6px">${critSel(it)}${Object.keys(labels).length > 1 ? Object.keys(labels).map(m => `<button type="button" class="g gsm${S.mode === m ? " on" : ""}" data-albmode="${m}">${esc(labels[m])}</button>`).join("") : ""}</div></div><div class="albls">${tracks}</div>` : ""}
+    ${charsBlock}${reviewsBlock}
+    ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button><button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}</div>`;
+}
+
+// página de un TEMA de un álbum (reemplaza a la ventanita de episodio)
+const trkPos = () => String(S.trk || "").split("|").map(Number);
+function trackHTML() {
+  const it = curIt(S.sel); if (!it) return "";
+  const [si, n] = trkPos(); if (!(n >= 1 && n <= (it.seasons?.[si] || 0))) return albumGone();
+  const k = ek(it, si, n - 1), m = epMeta(it, si, n - 1), name = m.name || `${U(it)} ${n}`, img = m.img || it.img;
+  const flat = (it.seasons || []).flatMap((len, a) => Array.from({ length: len }, (_, e) => [a, e + 1]));
+  const pos = flat.findIndex(([a, b]) => a === si && b === n);
+  const by = creatorsOf(it), artist = (by[0]?.name || "").trim(), a = artist ? artists().get(sgN(artist)) : null;
+  const everyone = allUids(), x = cellAvg(k, everyone), votes = everyone.filter(u => score(u, k) != null).length;
+  const v = me ? score(me.uid, k) : null, vw = S.mode === "user" && !!S.viewUid, year = albumYear(it);
+  const rankOf = list => { const l = list.filter(z => z != null); return x == null ? "—" : `#${1 + l.filter(z => z > x).length} de ${list.length}`; };
+  const avgs = o => keys(o).map(key => cellAvg(key, everyone));
+  const discoAlbums = a ? a.items.filter(isAlbumPage) : [];
+  const disco = discoAlbums.filter(o => o.type === "serie").flatMap(o => avgs(o.id === it.id ? it : o));
+  const on = pv.key === k;
+  const step = d => { const t = flat[pos + d]; return `<button type="button" class="g gsm" ${t ? `data-albep="${t[0]}|${t[1]}"` : "disabled"} aria-label="${d < 0 ? "Tema anterior" : "Tema siguiente"}">${d < 0 ? "‹" : "›"}</button>`; };
+  return `<div class="albv trk">
+    <div class="albc row" style="gap:8px">${a ? `<a href="#" data-art="${esc(a.k)}">${esc(a.name)}</a><span class="mut">›</span>` : ""}<a href="#" class="mut" data-trkalb>${esc(it.title)}</a><span class="mut">›</span><b>${esc(name)}</b><span style="margin-left:auto">${step(-1)} ${step(1)}</span></div>
+    <div class="trkh">${img ? `<img class="trki" src="${img}" alt="">` : `<div class="trki"></div>`}
+      <div class="albm"><div class="mut">${[`Tema ${pos + 1} de ${flat.length}`, esc(it.title), year].filter(Boolean).join(" · ")}</div>
+        <h1>${esc(name)}</h1>
+        ${artist ? `<div class="alba">${a ? `<a href="#" data-art="${esc(a.k)}">${esc(by.map(c => c.name).join(", "))}</a>` : esc(by.map(c => c.name).join(", "))}</div>` : ""}
+        <div class="albb" style="margin-top:18px"><button type="button" data-pv="${esc(k)}" class="trkpv"><span>${on ? "❚❚" : "▶"}</span> <small>${on ? "Pausar" : "Escuchar"}</small></button>
+          <a data-bma="${esc(k)}" hidden target="_blank" rel="noopener">🎧 Abrir en Bondiolas Music</a>
+          <button class="g" data-trkshare>Compartir</button><button class="g" id="bLists">Agregar álbum a lista</button>
+          ${isAdmin() ? `<button class="g" data-trkedit>✎ Editar tema</button>` : ""}</div>
+        ${m.desc ? `<p class="mut" style="white-space:pre-wrap">${esc(m.desc)}</p>` : ""}</div>
+      <div class="trkc"><div class="mut">Nota de la comunidad</div><b ${sty(x)}>${x == null ? "–" : fmt(x)}</b><div class="mut">${x == null ? "" : `${SCALE.find(z => x >= z[0])[3]} · `}${votes} ${votes === 1 ? "nota" : "notas"}</div></div></div>
+    <div class="trkg">
+      <div class="trkr"><h2>Reseñas <span class="mut">${threadOf(k).length}</span></h2>${threadHTML(it, k).replace("¿Qué te pareció? Podés comentar sin puntuar.", "¿Qué te pareció este tema?")}</div>
+      <aside><div class="trkbox"><h2>Tu nota</h2>
+          <input id="trkN" inputmode="decimal" aria-label="Tu nota, de 1 a 10" placeholder="—" value="${v == null ? "" : String(v).replace(".", ",")}" ${v == null ? "" : `style="color:${col(v)[0]}"`}>
+          <div class="trks">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(z => `<button type="button" data-trkn="${z}" class="${v != null && v >= z ? "f" : ""}" ${v != null && v >= z ? `style="border-color:${col(v)[0]}"` : ""}>${z}</button>`).join("")}</div>
+          <div class="mut" style="font-size:.8em;text-align:center">Tocá la escala o escribí la nota arriba</div>
+          <button type="button" class="albmain" id="trkOk">Puntuar</button>
+          ${v == null ? "" : `<button type="button" class="g" id="trkDel">Borrar mi nota</button>`}
+          ${vw ? `<div class="mut" style="text-align:center">Nota de ${esc(user(S.viewUid).name || "esta persona")}: <b>${score(S.viewUid, k) == null ? "–" : fmt(score(S.viewUid, k))}</b></div>` : ""}</div>
+        <div class="trkbox trkrk"><div><span class="mut">Puesto en ${esc(it.title)}</span><b>${rankOf(avgs(it))}</b></div>${discoAlbums.length > 1 ? `<div><span class="mut">Puesto en la discografía</span><b>${rankOf(disco)}</b></div>` : ""}</div></aside></div></div>`;
+}
+const albumGone = () => `<div style="padding-top:30px"><a href="#" data-trkalb class="mut">← Volver al álbum</a><p class="mut">Ese tema ya no está.</p></div>`;
+function bindTrack(el) {
+  el.querySelectorAll("[data-trkalb]").forEach(b => b.onclick = e => { e.preventDefault(); go("item", { season: 0 }); });
+  const inp = el.querySelector("#trkN"); if (!inp) return;
+  const it = curIt(S.sel), [si, n] = trkPos(), k = ek(it, si, n - 1);
+  const pick = z => { inp.value = String(z).replace(".", ","); inp.style.color = col(z)[0];
+    el.querySelectorAll("[data-trkn]").forEach(b => { const f = z >= +b.dataset.trkn; b.classList.toggle("f", f); b.style.borderColor = f ? col(z)[0] : ""; }); };
+  // guardar la nota vuelve a dibujar la página: se conserva la reseña que se estaba escribiendo
+  const keep = async z => { const d = el.querySelector(".trkr textarea")?.value || ""; await rate(k, z); const t = $("view").querySelector(".trkr textarea"); if (t && d) t.value = d; };
+  el.querySelectorAll("[data-trkn]").forEach(b => b.onclick = () => pick(+b.dataset.trkn));
+  el.querySelector("#trkOk").onclick = () => { if (!me) return login(); const z = Math.round(Number(inp.value.trim().replace(",", ".")) * 10) / 10;
+    if (!(z >= 1 && z <= 10)) return alert("Poné una nota de 1 a 10."); keep(z); };
+  inp.onkeydown = e => { if (e.key === "Enter") el.querySelector("#trkOk").click(); };
+  const del = el.querySelector("#trkDel"); if (del) del.onclick = () => { if (confirm("¿Borrar tu nota de este tema?")) keep(null); };
+  const ed = el.querySelector("[data-trkedit]"); if (ed) ed.onclick = () => openEpisode(it, si, n);
+  const sh = el.querySelector("[data-trkshare]");
+  sh.onclick = () => navigator.clipboard.writeText(`${location.origin}${location.pathname}#t=${S.sel}.${si}.${n}`).then(() => { sh.textContent = "Link copiado"; setTimeout(() => { sh.textContent = "Compartir"; }, 1400); }, () => alert("No se pudo copiar el link."));
+}
+
+// ---------- página de JUEGOS (de prueba: poné GAME_VIEW en false para volver a la anterior) ----------
+const GAME_VIEW = true;
+const isGamePage = it => /^(video ?)?(juego|game)s?\b|^videogames?\b/.test(sgN(it?.cat));
+function gameHTML(it, uids, charsBlock, peopleBlock) {
+  const serie = it.type === "serie", ks = keys(it), vw = S.mode === "user" && !!S.viewUid, everyone = allUids();
+  const gk = `${it.id}_all`, mainK = serie ? gk : it.id;
+  const com = itemAvg(it, everyone), scored = everyone.map(u => itemAvg(it, [u])).filter(v => v != null);
+  const votes = [...ks, ...(serie ? [gk] : [])].reduce((n, k) => n + everyone.filter(u => score(u, k) != null).length, 0);
+  const who = vw ? S.viewUid : me?.uid, mine_ = who ? itemAvg(it, [who]) : null, done = who ? ks.filter(k => score(who, k) != null).length : 0;
+  const myDone = !!me && (ks.some(k => score(me.uid, k) != null) || score(me.uid, mainK) != null);
+  const flat = serie ? (it.seasons || []).flatMap((n, si) => Array.from({ length: n }, (_, e) => ({ si, e, k: ek(it, si, e), name: epMeta(it, si, e).name || `${U(it)} ${e + 1}` }))) : [];
+  const many = (it.seasons || []).length > 1, unit = U(it), units = plural(unit);
+  const nv = k => uids.filter(u => score(u, k) != null).length;
+  const lay = S.gameLay || "wrapped", labels = modeLabels(), opt = (v, cur, t) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`;
+  const chip = (v, title, sub) => `<div class="gmsc"><b ${sty(v)}>${v == null ? "–" : fmt(v)}</b><span><strong>${title}</strong><span class="mut">${sub}</span></span></div>`;
+  const tiles = (it.seasons || []).map((n, si) => { const row = flat.filter(t => t.si === si);
+    return `<h3 class="gmh">${many && G(it) ? gName(it, si) : esc(units)} <span class="mut">(prom. ${one(avg(row.map(t => cellAvg(t.k, uids))))})</span></h3><div class="gmt">${row.map(t => { const x = cellAvg(t.k, uids);
+      return `<div class="c noanim" data-rate="${t.k}" data-s="${si}" ${sty(x)} title="${esc(t.name)}"><b>${esc(t.name)}</b><span><small>${nv(t.k)} ${nv(t.k) === 1 ? "nota" : "notas"}</small><strong>${x == null ? "–" : fmt(x)}</strong></span></div>`; }).join("")}</div>`; }).join("");
+  const chart = !serie ? "" : lay === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : lay === "timeline" ? timelineHTML(it, uids) : lay === "list" ? epListHTML(it, uids) : tiles;
+  const top = flat.map((t, i) => ({ ...t, i, v: cellAvg(t.k, uids) })).filter(t => t.v != null).sort((a, b) => b.v - a.v || nv(b.k) - nv(a.k)).slice(0, 6);
+  // reseñas: las dos más votadas a la vista, y el resto (con respuestas) al desplegar
+  const all = threadOf(mainK), best = all.filter(c => !c.parent).sort((a, b) => likeCount(lkKey(b)) - likeCount(lkKey(a)) || cMs(b) - cMs(a)).slice(0, 2);
+  const revCard = c => { const u = user(c.uid), v = score(c.uid, mainK) ?? itemAvg(it, [c.uid]);
+    return `<div class="gmrv"><div class="row" style="gap:10px;flex-wrap:nowrap"><img class="av" src="${esc(u.photo || "")}" alt="" style="width:30px;height:30px;flex:none"><b data-prof="${esc(c.uid)}" style="cursor:pointer">${esc(u.name || c.name || "Anónimo")}</b><span class="mut" style="font-size:.8em">${cMs(c) ? ago(cMs(c)) : ""}</span>${v == null ? "" : `<i ${sty(v)}>${fmt(v)}</i>`}</div><p>${mentionLinks(c.text)}</p><div class="mut" style="font-size:.85em">♥ ${likeCount(lkKey(c))} · ${all.filter(r => r.parent === c.id).length} respuestas</div></div>`; };
+  const comp = composer(it.id, mainK);
+  const dist = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => scored.filter(v => Math.max(1, Math.min(10, Math.round(v))) === n).length), max = Math.max(1, ...dist);
+  const states = [["watching", "Jugando"], ["finished", "Terminado"], ["watch", "En pendientes"], ["dropped", "Abandonado"]].map(([f, t]) => [t, S.users.filter(u => stateOf(u, it.id) === f).length]);
+  const mins = flat.reduce((n, t) => n + (+epMeta(it, t.si, t.e).min || 0), 0);
+  const makers = creatorsOf(it).map(c => sgN(c.name)), related = S.items.filter(o => o.id !== it.id && creatorsOf(o).some(c => makers.includes(sgN(c.name))));
+  const isFav = mine("favs").includes(it.id), year = flat.map(t => (epMeta(it, t.si, t.e).date || "").slice(0, 4)).filter(Boolean).sort()[0] || "", hasB = !!(it.bg || it.img);
+  return `<div id="list" class="gm">${hasB ? `<div class="banner" style="--bi:url('${it.bg || it.img}')"></div>` : ""}
+    <div class="gmtop${hasB ? " hasb" : ""}">
+      <div class="gmside">${it.img ? `<img class="gmposter" src="${it.img}" alt="">` : `<div class="gmposter"></div>`}
+        <button type="button" class="gmmain" id="bEdit">${myDone ? "Editar mis notas" : "+ Puntuar"}</button>
+        <span class="sel stsel">${icon(I.watch)}<select id="sState" aria-label="Mi estado">${[["", "Sin marcar"], ["watch", "Quiero jugar"], ["watching", "Jugando"], ["finished", "Terminado"], ["dropped", "Abandonado"]].filter(([f]) => serie || f !== "watching").map(([f, t]) => opt(f, me ? stateOf(user(me.uid), it.id) : "", t)).join("")}</select></span>
+        <div class="gmib"><button type="button" class="g" id="bShareI" title="Copiar link" aria-label="Copiar link">${icon(I.share)}</button><button type="button" class="g${isFav ? " on" : ""}" id="bFav" title="Favorito" aria-label="Favorito">${isFav ? "♥" : "♡"}</button><button type="button" class="g" id="bLists" title="Agregar a una lista" aria-label="Agregar a una lista">${icon(I.list)}</button></div>
+        ${me ? `<div class="gmbox"><h3>Tus notas</h3><div class="row" style="justify-content:space-between;gap:8px"><span>${serie ? `${ks.filter(k => score(me.uid, k) != null).length} de ${ks.length}` : score(me.uid, mainK) == null ? "Sin puntuar" : "Puntuado"}</span>${itemAvg(it, [me.uid]) == null ? "" : `<i ${sty(itemAvg(it, [me.uid]))}>${fmt(itemAvg(it, [me.uid]))}</i>`}</div><button type="button" class="gmlink" data-review="${esc(mainK)}">${review(me.uid, mainK) ? "Editar reseña" : "Escribir reseña"}</button></div>` : ""}
+      </div>
+      <div class="gmbody">
+        <h1 style="${nameSty({ nf: itemFont(it) })}${tSizeSty(it)}">${esc(it.title)}</h1>
+        <div class="mut">${[year, esc(it.cat), creatorsOf(it).map(c => esc(c.name)).join(", ")].filter(Boolean).join(" · ")}</div>
+        ${it.private ? `<div class="privtag2">🔒 Privada · solo la ven los admins hasta que la publiques</div>` : ""}
+        <div class="gmscs">${chip(com, "Comunidad", `${votes} ${votes === 1 ? "nota" : "notas"}`)}${who ? chip(mine_, vw ? esc(user(S.viewUid).name || "Esta persona") : "Vos", serie ? `${done} de ${ks.length}` : mine_ == null ? "Sin puntuar" : "Puntuado") : ""}</div>
+        <div class="bar">${critSel(it)}${me || S.viewUid ? `<span class="sel">${icon(I.globe)}<select id="sMode">${Object.keys(labels).map(m => opt(m, S.mode, labels[m])).join("")}</select></span>` : ""}
+          ${serie ? `<span class="sel">${icon(I.grid)}<select id="sGLay">${opt("wrapped", lay, "Wrapped")}${opt("grid", lay, "Grid")}${opt("timeline", lay, "Timeline")}${opt("list", lay, "Lista")}</select></span>` : ""}
+          ${serie && !it.own ? `<button type="button" class="exb" id="bExport">${icon(I.dl)}Exportar imagen</button>` : ""}</div>
+        <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
+        ${chart}
+        ${top.length ? `<h2 class="gms">Mejor puntuados</h2><div class="mut">${esc(units)} con la nota más alta</div><div class="gmtop6">${top.map((t, n) => `<div data-rate="${t.k}"><em>${n + 1}</em><span><b>${esc(t.name)}</b><small class="mut">${esc(unit)} ${t.i + 1} de ${flat.length}</small></span><i ${sty(t.v)}>${fmt(t.v)}</i></div>`).join("")}</div>` : ""}
+        ${charsBlock}
+        <h2 class="gms">Reseñas y comentarios</h2><div class="mut">Lo más votado por la comunidad</div>
+        ${best.length ? `<div class="gmrvs">${best.map(revCard).join("")}</div>` : ""}
+        <div class="gmcomp">${comp}</div>
+        ${all.length ? `<details class="gmall"${S.revOpen === it.id ? " open" : ""}><summary>Ver las ${all.length} reseñas y comentarios</summary>${threadHTML(it, mainK).replace(comp, "")}</details>` : ""}
+        <h2 class="gms">Estadísticas</h2><div class="mut">Según las notas y los estados de la gente</div>
+        <div class="gmst">
+          <div class="gmbox"><div class="gmsh"><b>Distribución de notas</b><small class="mut">${scored.length} ${scored.length === 1 ? "persona" : "personas"}</small></div><div class="gmbars">${dist.map((n, i) => `<i title="${i + 1}: ${n}" style="height:${Math.max(3, n / max * 100)}%;background:${col(i + 1)[0]}"></i>`).join("")}</div><div class="gmsh mut"><small>1</small><small>10</small></div></div>
+          <div class="gmbox"><div class="gmsh"><b>Jugadores</b><small class="mut">${states.reduce((n, x) => n + x[1], 0)} siguiendo</small></div>${states.map(([t, n]) => `<div class="gmsh gmrow"><span>${t}</span><b>${n}</b></div>`).join("")}</div>
+          ${mins ? `<div class="gmbox"><div class="gmsh"><b>Duración</b><small class="mut">total cargado</small></div><div class="gmsh gmrow"><span>Todo</span><b>${mins >= 60 ? `${Math.round(mins / 6) / 10} h` : `${mins} min`}</b></div></div>` : ""}
+        </div>
+        ${related.length ? section("Relacionados", `Más de ${esc(creatorsOf(it).map(c => c.name).join(", "))}`, related.map(o => posterCard(o, itemAvg(o, everyone))).join("")) : ""}
+        <div id="rgw">${peopleBlock}</div>
+        ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button>${serie && !it.own && canPages(it) && !hasReader(it) ? `<button class="g" id="bPages">+ Páginas para leer</button>` : ""}<button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}
+      </div></div></div>`;
+}
+
 function itemHTML() {
   const it = curIt(S.sel); if (!it) return ""; ensurePFont(itemFont(it));
   if (S.mode === "user" && !S.viewUid) S.mode = me ? "me" : "all";
@@ -1852,6 +2240,10 @@ function itemHTML() {
     return `<div class="rc"><div class="row" style="flex-wrap:nowrap"><img class="av" src="${esc(user(r.uid).photo || "")}" alt=""><span style="min-width:0"><b data-prof="${r.uid}" style="cursor:pointer">${esc(user(r.uid).name || r.name)}</b>${badges(user(r.uid))}${serie ? `<div class="mut" style="font-size:.8em">${nn}/${ks.length} puntuados</div>` : ""}</span><span class="evn" style="margin-left:auto;background:${col(v)[0]};color:${col(v)[1]};min-width:42px;height:32px;font-size:.95em">${v == null ? "–" : one(v)}</span></div>
       ${serie && nn ? `${mini(it, [r.uid])}<div class="row" style="margin-top:10px;gap:8px"><button class="g" data-rpv="${r.uid}">Ver su gráfico</button>${heartBtn(r.uid, it.id)}</div>` : ""}</div>`; };
   const reviewsBlock = `<div id="rgw">${raters.length ? `<h2 style="margin-top:34px">Notas y gráficos de la gente</h2><div class="rgrid">${raters.map(rcard).join("")}</div>` : ""}</div><h2 style="margin-top:34px">Comentarios</h2>${threadHTML(it, serie ? gk : it.id)}`;
+  const charsBlock = charsOf(it).length ? `<h2 style="margin-top:34px">Personajes</h2><div class="rail">${charsOf(it).map(c => { const on = isFavChar(it.id, c.id);
+    return `<div class="it" style="cursor:default"><div class="po" style="aspect-ratio:1/1;border-radius:50%">${chAv(c)}</div><div class="t">${esc(c.name)}</div><button class="g ${on ? "hd" : ""}" data-fch="${esc(it.id)}|${esc(c.id)}" style="margin:6px 2px 0;padding:6px 10px;width:calc(100% - 4px);white-space:nowrap">${on ? "♥ Favorito" : "♡ Favorito"}</button></div>`; }).join("")}</div>` : "";
+  if (ALBUM_VIEW && isAlbumPage(it)) return albumHTML(it, uids, reviewsBlock, charsBlock);
+  if (GAME_VIEW && isGamePage(it)) return gameHTML(it, uids, charsBlock, raters.length ? `<h2 class="gms">Notas y gráficos de la gente</h2><div class="rgrid">${raters.map(rcard).join("")}</div>` : "");
   const vwU = vw ? user(S.viewUid) : null;
   const vwHead = vw ? `<div class="row" style="gap:8px;margin:12px 0 2px;flex-wrap:nowrap"><span style="font-size:1.1em">Notas de</span><img class="av" style="width:30px;height:30px;flex:none" src="${esc(vwU.photo || "")}" alt=""><b data-prof="${S.viewUid}" style="font-size:1.1em;cursor:pointer">${esc(vwU.name || "esta persona")}</b>${badges(vwU)}${serie ? `<span style="margin-left:auto;padding-left:8px">${heartBtn(S.viewUid, it.id)}</span>` : ""}</div>` : "";
   const opt = (v, cur, t) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`;
@@ -1879,8 +2271,7 @@ function itemHTML() {
         ${serie && S.layout === "grid" ? `<label class="tg"><span>Invertido</span><button type="button" class="sw${S.invert ? " on" : ""}" data-invert="1" role="switch" aria-checked="${!!S.invert}" aria-label="Invertido"></button></label>` : ""}</div>
       <div class="legend">${SCALE.map(x => `<span><i style="background:${x[1]}"></i>${x[3]}</span>`).join("")}</div>
       ${!serie ? "" : S.layout === "grid" ? `<div class="chart">${chartHTML(it, uids)}</div>` : S.layout === "timeline" ? timelineHTML(it, uids) : S.layout === "list" ? epListHTML(it, uids) : tiles}</div></div>
-  ${charsOf(it).length ? `<h2 style="margin-top:34px">Personajes</h2><div class="rail">${charsOf(it).map(c => { const on = isFavChar(it.id, c.id);
-    return `<div class="it" style="cursor:default"><div class="po" style="aspect-ratio:1/1;border-radius:50%">${chAv(c)}</div><div class="t">${esc(c.name)}</div><button class="g ${on ? "hd" : ""}" data-fch="${esc(it.id)}|${esc(c.id)}" style="margin:6px 2px 0;padding:6px 10px;width:calc(100% - 4px);white-space:nowrap">${on ? "♥ Favorito" : "♡ Favorito"}</button></div>`; }).join("")}</div>` : ""}
+  ${charsBlock}
   ${reviewsBlock}
   ${isAdmin() ? `<div class="adbar"><span class="adl">Admin</span><button class="g" data-edit="${it.id}">${icon(I.pen)} Editar</button>${serie && !it.own && canPages(it) && !hasReader(it) ? `<button class="g" id="bPages">+ Páginas para leer</button>` : ""}<button class="g" data-priv="${it.id}">${icon(it.private ? I.globe : I.lock)} ${it.private ? "Publicar" : "Hacer privada"}</button><button class="g dng" data-del="${it.id}">Borrar</button></div>` : ""}`;
 }
@@ -2159,24 +2550,24 @@ addEventListener("scroll", () => distTip(null), true);
 const review = (uid, k) => rIdx.get(uid)?.reviews?.[k];
 function ratedRows(uid) {
   // una fila por episodio/obra: nota + reseña (vieja) + comentarios escritos por esa persona; lo más reciente arriba
-  const rows = new Map(), mk = (it, k) => { const id = it.id + "|" + k; if (!rows.has(id)) { const ks = [...keys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])];
+  const rows = new Map(), mk = (it, k) => { const id = it.id + "|" + k; if (!rows.has(id)) { const ks = [...allKeys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])];
     rows.set(id, { it, k, idx: ks.indexOf(k), v: score(uid, k), t: review(uid, k), cs: [] }); } return rows.get(id); };
-  S.items.forEach(it => [...keys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])].forEach(k => { if (score(uid, k) != null || review(uid, k)) mk(it, k); }));
+  S.items.forEach(it => [...allKeys(it), ...(it.type === "serie" ? [`${it.id}_all`] : [])].forEach(k => { if (score(uid, k) != null || review(uid, k)) mk(it, k); }));
   S.comments.filter(c => c.uid === uid && c.text).forEach(c => { const it = S.items.find(i => i.id === c.item) || S.items.find(i => typeof c.k === "string" && c.k.startsWith(i.id + "_")) || S.items.find(i => i.id === c.k); if (it) mk(it, c.k).cs.push(c); });
   const list = [...rows.values()].map(r => ({ ...r, ms: Math.max(cMs(r.it), ...r.cs.map(cMs)) }))
     .sort((a, b) => b.ms - a.ms || (a.it.id < b.it.id ? -1 : a.it.id > b.it.id ? 1 : 0) || b.idx - a.idx);
   return list.map(({ it, k, v, t, cs }) => {
-    const p = posOf(it, k), m = p && [0, p.s + 1, p.e + 1], own = me?.uid === uid;
+    const kp = keyPart(it, k), own = me?.uid === uid;
     const cl = [...cs].sort((a, b) => cMs(b) - cMs(a)).map(c => `<div class="rv" style="margin-left:0">${c.parent ? `<span class="mut" style="font-size:.8em">Respuesta · </span>` : ""}${esc(c.text)}${cMs(c) ? ` <span class="mut" style="font-size:.8em">· ${ago(cMs(c))}</span>` : ""}${isAdmin() && !own ? ` <a href="#" class="lk" data-pcdel="${esc(c.id)}">Borrar</a>` : ""}</div>`).join("");
-    return `<div class="pr"><div class="row"><b data-item="${it.id}">${esc(it.title)}</b><span class="mut">${m ? `${gName(it, m[1] - 1)} ${esc(U(it))} ${m[2]}` : k.endsWith("_all") ? "Nota general" : ""}</span>
+    return `<div class="pr"><div class="row"><b data-item="${it.id}">${esc(it.title)}</b><span class="mut">${[esc(kp.sec), kp.label || (k.endsWith("_all") ? "Nota general" : "")].filter(Boolean).join(" · ")}</span>
       <b style="margin-left:auto">${v == null ? "" : `${v}/10`}</b>${own && (v != null || t) ? `<button class="g" data-review="${k}">Editar</button>` : ""}</div>${t ? `<div class="rv" style="margin-left:0">${esc(t)}${isAdmin() && !own ? ` <a href="#" class="lk" data-rvdel="${esc(k)}" data-rvu="${esc(uid)}">Borrar reseña</a>` : ""}</div>` : ""}${cl}</div>`; }).join("");
 }
 // opinión más polémica (lo que más se aleja del promedio de los demás) y mejores/peores notas
 function tasteHTML(id) {
   const others = S.users.map(u => u.uid || u.id).filter(u => u !== id && !mine("blocked").includes(u));
-  const list = S.items.flatMap(it => keys(it).map(k => ({ it, k, v: score(id, k) }))).filter(x => x.v != null);
+  const list = S.items.flatMap(it => allKeys(it).map(k => ({ it, k, v: score(id, k) }))).filter(x => x.v != null);
   if (!list.length) return "";
-  const row = (x, extra) => { const p = posOf(x.it, x.k); return `<div class="pr" data-item="${x.it.id}" style="cursor:pointer"><div class="row"><b>${esc(x.it.title)}</b><span class="mut">${p && x.it.type === "serie" ? `${gName(x.it, p.s)} ${esc(U(x.it))} ${p.e + 1}` : ""}</span><b style="margin-left:auto">${one(x.v)}</b></div>${extra || ""}</div>`; };
+  const row = (x, extra) => { const kp = keyPart(x.it, x.k); return `<div class="pr" data-item="${x.it.id}" style="cursor:pointer"><div class="row"><b>${esc(x.it.title)}</b><span class="mut">${[esc(kp.sec), kp.label].filter(Boolean).join(" · ")}</span><b style="margin-left:auto">${one(x.v)}</b></div>${extra || ""}</div>`; };
   const hot = list.map(x => { const o = avg(others.map(u => score(u, x.k))); return { ...x, o, d: o == null ? 0 : Math.abs(x.v - o) }; }).filter(x => x.d >= 1).sort((a, b) => b.d - a.d).slice(0, 3);
   const sorted = [...list].sort((a, b) => b.v - a.v), best = sorted.slice(0, 3), worst = sorted.slice(3).slice(-3).reverse();
   return `<h2>Opinión más polémica</h2>${hot.map(x => row(x, `<div class="mut">${one(x.d)} puntos ${x.v > x.o ? "arriba" : "abajo"} del resto (${one(x.o)})</div>`)).join("") || `<p class="mut">Por ahora coincide bastante con el resto.</p>`}
@@ -2189,8 +2580,8 @@ const mentionLinks = t => esc(t).replace(/(?<![\p{L}\p{N}_])@([\p{L}\p{N}_.]+)/g
 function activityHTML() {
   const ids = following().filter(u => !mine("blocked").includes(u)), ev = [];
   S.comments.filter(c => ids.includes(c.uid) && c.text).forEach(c => ev.push({ uid: c.uid, id: c.item, t: cMs(c), txt: "comentó", body: c.text }));
-  ids.forEach(uid => S.items.forEach(it => keys(it).forEach(k => { const t = +rIdx.get(uid)?.times?.[k], v = score(uid, k); if (!t || v == null) return; const p = posOf(it, k);
-    ev.push({ uid, id: it.id, t, v, ep: p && it.type === "serie" ? `${gName(it, p.s)} ${esc(U(it))} ${p.e + 1}` : "", body: review(uid, k) }); })));
+  ids.forEach(uid => S.items.forEach(it => allKeys(it).forEach(k => { const t = +rIdx.get(uid)?.times?.[k], v = score(uid, k); if (!t || v == null) return; const kp = keyPart(it, k);
+    ev.push({ uid, id: it.id, t, v, ep: [esc(kp.sec), kp.label].filter(Boolean).join(" · "), body: review(uid, k) }); })));
   let last = "";
   const day = t => { const d = new Date(t), n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return n === 0 ? "Hoy" : n === 1 ? "Ayer" : d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }); };
   const rows = ev.filter(e => e.t).sort((a, b) => b.t - a.t).slice(0, 40).map(e => { const u = user(e.uid), it = S.items.find(i => i.id === e.id); if (!it) return "";
@@ -2226,11 +2617,11 @@ function bindPolls(el) {
 
 function profileHTML() {
   const id = S.who, u = user(id), own = me && id === me.uid; ensurePFont(u.nf);
-  const rated = S.items.filter(it => itemAvg(it, [id]) != null), favs = (u.favs || []).map(f => S.items.find(i => i.id === f)).filter(Boolean);
-  const all = S.items.flatMap(keys).map(k => score(id, k)).filter(v => v != null);
+  const rated = S.items.filter(it => itemAvg(it, [id]) != null || allKeys(it).some(k => score(id, k) != null)), favs = (u.favs || []).map(f => S.items.find(i => i.id === f)).filter(Boolean);
+  const all = S.items.flatMap(allKeys).map(k => score(id, k)).filter(v => v != null);
   const dist = [1,2,3,4,5,6,7,8,9,10].map(n => all.filter(v => Math.min(10, Math.round(v)) === n).length), max = Math.max(1, ...dist);
   const grid = (l, e) => `<div class="grid">${l.map(i => posterCard(i, itemAvg(i, [id]))).join("") || `<p class="mut">${e}</p>`}</div>`;
-  const going = rated.filter(it => keys(it).some(k => score(id, k) == null)).map(it => { const ks = keys(it), d = ks.filter(k => score(id, k) != null).length;
+  const going = rated.filter(it => keys(it).some(k => score(id, k) != null) && keys(it).some(k => score(id, k) == null)).map(it => { const ks = keys(it), d = ks.filter(k => score(id, k) != null).length;
     return `<div class="pr" data-item="${it.id}"><b>${esc(it.title)}</b><div class="mut">${d}/${ks.length} puntuados</div><progress max="${ks.length}" value="${d}" style="width:100%"></progress></div>`; }).join("");
   const body = S.tab === "charts" ? grid(rated, "Todavía no puntuó nada.")
     : S.tab === "watch" ? (STATES.map(([f, t]) => { const l = S.items.filter(i => stateOf(u, i.id) === f); return l.length ? `<h2>${t} <span class="mut">${l.length}</span></h2>${grid(l, "")}` : ""; }).join("") || `<p class="mut">Todavía no marcó ninguna obra.</p>`)
@@ -3244,6 +3635,8 @@ function evNav(d) { const it = curIt(EV?.id); if (!it) return; const f = evFlat(
   if (i >= 0 && i < f.length) { EV.s = f[i][0]; EV.n = f[i][1]; S.season = EV.s; epView(); document.querySelector(".evl")?.scrollTo(0, 0); } }
 function closeEpView() { EV = null; $("evo")?.classList.remove("open"); document.body.style.overflow = ""; }
 function openEpView(id, s, n) {
+  const al = S.items.find(i => i.id === id);
+  if (ALBUM_VIEW && al && isAlbumPage(al) && al.type === "serie") return go("track", { sel: id, trk: `${s}|${n}` });
   EV = { id, s, n };
   let o = $("evo");
   if (!o) { o = document.createElement("div"); o.id = "evo"; document.body.appendChild(o);
@@ -3977,7 +4370,7 @@ const WMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "A
 const WR_MONTH = 2026 * 12 + 11, WR_YEAR = 2027;
 function wrappedData(uid, y, m) {
   const r = rIdx.get(uid), rows = [], yrs = new Set(); let approx = 0, und = 0;
-  S.items.forEach(it => keys(it).forEach(k => {
+  S.items.forEach(it => allKeys(it).forEach(k => {
     const v = score(uid, k); if (v == null) return;
     const ex = +r?.times?.[k] || +r?.ts?.[k] || 0, t = ex || +r?.times?.[it.id] || 0; if (!t) { und++; return; }
     const d = new Date(t); yrs.add(d.getFullYear());
@@ -5082,6 +5475,8 @@ function bind(el) {
   on("#bWatch", "onclick", () => me ? saveMe({ watch: mine("watch").includes(S.sel) ? arrayRemove(S.sel) : arrayUnion(S.sel) }) : login());
   on("#bShareI", "onclick", b => navigator.clipboard.writeText(`${location.origin}${location.pathname}#i=${S.sel}`).then(() => { const h = b.innerHTML; b.innerHTML = icon(I.check); setTimeout(() => { b.innerHTML = h; }, 1400); }, () => alert("No se pudo copiar el link.")));
   on("#sCrit", "onchange", x => { changeCrit(x.value); });
+  on("#sGLay", "onchange", x => { S.gameLay = x.value; render(); });
+  el.querySelectorAll(".gmall").forEach(d => d.ontoggle = () => { S.revOpen = d.open ? S.sel : ""; });
   on("#sMode", "onchange", x => { S.mode = x.value; render(); });
   on("#sLay", "onchange", x => { S.layout = x.value; S.anim = true; render(); });
   el.querySelectorAll("[data-list]").forEach(c => c.onclick = () => { const [u, i] = c.dataset.list.split("."); go("list", { listUid: u, listId: i }); });
@@ -5214,6 +5609,21 @@ function bind(el) {
     go("item", { sel: id, season: +si }); openEpView(id, +si, +n); });
   el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
     const r = b.closest("section").querySelector(".rail"); r.scrollBy({ left: Number(b.dataset.sc) * r.clientWidth * .8, behavior: "smooth" }); });
+  el.querySelectorAll("[data-art]").forEach(b => b.onclick = e => { e.preventDefault(); sgClear(); goArtist(b.dataset.art); });
+  el.querySelectorAll("[data-arthome]").forEach(b => b.onclick = e => { e.preventDefault(); go("home"); });
+  el.querySelectorAll("[data-artscope]").forEach(b => b.onclick = () => { S.artScope = b.dataset.artscope; render(); });
+  el.querySelectorAll("[data-artep]").forEach(b => b.onclick = () => { const [id, si, n] = b.dataset.artep.split("|");
+    S.viewUid = null; S.mode = me && S.artScope === "me" ? "me" : "all"; openEpView(id, +si, +n); });
+  el.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => pvPlay(b));
+  el.querySelectorAll("[data-albmode]").forEach(b => b.onclick = () => { S.mode = b.dataset.albmode; render(); });
+  el.querySelectorAll("[data-albep]").forEach(b => b.onclick = () => { const [si, n] = b.dataset.albep.split("|"); openEpView(S.sel, +si, +n); });
+  if (S.view === "track") bindTrack(el);
+  bmPaint(el);
+  el.querySelectorAll(".sec.alb").forEach(s => {
+    const r = s.querySelector(".rail"), [a, b] = s.querySelectorAll("[data-sc]");
+    const upd = () => { a.disabled = r.scrollLeft <= 1; b.disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 1; };
+    r.onscroll = upd; new ResizeObserver(upd).observe(r);
+  });
   el.querySelectorAll("[data-follow]").forEach(b => b.onclick = async () => {
     if (!me) return login();
     const id = b.dataset.follow, on = following().includes(id);
